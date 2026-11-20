@@ -19,6 +19,7 @@ class AndroidSyncClientIntegrationTest {
 
     private class FakeTransport(private val pages: MutableMap<Long, String>) : SyncTransport {
         val requests = mutableListOf<Pair<String, String>>()
+        val snapshots = SnapshotEndpointFake()
         override fun request(url: String, method: String, pairingKey: String?, bearer: String?, body: String?, claimTicket: String?): String {
             requests += method to url
             if (url.endsWith("/pair")) return """{"data":{"device_id":"device","device_name":"test","access_token":"internal-device-token"}}"""
@@ -26,6 +27,7 @@ class AndroidSyncClientIntegrationTest {
                 val cursor = Regex("cursor=(\\d+)").find(url)!!.groupValues[1].toLong()
                 return pages[cursor] ?: error("unexpected cursor $cursor")
             }
+            if (url.endsWith("/learning-progress/snapshots")) return snapshots.handle(body!!)
             if (url.endsWith("/push")) {
                 val ids = org.json.JSONObject(body!!).getJSONArray("events")
                 val accepted = org.json.JSONArray()

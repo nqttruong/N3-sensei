@@ -84,8 +84,12 @@ abstract class BackupDao {
     @Query("SELECT request_id FROM review_records WHERE request_id IS NOT NULL")
     protected abstract suspend fun requestIds(): List<String>
 
-    /** Answers recorded before database v3 have no request id: they are matched by item, time and rating. */
-    @Query("SELECT item_type, item_id, reviewed_at, rating, request_id FROM review_records WHERE request_id IS NULL")
+    /**
+     * Backup answers without a request id (recorded before database v3) are matched by item, time and
+     * rating. Every local row takes part: sync later gives legacy rows a stored UUID request id, and
+     * restoring an older backup that still has them without one must not duplicate them.
+     */
+    @Query("SELECT item_type, item_id, reviewed_at, rating, request_id FROM review_records")
     protected abstract suspend fun legacyRecordKeys(): List<RecordKeyRow>
 
     @Query("SELECT DISTINCT item_type, item_id FROM review_records")

@@ -10,7 +10,7 @@ data class RecordKey(val ref: ItemRef, val reviewedAt: Long, val rating: ReviewR
 data class LocalKeys(
     val progressUpdatedAt: Map<ItemRef, Long> = emptyMap(),
     val requestIds: Set<String> = emptySet(),
-    /** Answers stored without a request id (recorded before database v3). */
+    /** Every local answer by item, time and rating; matches backup answers that have no request id. */
     val recordKeys: Set<RecordKey> = emptySet(),
     /** Items with at least one stored answer. */
     val itemsWithHistory: Set<ItemRef> = emptySet(),

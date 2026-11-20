@@ -113,3 +113,56 @@ Dữ liệu Contrast Lab, phiên thi thử, từ đã lưu và tiến độ SRS 
    - từ chối trên Web;
    - nhập sai mã 5 lần (phiên chuyển sang FAILED);
    - tạo QR mới khi phiên cũ đang chờ (phiên cũ chuyển sang CANCELLED).
+
+## 5. Đồng bộ tiến độ học (snapshot) — bổ sung 2026-11-20
+
+Contract: `fastapi/docs/android-learning-progress-sync.md` và schema `AndroidProgressSnapshotIn` trong
+`backend/app/sync/schemas.py` (chỉ đọc; lúc kiểm tra, các file backend này còn là thay đổi chưa commit
+trong repo Web). Android gọi `POST /api/v1/sync/learning-progress/snapshots` với Bearer credential.
+
+**Android gửi gì.**
+- `items`: toàn bộ bảng Room `learning_progress`, mỗi dòng gồm:
+  - `item_type`, `item_id`;
+  - `lesson_id`: ID bài ổn định, lấy từ `vocabulary`/`kanji`/`grammar.lesson_id`; null với từ người dùng tự thêm hoặc mục không còn trong nội dung;
+  - `state`, `step_index`, `interval_minutes`, `due_at`, `last_reviewed_at`, `review_count`, `lapse_count`, `created_at`, `updated_at`.
+- `sessions`: toàn bộ `review_sessions` gồm id, `started_at`, `last_activity_at`, `planned`, `answered`, `finished`.
+  - Không có thời lượng học: Room không lưu, và Android không tự tính.
+- **Không gửi:**
+  - trạng thái hoàn thành bài: Android không có bảng này, Web tự suy ra;
+  - "bài học hiện tại": Android không lưu;
+  - thi thử: chưa có contract.
+- Dòng mà schema máy chủ sẽ từ chối (ví dụ `created_at > updated_at`, `answered > planned`) bị **bỏ ra và đếm**, không sửa cho hợp lệ.
+
+**Outbox.**
+- Hai bảng mới ở Room v17, tạo bằng migration 16→17 chỉ thêm bảng:
+  - `sync_progress_outbox`: lưu nguyên request body, `snapshot_id`, `client_sequence`;
+  - `sync_progress_state`: bộ cấp sequence (chỉ tăng) và lần xác nhận gần nhất.
+- Sequence được cấp và lưu trong cùng một transaction.
+- Khi gửi lại: cùng ID, cùng sequence, cùng bytes.
+- Chỉ xóa khỏi outbox khi máy chủ trả `applied`/`duplicate`/`stale` với đúng ID và sequence đã gửi.
+- Các lỗi khác đều giữ snapshot lại, ghi số lần thử và lỗi gần nhất:
+  - timeout, 5xx, 409, 422;
+  - phản hồi không khớp ID/sequence/status.
+- 401/403: dừng mọi bước, yêu cầu ghép nối lại.
+- Snapshot mới chỉ được tạo khi dữ liệu Room khác bản đã được xác nhận (so fingerprint).
+- Một Mutex bảo đảm chỉ có một tiến trình ghi snapshot tại một thời điểm.
+
+**Lịch sử ôn cũ.**
+- Dòng `review_records` thiếu `request_id` (từ trước DB v3) được gán UUID ngẫu nhiên **một lần**, lưu vào Room trước khi gửi.
+- Nếu các dòng đó nằm sau con trỏ cũ, con trỏ được lùi lại. Dòng máy chủ đã có sẽ quay về trong `duplicates`.
+- Nội dung và kết quả ôn không đổi.
+- Phần khôi phục sao lưu giờ khớp bản ghi không có `request_id` với **mọi** dòng local, để khôi phục bản sao lưu cũ không nhân đôi lịch sử.
+
+**Thứ tự của "Đồng bộ ngay":**
+1. Kiểm tra credential.
+2. Gửi review event và lịch sử ôn.
+3. Gửi snapshot tiến độ.
+4. Pull nội dung.
+
+Mỗi bước được báo riêng.
+
+**Việc phía Web cần làm.**
+- Áp dụng migration `0015_android_learning_progress.py` trên database production.
+  - Trước khi áp dụng, endpoint sẽ lỗi. Android coi 5xx là lỗi tạm thời và giữ snapshot để gửi lại.
+- Vẫn cần HTTPS tin cậy như mục 3.
+- 409 do sequence trùng (chỉ xảy ra nếu dữ liệu sync phía Android bị mất khi vẫn dùng credential cũ) hiện không tự phục hồi. Contract chưa quy định cách xử lý, cần thống nhất.

@@ -64,6 +64,7 @@ class JlptWebSyncSectionTest {
         override fun pendingQrPairing(): QrPairingProgress? = null
         override suspend fun pushReviews(): String { syncCalls++; return "Đồng bộ hoàn tất: tải 0 thay đổi (cursor 0), gửi 3 review event." }
         override suspend fun syncNow() = pushReviews()
+        override suspend fun retryConflicts() = "không có xung đột"
         override suspend fun disconnect() { paired = false }
         override suspend fun status() = SyncStatus(null, 0, 0, 0, null, pendingHistory = if (syncCalls > 0) 0 else 3)
         override fun observeKnowledge(): Flow<List<JlptKnowledge>> = flowOf(emptyList())

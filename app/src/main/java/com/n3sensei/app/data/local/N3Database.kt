@@ -10,6 +10,12 @@ import com.n3sensei.app.data.local.dao.AnalyticsDao
 import com.n3sensei.app.data.local.dao.BackupDao
 import com.n3sensei.app.data.local.dao.ContentDao
 import com.n3sensei.app.data.local.dao.ContrastDao
+import com.n3sensei.app.data.local.dao.SyncProgressDao
+import com.n3sensei.app.data.local.dao.SyncEventConflictDao
+import com.n3sensei.app.data.local.entity.SyncEventConflictEntity
+import com.n3sensei.app.data.local.entity.ServerReviewEventEntity
+import com.n3sensei.app.data.local.entity.SyncProgressOutboxEntity
+import com.n3sensei.app.data.local.entity.SyncProgressStateEntity
 import com.n3sensei.app.data.local.dao.ContentPackDao
 import com.n3sensei.app.data.local.dao.ErrorDao
 import com.n3sensei.app.data.local.dao.ExamDao
@@ -137,6 +143,10 @@ import com.n3sensei.app.data.local.entity.ContrastAttemptEntity
         ContrastSessionEntity::class,
         ContrastSessionItemEntity::class,
         ContrastAttemptEntity::class,
+        SyncProgressOutboxEntity::class,
+        SyncProgressStateEntity::class,
+        SyncEventConflictEntity::class,
+        ServerReviewEventEntity::class,
     ],
     version = N3Database.VERSION,
     exportSchema = true,
@@ -155,9 +165,11 @@ abstract class N3Database : RoomDatabase() {
     abstract fun errorDao(): ErrorDao
     abstract fun syncDao(): SyncDao
     abstract fun contrastDao(): ContrastDao
+    abstract fun syncProgressDao(): SyncProgressDao
+    abstract fun syncEventConflictDao(): SyncEventConflictDao
 
     companion object {
-        const val VERSION = 16
+        const val VERSION = 18
         const val NAME = "n3sensei.db"
 
         /**

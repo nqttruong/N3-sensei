@@ -328,7 +328,32 @@ object N3Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
+    /**
+     * v17: outbox and sequence state for JLPT AI Review learning-progress snapshots. Two new tables
+     * only; no existing table or row is touched (legacy review request ids are filled at sync time).
+     */
+    val MIGRATION_16_17 = object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `sync_progress_outbox` (`snapshot_id` TEXT NOT NULL, `client_sequence` INTEGER NOT NULL, `generated_at` INTEGER NOT NULL, `payload_json` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `item_count` INTEGER NOT NULL, `session_count` INTEGER NOT NULL, `excluded_count` INTEGER NOT NULL, `attempt_count` INTEGER NOT NULL, `last_error` TEXT, PRIMARY KEY(`snapshot_id`))")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_sync_progress_outbox_client_sequence` ON `sync_progress_outbox` (`client_sequence`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `sync_progress_state` (`id` INTEGER NOT NULL, `last_sequence` INTEGER NOT NULL, `acked_snapshot_id` TEXT, `acked_sequence` INTEGER, `acked_status` TEXT, `acked_items` INTEGER, `acked_at` INTEGER, `acked_fingerprint` TEXT, PRIMARY KEY(`id`))")
+        }
+    }
+
+    /**
+     * v18: HTTP 409 handling for review-event upload. Two new tables only: refused events are parked
+     * in `sync_event_conflicts` (local history untouched) and `server_review_events` keeps the
+     * fingerprints the server publishes, so a refusal can be told apart (same event vs different).
+     */
+    val MIGRATION_17_18 = object : Migration(17, 18) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `sync_event_conflicts` (`request_id` TEXT NOT NULL, `source` TEXT NOT NULL, `local_id` TEXT NOT NULL, `item_type` TEXT NOT NULL, `reviewed_at` INTEGER NOT NULL, `payload_fingerprint` TEXT NOT NULL, `server_message` TEXT, `device_id` TEXT, `credential_tag` TEXT, `detected_at` INTEGER NOT NULL, `last_attempt_at` INTEGER NOT NULL, `attempt_count` INTEGER NOT NULL, `resolution` TEXT, `resolved_at` INTEGER, PRIMARY KEY(`request_id`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_sync_event_conflicts_resolution` ON `sync_event_conflicts` (`resolution`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `server_review_events` (`request_id` TEXT NOT NULL, `payload_fingerprint` TEXT NOT NULL, `updated_cursor` INTEGER NOT NULL, PRIMARY KEY(`request_id`))")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18)
 
     private fun String.toReadings(): String = StringListCodec.decode(this).joinToString(" ")
 

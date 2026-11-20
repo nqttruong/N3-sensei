@@ -22,6 +22,8 @@ interface SyncRepository {
     fun pendingQrPairing(): QrPairingProgress?
     suspend fun pushReviews(): String
     suspend fun syncNow(): String
+    /** Re-sends review events the server refused with 409 that are not proven different. */
+    suspend fun retryConflicts(): String
     suspend fun disconnect()
     suspend fun status(): SyncStatus
     fun observeKnowledge(): Flow<List<JlptKnowledge>>
@@ -42,6 +44,38 @@ data class SyncStatus(
     val pendingHistory: Int = 0,
     /** History rows the server cannot accept (e.g. restored without a UUID request id); never sent. */
     val skippedHistory: Int = 0,
+    val progress: ProgressSyncStatus = ProgressSyncStatus(),
+    val events: ReviewEventSyncStatus = ReviewEventSyncStatus(),
+)
+
+/** Review-event upload: what reached the server, what waits, what the server refused (HTTP 409). */
+data class ReviewEventSyncStatus(
+    /** History rows sent and acknowledged, or found identical on the server. */
+    val synced: Int = 0,
+    /** Refused, not yet explained: re-sent after a new pairing or "Thử lại". */
+    val conflictsOpen: Int = 0,
+    /** The server holds a different event under the same request_id: needs a decision, never re-sent. */
+    val conflictsDifferent: Int = 0,
+    /** Refused only because another pairing of this device sent the identical event earlier. */
+    val sameOnServer: Int = 0,
+    val latestConflicts: List<ConflictSummary> = emptyList(),
+)
+
+data class ConflictSummary(val maskedRequestId: String, val itemType: String, val reviewedAtMillis: Long, val proven: Boolean, val serverMessage: String?)
+
+/** Learning-progress snapshot upload, reported apart from review history and content pull. */
+data class ProgressSyncStatus(
+    /** Snapshots stored on the device and not yet acknowledged. */
+    val pendingSnapshots: Int = 0,
+    val lastAckAtMillis: Long? = null,
+    /** `applied`, `duplicate` or `stale`. */
+    val lastAckStatus: String? = null,
+    val lastAckSequence: Long? = null,
+    val lastAckItems: Int? = null,
+    val pendingError: String? = null,
+    val pendingAttempts: Int = 0,
+    /** Rows of the pending snapshot left out because the server schema rejects them. */
+    val pendingExcluded: Int? = null,
 )
 
 /** Server session states of QR v1 (`sync_qr_status_valid`). */

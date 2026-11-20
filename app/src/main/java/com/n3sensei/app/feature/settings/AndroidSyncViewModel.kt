@@ -3,6 +3,8 @@ package com.n3sensei.app.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.domain.repository.SyncHttpException
+import com.n3sensei.app.domain.repository.ProgressSyncStatus
+import com.n3sensei.app.domain.repository.ReviewEventSyncStatus
 import com.n3sensei.app.domain.repository.QrPairingProgress
 import com.n3sensei.app.domain.repository.QrPairingStatus
 import com.n3sensei.app.domain.repository.SyncRepository
@@ -26,6 +28,8 @@ data class AndroidSyncUiState(
     val lastError: String? = null,
     val pendingHistory: Int = 0,
     val skippedHistory: Int = 0,
+    val progress: ProgressSyncStatus = ProgressSyncStatus(),
+    val events: ReviewEventSyncStatus = ReviewEventSyncStatus(),
     /** QR pairing in progress (code shown to the human) or just ended. */
     val qr: QrPairingProgress? = null,
 )
@@ -114,6 +118,9 @@ class AndroidSyncViewModel(private val syncRepository: SyncRepository) : ViewMod
 
     fun pushReviews() = run("Đồng bộ thất bại") { syncRepository.pushReviews() }
 
+    /** One explicit retry of review events the server refused (409) that are not proven different. */
+    fun retryConflicts() = run("Thử lại sự kiện xung đột thất bại") { syncRepository.retryConflicts() }
+
     /** [deviceAuth]: a 401/403 means the stored device credential was revoked (not true while pairing). */
     private fun run(errorPrefix: String, deviceAuth: Boolean = true, task: suspend () -> String) {
         if (_state.value.running) return
@@ -132,7 +139,8 @@ class AndroidSyncViewModel(private val syncRepository: SyncRepository) : ViewMod
             _state.value = _state.value.copy(running = false, paired = syncRepository.isPaired(), status = message,
                 lastSuccessAt = detail?.lastSuccessAtMillis, downloadedCount = detail?.downloadedCount ?: 0,
                 knowledgeCount = detail?.knowledgeCount ?: 0, pendingEvents = detail?.pendingEvents ?: 0, lastError = detail?.lastError,
-                pendingHistory = detail?.pendingHistory ?: 0, skippedHistory = detail?.skippedHistory ?: 0)
+                pendingHistory = detail?.pendingHistory ?: 0, skippedHistory = detail?.skippedHistory ?: 0,
+                progress = detail?.progress ?: ProgressSyncStatus(), events = detail?.events ?: ReviewEventSyncStatus())
         }
     }
 
@@ -148,7 +156,8 @@ class AndroidSyncViewModel(private val syncRepository: SyncRepository) : ViewMod
             _state.value = _state.value.copy(lastSuccessAt = detail.lastSuccessAtMillis,
                 downloadedCount = detail.downloadedCount, knowledgeCount = detail.knowledgeCount,
                 pendingEvents = detail.pendingEvents, lastError = detail.lastError,
-                pendingHistory = detail.pendingHistory, skippedHistory = detail.skippedHistory)
+                pendingHistory = detail.pendingHistory, skippedHistory = detail.skippedHistory,
+                progress = detail.progress, events = detail.events)
         }
     }
 

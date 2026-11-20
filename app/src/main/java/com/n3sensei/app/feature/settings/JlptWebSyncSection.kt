@@ -54,6 +54,10 @@ object JlptWebSyncTags {
     const val CANCEL_QR = "jlpt_sync_cancel_qr"
     const val SYNC_NOW = "jlpt_sync_now"
     const val STATUS = "jlpt_sync_status"
+    const val PROGRESS = "jlpt_sync_progress"
+    const val EVENTS = "jlpt_sync_events"
+    const val CONFLICTS = "jlpt_sync_conflicts"
+    const val RETRY_CONFLICTS = "jlpt_sync_retry_conflicts"
 }
 
 /**
@@ -157,6 +161,8 @@ private fun PairedContent(state: AndroidSyncUiState, viewModel: AndroidSyncViewM
     if (state.skippedHistory > 0) {
         Text("${state.skippedHistory} lượt ôn cũ không gửi được (thiếu mã định danh hợp lệ, ví dụ từ bản sao lưu cũ); chúng vẫn nằm trên điện thoại.", style = MaterialTheme.typography.bodySmall)
     }
+    ReviewEventLines(state, viewModel)
+    ProgressSnapshotLines(state)
     Text("Đã tải ${state.downloadedCount} thay đổi · ${state.knowledgeCount} mục kiến thức", style = MaterialTheme.typography.bodySmall)
     Text(
         state.lastSuccessAt?.let { "Đồng bộ thành công gần nhất: ${formatTime(it)}" } ?: "Chưa đồng bộ lần nào.",
@@ -165,6 +171,57 @@ private fun PairedContent(state: AndroidSyncUiState, viewModel: AndroidSyncViewM
     Text("Khi có mạng, ứng dụng tự đồng bộ khoảng 6 giờ một lần.", style = MaterialTheme.typography.bodySmall)
     state.lastError?.let { Text("Lỗi đồng bộ: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     TextButton(onClick = viewModel::disconnect, enabled = !state.running) { Text("Ngắt kết nối") }
+}
+
+/** Review-event upload: synced, waiting, refused by the server (409). Refused events stay on the phone. */
+@Composable
+private fun ReviewEventLines(state: AndroidSyncUiState, viewModel: AndroidSyncViewModel) {
+    val events = state.events
+    Text("Lượt ôn đã đồng bộ: ${events.synced}" + (if (events.sameOnServer > 0) " (trong đó ${events.sameOnServer} lượt máy chủ đã có từ lần ghép nối trước)" else ""),
+        style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(JlptWebSyncTags.EVENTS))
+    val refused = events.conflictsOpen + events.conflictsDifferent
+    if (refused == 0) return
+    Text(
+        "Lượt ôn bị máy chủ từ chối (xung đột): $refused — vẫn giữ nguyên trên điện thoại, không bị đổi mã hay xóa." +
+            (if (events.conflictsDifferent > 0) " ${events.conflictsDifferent} lượt: máy chủ đang giữ một sự kiện KHÁC cùng mã, cần kiểm tra phía Web." else ""),
+        color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(JlptWebSyncTags.CONFLICTS),
+    )
+    events.latestConflicts.forEach { c ->
+        Text("• ${c.itemType} · ${formatTime(c.reviewedAtMillis)} · mã ${c.maskedRequestId}" + (if (c.proven) " · khác trên máy chủ" else "") +
+            (c.serverMessage?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
+    }
+    if (events.conflictsOpen > 0) {
+        OutlinedButton(onClick = viewModel::retryConflicts, enabled = !state.running, modifier = Modifier.testTag(JlptWebSyncTags.RETRY_CONFLICTS)) {
+            Text("Thử lại ${events.conflictsOpen} lượt xung đột")
+        }
+    }
+}
+
+/** Progress snapshot status, separate from review history: one does not imply the other. */
+@Composable
+private fun ProgressSnapshotLines(state: AndroidSyncUiState) {
+    val progress = state.progress
+    val acked = progress.lastAckAtMillis?.let { at ->
+        val status = when (progress.lastAckStatus) {
+            "applied" -> "đã áp dụng"
+            "duplicate" -> "đã có trên máy chủ"
+            "stale" -> "cũ hơn bản đã áp dụng"
+            else -> progress.lastAckStatus.orEmpty()
+        }
+        "Tiến độ học: snapshot #${progress.lastAckSequence} $status (${progress.lastAckItems ?: 0} mục) lúc ${formatTime(at)}"
+    } ?: "Tiến độ học: chưa gửi snapshot nào."
+    Text(acked, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(JlptWebSyncTags.PROGRESS))
+    if (progress.pendingSnapshots > 0) {
+        Text(
+            "Snapshot tiến độ đang chờ gửi: ${progress.pendingSnapshots}" +
+                (if (progress.pendingAttempts > 0) " · đã thử ${progress.pendingAttempts} lần" else "") +
+                (progress.pendingError?.let { " · lỗi gần nhất: $it" } ?: ""),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    progress.pendingExcluded?.takeIf { it > 0 }?.let {
+        Text("$it bản ghi tiến độ/phiên ôn không hợp lệ theo máy chủ nên không gửi (vẫn giữ trên điện thoại).", style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @Composable

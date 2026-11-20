@@ -31,6 +31,13 @@ import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import com.n3sensei.app.domain.repository.ProgressSyncStatus
+import com.n3sensei.app.domain.repository.ReviewEventSyncStatus
+import com.n3sensei.app.domain.repository.ConflictSummary
+import com.n3sensei.app.data.local.entity.SyncEventConflictEntity
+import java.security.MessageDigest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -60,7 +67,10 @@ class HttpsSyncTransport : SyncTransport {
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             if (code !in 200..299) {
-                val detail = runCatching { JSONObject(text).opt("detail") as? String }.getOrNull()?.take(200)
+                val detail = runCatching {
+                    val json = JSONObject(text)
+                    (json.opt("detail") as? String) ?: json.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
+                }.getOrNull()?.take(200)
                 throw SyncHttpException(code, detail, connection.getHeaderField("Retry-After")?.toLongOrNull())
             }
             text
@@ -78,6 +88,12 @@ class AndroidSyncClient(
 ) : SyncRepository {
     private val progressDao: ProgressDao = database.progressDao()
     private val syncDao = database.syncDao()
+    private val progressSyncDao = database.syncProgressDao()
+    private val snapshots = ProgressSnapshotUploader(database, clock)
+    private val conflictDao = database.syncEventConflictDao()
+    private val events = ReviewEventUploader(database, clock)
+    /** One sync at a time (Settings button and WorkManager share this instance): one snapshot writer per device. */
+    private val syncMutex = Mutex()
     private val preferences = context.applicationContext.getSharedPreferences("android_sync", Context.MODE_PRIVATE)
 
     override fun isPaired(): Boolean = readToken() != null
@@ -88,7 +104,7 @@ class AndroidSyncClient(
         val response = request("$base/api/v1/sync/pair", "POST", pairingKey = pairingKey,
             body = JSONObject().put("device_name", deviceName).toString())
         val data = JSONObject(response).getJSONObject("data")
-        storeDeviceCredential(base, data.getString("access_token"))
+        storeDeviceCredential(base, data.getString("access_token"), data.optString("device_id").takeIf { it.isNotBlank() })
         "Đã ghép nối thiết bị ${data.getString("device_name")}. Hãy đồng bộ để tải nội dung."
     }
 
@@ -141,7 +157,7 @@ class AndroidSyncClient(
         when {
             status == QrPairingStatus.PAIRED -> {
                 require(!data.isNull("device_id")) { "Máy chủ báo PAIRED nhưng không có thiết bị." }
-                storeDeviceCredential(pending.serverUrl, pending.credential)
+                storeDeviceCredential(pending.serverUrl, pending.credential, data.optString("device_id").takeIf { it.isNotBlank() })
                 clearPendingQr()
             }
             status.terminal -> clearPendingQr()
@@ -150,34 +166,77 @@ class AndroidSyncClient(
     }
 
     /** Stores the bearer credential; a different server than the one Room mirrors starts a clean pull and re-upload. */
-    private suspend fun storeDeviceCredential(base: String, credential: String) {
+    private suspend fun storeDeviceCredential(base: String, credential: String, deviceId: String?) {
         val dataServer = preferences.getString(KEY_DATA_SERVER, null) ?: preferences.getString(KEY_SERVER, null)
         if (dataServer != base) {
-            database.withTransaction { syncDao.putCheckpoint(SyncCheckpointEntity()) }
-            preferences.edit { putLong(KEY_LAST_REVIEW_ID, 0L).putInt(KEY_SKIPPED_HISTORY, 0) }
+            database.withTransaction {
+                syncDao.putCheckpoint(SyncCheckpointEntity())
+                progressSyncDao.forgetAcknowledgement()
+            }
+            preferences.edit { putLong(KEY_LAST_REVIEW_ID, 0L).putInt(KEY_SKIPPED_HISTORY, 0).putInt(KEY_SAME_ON_SERVER, 0) }
         }
         preferences.edit { putString(KEY_SERVER, base).putString(KEY_DATA_SERVER, base)
-            .putString(KEY_TOKEN, encrypt(credential)) }
+            .putString(KEY_TOKEN, encrypt(credential)).putString(KEY_DEVICE_ID, deviceId) }
         backgroundSync.schedule()
     }
 
+    /**
+     * 1. device credential, 2. content pull (also the server's copies of review events),
+     * 3. review events + history (409s isolated and parked), 4. progress snapshot.
+     * Each step is reported on its own; a revoked credential (401/403) stops everything.
+     * Local data is never deleted after a successful push.
+     */
     override suspend fun syncNow(): String = withContext(Dispatchers.IO) {
-        val server = preferences.getString(KEY_SERVER, null) ?: error("Hãy ghép nối máy chủ trước.")
-        val token = readToken() ?: error("Khóa thiết bị không còn dùng được. Hãy ghép nối lại.")
-        try {
-            val downloaded = pullChanges(server, token)
-            val uploaded = uploadReviewEvents(server, token)
-            val checkpoint = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID)?.copy(
-                lastSuccessAtEpochMillis = System.currentTimeMillis(), lastError = null,
-            ) ?: SyncCheckpointEntity(lastSuccessAtEpochMillis = System.currentTimeMillis())
-            syncDao.putCheckpoint(checkpoint)
-            "Đồng bộ hoàn tất: tải $downloaded thay đổi (cursor ${checkpoint?.cursor ?: 0}), gửi $uploaded review event."
-        } catch (error: Exception) {
-            runCatching {
-                val current = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID) ?: SyncCheckpointEntity()
-                syncDao.putCheckpoint(current.copy(lastError = error.message?.take(300)))
+        syncMutex.withLock {
+            val server = preferences.getString(KEY_SERVER, null) ?: error("Hãy ghép nối máy chủ trước.")
+            val token = readToken() ?: error("Khóa thiết bị không còn dùng được. Hãy ghép nối lại.")
+            val failures = mutableListOf<Pair<String, Exception>>()
+            val parts = mutableListOf<String>()
+            suspend fun step(name: String, block: suspend () -> String) {
+                try { parts += block() } catch (error: Exception) {
+                    if (ProgressSnapshotUploader.isRevoked(error)) { recordSyncError(error.message); throw error }
+                    failures += name to error
+                }
             }
-            throw error
+            // Pull first: it brings the server's copies of review events, used to explain any 409.
+            step("Tải nội dung") { indexServerReviewEvents(server, token); "tải ${pullChanges(server, token)} thay đổi" }
+            step("Lịch sử ôn") { uploadReviewEvents(server, token, retryAll = false) }
+            step("Tiến độ học") {
+                when (val outcome = snapshots.upload { body -> requestWithRetry("$server/api/v1/sync/learning-progress/snapshots", "POST", token, body) }) {
+                    ProgressSnapshotUploader.Outcome.Unchanged -> "tiến độ không đổi"
+                    is ProgressSnapshotUploader.Outcome.Acknowledged -> "snapshot tiến độ #${outcome.sequence}: ${outcome.status}"
+                }
+            }
+            if (failures.isEmpty()) {
+                val checkpoint = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID)?.copy(
+                    lastSuccessAtEpochMillis = System.currentTimeMillis(), lastError = null,
+                ) ?: SyncCheckpointEntity(lastSuccessAtEpochMillis = System.currentTimeMillis())
+                val open = conflictDao.unresolvedCount() + conflictDao.differentCount()
+                syncDao.putCheckpoint(if (open == 0) checkpoint else checkpoint.copy(
+                    lastError = "Còn $open lượt ôn bị máy chủ từ chối (xung đột); chưa đồng bộ đầy đủ."))
+                if (open == 0) "Đồng bộ hoàn tất: ${parts.joinToString(", ")}."
+                else "Đồng bộ xong nhưng còn $open sự kiện ôn bị máy chủ từ chối (xung đột): ${parts.joinToString(", ")}."
+            } else {
+                val summary = failures.joinToString("; ") { (name, error) -> "$name: ${error.message}" }
+                recordSyncError(summary)
+                throw failures.first().second
+            }
+        }
+    }
+
+    override suspend fun retryConflicts(): String = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            val server = preferences.getString(KEY_SERVER, null) ?: error("Hãy ghép nối máy chủ trước.")
+            val token = readToken() ?: error("Khóa thiết bị không còn dùng được. Hãy ghép nối lại.")
+            indexServerReviewEvents(server, token)
+            uploadReviewEvents(server, token, retryAll = true)
+        }
+    }
+
+    private suspend fun recordSyncError(message: String?) {
+        runCatching {
+            val current = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID) ?: SyncCheckpointEntity()
+            syncDao.putCheckpoint(current.copy(lastError = message?.take(300)))
         }
     }
 
@@ -198,9 +257,25 @@ class AndroidSyncClient(
     override suspend fun status(): SyncStatus {
         val checkpoint = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID)
         return SyncStatus(checkpoint?.lastSuccessAtEpochMillis, checkpoint?.downloadedCount ?: 0L,
-            syncDao.knowledgeCount(), syncDao.pendingCount(), checkpoint?.lastError,
-            pendingHistory = progressDao.countSyncEventsAfter(preferences.getLong(KEY_LAST_REVIEW_ID, 0L)),
-            skippedHistory = preferences.getInt(KEY_SKIPPED_HISTORY, 0))
+            syncDao.knowledgeCount(), conflictDao.pendingJlptCount(), checkpoint?.lastError,
+            pendingHistory = progressDao.countSyncEventsAfter(preferences.getLong(KEY_LAST_REVIEW_ID, 0L)) +
+                progressSyncDao.countWithoutRequestId(),
+            skippedHistory = preferences.getInt(KEY_SKIPPED_HISTORY, 0),
+            progress = progressSyncDao.state().let { state ->
+                val pending = progressSyncDao.oldestPending()
+                ProgressSyncStatus(progressSyncDao.pendingCount(), state?.ackedAt, state?.ackedStatus, state?.ackedSequence,
+                    state?.ackedItems, pending?.lastError, pending?.attemptCount ?: 0, pending?.excludedCount)
+            },
+            events = ReviewEventSyncStatus(
+                synced = (conflictDao.historyUpTo(preferences.getLong(KEY_LAST_REVIEW_ID, 0L)) - conflictDao.openReviewRecordConflicts()).coerceAtLeast(0),
+                conflictsOpen = conflictDao.unresolvedCount(),
+                conflictsDifferent = conflictDao.differentCount(),
+                sameOnServer = conflictDao.sameOnServerCount() + preferences.getInt(KEY_SAME_ON_SERVER, 0),
+                latestConflicts = conflictDao.latestOpen(5).map {
+                    ConflictSummary(ReviewEventUploader.mask(it.requestId), it.itemType, it.reviewedAt,
+                        it.resolution == SyncEventConflictEntity.CONFIRMED_DIFFERENT, it.serverMessage)
+                },
+            ))
     }
 
     override fun observeKnowledge(): Flow<List<JlptKnowledge>> = syncDao.observeKnowledgeItems().map { rows ->
@@ -308,66 +383,108 @@ class AndroidSyncClient(
             "attempt_answer" -> syncDao.putAnswer(SyncedAttemptAnswerEntity(serverId, namespaceServerId(data.requiredString("attempt_id")), namespaceServerId(data.requiredString("question_id")), data.getInt("question_number"), data.optNullableInt("selected_index"), data.optNullableInt("correct_index"), if (data.isNull("is_correct")) null else data.getBoolean("is_correct"), cursor, false))
             "knowledge_item" -> syncDao.putKnowledge(SyncedKnowledgeEntity(id, serverId, data.requiredString("knowledge_type"), data.requiredString("jlpt_level"), data.requiredString("title"), data.requiredString("content"), data.optJSONObject("details")?.toString() ?: "{}", data.optJSONArray("linked_question_ids")?.toString() ?: "[]", data.requiredString("status"), data.optNullableString("merged_into_id")?.let(::namespaceServerId), data.optInt("version", 1), cursor, false))
             "review_item" -> syncDao.putRemoteReview(SyncedReviewItemEntity(id, serverId, data.requiredString("review_type"), data.requiredString("status"), data.optNullableString("source_question_id")?.let(::namespaceServerId), data.optJSONArray("source_question_ids")?.namespaced() ?: "[]", data.optNullableString("knowledge_id")?.let(::namespaceServerId), data.optNullableString("related_knowledge_id")?.let(::namespaceServerId), data.optNullableString("source_explanation_id")?.let(::namespaceServerId), data.optInt("version", 1), cursor, null, 0L, null, null, 0, false))
-            "android_review_event", "review_event", "question_knowledge" -> Unit
+            "android_review_event" -> events.rememberServerEvent(data, cursor)
+            "review_event", "question_knowledge" -> Unit
             else -> error("Unknown sync entity ${change.getString("entity_type")}")
         }
     }
 
-    private suspend fun uploadReviewEvents(server: String, token: String): Int {
-        var uploaded = 0
+    /**
+     * The server's copies of review events arrive through `/sync/changes`. A client that pulled
+     * before this version ignored them, so once per server the whole feed is scanned for
+     * `android_review_event` only; nothing else is applied and the content checkpoint is untouched.
+     */
+    private suspend fun indexServerReviewEvents(server: String, token: String) {
+        if (preferences.getString(KEY_EVENT_INDEX_SERVER, null) == server) return
+        var cursor = 0L
+        do {
+            val page = JSONObject(requestWithRetry("$server/api/v1/sync/changes?cursor=$cursor&limit=500", "GET", token)).getJSONObject("data")
+            val changes = page.getJSONArray("data")
+            for (i in 0 until changes.length()) {
+                val change = changes.getJSONObject(i)
+                if (change.optString("entity_type") == "android_review_event" && change.optString("operation") != "delete") {
+                    change.optJSONObject("data")?.let { events.rememberServerEvent(it, change.getLong("cursor")) }
+                }
+            }
+            val next = page.getLong("next_cursor")
+            val hasMore = page.getBoolean("has_more")
+            require(!hasMore || next > cursor) { "Sync API returned a non-advancing cursor." }
+            cursor = next
+        } while (hasMore)
+        preferences.edit { putString(KEY_EVENT_INDEX_SERVER, server) }
+    }
+
+    private suspend fun uploadReviewEvents(server: String, token: String, retryAll: Boolean): String {
+        val sender = ReviewEventUploader.Sender(preferences.getString(KEY_DEVICE_ID, null), credentialTag(token))
+        val post: (String) -> String = { body -> requestWithRetry("$server/api/v1/sync/push", "POST", token, body) }
+        var sent = 0; var same = 0; var refused = 0
+        fun count(result: ReviewEventUploader.Result, retried: Boolean = false) {
+            sent += result.acknowledged.size; same += result.alreadyOnServer.size; refused += result.conflicts.size
+            // Matches of parked conflicts are counted through their resolution instead.
+            if (!retried && result.alreadyOnServer.isNotEmpty()) {
+                preferences.edit { putInt(KEY_SAME_ON_SERVER, preferences.getInt(KEY_SAME_ON_SERVER, 0) + result.alreadyOnServer.size) }
+            }
+        }
+
+        events.reconcileWithServerCopies()
+        // 1. Earlier refusals: one more try after a new pairing, or when the learner asks.
+        val candidates = events.retryCandidates(sender.credentialTag, force = retryAll)
+        if (candidates.isNotEmpty()) {
+            val records = conflictDao.reviewRecords(candidates.filter { it.source == SyncEventConflictEntity.SOURCE_REVIEW_RECORD }.mapNotNull { it.localId.toLongOrNull() })
+            val jlpt = conflictDao.jlptEvents(candidates.filter { it.source == SyncEventConflictEntity.SOURCE_JLPT_EVENT }.map { it.localId })
+            val result = events.push(records.map(ReviewEventUploader::of) + jlpt.map(ReviewEventUploader::of), sender, post)
+            val jlptSettled = jlpt.map { it.requestId }.filter { it.lowercase() in result.acknowledged || it.lowercase() in result.alreadyOnServer }
+            if (jlptSettled.isNotEmpty()) syncDao.acknowledge(jlptSettled, System.currentTimeMillis())
+            count(result, retried = true)
+        }
+        // 2. JLPT outbox (parked conflicts are excluded so they cannot block the queue).
         while (true) {
-            val events = syncDao.pendingEvents(100)
-            if (events.isEmpty()) break
-            val ids = events.map { it.requestId }
-            try {
-                val response = requestWithRetry("$server/api/v1/sync/push", "POST", token,
-                    JSONObject().put("events", JSONArray().apply { events.forEach { put(it.toApiJson()) } }).toString())
-                val ack = JSONObject(response).getJSONObject("data")
-                val acknowledged = (ack.getJSONArray("accepted").strings() + ack.getJSONArray("duplicates").strings()).toSet()
-                require(acknowledged == ids.toSet()) { "Máy chủ chưa xác nhận toàn bộ review event; hàng đợi vẫn được giữ." }
-                syncDao.acknowledge(ids, System.currentTimeMillis())
-                uploaded += events.size
+            val batch = conflictDao.pendingJlptEvents(100)
+            if (batch.isEmpty()) break
+            val ids = batch.map { it.requestId }
+            val result = try {
+                events.push(batch.map(ReviewEventUploader::of), sender, post)
             } catch (error: Exception) {
                 syncDao.failUpload(ids, error.message?.take(300) ?: "Upload failed")
                 throw error
             }
+            val settled = ids.filter { it.lowercase() in result.acknowledged || it.lowercase() in result.alreadyOnServer }
+            if (settled.isNotEmpty()) syncDao.acknowledge(settled, System.currentTimeMillis())
+            count(result)
         }
-        // Vocabulary/kanji/grammar history: review_records after the stored cursor form the offline queue.
-        // Each record keeps its own UUID request_id, so a retried or repeated page is acknowledged as duplicate.
+        // 3. Legacy rows (before database v3) get a stored UUID request id first. Rows behind the
+        // cursor are re-read from there; rows the server already has come back as duplicates.
+        val backfilled = progressSyncDao.backfillRequestIds { UUID.randomUUID().toString() }
+        if (backfilled.isNotEmpty() && backfilled.min() <= preferences.getLong(KEY_LAST_REVIEW_ID, 0L)) {
+            preferences.edit { putLong(KEY_LAST_REVIEW_ID, backfilled.min() - 1) }
+        }
+        // 4. Vocabulary/kanji/grammar history: review_records after the cursor form the queue. The
+        // cursor passes a page only when every event in it is acknowledged, identical on the
+        // server, or parked as a conflict; any other failure keeps the cursor where it was.
         var last = preferences.getLong(KEY_LAST_REVIEW_ID, 0L)
         while (true) {
             val records = progressDao.syncEventsAfter(last, HISTORY_PAGE)
             if (records.isEmpty()) break
             val (sendable, skipped) = records.partition { it.isAcceptedByServer() }
-            if (sendable.isNotEmpty()) {
-                val response = JSONObject(requestWithRetry("$server/api/v1/sync/push", "POST", token,
-                    JSONObject().put("events", JSONArray().apply { sendable.forEach { put(it.toApiJson()) } }).toString())).getJSONObject("data")
-                val acknowledged = (response.getJSONArray("accepted").strings() + response.getJSONArray("duplicates").strings())
-                    .map { it.lowercase() }.toSet()
-                require(acknowledged == sendable.map { it.requestId!!.lowercase() }.toSet()) { "Máy chủ chưa xác nhận toàn bộ lịch sử học; hàng đợi vẫn được giữ." }
-            }
+            val result = events.push(sendable.map(ReviewEventUploader::of), sender, post)
+            check(result.settled == sendable.map { it.requestId!!.lowercase() }.toSet()) { "Lịch sử ôn chưa được xử lý hết; con trỏ không tiến." }
             last = records.last().id
             preferences.edit { putLong(KEY_LAST_REVIEW_ID, last)
                 .putInt(KEY_SKIPPED_HISTORY, preferences.getInt(KEY_SKIPPED_HISTORY, 0) + skipped.size) }
-            uploaded += sendable.size
+            count(result)
         }
-        return uploaded
+        return "gửi $sent lượt ôn" + (if (same > 0) ", $same lượt đã có sẵn trên máy chủ" else "") +
+            (if (refused > 0) ", $refused lượt bị máy chủ từ chối (xung đột, vẫn giữ trên máy)" else "")
     }
+
+    /** First 12 hex of SHA-256 of the credential: tells pairings apart without storing or logging the secret. */
+    private fun credentialTag(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray(Charsets.UTF_8))
+        .take(6).joinToString("") { "%02x".format(it) }
 
     /** Mirrors `AndroidReviewEventIn`: UUID request id, item id 1–200 chars, intervals 0–100 000 000 minutes. */
     private fun com.n3sensei.app.data.local.entity.ReviewRecordEntity.isAcceptedByServer(): Boolean =
         requestId?.let { id -> runCatching { UUID.fromString(id) }.isSuccess && id.length == 36 } == true &&
             itemId.length in 1..200 && intervalBeforeMinutes in 0..MAX_INTERVAL && intervalAfterMinutes in 0..MAX_INTERVAL
-
-    private fun SyncedReviewEventEntity.toApiJson() = JSONObject().put("request_id", requestId).put("item_type", itemType)
-        .put("item_id", itemId).put("rating", rating).put("reviewed_at", Instant.ofEpochMilli(reviewedAtEpochMillis).toString())
-        .put("interval_before_minutes", intervalBeforeMinutes).put("interval_after_minutes", intervalAfterMinutes)
-        .put("due_at_after", Instant.ofEpochMilli(dueAtAfterEpochMillis).toString())
-
-    private fun com.n3sensei.app.data.local.entity.ReviewRecordEntity.toApiJson() = JSONObject()
-        .put("request_id", requestId).put("item_type", itemType.name).put("item_id", itemId).put("rating", rating.name)
-        .put("reviewed_at", Instant.ofEpochMilli(reviewedAt).toString()).put("interval_before_minutes", intervalBeforeMinutes)
-        .put("interval_after_minutes", intervalAfterMinutes).put("due_at_after", Instant.ofEpochMilli(dueAtAfter).toString())
 
     private fun requestWithRetry(url: String, method: String, token: String, body: String? = null): String {
         var last: IOException? = null
@@ -451,6 +568,12 @@ class AndroidSyncClient(
         /** The server whose data the checkpoint and history cursor refer to; kept after disconnect. */
         const val KEY_DATA_SERVER = "data_server_url"
         const val KEY_SKIPPED_HISTORY = "skipped_history_count"
+        /** Server device ID of the current pairing (not a secret; diagnostics). */
+        const val KEY_DEVICE_ID = "device_id"
+        /** History events found identical on the server and not re-sent (current data server). */
+        const val KEY_SAME_ON_SERVER = "same_on_server_count"
+        /** Server whose whole change feed was scanned for review-event copies. */
+        const val KEY_EVENT_INDEX_SERVER = "event_index_server"
         const val KEY_QR_PENDING = "qr_pending"
         const val HISTORY_PAGE = 100
         const val MAX_INTERVAL = 100_000_000L

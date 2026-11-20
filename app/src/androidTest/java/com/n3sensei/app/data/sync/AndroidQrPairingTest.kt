@@ -53,6 +53,7 @@ class AndroidQrPairingTest {
         val devices = mutableSetOf<String>()
         val received = linkedMapOf<String, JSONObject>()
         val requests = mutableListOf<String>()
+        val snapshots = SnapshotEndpointFake()
         var failNextClaimWithNetwork = false
         var dropAckFor: String? = null
         val ticket get() = sha256("$sessionId|$challenge|${claimBodies.last().getString("device_credential")}")
@@ -102,6 +103,10 @@ class AndroidQrPairingTest {
                         if (received.put(id, event) == null) accepted.put(id) else duplicates.put(id)
                     }
                     ok(JSONObject().put("accepted", accepted).put("duplicates", duplicates))
+                }
+                path == "/learning-progress/snapshots" -> {
+                    if (bearer == null || sha256(bearer) !in devices) throw SyncHttpException(401, "Invalid device credential")
+                    snapshots.handle(body!!)
                 }
                 path == "/disconnect" -> { devices.clear(); ok(JSONObject().put("revoked", true)) }
                 else -> error("unexpected $method $path")
