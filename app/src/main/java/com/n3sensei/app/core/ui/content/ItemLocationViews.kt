@@ -15,21 +15,28 @@ import com.n3sensei.app.core.designsystem.component.Tag
 import com.n3sensei.app.core.designsystem.component.TagTone
 import com.n3sensei.app.core.ui.state.DetailLocation
 import com.n3sensei.app.domain.course.ItemLocation
+import com.n3sensei.app.domain.model.JlptLevel
 
-/** "Bài 1.2 · Từ vựng", "Bài 04 · Kanji", "Từ của tôi", "Chưa thuộc bài". */
+/**
+ * "Bài 1.2 · Từ vựng", "Bài 04 · Kanji", "Từ của tôi", "Chưa thuộc bài". The course of another
+ * level than N3 is named: "Bài 04 · Kanji N2", so a tag never reads as an N3 lesson.
+ */
 @Composable
-fun locationLabel(location: ItemLocation): String = when (location.kind) {
-    ItemLocation.Kind.VOCABULARY -> location.vocabularyGroup?.let { stringResource(R.string.location_vocabulary, it) }
-        ?: stringResource(R.string.location_none)
-    ItemLocation.Kind.KANJI -> location.courseLesson?.let {
-        stringResource(R.string.location_in_course, stringResource(R.string.course_lesson_title, it), stringResource(R.string.totals_kanji))
-    } ?: location.levelLesson?.let { (level, number) -> stringResource(R.string.location_kanji_level, level, number) }
-        ?: stringResource(R.string.location_none)
-    ItemLocation.Kind.GRAMMAR -> location.courseLesson?.let {
-        stringResource(R.string.location_in_course, stringResource(R.string.course_lesson_title, it), stringResource(R.string.totals_grammar))
-    } ?: stringResource(R.string.location_none)
-    ItemLocation.Kind.MY_WORDS -> stringResource(R.string.learn_my_words)
-    ItemLocation.Kind.NONE -> stringResource(R.string.location_none)
+fun locationLabel(location: ItemLocation): String {
+    val levelSuffix = location.courseLevel?.takeIf { it != JlptLevel.DEFAULT.code }?.let { " $it" }.orEmpty()
+    return when (location.kind) {
+        ItemLocation.Kind.VOCABULARY -> location.vocabularyGroup?.let { stringResource(R.string.location_vocabulary, it) + levelSuffix }
+            ?: stringResource(R.string.location_none)
+        ItemLocation.Kind.KANJI -> location.courseLesson?.let {
+            stringResource(R.string.location_in_course, stringResource(R.string.course_lesson_title, it), stringResource(R.string.totals_kanji) + levelSuffix)
+        } ?: location.levelLesson?.let { (level, number) -> stringResource(R.string.location_kanji_level, level, number) }
+            ?: stringResource(R.string.location_none)
+        ItemLocation.Kind.GRAMMAR -> location.courseLesson?.let {
+            stringResource(R.string.location_in_course, stringResource(R.string.course_lesson_title, it), stringResource(R.string.totals_grammar) + levelSuffix)
+        } ?: stringResource(R.string.location_none)
+        ItemLocation.Kind.MY_WORDS -> stringResource(R.string.learn_my_words)
+        ItemLocation.Kind.NONE -> stringResource(R.string.location_none)
+    }
 }
 
 /** Compact location on a list card: one small tag, quiet unless the item has no lesson. */

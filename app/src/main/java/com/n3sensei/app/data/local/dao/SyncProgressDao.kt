@@ -29,7 +29,10 @@ data class ProgressSnapshotRow(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
 
-/** Snapshot outbox and the review-history request-id backfill. Learner tables are only read, except request_id. */
+/**
+ * Snapshot outbox and the review-history request-id backfill. Learner tables are only read, except request_id.
+ * Progress of items at an offline-only level (N2) is not part of the snapshot.
+ */
 @Dao
 abstract class SyncProgressDao {
     @Query(
@@ -41,12 +44,15 @@ abstract class SyncProgressDao {
         LEFT JOIN vocabulary v ON p.item_type = 'VOCABULARY' AND v.id = p.item_id
         LEFT JOIN kanji k ON p.item_type = 'KANJI' AND k.id = p.item_id
         LEFT JOIN grammar g ON p.item_type = 'GRAMMAR' AND g.id = p.item_id
+        LEFT JOIN lessons l ON l.id = COALESCE(v.lesson_id, k.lesson_id, g.lesson_id)
+        WHERE l.jlpt_level IS NULL OR l.jlpt_level NOT IN $OFFLINE_ONLY_LEVELS
         ORDER BY p.item_type, p.item_id
         """,
     )
     abstract suspend fun progressRows(): List<ProgressSnapshotRow>
 
-    @Query("SELECT * FROM review_sessions ORDER BY started_at DESC, id")
+    /** Sessions of the snapshot: those built for an offline-only level (N2) stay on this device. */
+    @Query("SELECT * FROM review_sessions s WHERE $SESSION_MAY_SYNC ORDER BY started_at DESC, id")
     abstract suspend fun sessions(): List<ReviewSessionEntity>
 
     @Query("SELECT * FROM sync_progress_state WHERE id = 1")

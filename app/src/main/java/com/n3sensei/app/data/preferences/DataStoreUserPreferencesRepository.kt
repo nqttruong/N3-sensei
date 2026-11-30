@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.n3sensei.app.domain.model.ThemeMode
 import com.n3sensei.app.domain.model.UserPreferences
@@ -60,6 +61,8 @@ class DataStoreUserPreferencesRepository(
         val REMINDER_LESSONS_GRAMMAR = stringSetPreferencesKey("reminder_lessons_grammar")
         val WIDGET_MODE = stringPreferencesKey("widget_mode")
         val DAILY_STUDY_MINUTES = intPreferencesKey("daily_study_minutes")
+        /** JLPT level code ("N3", "N2"); absent or unknown: N3. */
+        val STUDY_LEVEL = stringPreferencesKey("study_level")
         val WIDGET_LESSON = intPreferencesKey("widget_lesson")
         val WIDGET_SHOW_FURIGANA = booleanPreferencesKey("widget_show_furigana")
         val WIDGET_SHOW_MEANING = booleanPreferencesKey("widget_show_meaning")
@@ -88,6 +91,7 @@ class DataStoreUserPreferencesRepository(
                 reminderSettings = readReminder(prefs),
                 widgetSettings = readWidget(prefs),
                 dailyStudyMinutes = prefs[Keys.DAILY_STUDY_MINUTES]?.takeIf { it in 1..600 } ?: UserPreferences.DEFAULT_DAILY_STUDY_MINUTES,
+                studyLevel = JlptLevel.fromCode(prefs[Keys.STUDY_LEVEL]) ?: JlptLevel.DEFAULT,
                 quickTranslate = readQuickTranslate(prefs),
             )
         }
@@ -121,11 +125,16 @@ class DataStoreUserPreferencesRepository(
 
     override suspend fun setKanjiReviewLessons(lessons: KanjiReviewLessons) {
         dataStore.edit { prefs ->
+            // The map holds every level's choice (as read and changed): a level left out goes back
+            // to its default.
+            prefs.asMap().keys.filter { it.name.startsWith(KANJI_REVIEW_LESSONS_PREFIX) && it.name.removePrefix(KANJI_REVIEW_LESSONS_PREFIX) !in lessons.byLevel }
+                .forEach { prefs.remove(it) }
             lessons.byLevel.forEach { (level, selection) ->
                 val key = stringSetPreferencesKey(KANJI_REVIEW_LESSONS_PREFIX + level)
-                when {
-                    selection == KanjiReviewLessons.default(level) -> prefs.remove(key)
-                    selection is LessonSelection.Only -> prefs[key] = selection.keys
+                // Stored as chosen, even when it equals a default: the default of a level depends on the
+                // level shown (all of its lessons) and would otherwise take a cleared choice back.
+                when (selection) {
+                    is LessonSelection.Only -> prefs[key] = selection.keys
                     else -> prefs[key] = setOf(ALL_LESSONS)
                 }
             }
@@ -196,6 +205,10 @@ class DataStoreUserPreferencesRepository(
             showMeaning = prefs[Keys.WIDGET_SHOW_MEANING] ?: d.showMeaning,
             tap = enumOrDefault(prefs[Keys.WIDGET_TAP], d.tap),
         )
+    }
+
+    override suspend fun setStudyLevel(level: JlptLevel) {
+        dataStore.edit { it[Keys.STUDY_LEVEL] = level.code }
     }
 
     override suspend fun setDailyStudyMinutes(minutes: Int) {

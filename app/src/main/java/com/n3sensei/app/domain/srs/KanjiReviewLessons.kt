@@ -21,25 +21,26 @@ data class KanjiReviewLessons(
     /** Choices made; a level absent here has its [default]. */
     val byLevel: Map<String, LessonSelection> = emptyMap(),
 ) {
-    fun of(level: String): LessonSelection = byLevel[level] ?: default(level)
+    /** The choice for [level]; without one, every lesson of the level shown ([studyLevel]) and none of the others. */
+    fun of(level: String, studyLevel: String = COURSE_LEVEL): LessonSelection = byLevel[level] ?: default(level, studyLevel)
 
     fun with(level: String, selection: LessonSelection): KanjiReviewLessons = copy(byLevel = byLevel + (level to selection))
 
     /** Ids of the lessons (of [lessons], those with kanji) whose new kanji may be introduced. */
-    fun allowedLessons(lessons: List<LessonSummary>): Set<String> =
-        lessons.filter { it.kanjiCount > 0 && of(it.jlptLevel).allows(it.id) }.mapTo(LinkedHashSet()) { it.id }
+    fun allowedLessons(lessons: List<LessonSummary>, studyLevel: String = COURSE_LEVEL): Set<String> =
+        lessons.filter { it.kanjiCount > 0 && of(it.jlptLevel, studyLevel).allows(it.id) }.mapTo(LinkedHashSet()) { it.id }
 
     companion object {
         /** Level of Học → Bài học and of the kanji the app had before other levels. */
         const val COURSE_LEVEL = "N3"
 
-        fun default(level: String): LessonSelection =
-            if (level == COURSE_LEVEL) LessonSelection.All else LessonSelection.Only(emptySet())
+        fun default(level: String, studyLevel: String = COURSE_LEVEL): LessonSelection =
+            if (level == studyLevel) LessonSelection.All else LessonSelection.Only(emptySet())
 
         /** The lessons review takes new kanji from, following the content and the learner's choice. */
         fun observeAllowedLessons(content: ContentRepository, preferences: UserPreferencesRepository): Flow<Set<String>> =
             combine(content.observeLessons(), preferences.preferences) { lessons, prefs ->
-                prefs.kanjiReviewLessons.allowedLessons(lessons)
+                prefs.kanjiReviewLessons.allowedLessons(lessons, prefs.studyLevel.code)
             }.distinctUntilChanged()
     }
 }

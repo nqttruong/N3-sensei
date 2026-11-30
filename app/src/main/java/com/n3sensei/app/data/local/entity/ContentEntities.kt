@@ -30,7 +30,7 @@ data class ContentSourceEntity(
             onDelete = ForeignKey.RESTRICT,
         ),
     ],
-    indices = [Index("source_id")],
+    indices = [Index("source_id"), Index("jlpt_level")],
 )
 data class ContentPackEntity(
     @PrimaryKey val id: String,
@@ -41,6 +41,17 @@ data class ContentPackEntity(
     /** True for seed/test data that must never be presented as real course content. */
     @ColumnInfo(name = "is_seed") val isSeed: Boolean,
     @ColumnInfo(name = "imported_at") val importedAt: Long,
+    /**
+     * [com.n3sensei.app.domain.model.JlptLevel] code of the pack (v20). Its lessons carry the same
+     * level, which stays the level of each item (kanji and grammar have no level column of their own).
+     */
+    @ColumnInfo(name = "jlpt_level", defaultValue = "N3") val jlptLevel: String = "N3",
+    /**
+     * SHA-256 of the pack file as installed (v21), written in the same transaction as its rows.
+     * A bundled file with this checksum is installed already: the start-up check skips it unread.
+     * Null for packs installed before v21 (filled at the next start) or imported from a document.
+     */
+    @ColumnInfo(name = "content_sha256") val contentSha256: String? = null,
 )
 
 @Entity(
@@ -53,7 +64,7 @@ data class ContentPackEntity(
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index(value = ["pack_id", "number"], unique = true)],
+    indices = [Index(value = ["pack_id", "number"], unique = true), Index("jlpt_level")],
 )
 data class LessonEntity(
     @PrimaryKey val id: String,

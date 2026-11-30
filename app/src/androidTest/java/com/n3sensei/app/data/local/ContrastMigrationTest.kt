@@ -111,7 +111,8 @@ class ContrastMigrationTest {
 
     private fun snapshot(db: SupportSQLiteDatabase, tables: List<Table>): Map<String, List<String>> = tables.associate { table ->
         val order = table.columns.joinToString(", ") { "`${it.first}`" }
-        table.name to db.query("SELECT * FROM `${table.name}` ORDER BY $order").use { c ->
+        // Only the columns the table had in that version: later additive migrations add columns, never change these.
+        table.name to db.query("SELECT $order FROM `${table.name}` ORDER BY $order").use { c ->
             buildList {
                 while (c.moveToNext()) {
                     add((0 until c.columnCount).joinToString(" | ") { i ->

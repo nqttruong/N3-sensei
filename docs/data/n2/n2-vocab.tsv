@@ -1,0 +1,1230 @@
+id	lesson	note	status	expression	reading	meaning_vi	han_viet	examples	image	flags
+n2v-v1732500301000	n2v-l01	1732500301000	included	引く	ひく	Kéo		2		also-in-n3
+n2v-v1732500301001	n2v-l01	1732500301001	included	注ぐ	つぐ	Đổ (nước v.v…. )		1		
+n2v-v1732500301002	n2v-l01	1732500301002	included	注ぐ	そそぐ	Đổ ra, rót, dồn hết		3		
+n2v-v1732500301003	n2v-l01	1732500301003	included	撒く	まく	- Gieo ( hạt ), tưới ( nước ) - Phân phát		2		
+n2v-v1732500301004	n2v-l01	1732500301004	included	酔う	よう	- Say rượu - Say ( tàu,xe v.v.. ) - Say sưa, chìm trong..		1		
+n2v-v1732500301005	n2v-l01	1732500301005	included	凹む	へこむ	Lõm - Buồn, suy sụp		2		
+n2v-v1732500301006	n2v-l01	1732500301006	included	齧る	かじる	- Cắn, gặm - ( Làm, biết v.v… ) Sơ sơ, Không chuyên sâu		2		
+n2v-v1732500301007	n2v-l01	1732500301007	included	かかる	かかる	Dính phải, chịu		1		
+n2v-v1732500301008	n2v-l01	1732500301008	included	躓く	つまずく	Ngã, vấp ngã - Thất bại		2		
+n2v-v1732500301009	n2v-l01	1732500301009	included	頷く	うなずく	Gật đầu		1		
+n2v-v1732500301010	n2v-l01	1732500301010	included	しゃがむ	しゃがむ	Ngồi chơi, ngồi xổm		1		
+n2v-v1732500301011	n2v-l01	1732500301011	included	溢れる	あふれる	- Tràn, đầy - Ngập, lụt		2		
+n2v-v1732500301012	n2v-l01	1732500301012	included	溺れる	おぼれる	- Chìm - Chìm vào,( tệ nạn, rượu chè v.v… )		2		
+n2v-v1732500301013	n2v-l01	1732500301013	included	可愛がる	かわいがる	Yêu mến		1		reading-whitespace-removed
+n2v-v1732500301014	n2v-l01	1732500301014	included	がっかり する	がっかりする	Thất vọng		1		reading-whitespace-removed
+n2v-v1732500301015	n2v-l01	1732500301015	included	どく	どく	- Dẹp, tránh qua một bên ( tự động từ )		2		
+n2v-v1732500301016	n2v-l01	1732500301016	included	どける	どける	- Dẹp qua một bên ( tha động từ )		1		
+n2v-v1732500301017	n2v-l01	1732500301017	included	儲かる	もうかる	Có lợi nhuận		1		
+n2v-v1732500301018	n2v-l01	1732500301018	included	儲ける	もうける	Kiếm lời		1		
+n2v-v1732500301019	n2v-l01	1732500301019	included	解ける	ほどける	- Tuột, được cởi bỏ, được giải phóng		2		
+n2v-v1732500301020	n2v-l01	1732500301020	included	解く	ほどく	Cởi bỏ, tháo (chỉ các Vật có mối thắt nút)		3		
+n2v-v1732500301021	n2v-l01	1732500301021	included	被る	かぶる	- Đội ( mũ ) - Tràn, đổ ( nước v.v… ) - Chịu, nhận ( trách nhiệm v.v…..)		3		
+n2v-v1732500301022	n2v-l01	1732500301022	included	被せる	かぶせる	- Che - Đổ ( nước v.v…) - Quy, đổ, vu ( trách nhiệm, tội v.v…. )		2		
+n2v-v1732500301023	n2v-l01	1732500301023	included	潰れる	つぶれる	- Bẹp, nát - Hỏng, đổ vỡ - Phá sản ( công ty ) - Lãng phí ( thời gian )		4		
+n2v-v1732500301024	n2v-l01	1732500301024	included	潰す	つぶす	- Nghiền nát, Phá hỏng - Làm phá sản - Làm lãng phí		2		
+n2v-v1732500301025	n2v-l01	1732500301025	included	掘る	ほる	Đào, khai quật		1		
+n2v-v1732500301026	n2v-l01	1732500301026	included	打つ ・撃つ	うつ	Đập, tung, bắn		2		no-furigana-alignment
+n2v-v1732500301027	n2v-l01	1732500301027	included	漕ぐ	こぐ	- Chèo, lái, đạp ( thuyền, xe )		1		
+n2v-v1732500301028	n2v-l01	1732500301028	included	敷く	しく	Trải ra		1		
+n2v-v1732500301029	n2v-l01	1732500301029	included	発つ	たつ	Khởi hành, rời khỏi		1		
+n2v-v1732500301030	n2v-l01	1732500301030	included	突く	つく	Chọc, đâm - Đóng dấu - Khiến ngực đau nhói 1.2 -		4		
+n2v-v1732500301031	n2v-l01	1732500301031	included	吐く	はく	Thở ra, nôn ra		2		
+n2v-v1732500301032	n2v-l01	1732500301032	included	診る	みる	Chuẩn đoán		1		
+n2v-v1732500301033	n2v-l01	1732500301033	included	痛む	いたむ	Đau		1		
+n2v-v1732500301034	n2v-l01	1732500301034	included	傷む	いたむ	Hư, hỏng ( đồăn )		1		
+n2v-v1732500301035	n2v-l01	1732500301035	included	見舞う	みまう	Đi thăm bệnh - Gặp phải		2		
+n2v-v1732500301036	n2v-l01	1732500301036	included	転ぶ	ころぶ	- Ngã		1		
+n2v-v1732500301037	n2v-l01	1732500301037	included	測る 計る、量る	はかる	Đo, đo đạc		3		no-furigana-alignment
+n2v-v1732500301038	n2v-l01	1732500301038	included	配る	くばる	Phân phát		2		
+n2v-v1732500301039	n2v-l01	1732500301039	included	放る	ほうる	Ném, bỏ mặc		4		
+n2v-v1732500301040	n2v-l01	1732500301040	included	好む	このむ	Yêu thích		0		example-without-translation
+n2v-v1732500301041	n2v-l01	1732500301041	included	嫌う	きらう	Ghét, không thích		1		
+n2v-v1732500301042	n2v-l01	1732500301042	included	威張る	いばる	Kiêu ngạo, hợm hĩnh		1		
+n2v-v1732500301043	n2v-l01	1732500301043	included	怒鳴る	どなる	Hét lên, quát		1		
+n2v-v1732500301044	n2v-l01	1732500301044	included	願う	ねがう	Ước, yêu cầu, mong muốn		1		
+n2v-v1732500301045	n2v-l01	1732500301045	included	気づく	きづく	Nhận ra Ýthức, tỉnh		1		
+n2v-v1732500301046	n2v-l01	1732500301046	included	稼ぐ	かせぐ	Kiếm tiền Câu giờ		2		
+n2v-v1732500301047	n2v-l01	1732500301047	included	刻む	きざむ	- Thái, xắt - Khắc - Khắc		2		
+n2v-v1732500301048	n2v-l01	1732500301048	included	甘える	あまえる	Nũng nịu, dựa dẫm Xin nghe lời anh, chị...		2		
+n2v-v1732500301049	n2v-l01	1732500301049	included	疑う	うたがう	Nghi ngờ		1		
+n2v-v1732500301050	n2v-l01	1732500301050	included	苦しむ	くるしむ	Khổ, chịu đựng		1		
+n2v-v1732500301051	n2v-l01	1732500301051	included	悲しむ	かなしむ	Buồn		1		
+n2v-v1732500301052	n2v-l01	1732500301052	included	励ます	はげます	Động viên, cổ vũ		1		
+n2v-v1732500301053	n2v-l01	1732500301053	included	張り切る	はりきる	Hăm hở, làm việc chăm chỉ		2		
+n2v-v1732500301054	n2v-l01	1732500301054	included	暴れる	あばれる	Quậy phá		1		
+n2v-v1732500301055	n2v-l01	1732500301055	included	占う	うらなう	Dự đoán, bói		1		
+n2v-v1732500301056	n2v-l01	1732500301056	included	引っ張る	ひっぱる	Kéo Lôi kéo		2		
+n2v-v1732500301057	n2v-l01	1732500301057	included	近寄る	ちかよる	Tiếp cận, tới gần		1		
+n2v-v1732500301058	n2v-l01	1732500301058	included	横切る	よこぎる	Băng qua		1		
+n2v-v1732500301059	n2v-l01	1732500301059	included	突き当たる	つきあたる	- Đâm vào - Đi hết ( con đường ) - Vấp phải ( vấn đề, khó khăn )		3		
+n2v-v1732500301060	n2v-l01	1732500301060	included	立ち止まる	たちどまる	Dừng lại 1.3 -		1		
+n2v-v1732500301061	n2v-l01	1732500301061	included	扱う	あつかう	Đối xử, xử lý, sử dụng, bán (hàng hoá), nêu lên.		5		
+n2v-v1732500301062	n2v-l01	1732500301062	included	目指す	めざす	Nhắm tới, đặt mục tiêu		1		
+n2v-v1732500301063	n2v-l01	1732500301063	included	取り消す	とりけす	Hủy bỏ		2		
+n2v-v1732500301064	n2v-l01	1732500301064	included	余る	あまる	Còn sót lại, dư ra		1		
+n2v-v1732500301065	n2v-l01	1732500301065	included	目立つ	めだつ	Nổi bật		1		
+n2v-v1732500301066	n2v-l01	1732500301066	included	見下ろす	みおろす	Nhìn xuống		1		
+n2v-v1732500301067	n2v-l01	1732500301067	included	戦う/闘う	たたかう	Chiến đấu, tranh đấu		1		no-furigana-alignment
+n2v-v1732500301068	n2v-l01	1732500301068	included	輝く	かがやく	Tỏa sáng, rạng rỡ		1		
+n2v-v1732500301069	n2v-l01	1732500301069	included	支払う	しはらう	Trả tiền		1		
+n2v-v1732500301070	n2v-l01	1732500301070	included	受け取る	うけとる	Nhận Tiếp nhận		2		
+n2v-v1732500301071	n2v-l01	1732500301071	included	払い込む	はらいこむ	Đóng (tiền)		1		
+n2v-v1732500301072	n2v-l01	1732500301072	included	払い戻す	はらいもどす	Trả lại tiền		1		reading-whitespace-removed
+n2v-v1732500301073	n2v-l01	1732500301073	included	引き出す	ひきだす	Rút ra		1		
+n2v-v1732500301074	n2v-l01	1732500301074	included	落ち込む	おちこむ	- Buồn chán, chán nản, suy sụp -Giảm, rơi		2		
+n2v-v1732500301075	n2v-l01	1732500301075	included	売り切れる	うりきれる	Bán sạch, hết hàng		1		
+n2v-v1732500301076	n2v-l01	1732500301076	included	挟む	はさむ	Kẹp chen vào giữa		1		
+n2v-v1732500301077	n2v-l01	1732500301077	included	挟まる	はさまる	Bị kẹp - Kẹt vào ( tình huống khó xử )		1		
+n2v-v1732500301078	n2v-l01	1732500301078	included	縮む	ちぢむ	Bị co lại		1		
+n2v-v1732500301079	n2v-l01	1732500301079	included	縮まる	ちぢまる	Bị ngắn lại.		1		
+n2v-v1732500301080	n2v-l01	1732500301080	included	縮める	ちぢめる	- Làm cho ngắn lại, rút ngắn khoảng cách		1		
+n2v-v1732500301081	n2v-l01	1732500301081	included	沈む	しずむ	Chìm, lặn, bị nhấn xuống		1		
+n2v-v1732500301082	n2v-l01	1732500301082	included	沈める	しずめる	Làm chìm		1		
+n2v-v1732500301083	n2v-l01	1732500301083	included	くっ付く	くっつく	- Đi kèm, dính liền, bám dính theo ( tự động từ )		2		
+n2v-v1732500301084	n2v-l01	1732500301084	included	くっ付ける	くっつける	- Để gần, cạnh nhau, dính vào, gắn liền vào v.v…. ( tha )		2		
+n2v-v1732500301085	n2v-l01	1732500301085	included	固まる	かたまる	Cứng lại - Tập trung, tụ lại - Chắc chắn vững chắc		3		
+n2v-v1732500301086	n2v-l01	1732500301086	included	固める	かためる	Làm cứng - Gom lại, tập trung lại - Củng cố		3		
+n2v-v1732500301087	n2v-l01	1732500301087	included	持てる	もてる	- Có thể cầm, mang - Thu hút, được yêu thích, có duyên		2		
+n2v-v1732500301088	n2v-l01	1732500301088	included	例える	たとえる	Ví như, so với		2		
+n2v-v1732500301089	n2v-l01	1732500301089	included	努める	つとめる	Nỗ lực, cố gắng		1		
+n2v-v1732500301090	n2v-l01	1732500301090	included	務める	つとめる	Phục vụ, làm 1.4 -		1		
+n2v-v1732500301091	n2v-l01	1732500301091	included	務まる	つとまる	Phù hợp, đảm đương được		1		
+n2v-v1732500301092	n2v-l01	1732500301092	included	呼びかける	よびかける	Kêu gọi		1		
+n2v-v1732500301093	n2v-l01	1732500301093	included	呼び出す	よびだす	Bị gọi, triệu tập		1		
+n2v-v1732500301094	n2v-l01	1732500301094	included	枯れる	かれる	Bị héo, bị tàn		1		
+n2v-v1732500301095	n2v-l01	1732500301095	included	枯らす	からす	Làm héo, phơi khô		1		
+n2v-v1732500301096	n2v-l01	1732500301096	included	湿る	しめる	Bịẩm		1		
+n2v-v1732500301097	n2v-l01	1732500301097	included	凍る	こおる	Đông cứng		1		
+n2v-v1732500301098	n2v-l01	1732500301098	included	震える	ふるえる	Run rẩy		1		
+n2v-v1732500301099	n2v-l01	1732500301099	included	はまる	はまる	- Khớp - Mắc vào - Nghiện		3		
+n2v-v1732500301100	n2v-l01	1732500301100	included	はめる	はめる	- Thắt, đặt lên - Lọt vào, Đặt vào - Lừa, đặt bẫy		1		
+n2v-v1732500301101	n2v-l01	1732500301101	included	敗れる	やぶれる	Bị đánh bại		1		
+n2v-v1732500301102	n2v-l01	1732500301102	included	逃げる	にげる	Chạy trốn		1		
+n2v-v1732500301103	n2v-l01	1732500301103	included	逃がす	にがす	Thả ra - Để chạy thoát - Lỡ mất, tuột mất		2		
+n2v-v1732500301104	n2v-l01	1732500301104	included	転がる	ころがる	(tự) lăn		1		
+n2v-v1732500301105	n2v-l01	1732500301105	included	転がす	ころがす	Lăn (vật gì đó)		1		
+n2v-v1732500301106	n2v-l01	1732500301106	included	傾く	かたむく	- Nghiêng - Lặn ( mặt trời ) - Ngả về phía…. - Đi xuống, xấu đi ( tình hình v.v… )		2		
+n2v-v1732500301107	n2v-l01	1732500301107	included	傾ける	かたむける	- Làm nghiêng, ngả - Cống hiến, hết mình vì cái gì		2		
+n2v-v1732500301108	n2v-l01	1732500301108	included	裏返す	うらがえす	Lậtúp, ngược		1		
+n2v-v1732500301109	n2v-l01	1732500301109	included	散らかる	ちらかる	Bừa bộn, trong mớ hỗn độn		1		
+n2v-v1732500301110	n2v-l01	1732500301110	included	散らかす	ちらかす	Làm lung tung, vương vãi		1		
+n2v-v1732500301111	n2v-l01	1732500301111	included	散らばる	ちらばる	Vương vãi, phân tán, tản mát		1		
+n2v-v1732500301112	n2v-l01	1732500301112	included	薄まる	うすまる	Nhạt đi		1		
+n2v-v1732500301113	n2v-l01	1732500301113	included	薄める	うすめる	Làm cho nhạt đi		1		
+n2v-v1732500301114	n2v-l01	1732500301114	included	薄れる	うすれる	Mờ đi, nhạt dần		1		
+n2v-v1732500301115	n2v-l01	1732500301115	included	透き通る	すきとおる	Trong suốt		1		
+n2v-v1732500301116	n2v-l01	1732500301116	included	膨れる	ふくれる	Nở ra, phình ra		1		
+n2v-v1732500301117	n2v-l01	1732500301117	included	膨らむ	ふくらむ	- Sưng, phình, to ra - To ra, lớn hơn, tăng lên		2		
+n2v-v1732500301118	n2v-l01	1732500301118	included	膨らます	ふくらます	- Phồng ( má ) - Làm nở, phình, to ra		2		
+n2v-v1732500301119	n2v-l01	1732500301119	included	加わる	くわわる	Thêm vào, tăng lên		1		
+n2v-v1732500301120	n2v-l01	1732500301120	included	加える	くわえる	Tham gia, được cộng vào, tăng thêm 1.5 - 動詞		1		
+n2v-v1732500301121	n2v-l01	1732500301121	included	仕上がる	しあがる	Được kết thúc, được hoàn thành		1		
+n2v-v1732500301122	n2v-l01	1732500301122	included	仕上げる	しあげる	Hoàn thành, kết thúc		1		
+n2v-v1732500301123	n2v-l01	1732500301123	included	浸かる	つかる	- Ngập, ngâm - Hoàn toàn chìm đắm, cuốn vào		1		
+n2v-v1732500301124	n2v-l01	1732500301124	included	浸ける	つける	Ngâm		1		
+n2v-v1732500301125	n2v-l01	1732500301125	included	浮かぶ	うかぶ	- Nổi - Nảy ra, hiện ra		2		
+n2v-v1732500301126	n2v-l01	1732500301126	included	浮かべる	うかべる	- Thả nổi - Bộc lộ		2		
+n2v-v1732500301127	n2v-l01	1732500301127	included	浮く	うく	- Trôi nổi, lềnh bềnh - Tách biệt - Tiết kiệm, giảm đi		2		
+n2v-v1732500301128	n2v-l01	1732500301128	included	引っ掛かる	ひっかかる	- Mắc vào, vướng vào - Làm bận tâm, vướng mắc - Bị lừa		2		
+n2v-v1732500301129	n2v-l01	1732500301129	included	引っ掛ける	ひっかける	- Treo, mắc vào, vướng vào - Bắn, hắt vào - Lừa		1		
+n2v-v1732500301130	n2v-l01	1732500301130	included	ひっくり返 る	ひっくりかえる	- Xoay lại, lật ngược - Hoang mang, bối rối		1		no-furigana-alignment reading-whitespace-removed
+n2v-v1732500301131	n2v-l01	1732500301131	included	ひっくり返 す	ひっくりかえす	Lật lại, lật ngược lại		1		no-furigana-alignment reading-whitespace-removed
+n2v-v1732500301132	n2v-l01	1732500301132	included	取り上げる	とりあげる	Nhặt lên, lấy, chọn		3		
+n2v-v1732500301133	n2v-l01	1732500301133	included	取り入れる	とりいれる	- Lấy vào, đưa vào - Thu nhận, tiếp nhận		2		
+n2v-v1732500301134	n2v-l01	1732500301134	included	備わる	そなわる	Có đầy đủ, được trang bị, được ban cho, sở hữu		2		
+n2v-v1732500301135	n2v-l01	1732500301135	included	備える	そなえる	Chuẩn bị, trang bị, cung cấp		2		
+n2v-v1732500301136	n2v-l01	1732500301136	included	認める	みとめる	Thừa nhận		1		
+n2v-v1732500301137	n2v-l01	1732500301137	included	見直す	みなおす	Xem lại, suy xét		2		
+n2v-v1732500301138	n2v-l01	1732500301138	included	見慣れる	みなれる	Quen, nhẵn mặt		1		
+n2v-v1732500301139	n2v-l01	1732500301139	included	静まる・鎮 まる	しずまる	Trở nên yên lặng, được bình tĩnh lại		2		no-furigana-alignment
+n2v-v1732500301140	n2v-l01	1732500301140	included	静める・鎮 める	しずめる	Yên tĩnh, hạ hỏa, giải tỏa		1		no-furigana-alignment
+n2v-v1732500301141	n2v-l01	1732500301141	included	整う	ととのう	Đã sẵn sàng, được chuẩn bị tốt,		1		
+n2v-v1732500301142	n2v-l01	1732500301142	included	整える・ 調える	ととのえる	Chuẩn bị, sửa, điều chỉnh, tóm tắt		3		no-furigana-alignment
+n2v-v1732500301143	n2v-l01	1732500301143	included	追いかける	おいかける	Chạy theo, đuổi theo		2		
+n2v-v1732500301144	n2v-l01	1732500301144	included	追いつく	おいつく	Đuổi kịp Đuổi kịp		1		
+n2v-v1732500301145	n2v-l01	1732500301145	included	追い越す	おいこす	Vượt qua		1		
+n2v-v1732500301146	n2v-l01	1732500301146	included	組む	くむ	Lên (lịch..), khoanh tay, khoác tay, hợp tác		3		
+n2v-v1732500301147	n2v-l01	1732500301147	included	組み立てる	くみたてる	Lắp ráp		1		
+n2v-v1732500301148	n2v-l01	1732500301148	included	ずれる	ずれる	Trượt, đi chệch		1		
+n2v-v1732500301149	n2v-l01	1732500301149	included	ずらす	ずらす	- Dịch chuyển, làm lệch		1		
+n2v-v1732500301150	n2v-l01	1732500301150	included	崩れる	くずれる	Sụp đổ 1.6 - 動詞		2		
+n2v-v1732500301151	n2v-l01	1732500301151	included	崩す	くずす	- Đổi (tiền), sụp, vỡ, phá hủy ( sức khỏe, sự cân bằng)		3		
+n2v-v1732500301152	n2v-l01	1732500301152	included	荒れる	あれる	- Bão táp, sóng gió - Hoang tàn, bị tàn phá		2		
+n2v-v1732500301153	n2v-l01	1732500301153	included	荒らす	あらす	Tàn phá, đột phá		1		
+n2v-v1732500301154	n2v-l01	1732500301154	included	漏れる	もれる	Rò rỉ, chạy trốn, bày tỏ, bị bỏ lại		1		
+n2v-v1732500301155	n2v-l01	1732500301155	included	漏らす	もらす	Tràn, buông ra, bỏ lỡ, làm lộ		3		
+n2v-v1732500301156	n2v-l01	1732500301156	included	照る	てる	Chiếu sáng		1		
+n2v-v1732500301157	n2v-l01	1732500301157	included	照らす	てらす	Được chiếu sáng		1		
+n2v-v1732500301158	n2v-l01	1732500301158	included	染まる	そまる	Được nhuộm, bịảnh hưởng bởi		2		
+n2v-v1732500301159	n2v-l01	1732500301159	included	染める	そめる	Nhuộm, đỏ mặt		2		
+n2v-v1732500301160	n2v-l01	1732500301160	included	潜る	もぐる	- Lặn xuống, chui vào, rúc xuống - Giấu mình, trốn		2		
+n2v-v1732500301161	n2v-l01	1732500301161	included	跳ねる	はねる	Bắn, nhảy, chạy qua		1		
+n2v-v1732500301162	n2v-l01	1732500301162	included	背負う	せおう	Mang vác, chịu		2		
+n2v-v1732500301163	n2v-l01	1732500301163	included	追う	おう	Đuổi, theo đuổi		2		
+n2v-v1732500301164	n2v-l01	1732500301164	included	振り向く	ふりむく	- Tha động từ : nhìn lại, nhìn quanh - Tự động từ : chúý, đểý		1		
+n2v-v1732500301165	n2v-l01	1732500301165	included	捕る・採る・ 執る	とる	Bắt ; hái, tuyển dụng ; nắm giữ, xử lí, thi hành,		3		no-furigana-alignment
+n2v-v1732500301166	n2v-l01	1732500301166	included	削る	けずる	- Gọt, cắp nhọn - Cắt giảm, bỏ đi		2		
+n2v-v1732500301167	n2v-l01	1732500301167	included	縛る	しばる	Trói buộc, cột		2		
+n2v-v1732500301168	n2v-l01	1732500301168	included	絞る・搾る	しぼる	Vắt, bóp		3		no-furigana-alignment
+n2v-v1732500301169	n2v-l01	1732500301169	included	区切る	くぎる	Chia, nhấn mạnh		1		
+n2v-v1732500301170	n2v-l01	1732500301170	included	にらむ	にらむ	Lườm		1		
+n2v-v1732500301171	n2v-l01	1732500301171	included	責める	せめる	Đổ lỗi		1		
+n2v-v1732500301172	n2v-l01	1732500301172	included	裏切る	うらぎる	Phản bội, phụ		2		
+n2v-v1732500301173	n2v-l01	1732500301173	included	頼る	たよる	Dựa dẫm, dựa vào		1		
+n2v-v1732500301174	n2v-l01	1732500301174	included	遭う	あう	Gặp (điều xấu)		1		
+n2v-v1732500301175	n2v-l01	1732500301175	included	憧れる	あこがれる	Mongước, ngưỡng mộ		1		
+n2v-v1732500301176	n2v-l01	1732500301176	included	うらやむ	うらやむ	Đố kỵ, ghen tị		1		
+n2v-v1732500301177	n2v-l01	1732500301177	included	あきらめる	あきらめる	Từ bỏ		1		
+n2v-v1732500301178	n2v-l01	1732500301178	included	あきれる	あきれる	Bị shock, không còn gì để nói		1		
+n2v-v1732500301179	n2v-l01	1732500301179	included	恐れる	おそれる	Sợ		1		
+n2v-v1732500301180	n2v-l01	1732500301180	included	恨む	うらむ	Hận, căm thù 1.7 -		1		
+n2v-v1732500301181	n2v-l01	1732500301181	included	慰める	なぐさめる	Anủi, động viên		1		
+n2v-v1732500301182	n2v-l01	1732500301182	included	ダブる	ダブる	Trùng lặp		1		
+n2v-v1732500301183	n2v-l01	1732500301183	included	求める	もとめる	Tìm kiếm, yêu cầu, đòi		1		
+n2v-v1732500301184	n2v-l01	1732500301184	included	つぶやく	つぶやく	Thì thầm, thì thào		1		
+n2v-v1732500301185	n2v-l01	1732500301185	included	述べる	のべる	Đưa ra		1		
+n2v-v1732500301186	n2v-l01	1732500301186	included	目覚める	めざめる	Thức giấc, mở mắt ; quan tâm, có hứng thú		2		
+n2v-v1732500301187	n2v-l01	1732500301187	included	限る	かぎる	Giới hạn		1		
+n2v-v1732500301188	n2v-l01	1732500301188	included	片寄る・偏 る	かたよる	- Thiên lệch về một phía, nghiêng hẳn về một bên		3		no-furigana-alignment
+n2v-v1732500301189	n2v-l01	1732500301189	included	なる	なる	Ra (quả, cành...)		1		
+n2v-v1732500301190	n2v-l01	1732500301190	included	焦げる	こげる	Bị cháy		1		
+n2v-v1732500301191	n2v-l01	1732500301191	included	反する	はんする	Trái lại		1		
+n2v-v1732500301192	n2v-l01	1732500301192	included	とがる	とがる	Nhọn, sắc		1		
+n2v-v1732500301193	n2v-l01	1732500301193	included	巡る	めぐる	- Vòng quanh, di chuyển quanh - Lặp lại - Xoay quanh		3		
+n2v-v1732500301194	n2v-l01	1732500301194	included	補う	おぎなう	Thêm, bổ sung		1		
+n2v-v1732500301195	n2v-l01	1732500301195	included	防ぐ	ふせぐ	Phòng, chống		1		
+n2v-v1732500301196	n2v-l01	1732500301196	included	救う	すくう	Cứu, giúp		1		
+n2v-v1732500301197	n2v-l01	1732500301197	included	除く	のぞく	Lấy đi, ngoại trừ		1		
+n2v-v1732500301198	n2v-l01	1732500301198	included	省く	はぶく	Loại bỏ, tiết kiệm		1		
+n2v-v1732500301199	n2v-l01	1732500301199	included	誤る	あやまる	Mắc lỗi		1		
+n2v-v1732500301200	n2v-l01	1732500301200	included	奪う	うばう	Cướp đoạt, trấn lột		1		
+n2v-v1732500301201	n2v-l01	1732500301201	included	しまう	しまう	Cất đi		1		
+n2v-v1732500301202	n2v-l01	1732500301202	included	怠ける	なまける	Lười biếng		1		
+n2v-v1732500301203	n2v-l01	1732500301203	included	失う	うしなう	Mất		1		
+n2v-v1732500301204	n2v-l01	1732500301204	included	攻める	せめる	Tấn công		1		
+n2v-v1732500301205	n2v-l01	1732500301205	included	招く	まねく	Mời ; gây ra, dẫn đến		2		
+n2v-v1732500301206	n2v-l01	1732500301206	included	当てはまる	あてはまる	Áp dụng, phù hợp		2		
+n2v-v1732500301207	n2v-l01	1732500301207	included	就く	つく	Kiếm việc, chìm vào giấc ngủ		2		
+n2v-v1732500301208	n2v-l01	1732500301208	included	受け持つ	うけもつ	Đảm nhận		1		
+n2v-v1732500301209	n2v-l01	1732500301209	included	従う	したがう	Do đó, theo		2		
+n2v-v1732500301210	n2v-l01	1732500301210	included	優れる	すぐれる	Giỏi, ưu tú, hoàn hảo 1.8 -		1		
+n2v-v1732500301211	n2v-l01	1732500301211	included	落ち着く	おちつく	Bình tĩnh ; ổn định ; thoải mái		3		
+n2v-v1732500301212	n2v-l01	1732500301212	included	長引く	ながびく	Được kéo dài		1		
+n2v-v1732500301213	n2v-l01	1732500301213	included	衰える	おとろえる	Trở nên yếu, từ chối		1		
+n2v-v1732500301214	n2v-l01	1732500301214	included	蓄える	たくわえる	Tiết kiệm, có trữ lượng lớn, nuôi		2		
+n2v-v1732500301215	n2v-l01	1732500301215	included	覆う	おおう	Phủ, bao bọc		1		
+n2v-v1732500301216	n2v-l01	1732500301216	included	通りかかる	とおりかかる	Đi ngang qua		1		reading-whitespace-removed
+n2v-v1732500301217	n2v-l01	1732500301217	included	飛び回る	とびまわる	- Bay quanh, bay lòng vòng - Hối hả đi hết chỗ này chỗ kia		2		
+n2v-v1732500301218	n2v-l01	1732500301218	included	暮れる	くれる	Tối, hết		1		
+n2v-v1732500301219	n2v-l01	1732500301219	included	劣る	おとる	Kém hơn		1		
+n2v-v1732500301220	n2v-l01	1732500301220	included	異なる	ことなる	Khác		1		
+n2v-v1732500301221	n2v-l01	1732500301221	included	さびる	さびる	Bị rỉ sét		1		
+n2v-v1732500301222	n2v-l01	1732500301222	included	接する	せっする	Gắn với, tiếp xúc, gặp		2		
+n2v-v1732500301223	n2v-l01	1732500301223	included	属する	ぞくする	Thuộc về		1		
+n2v-v1732500301224	n2v-l01	1732500301224	included	ほほえむ	ほほえむ	Mỉm cười		1		
+n2v-v1732500301225	n2v-l01	1732500301225	included	ふざける	ふざける	Đùa cợt, nghịch		1		
+n2v-v1732500301226	n2v-l01	1732500301226	included	占める	しめる	Chiếm		2		
+n2v-v1732500301227	n2v-l01	1732500301227	included	くたびれる	くたびれる	Bị mệt, bị chán		1		
+n2v-v1732500301228	n2v-l01	1732500301228	included	恵まれる	めぐまれる	Được ban phước, may mắn, tốt		1		
+n2v-v1732500301229	n2v-l01	1732500301229	included	湧く	わく	Vươn ra, trỗi dậy, trào ra		1		
+n2v-v1732500301230	n2v-l01	1732500301230	included	悔やむ	くやむ	Hối tiếc		1		
+n2v-v1732500301231	n2v-l01	1732500301231	included	触る	さわる	Sờ, chạm		1		
+n2v-v1732500301232	n2v-l01	1732500301232	included	触れる	ふれる	Chạm, nhắc tới, vi phạm		3		
+n2v-v1732500301233	n2v-l01	1732500301233	included	改まる	あらたまる	- Được sửa đổi, cải tiến, cải thiện - Bệnh nặng hơn, thái độ mang tính hình thức câu nệ		2		
+n2v-v1732500301234	n2v-l01	1732500301234	included	改める	あらためる	Cải tiến, thay đổi		1		
+n2v-v1732500301235	n2v-l01	1732500301235	included	収まる・納 まる・治ま る	おさまる	Lắng xuống, được giải quyết, vừa		2		no-furigana-alignment
+n2v-v1732500301236	n2v-l01	1732500301236	included	収める・ 納める・ 治める	おさめる	Cất, giữ, chi trả, điều hành		1		no-furigana-alignment
+n2v-v1732500301237	n2v-l01	1732500301237	included	避ける	さける	Né, tránh		2		
+n2v-v1732500301238	n2v-l01	1732500301238	included	よける	よける	Né tránh (va chạm)		1		
+n2v-v1732500301239	n2v-l01	1732500301239	included	それる	それる	Chệch hướng, lạc lối		1		
+n2v-v1732500301240	n2v-l01	1732500301240	included	そらす	そらす	Lảng tránh, rời 1.9 -		2		
+n2v-v1732500301241	n2v-l01	1732500301241	included	去る	さる	Đi qua, rời đi		2		
+n2v-v1732500301242	n2v-l01	1732500301242	included	すする	すする	Húpít một,nhâm nhi, khịt mũi		2		
+n2v-v1732500301243	n2v-l01	1732500301243	included	味わう	あじわる	Nếm, thưởng thức, trải nghiệm		2		no-furigana-alignment
+n2v-v1732500301244	n2v-l01	1732500301244	included	支える	ささえる	Hỗ trợ, giúp đỡ, là chỗ dựa		2		
+n2v-v1732500301245	n2v-l01	1732500301245	included	乱れる	みだれる	Hỗn hoạn, không chuẩn chỉ không theo thứ tự		2		
+n2v-v1732500301246	n2v-l01	1732500301246	included	乱す	みだす	Lộn xộn, làm đảo lộn kế hoạch, làm hỏng		1		
+n2v-v1732500301247	n2v-l01	1732500301247	included	緩む	ゆるむ	Nới lỏng, được thư giãn, phá vớ		2		
+n2v-v1732500301248	n2v-l01	1732500301248	included	緩める	ゆるめる	Lỏng, thư giãn, hạ xuống		0		example-translation-count-mismatch
+n2v-v1732500301249	n2v-l01	1732500301249	included	見合わせる	みあわせる	Nhìn nhau, bị hoãn, bị hủy		2		
+n2v-v1732500301250	n2v-l01	1732500301250	included	見送る	みおくる	Đi tiễn (khách), lỡ chuyến		2		
+n2v-v1732500301251	n2v-l01	1732500301251	included	見つめる	みつめる	Nhìn chằm chằm, đối mặt		2		
+n2v-v1732500301252	n2v-l01	1732500301252	included	眺める	ながめる	Ngắm nhìn		1		
+n2v-v1732500301253	n2v-l01	1732500301253	included	問う	とう	Hỏi về, yêu cầu		2		
+n2v-v1732500301254	n2v-l01	1732500301254	included	語る	かたる	Kể về		1		
+n2v-v1732500301255	n2v-l01	1732500301255	included	誓う	ちかう	Thề, hứa		1		
+n2v-v1732500301256	n2v-l01	1732500301256	included	費やす	ついやす	Tiêu hao, tiêu tốn ( thời gian, tiền...)		1		
+n2v-v1732500301257	n2v-l01	1732500301257	included	用いる	もちいる	Sử dụng, tận dụng		1		
+n2v-v1732500301258	n2v-l01	1732500301258	included	沿う・添う	そう	Theo, men theo, ở bên cạnh		3		no-furigana-alignment
+n2v-v1732500301259	n2v-l01	1732500301259	included	添える	そえる	Đính, kèm gửi, trang trí		1		
+n2v-v1732500301260	n2v-l01	1732500301260	included	相当する	そうとうする	Tương đương		1		reading-whitespace-removed
+n2v-v1732500301261	n2v-l01	1732500301261	included	伴う	ともなう	Kèm theo, cùng với		2		
+n2v-v1732500301262	n2v-l01	1732500301262	included	匂う	におう	Có mùi, có gì đó đằng sau		2		
+n2v-v1732500301263	n2v-l01	1732500301263	included	飢える	うえる	Đói lả, thèm, khao khát		2		
+n2v-v1732500301264	n2v-l01	1732500301264	included	訪れる	おとずれる	Đến, thăm		1		
+n2v-v1732500301265	n2v-l01	1732500301265	included	引き返す	ひきかえす	Quay lại		2		
+n2v-v1732500301266	n2v-l01	1732500301266	included	編む	あむ	Đan		1		
+n2v-v1732500301267	n2v-l01	1732500301267	included	縫う	ぬう	May, khâu lại		2		
+n2v-v1732500301268	n2v-l01	1732500301268	included	抱く	いだく	Ôm, mang, giữ		2		
+n2v-v1732500301269	n2v-l01	1732500301269	included	砕ける	くだける	Bị vỡ, đập vỡ ;		2		
+n2v-v1732500301270	n2v-l01	1732500301270	included	砕く	くだく	Đập tan, đập nát 1.10 -		1		
+n2v-v1732500301271	n2v-l01	1732500301271	included	ふさがる	ふさがる	Bị chặn, bị chiếm, khít lại		3		
+n2v-v1732500301272	n2v-l01	1732500301272	included	ふさぐ	ふさぐ	Chiếm, chặn. Bị trầm cảm		1		
+n2v-v1732500301273	n2v-l01	1732500301273	included	指す	さす	Chỉ		1		
+n2v-v1732500301274	n2v-l01	1732500301274	included	示す	しめす	Chỉ ra, biểu thị		2		
+n2v-v1732500301275	n2v-l01	1732500301275	included	すすぐ	すすぐ	Rửa, súc		1		
+n2v-v1732500301276	n2v-l01	1732500301276	included	担ぐ	かつぐ	Mang, vác, tin vào		2		
+n2v-v1732500301277	n2v-l01	1732500301277	included	剥がす	はがす	Tháo, bóc, gỡ		1		
+n2v-v1732500301278	n2v-l01	1732500301278	included	描く	えがく	Vẽ, miêu tả		2		
+n2v-v1732500301279	n2v-l01	1732500301279	included	脅す	おどす	Bắt nạt, đe dọa		1		
+n2v-v1732500301280	n2v-l01	1732500301280	included	脅かす	おどかす	Hù dọa		1		
+n2v-v1732500301281	n2v-l01	1732500301281	included	犯す	おかす	Phạm, vi phạm (hành vi phạm tội)		1		
+n2v-v1732500301282	n2v-l01	1732500301282	included	侵す	おかす	Xâm chiếm		1		
+n2v-v1732500301283	n2v-l01	1732500301283	included	冒す	おかす	Đương đầu, ảnh hưởng, mạo phạm, đe dọa		2		
+n2v-v1732500301284	n2v-l01	1732500301284	included	濁る	にごる	Dính bùn, đục		1		
+n2v-v1732500301285	n2v-l01	1732500301285	included	濁す	にごす	Nhập nhằng (nói)		1		
+n2v-v1732500301286	n2v-l01	1732500301286	included	欠ける	かける	Sứt, thiếu		2		
+n2v-v1732500301287	n2v-l01	1732500301287	included	欠かす	かかす	Thiếu, lỡ		1		
+n2v-v1732500301288	n2v-l01	1732500301288	included	及ぶ	およぶ	Đạt đến, lan ra, tương đương		2		
+n2v-v1732500301289	n2v-l01	1732500301289	included	及ぼす	およぼす	Ảnh hưởng, gây		1		
+n2v-v1732500301290	n2v-l01	1732500301290	included	兼ねる	かねる	Cả hai, bao gồm cả, khó lòng		1		
+n2v-v1732500301291	n2v-l01	1732500301291	included	適する	てきする	Hợp, xứng đáng		1		
+n2v-v1732500301292	n2v-l01	1732500301292	included	略す	りゃくす	Lượt bớt, viết tắt, tóm gọn		1		
+n2v-v1732500301293	n2v-l01	1732500301293	included	迫る	せまる	Đến sát, tiến gần, thúc giục		2		
+n2v-v1732500301294	n2v-l01	1732500301294	included	狙う	ねらう	Nhắm đến		1		
+n2v-v1732500301295	n2v-l01	1732500301295	included	練る	ねる	Nhào, trộn, hoạch định		2		
+n2v-v1732500301296	n2v-l01	1732500301296	included	負う	おう	Bị (bỏng, thương..), mang, vác		2		
+n2v-v1732500301297	n2v-l01	1732500301297	included	澄む	すむ	Trong trẻo, trong lành, trong sạch		1		
+n2v-v1732500301298	n2v-l01	1732500301298	included	増す	ます	Tăng lên		1		
+n2v-v1732500301299	n2v-l01	1732500301299	included	響く	ひびく	Vang, vọng, rung động		2		
+n2v-v1732500301300	n2v-l01	1732500301300	included	砕く	くだく	đập tan, đập nát 1.11		1		same-word-other-meaning
+n2v-v1732500301301	n2v-l01	1732500301301	included	次ぐ	つぐ	Tiếp theo, sau		3		
+n2v-v1732500301302	n2v-l01	1732500301302	included	承る	うけたまわる	Hiểu, rõ rồi		1		reading-whitespace-removed
+n2v-v1732500301303	n2v-l01	1732500301303	included	頂戴する	ちょうだいする	Nhận		1		reading-whitespace-removed
+n2v-v1732500301304	n2v-l01	1732500301304	included	学ぶ	まなぶ	Học		1		
+n2v-v1732500301305	n2v-l01	1732500301305	included	果たす	はたす	Hoàn thành		1		
+n2v-v1732500301306	n2v-l01	1732500301306	included	引き受ける	ひきうける	Đảm nhận, đảm trách		1		
+n2v-v1732500301307	n2v-l01	1732500301307	included	逆らう	さからう	Phản đối, không tuân theo, ngược		2		
+n2v-v1732500301308	n2v-l01	1732500301308	included	妨げる	さまたげる	Gây cản trở		1		
+n2v-v1732500301309	n2v-l01	1732500301309	included	打ち消す	うちけす	Phủ nhận, xóa bỏ		1		
+n2v-v1732500301310	n2v-l01	1732500301310	included	応じる	おうじる	Đốiứng, ứng với		1		
+n2v-v1732500301311	n2v-l01	1732500301311	included	生じる	しょうじる	Phát sinh		1		
+n2v-v1732500301312	n2v-l01	1732500301312	included	至る	いたる	Đến, khắp		2		
+n2v-v1732500301313	n2v-l01	1732500301313	included	達する	たっする	Đến, đạt tới		1		
+n2v-v1732500301314	n2v-l01	1732500301314	included	ためらう	ためらう	Chần chừ, ngại		1		
+n2v-v1732500301315	n2v-l01	1732500301315	included	敬う	うやまう	Tôn trọng		1		
+n2v-v1732500301316	n2v-l01	1732500301316	included	実る	みのる	Chín, mang lại kết quả tốt		2		
+n2v-v1732500302000	n2v-l02	1732500302000	included	価値	かち	Giá trị		1		
+n2v-v1732500302001	n2v-l02	1732500302001	included	定価	ていか	Giá niêm yết		1		
+n2v-v1732500302002	n2v-l02	1732500302002	included	割引	わりびき	Giảm giá		1		
+n2v-v1732500302003	n2v-l02	1732500302003	included	支出	ししゅつ	Chi phí, chi tiêu		1		
+n2v-v1732500302004	n2v-l02	1732500302004	included	予算	よさん	Ngân sách, dự toán		2		
+n2v-v1732500302005	n2v-l02	1732500302005	included	経費	けいひ	Kinh phí, chi phí		1		
+n2v-v1732500302006	n2v-l02	1732500302006	included	募金	ぼきん	Quyên tiền, gây quỹ		1		
+n2v-v1732500302007	n2v-l02	1732500302007	included	合計	ごうけい	Tổng cộng		2		
+n2v-v1732500302008	n2v-l02	1732500302008	included	利益	りえき	Lợi nhuận		2		
+n2v-v1732500302009	n2v-l02	1732500302009	included	赤字	あかじ	Lỗ, thâm hụt		2		
+n2v-v1732500302010	n2v-l02	1732500302010	included	景気	けいき	Kinh tế		1		
+n2v-v1732500302011	n2v-l02	1732500302011	included	おまけ	おまけ	Quà tặng kèm, được giảm giá		1		
+n2v-v1732500302012	n2v-l02	1732500302012	included	勘定	かんじょう	Tính toán, thanh toán, kiểm toán		2		
+n2v-v1732500302013	n2v-l02	1732500302013	included	弁償	べんしょう	Bồi thường, đền bù		1		
+n2v-v1732500302014	n2v-l02	1732500302014	included	出勤	しゅっきん	Đi làm		1		
+n2v-v1732500302015	n2v-l02	1732500302015	included	共働き	ともばたらき	Vợ chồng cùng làm việc		1		
+n2v-v1732500302016	n2v-l02	1732500302016	included	地位	ちい	Địa vị, vị trí		1		
+n2v-v1732500302017	n2v-l02	1732500302017	included	出世	しゅっせ	Thành đạt		1		
+n2v-v1732500302018	n2v-l02	1732500302018	included	世辞	せじ	Nịnh, ca tụng		1		
+n2v-v1732500302019	n2v-l02	1732500302019	included	苦労	くろう	Khó khăn, vất vả		1		
+n2v-v1732500302020	n2v-l02	1732500302020	included	意志	いし	Ýchí		1		
+n2v-v1732500302021	n2v-l02	1732500302021	included	日程	にってい	Lịch trình, kế hoạch		1		
+n2v-v1732500302022	n2v-l02	1732500302022	included	日帰り	ひがえり	Đi về trong ngày		1		
+n2v-v1732500302023	n2v-l02	1732500302023	included	募集	ぼしゅう	Tuyển dụng		1		
+n2v-v1732500302024	n2v-l02	1732500302024	included	専攻	せんこう	Chuyên ngành		1		
+n2v-v1732500302025	n2v-l02	1732500302025	included	臨時	りんじ	Tạm thời		1		
+n2v-v1732500302026	n2v-l02	1732500302026	included	名簿	めいぼ	Danh bạ, danh sách		1		
+n2v-v1732500302027	n2v-l02	1732500302027	included	順序	じゅんじょ	Tuần tự, trình tự		1		
+n2v-v1732500302028	n2v-l02	1732500302028	included	祖先	そせん	Tổ tiên		1		
+n2v-v1732500302029	n2v-l02	1732500302029	included	親戚	しんせき	Người thân, họ hàng 2.2 -		1		
+n2v-v1732500302030	n2v-l02	1732500302030	included	人生	じんせい	Cuộc sống, cuộc đời		1		
+n2v-v1732500302031	n2v-l02	1732500302031	included	人間	にんげん	Con người, nhân loại		1		
+n2v-v1732500302032	n2v-l02	1732500302032	included	寿命	じゅみょう	Tuổi thọ		1		
+n2v-v1732500302033	n2v-l02	1732500302033	included	出産	しゅっさん	Sinh đẻ		1		
+n2v-v1732500302034	n2v-l02	1732500302034	included	睡眠	すいみん	Ngủ, giấc ngủ		1		
+n2v-v1732500302035	n2v-l02	1732500302035	included	将来	しょうらい	Tương lai		1		
+n2v-v1732500302036	n2v-l02	1732500302036	included	才能	さいのう	Tài năng		1		
+n2v-v1732500302037	n2v-l02	1732500302037	included	食欲	しょくよく	Sự thèmăn, ngon miệng		1		
+n2v-v1732500302038	n2v-l02	1732500302038	included	家事	かじ	Việc nhà		2		
+n2v-v1732500302039	n2v-l02	1732500302039	included	遺伝	いでん	Di truyền		1		
+n2v-v1732500302040	n2v-l02	1732500302040	included	長所	ちょうしょ	Sở trường, điểm mạnh		1		
+n2v-v1732500302041	n2v-l02	1732500302041	included	個性	こせい	Cá tính		1		
+n2v-v1732500302042	n2v-l02	1732500302042	included	履歴	りれき	Lý lịch		2		
+n2v-v1732500302043	n2v-l02	1732500302043	included	司会	しかい	Chủ trì, điều hành, dẫn ( chương trình, hội nghị )		1		
+n2v-v1732500302044	n2v-l02	1732500302044	included	尊敬	そんけい	Tôn trọng, tôn kính, kính trọng		1		
+n2v-v1732500302045	n2v-l02	1732500302045	included	謙そん	けんそん	Khiên tốn, khiêm nhường		1		
+n2v-v1732500302046	n2v-l02	1732500302046	included	話題	わだい	Chủ đề, đề tài được nhiều người nhắc đến		2		
+n2v-v1732500302047	n2v-l02	1732500302047	included	支度	したく	Chuẩn bị		1		
+n2v-v1732500302048	n2v-l02	1732500302048	included	味方	みかた	Bạn bè, đồng minh, ngườiủng hộ		1		
+n2v-v1732500302049	n2v-l02	1732500302049	included	動作	どうさ	Động tác, cử động		1		
+n2v-v1732500302050	n2v-l02	1732500302050	included	真似	まね	Bắt chước, copy		1		
+n2v-v1732500302051	n2v-l02	1732500302051	included	介護	かいご	Chăm sóc, điều dưỡng		1		
+n2v-v1732500302052	n2v-l02	1732500302052	included	秘密	ひみつ	Bí mật		1		
+n2v-v1732500302053	n2v-l02	1732500302053	included	徒歩	とほ	Đi bộ		1		
+n2v-v1732500302054	n2v-l02	1732500302054	included	駐車	ちゅうしゃ	Đỗ xe		3		
+n2v-v1732500302055	n2v-l02	1732500302055	included	違反	いはん	Vi phạm		1		
+n2v-v1732500302056	n2v-l02	1732500302056	included	筆者	ひっしゃ	Tác giả		2		
+n2v-v1732500302057	n2v-l02	1732500302057	included	双子	ふたご	Cặp song sinh		1		
+n2v-v1732500302058	n2v-l02	1732500302058	included	迷子	まいご	Trẻ bị lạc		1		
+n2v-v1732500302059	n2v-l02	1732500302059	included	全身	ぜんしん	Toàn bộ cơ thể, toàn thân 2.3 - 名		1		
+n2v-v1732500302060	n2v-l02	1732500302060	included	関心	かんしん	Quan tâm		1		
+n2v-v1732500302061	n2v-l02	1732500302061	included	同情	どうじょう	Cảm thông, đồng cảm		1		
+n2v-v1732500302062	n2v-l02	1732500302062	included	同感	どうかん	Đổng cảm, cùngý kiến		2		
+n2v-v1732500302063	n2v-l02	1732500302063	included	同意	どうい	Đồngý		1		
+n2v-v1732500302064	n2v-l02	1732500302064	included	感激	かんげき	Cảm kích, xúc động		1		
+n2v-v1732500302065	n2v-l02	1732500302065	included	感覚	かんかく	Cảm giác		3		
+n2v-v1732500302066	n2v-l02	1732500302066	included	意欲	いよく	Ýchí, sự khát khao		1		
+n2v-v1732500302067	n2v-l02	1732500302067	included	本気	ほんき	Nghiêm túc, thật sự thật sự		3		
+n2v-v1732500302068	n2v-l02	1732500302068	included	機嫌	きげん	Tâm trạng		1		
+n2v-v1732500302069	n2v-l02	1732500302069	included	意識	いしき	Ýthức, nhận thức		2		
+n2v-v1732500302070	n2v-l02	1732500302070	included	記憶	きおく	Kýức, trí nhớ		2		
+n2v-v1732500302071	n2v-l02	1732500302071	included	回復	かいふく	Hồi phục		1		
+n2v-v1732500302072	n2v-l02	1732500302072	included	集中	しゅうちゅう	Tập trung		2		
+n2v-v1732500302073	n2v-l02	1732500302073	included	神経	しんけい	Thần kinh		1		
+n2v-v1732500302074	n2v-l02	1732500302074	included	魅力	みりょく	Sức lôi cuốn, thu hút		2		
+n2v-v1732500302075	n2v-l02	1732500302075	included	全力	ぜんりょく	Toàn lực		1		
+n2v-v1732500302076	n2v-l02	1732500302076	included	様子	ようす	Trạng thái, tình trạng, tình hình		2		
+n2v-v1732500302077	n2v-l02	1732500302077	included	勢い	いきおい	Sức mạnh, quyền lực		1		
+n2v-v1732500302078	n2v-l02	1732500302078	included	乾燥	かんそう	Sự khô khan, khô hạn		1		
+n2v-v1732500302079	n2v-l02	1732500302079	included	爆発	ばくはつ	Nổ, bộc phát		2		
+n2v-v1732500302080	n2v-l02	1732500302080	included	対立	たいりつ	Đối lập		1		
+n2v-v1732500302081	n2v-l02	1732500302081	included	追加	ついか	Thêm vào		1		
+n2v-v1732500302082	n2v-l02	1732500302082	included	延期	えんき	Trì hoãn		1		
+n2v-v1732500302083	n2v-l02	1732500302083	included	延長	えんちょう	Kéo dài		1		
+n2v-v1732500302084	n2v-l02	1732500302084	included	短縮	たんしゅく	Rút ngắn		1		
+n2v-v1732500302085	n2v-l02	1732500302085	included	要求	ようきゅう	Yêu cầu		1		
+n2v-v1732500302086	n2v-l02	1732500302086	included	観測	かんそく	Quan sát, dự đoán		1		
+n2v-v1732500302087	n2v-l02	1732500302087	included	援助	えんじょ	Viện trợ		1		
+n2v-v1732500302088	n2v-l02	1732500302088	included	応用	おうよう	Ứng dụng		1		
+n2v-v1732500302089	n2v-l02	1732500302089	included	解答	かいとう	Trả lời, hồi đáp 2.4 -		1		
+n2v-v1732500302090	n2v-l02	1732500302090	included	結論	けつろん	Kết luận		1		
+n2v-v1732500302091	n2v-l02	1732500302091	included	主張	しゅちょう	Chủ trương, quả quyết		1		
+n2v-v1732500302092	n2v-l02	1732500302092	included	区別	くべつ	Phân biệt		1		
+n2v-v1732500302093	n2v-l02	1732500302093	included	差別	さべつ	Phân biệt đối xử		1		
+n2v-v1732500302094	n2v-l02	1732500302094	included	行動	こうどう	Hành động		1		
+n2v-v1732500302095	n2v-l02	1732500302095	included	使用	しよう	Sử dụng		1		
+n2v-v1732500302096	n2v-l02	1732500302096	included	提出	ていしゅつ	Đề xuất, trình bày		1		
+n2v-v1732500302097	n2v-l02	1732500302097	included	撮影	さつえい	Chụpảnh		1		
+n2v-v1732500302098	n2v-l02	1732500302098	included	当選	とうせん	Trúng cử, trúng giải		3		
+n2v-v1732500302099	n2v-l02	1732500302099	included	抽選	ちゅうせん	Rút thăm		1		
+n2v-v1732500302100	n2v-l02	1732500302100	included	支持	しじ	Ủng hộ		1		
+n2v-v1732500302101	n2v-l02	1732500302101	included	投票	とうひょう	Bỏ phiếu		1		
+n2v-v1732500302102	n2v-l02	1732500302102	included	配布	はいふ	Phân phát		1		
+n2v-v1732500302103	n2v-l02	1732500302103	included	失格	しっかく	Bị loại, bị tước quyền, mất tư cách		1		
+n2v-v1732500302104	n2v-l02	1732500302104	included	体験	たいけん	Trải nghiệm		1		
+n2v-v1732500302105	n2v-l02	1732500302105	included	空想	くうそう	Mơ mộng, ảo tưởng		1		
+n2v-v1732500302106	n2v-l02	1732500302106	included	許可	きょか	Sự cho phép		1		
+n2v-v1732500302107	n2v-l02	1732500302107	included	移動	いどう	Di chuyển		1		
+n2v-v1732500302108	n2v-l02	1732500302108	included	停止	ていし	Dừng lại, tạm dừng		1		
+n2v-v1732500302109	n2v-l02	1732500302109	included	低下	ていか	Rơi xuống, từ chối, giảm xuống		1		
+n2v-v1732500302110	n2v-l02	1732500302110	included	超過	ちょうか	Vượt quá		1		
+n2v-v1732500302111	n2v-l02	1732500302111	included	拡大	かくだい	Phóng đại, mở rộng		1		
+n2v-v1732500302112	n2v-l02	1732500302112	included	縮小	しゅくしょう	Co nhỏ, nén lại		1		
+n2v-v1732500302113	n2v-l02	1732500302113	included	集合	しゅうごう	Tập hợp		1		
+n2v-v1732500302114	n2v-l02	1732500302114	included	独立	どくりつ	Độc lập		1		
+n2v-v1732500302115	n2v-l02	1732500302115	included	実現	じつげん	Hiện thực		1		
+n2v-v1732500302116	n2v-l02	1732500302116	included	実施	じっし	Thực thi		1		
+n2v-v1732500302117	n2v-l02	1732500302117	included	実物	じつぶつ	Thực chất, nguyên bản, đồ ngoài đời		1		
+n2v-v1732500302118	n2v-l02	1732500302118	included	現実	げんじつ	Hiện thực, thực tế		1		
+n2v-v1732500302119	n2v-l02	1732500302119	included	権利	けんり	Quyền lợi 2.5 -		1		
+n2v-v1732500302120	n2v-l02	1732500302120	included	義務	ぎむ	Nghĩa vụ		1		
+n2v-v1732500302121	n2v-l02	1732500302121	included	中間	ちゅうかん	Ởgiữa		1		
+n2v-v1732500302122	n2v-l02	1732500302122	included	逆	ぎゃく	Ngược lại		1		
+n2v-v1732500302123	n2v-l02	1732500302123	included	よそ	よそ	Nơi khác		1		
+n2v-v1732500302124	n2v-l02	1732500302124	included	きっかけ	きっかけ	Cơ hội, khởi đầu		1		
+n2v-v1732500302125	n2v-l02	1732500302125	included	普段	ふだん	Thường, bình thường		1		
+n2v-v1732500302126	n2v-l02	1732500302126	included	日常	にちじょう	Thường nhật		1		
+n2v-v1732500302127	n2v-l02	1732500302127	included	一般	いっぱん	Cái chung, thông thường		2		
+n2v-v1732500302128	n2v-l02	1732500302128	included	半ば	なかば	Một nửa, ở giữa		1		
+n2v-v1732500302129	n2v-l02	1732500302129	included	ことわざ	ことわざ	Thành ngữ		1		
+n2v-v1732500302130	n2v-l02	1732500302130	included	余暇	よか	Thời gian rỗi		1		
+n2v-v1732500302131	n2v-l02	1732500302131	included	行事	ぎょうじ	Sự kiện		1		
+n2v-v1732500302132	n2v-l02	1732500302132	included	候補	こうほ	Ứng cử, ứng cử viên		1		
+n2v-v1732500302133	n2v-l02	1732500302133	included	全体	ぜんたい	Toàn thể		1		
+n2v-v1732500302134	n2v-l02	1732500302134	included	部分	ぶぶん	Bộ phận		1		
+n2v-v1732500302135	n2v-l02	1732500302135	included	統一	とういつ	Thống nhất		1		
+n2v-v1732500302136	n2v-l02	1732500302136	included	期限	きげん	Giới hạn, kỳ hạn		1		
+n2v-v1732500302137	n2v-l02	1732500302137	included	通過	つうか	Sự đi qua, vượt qua		1		
+n2v-v1732500302138	n2v-l02	1732500302138	included	方向	ほうこう	Phương hướng		1		
+n2v-v1732500302139	n2v-l02	1732500302139	included	遭難	そうなん	Thảm họa, tai nạn		1		
+n2v-v1732500302140	n2v-l02	1732500302140	included	災害	さいがい	Thảm họa		1		
+n2v-v1732500302141	n2v-l02	1732500302141	included	天候	てんこう	Thời tiết		1		
+n2v-v1732500302142	n2v-l02	1732500302142	included	保険	ほけん	Bảo hiểm		1		
+n2v-v1732500302143	n2v-l02	1732500302143	included	雰囲気	ふんいき	Bầu không khí, phong thái		2		
+n2v-v1732500302144	n2v-l02	1732500302144	included	勝負	しょうぶ	Thắng thua, cuộc đấu		1		
+n2v-v1732500302145	n2v-l02	1732500302145	included	映像	えいぞう	Hìnhảnh		1		
+n2v-v1732500302146	n2v-l02	1732500302146	included	背景	はいけい	Bối cảnh, phông nền, lý do		1		
+n2v-v1732500302147	n2v-l02	1732500302147	included	間隔	かんかく	Khoảng cách, khoảng giữa		1		
+n2v-v1732500302148	n2v-l02	1732500302148	included	登場	とうじょう	Lối vào, xuất hiện 2.6 -		1		
+n2v-v1732500302149	n2v-l02	1732500302149	included	事情	じじょう	Tình huống, trường hợp, sự tình, nguyên do		2		
+n2v-v1732500302150	n2v-l02	1732500302150	included	事態	じたい	Tình hình sự việc		1		
+n2v-v1732500302151	n2v-l02	1732500302151	included	作業	さぎょう	Công việc, sự làm việc, tác vụ		1		
+n2v-v1732500302152	n2v-l02	1732500302152	included	工夫	くふう	Chú trọng, làm một cách công phu		1		
+n2v-v1732500302153	n2v-l02	1732500302153	included	建築	けんちく	Kiến thiết, xây dựng		2		
+n2v-v1732500302154	n2v-l02	1732500302154	included	製造	せいぞう	Chế tạo, sản xuất		1		
+n2v-v1732500302155	n2v-l02	1732500302155	included	設備	せつび	Trang thiết bị		1		
+n2v-v1732500302156	n2v-l02	1732500302156	included	設計	せっけい	Thiết kế, kế hoạch		1		
+n2v-v1732500302157	n2v-l02	1732500302157	included	制作・製 作	せいさく	Chế tác, sản xuất		2		no-furigana-alignment
+n2v-v1732500302158	n2v-l02	1732500302158	included	設置	せっち	Cài đặt, lắp		1		
+n2v-v1732500302159	n2v-l02	1732500302159	included	設定	せってい	Thiết lập		1		
+n2v-v1732500302160	n2v-l02	1732500302160	included	障害	しょうがい	Cản trở, khó khăn, khuyết tật		2		
+n2v-v1732500302161	n2v-l02	1732500302161	included	上昇	じょうしょう	Tiến lên, tăng lên		2		
+n2v-v1732500302162	n2v-l02	1732500302162	included	承知	しょうち	Thừa nhận, hiểu		2		
+n2v-v1732500302163	n2v-l02	1732500302163	included	調節	ちょうせつ	Điều chỉnh, điều tiết		1		
+n2v-v1732500302164	n2v-l02	1732500302164	included	調整	ちょうせい	Điều chỉnh		1		
+n2v-v1732500302165	n2v-l02	1732500302165	included	分担	ぶんたん	Phân chia, phân bổ		1		
+n2v-v1732500302166	n2v-l02	1732500302166	included	担当	たんとう	Chịu trách nhiệm, đảm đương		1		also-in-n3
+n2v-v1732500302167	n2v-l02	1732500302167	included	立場	たちば	Lập trường		1		
+n2v-v1732500302168	n2v-l02	1732500302168	included	役割	やくわり	Vai trò		1		
+n2v-v1732500302169	n2v-l02	1732500302169	included	推測	すいそく	Phỏng đoán		1		
+n2v-v1732500302170	n2v-l02	1732500302170	included	肯定	こうてい	Khẳng định, đồng tình đồng tình		1		
+n2v-v1732500302171	n2v-l02	1732500302171	included	交代・交 替	こうたい	Thay phiên, thay đổi		2		no-furigana-alignment
+n2v-v1732500302172	n2v-l02	1732500302172	included	代理	だいり	Đại diện		1		
+n2v-v1732500302173	n2v-l02	1732500302173	included	信用	しんよう	Sự tự tin tưởng, tín nhiệm		1		
+n2v-v1732500302174	n2v-l02	1732500302174	included	信頼	しんらい	Tin tưởng ( vào hành động của đối phương )		1		
+n2v-v1732500302175	n2v-l02	1732500302175	included	無視	むし	Bỏ qua, ngó lơ		1		
+n2v-v1732500302176	n2v-l02	1732500302176	included	無断	むだん	Không cho phép		1		
+n2v-v1732500302177	n2v-l02	1732500302177	included	納得	なっとく	Bị thuyết phục, tiếp thu, lĩnh hội		1		
+n2v-v1732500302178	n2v-l02	1732500302178	included	疑問	ぎもん	Nghi vấn, thắc mắc 2.7 -		1		
+n2v-v1732500302179	n2v-l02	1732500302179	included	評価	ひょうか	Đánh giá, bình phẩm		1		
+n2v-v1732500302180	n2v-l02	1732500302180	included	指示	しじ	Chỉ dẫn, chỉ thị		1		
+n2v-v1732500302181	n2v-l02	1732500302181	included	審判	しんぱん	Thẩm phám, trọng tài, đánh giá		2		
+n2v-v1732500302182	n2v-l02	1732500302182	included	監督	かんとく	Huấn luyện viên		1		
+n2v-v1732500302183	n2v-l02	1732500302183	included	予測	よそく	Dự đoán		1		
+n2v-v1732500302184	n2v-l02	1732500302184	included	予期	よき	Mong đợi, lường trước		2		
+n2v-v1732500302185	n2v-l02	1732500302185	included	判断	はんだん	Phán xét		1		
+n2v-v1732500302186	n2v-l02	1732500302186	included	参考	さんこう	Tham khảo		1		
+n2v-v1732500302187	n2v-l02	1732500302187	included	批評	ひひょう	Đánh giá, bình phẩm		1		
+n2v-v1732500302188	n2v-l02	1732500302188	included	推薦	すいせん	Tiến cử, giới thiệu		1		
+n2v-v1732500302189	n2v-l02	1732500302189	included	尊重	そんちょう	Tôn trọng		1		
+n2v-v1732500302190	n2v-l02	1732500302190	included	程度	ていど	Trình độ mức độ		1		
+n2v-v1732500302191	n2v-l02	1732500302191	included	評判	ひょうばん	Danh tiếng		1		
+n2v-v1732500302192	n2v-l02	1732500302192	included	解放	かいほう	Mở cửa, tự do hóa, giải phóng		1		
+n2v-v1732500302193	n2v-l02	1732500302193	included	連続	れんぞく	Liên tục		1		
+n2v-v1732500302194	n2v-l02	1732500302194	included	持続	じぞく	Kéo dài		1		
+n2v-v1732500302195	n2v-l02	1732500302195	included	安定	あんてい	Ổn định		1		
+n2v-v1732500302196	n2v-l02	1732500302196	included	混乱	こんらん	Hỗn độn, hỗn loạn		1		
+n2v-v1732500302197	n2v-l02	1732500302197	included	中断	ちゅうだん	Gián đoạn		1		
+n2v-v1732500302198	n2v-l02	1732500302198	included	総合	そうごう	Tổng hợp		1		
+n2v-v1732500302199	n2v-l02	1732500302199	included	達成	たっせい	Thành tựu, đạt được		2		
+n2v-v1732500302200	n2v-l02	1732500302200	included	圧力	あつりょく	Áp lực		2		
+n2v-v1732500302201	n2v-l02	1732500302201	included	人工	じんこう	Nhân tạo		1		
+n2v-v1732500302202	n2v-l02	1732500302202	included	刺激	しげき	Kích thích, khích lệ, khiêu khích		2		
+n2v-v1732500302203	n2v-l02	1732500302203	included	摩擦	まさつ	Ma sát		1		
+n2v-v1732500302204	n2v-l02	1732500302204	included	消化	しょうか	Tiêu hóa, hiểu cặn kẽ, xử lý		1		
+n2v-v1732500302205	n2v-l02	1732500302205	included	吸収	きゅうしゅう	Tiếp thu, hấp thụ		2		
+n2v-v1732500302206	n2v-l02	1732500302206	included	世論	よろん	Ýkiến dư luận		1		
+n2v-v1732500302207	n2v-l02	1732500302207	included	民族	みんぞく	Dân tộc		1		
+n2v-v1732500302208	n2v-l02	1732500302208	included	福祉	ふくし	Phúc lợi 2.8 - 名		1		
+n2v-v1732500302209	n2v-l02	1732500302209	included	食料・食糧	しょくりょう	Thực phẩm		1		no-furigana-alignment
+n2v-v1732500302210	n2v-l02	1732500302210	included	土地	とち	Đất đai		1		
+n2v-v1732500302211	n2v-l02	1732500302211	included	倉庫	そうこ	Nhà kho		1		
+n2v-v1732500302212	n2v-l02	1732500302212	included	栽培	さいばい	Trồng trọt, canh tác		1		
+n2v-v1732500302213	n2v-l02	1732500302213	included	収穫	しゅうかく	Thu hoạch, thu được, có được		1		
+n2v-v1732500302214	n2v-l02	1732500302214	included	産地	さんち	Nơi sản xuất		1		
+n2v-v1732500302215	n2v-l02	1732500302215	included	収集	しゅうしゅう	Thu thập, sưu tầm		1		
+n2v-v1732500302216	n2v-l02	1732500302216	included	くず	くず	Vụn rác, đồ bỏ đi		1		
+n2v-v1732500302217	n2v-l02	1732500302217	included	所有	しょゆう	Sở hữu		1		
+n2v-v1732500302218	n2v-l02	1732500302218	included	滞在	たいざい	Ởlại, lưu lại		1		
+n2v-v1732500302219	n2v-l02	1732500302219	included	しわ	しわ	Nếp nhăn		2		
+n2v-v1732500302220	n2v-l02	1732500302220	included	服装	ふくそう	Quầnáo, trang phục trang phục		1		
+n2v-v1732500302221	n2v-l02	1732500302221	included	日当たり	ひあたり	Nơi cóánh sáng chiếu vào		1		
+n2v-v1732500302222	n2v-l02	1732500302222	included	湯気	ゆげ	Hơi, khí hơi nước		1		
+n2v-v1732500302223	n2v-l02	1732500302223	included	日中	にっちゅう	Ban ngày		1		
+n2v-v1732500302224	n2v-l02	1732500302224	included	斜め	ななめ	Nghiêng nghiêng, chếch chếch		1		
+n2v-v1732500302225	n2v-l02	1732500302225	included	窓口	まどぐち	Cửa bán vé, tiếp tân,..v..v		1		
+n2v-v1732500302226	n2v-l02	1732500302226	included	手続き	てつづき	Thủ tục, quá trình		1		
+n2v-v1732500302227	n2v-l02	1732500302227	included	歓迎	かんげい	Hoan nghênh, tiếp đón		1		
+n2v-v1732500302228	n2v-l02	1732500302228	included	感情	かんじょう	Cảm xúc		1		
+n2v-v1732500302229	n2v-l02	1732500302229	included	材料	ざいりょう	Nguyên liệu, cơ sở		1		
+n2v-v1732500302230	n2v-l02	1732500302230	included	ひも	ひも	Sợi dây		1		
+n2v-v1732500302231	n2v-l02	1732500302231	included	娯楽	ごらく	Giải trí, tiêu khiển		1		
+n2v-v1732500302232	n2v-l02	1732500302232	included	世代	せだい	Thời đại , thế hệ		1		
+n2v-v1732500302233	n2v-l02	1732500302233	included	文明	ぶんめい	Văn minh		1		
+n2v-v1732500302234	n2v-l02	1732500302234	included	年代	ねんだい	Kỷ nguyên, giai đoạn, thế hệ		2		
+n2v-v1732500302235	n2v-l02	1732500302235	included	発展	はってん	Phát triển		1		
+n2v-v1732500302236	n2v-l02	1732500302236	included	人物	じんぶつ	Nhân vật		1		
+n2v-v1732500302237	n2v-l02	1732500302237	included	各自	かくじ	Mỗi người		1		
+n2v-v1732500302238	n2v-l02	1732500302238	included	精神	せいしん	Tinh thần 2.9 - 名		1		
+n2v-v1732500302239	n2v-l02	1732500302239	included	気分	きぶん	Tâm tư, tinh thần, tâm trạng		1		
+n2v-v1732500302240	n2v-l02	1732500302240	included	姿勢	しせい	Tư thế, thái độ		1		
+n2v-v1732500302241	n2v-l02	1732500302241	included	苦情	くじょう	Phàn nàn		1		
+n2v-v1732500302242	n2v-l02	1732500302242	included	皮肉	ひにく	Giễu cợt, mỉa mai		1		
+n2v-v1732500302243	n2v-l02	1732500302243	included	行儀	ぎょうぎ	Tác phong, cách cư xử		1		
+n2v-v1732500302244	n2v-l02	1732500302244	included	見かけ	みかけ	Ngoại hình		1		
+n2v-v1732500302245	n2v-l02	1732500302245	included	ふり	ふり	Giả vờ		1		
+n2v-v1732500302246	n2v-l02	1732500302246	included	意義	いぎ	Ýnghĩa		1		
+n2v-v1732500302247	n2v-l02	1732500302247	included	主義	しゅぎ	Nguyên tắc, chủ nghĩa		1		
+n2v-v1732500302248	n2v-l02	1732500302248	included	典型	てんけい	Điển hình		1		
+n2v-v1732500302249	n2v-l02	1732500302249	included	方言	ほうげん	Tiếng địa phương		1		
+n2v-v1732500302250	n2v-l02	1732500302250	included	気配	けはい	Dấu hiệu, cảm giác		1		
+n2v-v1732500302251	n2v-l02	1732500302251	included	生きがい	いきがい	Mục đích sống, lẽ sống		1		
+n2v-v1732500302252	n2v-l02	1732500302252	included	口実	こうじつ	Lấy cớ, bào chữa		1		
+n2v-v1732500302253	n2v-l02	1732500302253	included	動機	どうき	Động cơ		1		
+n2v-v1732500302254	n2v-l02	1732500302254	included	限度	げんど	Hạn chế, mức độ		1		
+n2v-v1732500302255	n2v-l02	1732500302255	included	限界	げんかい	Giới hạn, ranh giới		1		
+n2v-v1732500302256	n2v-l02	1732500302256	included	検討	けんとう	Kiểm tra, điều tra, xem xét		1		
+n2v-v1732500302257	n2v-l02	1732500302257	included	基礎	きそ	Cơ bản		1		
+n2v-v1732500302258	n2v-l02	1732500302258	included	基準	きじゅん	Tiêu chí chuẩn		1		
+n2v-v1732500302259	n2v-l02	1732500302259	included	標準	ひょうじゅん	Tiêu chuẩn, cấp bậc		1		
+n2v-v1732500302260	n2v-l02	1732500302260	included	選択	せんたく	Lựa chọn		1		
+n2v-v1732500302261	n2v-l02	1732500302261	included	考慮	こうりょ	Xem xét, suy tính		1		
+n2v-v1732500302262	n2v-l02	1732500302262	included	訂正	ていせい	Đính chính, hiệu đính, sửa lại		1		
+n2v-v1732500302263	n2v-l02	1732500302263	included	修正	しゅうせい	Chỉnh sửa, sửa đổi		1		
+n2v-v1732500302264	n2v-l02	1732500302264	included	対策	たいさく	Đối sách, biện pháp đối phó		2		
+n2v-v1732500302265	n2v-l02	1732500302265	included	処置	しょち	Biện pháp, xử lý, điều trị		1		
+n2v-v1732500302266	n2v-l02	1732500302266	included	処分	しょぶん	Xử lý, biện pháp		0		example-without-translation
+n2v-v1732500302267	n2v-l02	1732500302267	included	処理	しょり	Xử lý, giải quyết		1		
+n2v-v1732500302268	n2v-l02	1732500302268	included	普及	ふきゅう	Lan tràn, phổ biến 2.10 -		1		
+n2v-v1732500302269	n2v-l02	1732500302269	included	制限	せいげん	Hạn chế		1		
+n2v-v1732500302270	n2v-l02	1732500302270	included	重視	じゅうし	Coi trọng		1		
+n2v-v1732500302271	n2v-l02	1732500302271	included	検討	けんとう	Đoán, ước tính xem xét, cân nhắc, thảo luận		1		same-word-other-meaning
+n2v-v1732500302272	n2v-l02	1732500302272	included	能率	のうりつ	Hiệu quả, năng suất		1		
+n2v-v1732500302273	n2v-l02	1732500302273	included	性能	せいのう	Tính năng, hiệu suất		1		
+n2v-v1732500302274	n2v-l02	1732500302274	included	操作	そうさ	Thao tác, vận hành		1		
+n2v-v1732500302275	n2v-l02	1732500302275	included	手間	てま	Thời gian, công sức		1		
+n2v-v1732500302276	n2v-l02	1732500302276	included	発揮	はっき	Phát huy, thể hiện		1		
+n2v-v1732500302277	n2v-l02	1732500302277	included	反抗	はんこう	Phản đối, phản kháng		1		
+n2v-v1732500302278	n2v-l02	1732500302278	included	抵抗	ていこう	Đề kháng, kháng		1		
+n2v-v1732500302279	n2v-l02	1732500302279	included	分析	ぶんせき	Phân tích		1		
+n2v-v1732500302280	n2v-l02	1732500302280	included	維持	いじ	Duy trì		1		
+n2v-v1732500302281	n2v-l02	1732500302281	included	管理	かんり	Quản lý, điều hành, điều khiển		1		
+n2v-v1732500302282	n2v-l02	1732500302282	included	傾向	けいこう	Khuynh hướng		1		
+n2v-v1732500302283	n2v-l02	1732500302283	included	方針	ほうしん	Phương châm, chính sách		1		
+n2v-v1732500302284	n2v-l02	1732500302284	included	徹底	てってい	Triệt để, kỹ lưỡng		1		
+n2v-v1732500302285	n2v-l02	1732500302285	included	組織	そしき	Tổ chức, thành lập		1		
+n2v-v1732500302286	n2v-l02	1732500302286	included	制度	せいど	Chế độ, hệ thống		1		
+n2v-v1732500302287	n2v-l02	1732500302287	included	状況	じょうきょう	Trạng thái, tình trạng, tình hình		1		
+n2v-v1732500302288	n2v-l02	1732500302288	included	構成	こうせい	Cấu trúc		1		
+n2v-v1732500302289	n2v-l02	1732500302289	included	形式	けいしき	Hình thức, định dạng		1		
+n2v-v1732500302290	n2v-l02	1732500302290	included	消耗	しょうもう	Tiêu thụ, tiêu hao kiệt quệ		1		
+n2v-v1732500302291	n2v-l02	1732500302291	included	頂点	ちょうてん	Đỉnh, điểm, đứng đầu, đứng top		1		
+n2v-v1732500302292	n2v-l02	1732500302292	included	予備	よび	Dự bị, dự trữ		1		
+n2v-v1732500302293	n2v-l02	1732500302293	included	付属	ふぞく	Đi, đính kèm theo		1		
+n2v-v1732500302294	n2v-l02	1732500302294	included	供給	きょうきゅう	Cung cấp		1		
+n2v-v1732500302295	n2v-l02	1732500302295	included	物資	ぶっし	Vật tư		1		
+n2v-v1732500302296	n2v-l02	1732500302296	included	用途	ようと	Công dụng, tiệních, hữu dụng		1		
+n2v-v1732500302297	n2v-l02	1732500302297	included	関連	かんれん	Liên quan, sự kết nối		1		
+n2v-v1732500302298	n2v-l02	1732500302298	included	分野	ぶんや	Lĩnh vực 2.11		1		
+n2v-v1732500302299	n2v-l02	1732500302299	included	需要	じゅよう	Nhu cầu		1		
+n2v-v1732500302300	n2v-l02	1732500302300	included	周辺	しゅうへん	Xung quanh		1		
+n2v-v1732500302301	n2v-l02	1732500302301	included	現場	げんば	Hiện trường, công trường		1		
+n2v-v1732500302302	n2v-l02	1732500302302	included	行方	ゆくえ	Tung tích, nơiở		1		
+n2v-v1732500302303	n2v-l02	1732500302303	included	欠陥	けっかん	Khuyết điểm, hỏng		1		
+n2v-v1732500302304	n2v-l02	1732500302304	included	手当	てあて	Phụ cấp, chuẩn bị, chữa trị		1		
+n2v-v1732500302305	n2v-l02	1732500302305	included	災難	さいなん	Tai nạn, thiên tai, khốn khổ		1		
+n2v-v1732500302306	n2v-l02	1732500302306	included	汚染	おせん	Ônhiễm		1		
+n2v-v1732500302307	n2v-l02	1732500302307	included	伝染	でんせん	Truyền nhiễm		1		
+n2v-v1732500302308	n2v-l02	1732500302308	included	でこぼこ	でこぼこ	Lồi lõm, ổ gà		1		
+n2v-v1732500302309	n2v-l02	1732500302309	included	分布	ぶんぷ	Phân phối, phân bố		1		
+n2v-v1732500302310	n2v-l02	1732500302310	included	場	ば	Địa điểm - Trường hợp - Bối cảnh		1		
+n2v-v1732500302311	n2v-l02	1732500302311	included	元	もと	Nguyên, ban đầu, lý do đầu, lý do		1		
+n2v-v1732500302312	n2v-l02	1732500302312	included	跡	あと	Dấu vết		1		
+n2v-v1732500302313	n2v-l02	1732500302313	included	境	さかい	Biên giới, ngăn cách		1		
+n2v-v1732500302314	n2v-l02	1732500302314	included	端	はし	- Cạnh bên - Điểm đầu, điểm cuối		1		
+n2v-v1732500302315	n2v-l02	1732500302315	included	面	めん	Mặt, mặt phẳng, diện mạo		1		
+n2v-v1732500302316	n2v-l02	1732500302316	included	脇	わき	- Qua một bên, sang một bên Hông, nách		1		
+n2v-v1732500302317	n2v-l02	1732500302317	included	運	うん	Số, vận mệnh		1		
+n2v-v1732500302318	n2v-l02	1732500302318	included	敵	てき	Kẻ thù		1		
+n2v-v1732500302319	n2v-l02	1732500302319	included	他	ほか	Người (khác), ngoài ra		1		
+n2v-v1732500302320	n2v-l02	1732500302320	included	者	もの	Người, kẻ		1		
+n2v-v1732500302321	n2v-l02	1732500302321	included	勘	かん	Trực giác, linh cảm		1		
+n2v-v1732500302322	n2v-l02	1732500302322	included	説	せつ	Thuyết, ý kiến		1		
+n2v-v1732500302323	n2v-l02	1732500302323	included	差	さ	Sai khác, phần còn lại khác biệt, chênh lệch		1		
+n2v-v1732500302324	n2v-l02	1732500302324	included	間	ま	Thời gian, thời điểm, phòng		1		
+n2v-v1732500302325	n2v-l02	1732500302325	included	針	はり	Kim		1		
+n2v-v1732500302326	n2v-l02	1732500302326	included	栓	せん	Nút, nắp		1		
+n2v-v1732500302327	n2v-l02	1732500302327	included	空	から	Trống rỗng		1		
+n2v-v1732500302328	n2v-l02	1732500302328	included	便	びん	- Thư, xe thư - Chuyến bay 2.12		1		
+n2v-v1732500302329	n2v-l02	1732500302329	included	便	べん	Thuận tiện		1		
+n2v-v1732500302330	n2v-l02	1732500302330	included	券	けん	Vé		2		
+n2v-v1732500302331	n2v-l02	1732500302331	included	表	ひょう	Bảng biểu		1		
+n2v-v1732500302332	n2v-l02	1732500302332	included	分	ぶん	Phần, tình trạng, lượng		1		
+n2v-v1732500302333	n2v-l02	1732500302333	included	筋	すじ	Cốt truyện, gân, nguồn		1		
+n2v-v1732500302334	n2v-l02	1732500302334	included	粒	つぶ	Hạt, viên		1		
+n2v-v1732500302335	n2v-l02	1732500302335	included	得	とく	Lợiích, lãi		1		
+n2v-v1732500302336	n2v-l02	1732500302336	included	損	そん	Lỗ, tổn thất		1		
+n2v-v1732500302337	n2v-l02	1732500302337	included	輪	わ	Vòng tròn, vòng		1		
+n2v-v1732500302338	n2v-l02	1732500302338	included	害	がい	Thiệt hại, tổn hại		1		
+n2v-v1732500302339	n2v-l02	1732500302339	included	品	ひん	- Hàng hóa - phẩm cách, phẩm giá		1		
+n2v-v1732500303000	n2v-l03	1732500303000	included	騒々しい	そうぞうしい	Ồn ào, sôi nổi		1		
+n2v-v1732500303001	n2v-l03	1732500303001	included	慌ただしい	あわただしい	Vội vã, cuống cuồng		1		
+n2v-v1732500303002	n2v-l03	1732500303002	included	そそっかしい	そそっかしい	Cẩu thả		1		
+n2v-v1732500303003	n2v-l03	1732500303003	included	ばかばかしい	ばかばかしい	Tào lao, nhảm nhí, vớ vẩn		1		
+n2v-v1732500303004	n2v-l03	1732500303004	included	ずうずうしい	ずうずうしい	Mặt dày, vô liêm sỉ, không biết xấu hổ		1		
+n2v-v1732500303005	n2v-l03	1732500303005	included	憎らしい	にくらしい	Đáng ghét, ganh tị		0		example-without-translation
+n2v-v1732500303006	n2v-l03	1732500303006	included	憎い	にくい	Căm thù, ghét		1		
+n2v-v1732500303007	n2v-l03	1732500303007	included	ずるい	ずるい	- Không trung thực, xảo quyệt - không công bằng		2		
+n2v-v1732500303008	n2v-l03	1732500303008	included	険しい	けわしい	- Nghiêm khắc, hung dữ - hiểm trở,		2		
+n2v-v1732500303009	n2v-l03	1732500303009	included	面倒くさい	めんどうくさい	Phiền toái, rắc rối, khó chịu		2		
+n2v-v1732500303010	n2v-l03	1732500303010	included	しつこい	しつこい	- Cố chấp, lằng nhằng - đậm (vị, màu, mùi)		2		
+n2v-v1732500303011	n2v-l03	1732500303011	included	くどい	くどい	- Dài dòng, lắm lời, - lòe loẹt - đậm (vị, màu, mùi)		1		
+n2v-v1732500303012	n2v-l03	1732500303012	included	煙い	けむい	Khói mù mịt		1		
+n2v-v1732500303013	n2v-l03	1732500303013	included	きつい	きつい	- Khó khăn, mệt, vất vả - nghiêm khắc		2		
+n2v-v1732500303014	n2v-l03	1732500303014	included	緩い	ゆるい	- Lỏng, rộng - thoai thoải (dốc)		1		
+n2v-v1732500303015	n2v-l03	1732500303015	included	鈍い	にぶい	Cùn, đần độn, kém		1		
+n2v-v1732500303016	n2v-l03	1732500303016	included	鋭い	するどい	- Nhọn, sắc - sắc sảo		1		
+n2v-v1732500303017	n2v-l03	1732500303017	included	惜しい	おしい	Đáng tiếc, yêu quý, quý trọng		2		
+n2v-v1732500303018	n2v-l03	1732500303018	included	思いがけない	おもいがけない	Không ngờ đến		1		
+n2v-v1732500303019	n2v-l03	1732500303019	included	何気ない	なにげない	Ngẫu nhiên, tình cờ, không cố ý		1		
+n2v-v1732500303020	n2v-l03	1732500303020	included	だらしない	だらしない	- Không gọn gàng, luộm thuộm - vô kỉ luật		2		
+n2v-v1732500303021	n2v-l03	1732500303021	included	とんでもない	とんでもない	Ngoài sức tưởng tượng Lố bịch, vớ vẩn, nhảm nhỉ Không có gì đâu		2		
+n2v-v1732500303022	n2v-l03	1732500303022	included	くだらない	くだらない	Vô giá trị, vô nghĩa		1		
+n2v-v1732500303023	n2v-l03	1732500303023	included	仕方（が）ない	しかた（が）ない	Vô phương, bó tay		1		no-furigana-alignment
+n2v-v1732500303024	n2v-l03	1732500303024	included	やむを得ない	やむをえない	Không tránh khỏi, bất đắc dĩ		1		
+n2v-v1732500303025	n2v-l03	1732500303025	included	申し訳ない	もうしわけない	Xin lỗi		1		
+n2v-v1732500303026	n2v-l03	1732500303026	included	恋しい	こいしい	Nhớ		1		
+n2v-v1732500303027	n2v-l03	1732500303027	included	懐かしい	なつかしい	Nhớ, hoài niệm Thân thuộc, thân quen		2		
+n2v-v1732500303028	n2v-l03	1732500303028	included	有難い	ありがたい	Cảm ơn		1		
+n2v-v1732500303029	n2v-l03	1732500303029	included	めでたい	めでたい	Đáng mừng, tốt lành		1		
+n2v-v1732500303030	n2v-l03	1732500303030	included	幼い	おさない	Non nớt, bé, ngây thơ		2		
+n2v-v1732500303031	n2v-l03	1732500303031	included	心細い	こころぼそい	Bất an		1		
+n2v-v1732500303032	n2v-l03	1732500303032	included	荒い・粗い	あらい	- Bạo lực, khốc liệt, hung tợn - Thô, qua loa, sơ sài		2		no-furigana-alignment
+n2v-v1732500303033	n2v-l03	1732500303033	included	怪しい	あやしい	Đáng nghi, nghi ngờ, không chắc chắn		2		
+n2v-v1732500304000	n2v-l04	1732500304000	included	深刻な	しんこくな	Nghiêm trọng		1		
+n2v-v1732500304001	n2v-l04	1732500304001	included	気楽な	きらくな	Thoải mái, nhàn hạ		1		
+n2v-v1732500304002	n2v-l04	1732500304002	included	安易な	あんいな	Dễ dàng		1		
+n2v-v1732500304003	n2v-l04	1732500304003	included	強気な	つよきな	Tự tin, mạnh mẽ		1		
+n2v-v1732500304004	n2v-l04	1732500304004	included	頑固な	がんこな	Bảo thủ, cố chấp		2		
+n2v-v1732500304005	n2v-l04	1732500304005	included	強引な	ごういんな	Cưỡng bức, bắt buộc, bảo thủ		1		
+n2v-v1732500304006	n2v-l04	1732500304006	included	勝手な	かってな	Độc đoán, ích kỷ		1		
+n2v-v1732500304007	n2v-l04	1732500304007	included	過剰な	かじょうな	Vượt quá, dư thừa		1		
+n2v-v1732500304008	n2v-l04	1732500304008	included	重大な	じゅうたいな	Nghiêm trọng, quan trọng		1		
+n2v-v1732500304009	n2v-l04	1732500304009	included	でたらめな	でたらめな	Bừa bãi, vớ vẩn, nhảm nhí		2		
+n2v-v1732500304010	n2v-l04	1732500304010	included	邪魔な	じゃまな	Vướng víu, làm phiền		1		
+n2v-v1732500304011	n2v-l04	1732500304011	included	かわいそうな	かわいそうな	Tội nghiệp, đáng thương		1		
+n2v-v1732500304012	n2v-l04	1732500304012	included	気の毒な	きのどくな	Đáng tiếc, đáng thương		1		
+n2v-v1732500304013	n2v-l04	1732500304013	included	幸いな	さいわいな	May, hân hạnh		1		
+n2v-v1732500304014	n2v-l04	1732500304014	included	上等な	じょうとうな	Xịn, thượng hạng		2		
+n2v-v1732500304015	n2v-l04	1732500304015	included	上品な	じょうひんな	Thanh lịch, quý phái		2		
+n2v-v1732500304016	n2v-l04	1732500304016	included	ぜいたくな	ぜいたくな	Xa hoa (lãng phí)		2		
+n2v-v1732500304017	n2v-l04	1732500304017	included	豪華な	ごうかな	Xa xỉ, hoàng tráng		1		
+n2v-v1732500304018	n2v-l04	1732500304018	included	高級な	こうきゅうな	Cao cấp		1		
+n2v-v1732500304019	n2v-l04	1732500304019	included	高価な	こうかな	Đắt		1		
+n2v-v1732500304020	n2v-l04	1732500304020	included	手ごろな	てごろな	Hợp lý, phù hợp		1		
+n2v-v1732500304021	n2v-l04	1732500304021	included	合理的な	ごうりてきな	Hợp lý, logic		1		
+n2v-v1732500304022	n2v-l04	1732500304022	included	適度な	てきどな	Thích hợp, vừa phải		1		
+n2v-v1732500304023	n2v-l04	1732500304023	included	高度な	こうどな	Cao độ, cấp cao		1		
+n2v-v1732500304024	n2v-l04	1732500304024	included	器用な	きような	Khéo léo, tinh xảo		1		
+n2v-v1732500304025	n2v-l04	1732500304025	included	手軽な	てがるな	Nhẹ nhàng, đơn giản		1		
+n2v-v1732500304026	n2v-l04	1732500304026	included	活発な	かっぱつな	Hoạt bát		1		
+n2v-v1732500304027	n2v-l04	1732500304027	included	奇妙な	きみょうな	Kỳ lạ, kỳ dị		1		
+n2v-v1732500304028	n2v-l04	1732500304028	included	妙な	みょうな	Lạ thường		1		
+n2v-v1732500304029	n2v-l04	1732500304029	included	異常な	いじょうな	Bất thường, dị thường		1		
+n2v-v1732500304030	n2v-l04	1732500304030	included	新たな	あらたな	Mới, được làm mới		2		
+n2v-v1732500304031	n2v-l04	1732500304031	included	慎重な	しんちょうな	Cẩn thận, cẩn trọng		2		
+n2v-v1732500304032	n2v-l04	1732500304032	included	穏やかな	おだやかな	Điềm tĩnh, yên lặng		1		
+n2v-v1732500304033	n2v-l04	1732500304033	included	誠実な	せいじつな	Thật thà		1		
+n2v-v1732500304034	n2v-l04	1732500304034	included	謙虚な	けんきょな	Khiêm tốn		1		
+n2v-v1732500304035	n2v-l04	1732500304035	included	素直な	すなおな	Chân thành, ngoan		1		
+n2v-v1732500304036	n2v-l04	1732500304036	included	率直な	そっちょくな	Trực tính, thẳng thắn		1		
+n2v-v1732500304037	n2v-l04	1732500304037	included	真剣な	しんけんな	Nghiêm túc, nghiêm trang		1		
+n2v-v1732500304038	n2v-l04	1732500304038	included	正式な	せいしきな	Chính thức, trang trọng		1		
+n2v-v1732500304039	n2v-l04	1732500304039	included	透明な	とうめいな	Trong suốt, trong trẻo		1		
+n2v-v1732500304040	n2v-l04	1732500304040	included	さわやかな	さわやかな	Sảng khoái		1		
+n2v-v1732500304041	n2v-l04	1732500304041	included	単純	たんじゅんな	Đơn giản, đơn thuần		2		
+n2v-v1732500304042	n2v-l04	1732500304042	included	純粋な	じゅんすいな	Tinh khiết, Trong sáng		2		
+n2v-v1732500304043	n2v-l04	1732500304043	included	貴重な	きちょうな	Quý giá		1		
+n2v-v1732500304044	n2v-l04	1732500304044	included	偉大な	いだいな	Vĩ đại		1		
+n2v-v1732500304045	n2v-l04	1732500304045	included	偉い	えらい	Vĩ đại, xuất sắc		1		
+n2v-v1732500304046	n2v-l04	1732500304046	included	独特な	どくとくな	Độc nhất, đặc biệt		1		
+n2v-v1732500304047	n2v-l04	1732500304047	included	特殊な	とくしゅな	Đặc trưng, riêng biệt		1		
+n2v-v1732500304048	n2v-l04	1732500304048	included	快適な	かいてきな	Dễ chịu, sảng khoái, thoải mái		1		
+n2v-v1732500304049	n2v-l04	1732500304049	included	快い	こころよい	Hài lòng, dễ chịu		1		
+n2v-v1732500304050	n2v-l04	1732500304050	included	順調な	じゅんちょうな	Thuận tiện, thỏa đáng		1		
+n2v-v1732500304051	n2v-l04	1732500304051	included	主な	おもな	Chính, chủ yếu		1		
+n2v-v1732500304052	n2v-l04	1732500304052	included	主要な	しゅような	Chủ chốt, quan trọng		1		
+n2v-v1732500304053	n2v-l04	1732500304053	included	明らかな	あきらかな	Rõ ràng, hiển nhiên		1		
+n2v-v1732500304054	n2v-l04	1732500304054	included	あいまいな	あいまいな	Mơ hồ, không rõ ràng		1		
+n2v-v1732500304055	n2v-l04	1732500304055	included	的確な	てきかくな	Chính xác, xác đáng		1		
+n2v-v1732500304056	n2v-l04	1732500304056	included	確実な	かくじつな	Chắc chắn, đáng tin cậy		1		
+n2v-v1732500304057	n2v-l04	1732500304057	included	抽象的な	ちゅうしょうてきな	Trừu tượng		1		
+n2v-v1732500304058	n2v-l04	1732500304058	included	等しい	ひとしい	Bằng nhau, bình đẳng		1		
+n2v-v1732500304059	n2v-l04	1732500304059	included	公平な	こうへいな	Công bằng		1		
+n2v-v1795622849001	n2v-l05	1795622849001	included	次第に	しだいに	Dần dần, từng chút một		1	n2_b05_001.png	
+n2v-v1795622849011	n2v-l05	1795622849011	included	徐々に	じょじょに	Dần dần, từng chút		1	n2_b05_002.png	
+n2v-v1795622849021	n2v-l05	1795622849021	included	ほぼ	ほぼ	Gần như		1	n2_b05_003.png	
+n2v-v1795622849031	n2v-l05	1795622849031	included	相当	そうとう	Khá, tương đối		1	n2_b05_004.png	
+n2v-v1795622849041	n2v-l05	1795622849041	included	たちまち	たちまち	Ngay lập tức, đột nhiên		2	n2_b05_005.png	
+n2v-v1795622849051	n2v-l05	1795622849051	included	一層	いっそう	Hơn hẳn, thêm nữa		1	n2_b05_006.png	
+n2v-v1795622849061	n2v-l05	1795622849061	included	一段と	いちだんと	Hơn hẳn		1	n2_b05_007.png	
+n2v-v1795622849071	n2v-l05	1795622849071	included	より	より	Hơn, thêm nữa		1	n2_b05_008.png	
+n2v-v1795622849081	n2v-l05	1795622849081	included	まもなく	まもなく	Sắp, chẳng bao lâu		1	n2_b05_009.png	
+n2v-v1795622849091	n2v-l05	1795622849091	included	そのうち(に)	そのうち(に)	Chẳng mấy chốc		1	n2_b05_010.png	
+n2v-v1795622849101	n2v-l05	1795622849101	included	やがて	やがて	Chẳng mấy mà, hầu hết, cuối cùng		1	n2_b05_011.png	
+n2v-v1795622849111	n2v-l05	1795622849111	included	今度	こんど	Lần tới, lần này		1	n2_b05_012.png	
+n2v-v1795622849121	n2v-l05	1795622849121	included	今後	こんご	Từ nay về sau, trong tương lai		1	n2_b05_013.png	
+n2v-v1795622849131	n2v-l05	1795622849131	included	後(に)	のち(に)	Sau đó, kể từ đó		1	n2_b05_014.png	no-furigana-alignment
+n2v-v1795622849141	n2v-l05	1795622849141	included	ようやく	ようやく	Cuối cùng		1	n2_b05_015.png	
+n2v-v1795622849151	n2v-l05	1795622849151	included	再び	ふたたび	Lại, lại một lần nữa		1	n2_b05_016.png	
+n2v-v1795622849161	n2v-l05	1795622849161	included	先ほど	さきほど	Vừa mới đây, lúc nãy		1	n2_b05_017.png	
+n2v-v1795622849171	n2v-l05	1795622849171	included	とっくに	とっくに	Lâu rồi, một thời gian trước		1	n2_b05_018.png	
+n2v-v1795622849181	n2v-l05	1795622849181	included	当時	とうじ	Lúc đó, khiấy		1	n2_b05_019.png	
+n2v-v1795622849191	n2v-l05	1795622849191	included	一時	いちじ	Giây lát, tạm thời		1	n2_b05_020.png	
+n2v-v1795622849201	n2v-l05	1795622849201	included	いずれ	いずれ	Một lúc nào đó		1	n2_b05_021.png	
+n2v-v1795622849211	n2v-l05	1795622849211	included	常に	つねに	Luôn luôn, lúc nào cũng		1	n2_b05_022.png	
+n2v-v1795622849221	n2v-l05	1795622849221	included	絶えず	たえず	Liên tục, không ngừng		1	n2_b05_023.png	
+n2v-v1795622849231	n2v-l05	1795622849231	included	しばしば	しばしば	Hay, thường xuyên, luôn luôn		1	n2_b05_024.png	
+n2v-v1795622849241	n2v-l05	1795622849241	included	たびたび	たびたび	Thường xuyên		1	n2_b05_025.png	
+n2v-v1795622849251	n2v-l05	1795622849251	included	しょっちゅう	しょっちゅう	Thường xuyên (văn nói)		1	n2_b05_026.png	
+n2v-v1795622849261	n2v-l05	1795622849261	included	至急	しきゅう	Khẩn cấp, ngay lập tức		1	n2_b05_027.png	
+n2v-v1795622849271	n2v-l05	1795622849271	included	直ちに	ただちに	Ngay lập tức (cách nói cứng), trực tiếp		1	n2_b05_028.png	
+n2v-v1795622849281	n2v-l05	1795622849281	included	早速	さっそく	Nhanh chóng		1	n2_b05_029.png	
+n2v-v1795622849291	n2v-l05	1795622849291	included	いきなり	いきなり	Bất ngờ, đột nhiên		1	n2_b05_030.png	
+n2v-v1795622849301	n2v-l05	1795622849301	included	たまに	たまに	Thi thoảng, đôi khi		1	n2_b05_031.png	
+n2v-v1795622849311	n2v-l05	1795622849311	included	めったに	めったに～ない	Hiếm khi		1	n2_b05_032.png	
+n2v-v1795622849321	n2v-l05	1795622849321	included	すでに	すでに	Đã rồi, sẵn có		1	n2_b05_033.png	
+n2v-v1795622849331	n2v-l05	1795622849331	included	事前に	じぜんに	Trước, từ trước		1	n2_b05_034.png	
+n2v-v1795622849341	n2v-l05	1795622849341	included	当日	とうじつ	Ngày đó, hôm đó		1	n2_b05_035.png	
+n2v-v1795622849351	n2v-l05	1795622849351	included	割に・割と・割合(に・と)	わりに・わりと・わりあい(に・と)	Tương đối		1	n2_b05_036.png	no-furigana-alignment
+n2v-v1795622849361	n2v-l05	1795622849361	included	多少	たしょう	Một chút, ít nhiều, phần nào		1	n2_b05_037.png	
+n2v-v1795622849371	n2v-l05	1795622849371	included	何もかも	なにもかも	Toàn bộ, mọi thứ		1	n2_b05_038.png	
+n2v-v1795622849381	n2v-l05	1795622849381	included	たっぷり	たっぷり	Đủ, nhiều, dư giả		1	n2_b05_039.png	
+n2v-v1795622849391	n2v-l05	1795622849391	included	さて	さて	Nhân tiện, thế thì, giờ thì ( để chuyển chủ đề )		1	n2_b05_040.png	
+n2v-v1795622849401	n2v-l05	1795622849401	included	では	では	Được, vậy thì		1	n2_b05_041.png	
+n2v-v1795622849411	n2v-l05	1795622849411	included	だが	だが	Nhưng, tuy nhiên		1	n2_b05_042.png	
+n2v-v1795622849421	n2v-l05	1795622849421	included	ところが	ところが	Nhưng ( diễn tả 1 việc diễn ra ngoài dự tính)		1	n2_b05_043.png	
+n2v-v1795622849431	n2v-l05	1795622849431	included	ところで	ところで	Nhân tiện		1	n2_b05_044.png	
+n2v-v1795622849441	n2v-l05	1795622849441	included	従って	したがって	Vì thế, do đó		1	n2_b05_045.png	
+n2v-v1795622849451	n2v-l05	1795622849451	included	しかも	しかも	Bên cạnh đó, hơn nữa		1	n2_b05_046.png	
+n2v-v1795622849461	n2v-l05	1795622849461	included	すると	すると	Ngay sau đó,		1	n2_b05_047.png	
+n2v-v1795622849471	n2v-l05	1795622849471	included	だって	だって	Bởi vì		1	n2_b05_048.png	
+n2v-v1795622849481	n2v-l05	1795622849481	included	なぜなら	なぜなら	Vì, bởi vì		1	n2_b05_049.png	
+n2v-v1795622849491	n2v-l05	1795622849491	included	そう言えば	そういえば	Nhắc mới nhớ		1	n2_b05_050.png	
+n2v-v1795622849501	n2v-l05	1795622849501	included	ようするに	ようするに	Tóm lại là		1	n2_b05_051.png	
+n2v-v1795622849511	n2v-l05	1795622849511	included	すなわち	すなわち	Có nghĩa là, chính là, nói cách khác		1	n2_b05_052.png	
+n2v-v1795622849521	n2v-l05	1795622849521	included	あるいは	あるいは	Hoặc		1	n2_b05_053.png	
+n2v-v1795622849531	n2v-l05	1795622849531	included	うろうろ	うろうろ	Lảng vảng, loanh qua loanh quanh		2	n2_b05_054.png	
+n2v-v1795622849541	n2v-l05	1795622849541	included	のろのろ	のろのろ	Chậm rãi, chậm như sên		1	n2_b05_055.png	
+n2v-v1795622849551	n2v-l05	1795622849551	included	ふらふら	ふらふら	Choáng váng, lảo đảo, không biết đường nào mà lần		2	n2_b05_056.png	
+n2v-v1795622849561	n2v-l05	1795622849561	included	はらはら	はらはら	Nóng ruột, phấn khích, lả tả ( rơi )		2	n2_b05_057.png	
+n2v-v1795622849571	n2v-l05	1795622849571	included	かんかん	かんかん	Nổi giận, nóng nảy		1	n2_b05_058.png	
+n2v-v1795622849581	n2v-l05	1795622849581	included	にやにや・にやりと	にやにや・にやりと	Cười nhếch mép, cười đểu		1	n2_b05_059.png	
+n2v-v1795622849591	n2v-l05	1795622849591	included	どきどき・どきりと	どきどき・どきりと	Hồi hộp		1	n2_b05_060.png	
+n2v-v1795622849601	n2v-l05	1795622849601	included	びしょびしょ・びっしょり	びしょびしょ・びっしょり	Ướt sũng		1	n2_b05_061.png	
+n2v-v1795622849611	n2v-l05	1795622849611	included	どうにか	どうにか	- Bằng cách nào đó - Cách này hay cách khác		2	n2_b05_062.png	
+n2v-v1795622849621	n2v-l05	1795622849621	included	どうにも	どうにも	Chẳng thể làm gì		1	n2_b05_063.png	
+n2v-v1795622849631	n2v-l05	1795622849631	included	何となく	なんとなく	- Hơi, một chút, không hiểu sao		1	n2_b05_064.png	
+n2v-v1795622849641	n2v-l05	1795622849641	included	何だか	なんだか	Hơi hơi, 1 chút		1	n2_b05_065.png	
+n2v-v1795622849651	n2v-l05	1795622849651	included	何とか	なんとか	Điều gì đó, bằng cách nào đó		1	n2_b05_066.png	
+n2v-v1795622849661	n2v-l05	1795622849661	included	何とも	なんとも	Không… một chút nào		1	n2_b05_067.png	
+n2v-v1795622849671	n2v-l05	1795622849671	included	さっぱり	さっぱり	Hoàn toàn (~ không) sảng khoái, thoải mái vị mát		3	n2_b05_068.png	
+n2v-v1795622849681	n2v-l05	1795622849681	included	すっきり	すっきり	Sảng khoái, dễ chịu, gọn gàng đơn giản		2	n2_b05_069.png	
+n2v-v1795622849691	n2v-l05	1795622849691	included	ぎっしり	ぎっしり	Lèn chặt, đầy chặt, kín lịch		2	n2_b05_070.png	
+n2v-v1795622849701	n2v-l05	1795622849701	included	あっさり	あっさり	Vị nhạt, thanh đạm .. Dễ dàng, nhanh chóng		1	n2_b05_071.png	
+n2v-v1795622849711	n2v-l05	1795622849711	included	こっそり	こっそり	Bí mật, lén lút		1	n2_b05_072.png	
+n2v-v1795622849721	n2v-l05	1795622849721	included	ぼんやり	ぼんやり	Lờ mờ, mờ ảo, không rõ không tập trung		2	n2_b05_073.png	
+n2v-v1795622849731	n2v-l05	1795622849731	included	せっせと	せっせと	Siêng năng, cần cù		1	n2_b05_074.png	
+n2v-v1795622849741	n2v-l05	1795622849741	included	ばったり	ばったり	Đột nhiên, đột ngột, tình cờ		2	n2_b05_075.png	
+n2v-v1795622849751	n2v-l05	1795622849751	included	さっさと	さっさと	Nhanh chóng		1	n2_b05_076.png	
+n2v-v1795622849761	n2v-l05	1795622849761	included	さっと	さっと	Nhanh, đột ngột		1	n2_b05_077.png	
+n2v-v1795622849771	n2v-l05	1795622849771	included	すっと	すっと	- ( Đứng ) thẳng dậy, phắt dậy - Khoan khoái, sảng khoái		2	n2_b05_078.png	
+n2v-v1795622849781	n2v-l05	1795622849781	included	どっと	どっと	- ( Cười ) phá lên - Cùng một lúc, bất chợt ùn tới		1	n2_b05_079.png	
+n2v-v1795622849791	n2v-l05	1795622849791	included	ざっと	ざっと	Khoảng, nháp, qua		1	n2_b05_080.png	
+n2v-v1795622849801	n2v-l05	1795622849801	included	ふと	ふと	Đột nhiên, bất chợt		1	n2_b05_081.png	
+n2v-v1795622849811	n2v-l05	1795622849811	included	わざと	わざと	Cố ý, cố tình		2	n2_b05_082.png	
+n2v-v1795622849821	n2v-l05	1795622849821	included	わざわざ	わざわざ	Cất công		1	n2_b05_083.png	
+n2v-v1795622849831	n2v-l05	1795622849831	included	せっかく	せっかく	Đã mất công, chẳng mấy khi, chờ đợi đã lâu		2	n2_b05_084.png	
+n2v-v1795622849841	n2v-l05	1795622849841	included	とにかく	とにかく	Dù sao, dù thế nào		2	n2_b05_085.png	
+n2v-v1795622849851	n2v-l05	1795622849851	included	ともかく	ともかく	- Dù sao thì, dù thế nào - Bỏ qua việc, bỏ qua một bên		2	n2_b05_086.png	
+n2v-v1795622849861	n2v-l05	1795622849861	included	あいにく	あいにく	Đáng tiếc; không may		1	n2_b05_087.png	
+n2v-v1795622849871	n2v-l05	1795622849871	included	実に	じつに	Thực sự là, vô cùng, quả thực...		1	n2_b05_088.png	
+n2v-v1795622849881	n2v-l05	1795622849881	included	思い切り	おもいきり	Hết sức, hết cỡ		1	n2_b05_089.png	
+n2v-v1795622849891	n2v-l05	1795622849891	included	さすが	さすが	Quả là, như dự đoán, thật đúng là		1	n2_b05_090.png	
+n2v-v1795622849901	n2v-l05	1795622849901	included	案の定	あんのじょう	Đúng như dự đoán, quả nhiên..		1	n2_b05_091.png	
+n2v-v1795622849911	n2v-l05	1795622849911	included	いよいよ	いよいよ	Cuối cùng, đã đến lúc, càng ngày càng		2	n2_b05_092.png	
+n2v-v1795622849921	n2v-l05	1795622849921	included	ずらりと	ずらりと	Đầy dãy, hàng loạt, một loạt		1	n2_b05_093.png	
+n2v-v1795622849931	n2v-l05	1795622849931	included	しんと・しいんと	しんと・しいんと	Yên lặng, lặng lẽ, im phăng phắc		1	n2_b05_094.png	
+n2v-v1795622849941	n2v-l05	1795622849941	included	ちゃんと	ちゃんと	Nghiêm túc, cẩn thận		2	n2_b05_095.png	
+n2v-v1795622849951	n2v-l05	1795622849951	included	続々	ぞくぞく	- Hết cái này đến cái kia, người này đến người khác		1	n2_b05_096.png	
+n2v-v1795622849961	n2v-l05	1795622849961	included	じかに	じかに	Trực tiếp		1	n2_b05_097.png	
+n2v-v1795622849971	n2v-l05	1795622849971	included	一度に	いちどに	Một lần, cùng lúc		1	n2_b05_098.png	
+n2v-v1795622849981	n2v-l05	1795622849981	included	一斉に	いっせいに	Cùng lúc, đồng loạt		2	n2_b05_099.png	
+n2v-v1795622849991	n2v-l05	1795622849991	included	共に	ともに	Cùng với		1	n2_b05_100.png	
+n2v-v1795622850001	n2v-l05	1795622850001	included	相互に	そうごに	Lẫn nhau, cùng nhau		2	n2_b05_101.png	
+n2v-v1795622850011	n2v-l05	1795622850011	included	せめて	せめて	Ít nhất, tối thiểu là		1	n2_b05_102.png	
+n2v-v1795622850021	n2v-l05	1795622850021	included	せいぜい	せいぜい	Tối đa, nhiều nhất có thể		1	n2_b05_103.png	
+n2v-v1795622850031	n2v-l05	1795622850031	included	どうせ	どうせ	Dù cho, đằng nào thì		1	n2_b05_104.png	
+n2v-v1795622850041	n2v-l05	1795622850041	included	いまだに	いまだに	Vẫn chưa		1	n2_b05_105.png	
+n2v-v1795622850051	n2v-l05	1795622850051	included	ついでに	ついでに	Nhân tiện		1	n2_b05_106.png	
+n2v-v1795622850061	n2v-l05	1795622850061	included	一人一人	ひとりひとり	Từng người một, lần lượt		1	n2_b05_107.png	
+n2v-v1795622850071	n2v-l05	1795622850071	included	いちいち	いちいち	Từng thứ một, chi tiết, mọi thứ		1	n2_b05_108.png	
+n2v-v1795622850081	n2v-l05	1795622850081	included	どうか	どうか	Làmơn		1	n2_b05_109.png	
+n2v-v1795622850091	n2v-l05	1795622850091	included	できれば・できたら	できれば・できたら	Nếu có thể, nếu được		1	n2_b05_110.png	
+n2v-v1795622850101	n2v-l05	1795622850101	included	とりあえず	とりあえず	Đầu tiên, trong thời gian này, tạm thời		1	n2_b05_111.png	
+n2v-v1795622850111	n2v-l05	1795622850111	included	万一・万が一	まんいち・まんがいち	Khẩn cấp, trường hợp xấu		1	n2_b05_112.png	
+n2v-v1795622850121	n2v-l05	1795622850121	included	かえって	かえって	Ngược lại, ai ngờ, ai dè...		1	n2_b05_113.png	
+n2v-v1795622850131	n2v-l05	1795622850131	included	必ずしも~ない	かならずしも~ない	Không hẳn, không cần thiết		1	n2_b05_114.png	no-furigana-alignment
+n2v-v1795622850141	n2v-l05	1795622850141	included	単に	たんに	Chỉ, đơn giản		1	n2_b05_115.png	
+n2v-v1795622850151	n2v-l05	1795622850151	included	たいして~ない	たいして~ない	Không ~ lắm		1	n2_b05_116.png	
+n2v-v1795622850161	n2v-l05	1795622850161	included	恐らく	おそらく	Có lẽ		1	n2_b05_117.png	
+n2v-v1795622850171	n2v-l05	1795622850171	included	むしろ	むしろ	Thay vào đó, ngược lại, đúng ra thì...		1	n2_b05_118.png	
+n2v-v1795622850181	n2v-l05	1795622850181	included	果たして	はたして	Quả nhiên, quả thật		2	n2_b05_119.png	
+n2v-v1795622850191	n2v-l05	1795622850191	included	所々	ところどころ	Đây đó		1	n2_b05_120.png	
+n2v-v1795622850201	n2v-l05	1795622850201	included	偶然	ぐうぜん	Ngẫu nhiên, tình cờ		1	n2_b05_121.png	
+n2v-v1795622850211	n2v-l05	1795622850211	included	たまたま	たまたま	Tình cờ, thỉnh thoảng		1	n2_b05_122.png	
+n2v-v1795622850221	n2v-l05	1795622850221	included	生き生き	いきいき	Sinh động, đầy sức sống , hăng hái		1	n2_b05_123.png	
+n2v-v1795622850231	n2v-l05	1795622850231	included	ある	ある	Có, một số		1	n2_b05_124.png	
+n2v-v1795622850241	n2v-l05	1795622850241	included	あらゆる	あらゆる	Tất cả		1	n2_b05_125.png	
+n2v-v1795622850251	n2v-l05	1795622850251	included	元々	もともと	Ban đầu, vốn dĩ		1	n2_b05_126.png	
+n2v-v1795622850261	n2v-l05	1795622850261	included	本来	ほんらい	Từ đầu, nguyên bản, vốn dĩ		1	n2_b05_127.png	
+n2v-v1795622850271	n2v-l05	1795622850271	included	たいした	たいした	Quan trọng, to lớn		1	n2_b05_128.png	
+n2v-v1795622850281	n2v-l05	1795622850281	included	いわゆる	いわゆる	Cái được gọi là, nói nôm na là		1	n2_b05_129.png	
+n2v-v1795622850291	n2v-l05	1795622850291	included	実際	じっさい	Thực tế, thực sự		1	n2_b05_130.png	
+n2v-v1795622850301	n2v-l05	1795622850301	included	同様	どうよう	Giống như		1	n2_b05_131.png	
+n2v-v1795671549011	n2v-l06	1795671549011	included	聞き出す	ききだす	Chất vấn, hỏi ra		1	n2_b06_001.png	
+n2v-v1795671549021	n2v-l06	1795671549021	included	連れ出す	つれだす	Dẫn ra ngoài		1	n2_b06_002.png	
+n2v-v1795671549031	n2v-l06	1795671549031	included	投げ出す	なげだす	Ném đi, từ bỏ, ngồi gác chéo chân		1	n2_b06_003.png	
+n2v-v1795671549041	n2v-l06	1795671549041	included	放り出す	ほうりだす	Từ bỏ, quẳng ra		1	n2_b06_004.png	
+n2v-v1795671549051	n2v-l06	1795671549051	included	持ち出す	もちだす	Mang ra ngoài		1	n2_b06_005.png	
+n2v-v1795671549061	n2v-l06	1795671549061	included	追い出す	おいだす	Đuổi cổ, đuổi đi		1	n2_b06_006.png	
+n2v-v1795671549071	n2v-l06	1795671549071	included	引っ張り出す	ひっぱりだす	Lôi ra, bới móc ra		1	n2_b06_007.png	
+n2v-v1795671549081	n2v-l06	1795671549081	included	見つけ出す	みつけだす	Tìm ra, tìm thấy		1	n2_b06_008.png	
+n2v-v1795671549091	n2v-l06	1795671549091	included	探し出す	さがしだす	Tìm thấy được		1	n2_b06_009.png	
+n2v-v1795671549101	n2v-l06	1795671549101	included	書き出す	かきだす	Viết ra		1	n2_b06_010.png	
+n2v-v1795671549111	n2v-l06	1795671549111	included	貸し出す	かしだす	Cho mượn		1	n2_b06_011.png	
+n2v-v1795671549121	n2v-l06	1795671549121	included	逃げ出す	にげだす	Bỏ trốn, chạy trốn		1	n2_b06_012.png	
+n2v-v1795671549131	n2v-l06	1795671549131	included	飛び出す	とびだす	Chạy ra; nhảy ra; bay ra, phóng ra, lao ra		1	n2_b06_013.png	
+n2v-v1795671549141	n2v-l06	1795671549141	included	飛び込む	とびこむ	Nhảy vào, lao vào		1	n2_b06_014.png	
+n2v-v1795671549151	n2v-l06	1795671549151	included	駆け込む	かけこむ	Chạy lao vào		1	n2_b06_015.png	
+n2v-v1795671549161	n2v-l06	1795671549161	included	詰め込む	つめこむ	Nhét vào, nhồi nhét		1	n2_b06_016.png	
+n2v-v1795671549171	n2v-l06	1795671549171	included	飲み込む	のみこむ	Hiểu; thành thục, nuốt vào		1	n2_b06_017.png	
+n2v-v1795671549181	n2v-l06	1795671549181	included	書き込む	かきこむ	Viết vào, nhập vào		2	n2_b06_018.png	
+n2v-v1795671549191	n2v-l06	1795671549191	included	巻き込む	まきこむ	Cuộn vào, Dính líu		1	n2_b06_019.png	
+n2v-v1795671549201	n2v-l06	1795671549201	included	呼び込む	よびこむ	Mời gọi, lôi kéo, thu hút		1	n2_b06_020.png	
+n2v-v1795671549211	n2v-l06	1795671549211	included	座り込む	すわりこむ	Ngồi bệt xuống		1	n2_b06_021.png	
+n2v-v1795671549221	n2v-l06	1795671549221	included	寝込む	ねこむ	Ngủ say, ngủ li bì, nằm liệt giường		1	n2_b06_022.png	
+n2v-v1795671549231	n2v-l06	1795671549231	included	泊まり込む	とまりこむ	Trọ lại, ở lại		1	n2_b06_023.png	
+n2v-v1795671549241	n2v-l06	1795671549241	included	住み込む	すみこむ	Chuyển vào sống		1	n2_b06_024.png	
+n2v-v1795671549251	n2v-l06	1795671549251	included	割り込む	わりこむ	Chen vào; xen ngang		1	n2_b06_025.png	
+n2v-v1795671549261	n2v-l06	1795671549261	included	差し込む	さしこむ	(ánh sáng) Chiếu vào		1	n2_b06_026.png	
+n2v-v1795671549271	n2v-l06	1795671549271	included	染み込む	しみこむ	Thấm, ngấm		1	n2_b06_027.png	
+n2v-v1795671549281	n2v-l06	1795671549281	included	引っ込む	ひっこむ	Co lại, lui về		1	n2_b06_028.png	
+n2v-v1795671549291	n2v-l06	1795671549291	included	引き込む	ひきこむ	Lôi kéo, dẫn vào		1	n2_b06_029.png	
+n2v-v1795671549301	n2v-l06	1795671549301	included	運び込む	はこびこむ	Mang vào, đem vào		1	n2_b06_030.png	
+n2v-v1795671549311	n2v-l06	1795671549311	included	注ぎ込む	そそぎこむ	Đổ vào trong		1	n2_b06_031.png	
+n2v-v1795671549321	n2v-l06	1795671549321	included	追い込む	おいこむ	Lùa vào, dồn vào		2	n2_b06_032.png	
+n2v-v1795671549331	n2v-l06	1795671549331	included	話し込む	はなしこむ	Say sưa nói chuyện		1	n2_b06_033.png	
+n2v-v1795671549341	n2v-l06	1795671549341	included	黙り込む	だまりこむ	Giữ im lặng Nhập vào, gõ		1	n2_b06_034.png	
+n2v-v1795671549351	n2v-l06	1795671549351	included	打ち込む	うちこむ	Cống hiến hết mình cho, tập trung, đắm chìm ...		2	n2_b06_035.png	
+n2v-v1795671549361	n2v-l06	1795671549361	included	煮込む	にこむ	Nấu; ninh Tiếp thị		1	n2_b06_036.png	
+n2v-v1795671549371	n2v-l06	1795671549371	included	売り込む	うりこむ	Quảng bá hình ảnh Cung cấp thông tin		1	n2_b06_037.png	
+n2v-v1795671549381	n2v-l06	1795671549381	included	頼み込む	たのみこむ	Nhờ vả; khẩn khoản xin		2	n2_b06_038.png	
+n2v-v1795671549391	n2v-l06	1795671549391	included	教え込む	おしえこむ	Dạy, huấn luyện		1	n2_b06_039.png	
+n2v-v1795671549401	n2v-l06	1795671549401	included	飛び上がる	とびあがる	Nhảy lên、 Vượt cấp		1	n2_b06_040.png	
+n2v-v1795671549411	n2v-l06	1795671549411	included	浮かび上がる	うかびあがる	Nổi bật lên, xuất hiện, hiện ra		1	n2_b06_041.png	
+n2v-v1795671549421	n2v-l06	1795671549421	included	舞い上がる	まいあがる	Cuộn lên, bay lên, phấn khích		1	n2_b06_042.png	
+n2v-v1795671549431	n2v-l06	1795671549431	included	出来上がる	できあがる	Được hoàn thành; làm xong		1	n2_b06_043.png	
+n2v-v1795671549441	n2v-l06	1795671549441	included	書き上げる	かきあげる	Viết xong, hoàn thành		1	n2_b06_044.png	
+n2v-v1795671549451	n2v-l06	1795671549451	included	縮み上がる	ちぢみあがる	Co rúm lại		1	n2_b06_045.png	
+n2v-v1795671549461	n2v-l06	1795671549461	included	干上がる	ひあがる	Khô, cạn		1	n2_b06_046.png	
+n2v-v1795671549471	n2v-l06	1795671549471	included	立ち上がる	たちあがる	Đứng dậy; đứng lên		1	n2_b06_047.png	
+n2v-v1795671549481	n2v-l06	1795671549481	included	盛り上がる	もりあがる	Hào hứng, sôi nổi lên		1	n2_b06_048.png	
+n2v-v1795671549491	n2v-l06	1795671549491	included	沸き上がる	わきあがる	Sôi lên, Dâng trào : cảm xúc dâng trào		1	n2_b06_049.png	
+n2v-v1795671549501	n2v-l06	1795671549501	included	晴れ上がる	はれあがる	Sáng sủa lên, nắng lên		1	n2_b06_050.png	
+n2v-v1795671549511	n2v-l06	1795671549511	included	震え上がる	ふるえあがる	Run lên cầm cập; run bắn lên		1	n2_b06_051.png	
+n2v-v1795671549521	n2v-l06	1795671549521	included	燃え上がる	もえあがる	Bốc cháy		1	n2_b06_052.png	
+n2v-v1795671549531	n2v-l06	1795671549531	included	積み上げる	つみあげる	Chất đống, chồng lên		1	n2_b06_053.png	
+n2v-v1795671549541	n2v-l06	1795671549541	included	打ち上げる	うちあげる	Phóng lên, bắn, báo cáo		1	n2_b06_054.png	
+n2v-v1795671549551	n2v-l06	1795671549551	included	読み上げる	よみあげる	Đọc lên		1	n2_b06_055.png	
+n2v-v1795671549561	n2v-l06	1795671549561	included	数え上げる	かぞえあげる	Nêu lên, liệt kê		1	n2_b06_056.png	
+n2v-v1795671549571	n2v-l06	1795671549571	included	持ち上げる	もちあげる	Nhấc lên, nâng lên		1	n2_b06_057.png	
+n2v-v1795671549581	n2v-l06	1795671549581	included	見上げる	みあげる	Ngưỡng mộ, Nhìn lên		1	n2_b06_058.png	
+n2v-v1795671549591	n2v-l06	1795671549591	included	立ち上げる	たちあげる	Khởi động (Máy tính..), bắt đầu		1	n2_b06_059.png	
+n2v-v1795671549601	n2v-l06	1795671549601	included	切り上げる	きりあげる	Tạm ngưng , cắt, kết thúc		1	n2_b06_060.png	
+n2v-v1795671549611	n2v-l06	1795671549611	included	磨き上げる	みがきあげる	Đánh bóng, mài giũa		1	n2_b06_061.png	
+n2v-v1795671549621	n2v-l06	1795671549621	included	鍛え上げる	きたえあげる	Rèn luyện, rèn giũa,		1	n2_b06_062.png	
+n2v-v1795671549631	n2v-l06	1795671549631	included	育て上げる	そだてあげる	Nuôi lớn, Nuôi dưỡng		1	n2_b06_063.png	
+n2v-v1795671549641	n2v-l06	1795671549641	included	繰り上げる	くりあげる	Sớm hơn lịch trình		1	n2_b06_064.png	
+n2v-v1795671549651	n2v-l06	1795671549651	included	考え直す	かんがえなおす	Xem lại , suy nghĩ lại		1	n2_b06_065.png	
+n2v-v1795671549661	n2v-l06	1795671549661	included	思い直す	おもいなおす	Thay đổi suy nghĩ		1	n2_b06_066.png	
+n2v-v1795671549671	n2v-l06	1795671549671	included	聞き直す	ききなおす	Nghe lại, hỏi lại		1	n2_b06_067.png	
+n2v-v1795671549681	n2v-l06	1795671549681	included	やり直す	やりなおす	Làm lại		1	n2_b06_068.png	
+n2v-v1795671549691	n2v-l06	1795671549691	included	かけ直す	かけなおす	Gọi lại		1	n2_b06_069.png	
+n2v-v1795671549701	n2v-l06	1795671549701	included	出直す	でなおす	Ra ngoài lần nữa; làm lại từ đầu		1	n2_b06_070.png	
+n2v-v1795671549711	n2v-l06	1795671549711	included	持ち直す	もちなおす	Đổi tay xách; chuyển biến tốt		2	n2_b06_071.png	
+n2v-v1795671549721	n2v-l06	1795671549721	included	話し合う	はなしあう	Bàn bạc, thảo luận		1	n2_b06_072.png	
+n2v-v1795671549731	n2v-l06	1795671549731	included	言い合う	いいあう	Tranh luận, cãi cọ		1	n2_b06_073.png	
+n2v-v1795671549741	n2v-l06	1795671549741	included	語り合う	かたりあう	Tâm sự, hàn huyên		1	n2_b06_074.png	
+n2v-v1795671549751	n2v-l06	1795671549751	included	分け合う	わけあう	Chia sẻ,		1	n2_b06_075.png	
+n2v-v1795671549761	n2v-l06	1795671549761	included	出し合う	だしあう	Cùng đóng góp; chia sẻ chung		1	n2_b06_076.png	
+n2v-v1795671549771	n2v-l06	1795671549771	included	見つめ合う	みつめあう	Nhìn chằm chằm nhau		1	n2_b06_077.png	
+n2v-v1795671549781	n2v-l06	1795671549781	included	向かい合う	むかいあう	Đối diện với nhau		1	n2_b06_078.png	
+n2v-v1795671549791	n2v-l06	1795671549791	included	助け合う	たすけあう	Giúp dỡ lẫn nhau		1	n2_b06_079.png	
+n2v-v1795671549801	n2v-l06	1795671549801	included	詰め合わせる	つめあわせる	Đóng gói, đóng hộp		1	n2_b06_080.png	
+n2v-v1795671549811	n2v-l06	1795671549811	included	重ね合わせる	かさねあわせる	Chồng lên		1	n2_b06_081.png	
+n2v-v1795671549821	n2v-l06	1795671549821	included	問い合わせる	といあわせる	Hỏi đáp, tư vấn (không trực tiếp)		1	n2_b06_082.png	
+n2v-v1795671549831	n2v-l06	1795671549831	included	照らし合わせる	てらしあわせる	So sánh, đối chiếu		1	n2_b06_083.png	
+n2v-v1795671549841	n2v-l06	1795671549841	included	申し合わせる	もうしあわせる	Sắp đặt, thống nhất		1	n2_b06_084.png	
+n2v-v1795671549851	n2v-l06	1795671549851	included	誘い合わせる	さそいあわせる	Rủ nhau		1	n2_b06_085.png	
+n2v-v1795671549861	n2v-l06	1795671549861	included	隣り合わせる	となりあわせる	Ở bên cạnh		1	n2_b06_086.png	
+n2v-v1795671549871	n2v-l06	1795671549871	included	組み合わせる	くみあわせる	Kết hợp; liên kết lại, lắp ghép		1	n2_b06_087.png	
+n2v-v1795671549881	n2v-l06	1795671549881	included	居合わせる	いあわせる	Tình cờ gặp		1	n2_b06_088.png	
+n2v-v1795671549891	n2v-l06	1795671549891	included	乗り合わせる	のりあわせる	Đi cùng chuyến		1	n2_b06_089.png	
+n2v-v1795671549901	n2v-l06	1795671549901	included	持ち合わせる	もちあわせる	Có mang sẵn trong người		1	n2_b06_090.png	
+n2v-v1795672111011	n2v-l07	1795672111011	included	アクセント	あくせんと	Giọng; Trọng âm; điểm nhấn		2	n2_b07_001.png	
+n2v-v1795672111021	n2v-l07	1795672111021	included	アドレス	あどれす	Địa chỉ		1	n2_b07_002.png	
+n2v-v1795672111031	n2v-l07	1795672111031	included	アンコール	あんこーる	Biểu diễn lại, hát thêm		1	n2_b07_003.png	
+n2v-v1795672111041	n2v-l07	1795672111041	included	アンテナ	あんてな	Ăng ten		1	n2_b07_004.png	
+n2v-v1795672111051	n2v-l07	1795672111051	included	アリバイ	ありばい	Chứng cứ ngoại phạm		1	n2_b07_005.png	
+n2v-v1795672111061	n2v-l07	1795672111061	included	アルコール	あるこーる	Cồn, đồ có cồn		1	n2_b07_006.png	
+n2v-v1795672111071	n2v-l07	1795672111071	included	アルファベット	あるふぁべっと	Bảng chữ cái		1	n2_b07_007.png	
+n2v-v1795672111081	n2v-l07	1795672111081	included	イラスト	いらすと	Minh họa		1	n2_b07_008.png	
+n2v-v1795672111091	n2v-l07	1795672111091	included	インテリア	いんてりあ	Nội thất, Trang trí		1	n2_b07_009.png	
+n2v-v1795672111101	n2v-l07	1795672111101	included	インフォメーション	いんふぉめーしょん	Thông tin		1	n2_b07_010.png	
+n2v-v1795672111111	n2v-l07	1795672111111	included	インフレ	いんふれ	Lạm phát		1	n2_b07_011.png	
+n2v-v1795672111121	n2v-l07	1795672111121	included	ウエスト	うえすと	Eo, vòng eo		1	n2_b07_012.png	
+n2v-v1795672111131	n2v-l07	1795672111131	included	ウイークデー	ういーくでー	Ngày trong tuần		1	n2_b07_013.png	
+n2v-v1795672111141	n2v-l07	1795672111141	included	エコノミー	えこのみー	Nền kinh tế, hạng thường, hạng phổ thông		1	n2_b07_014.png	
+n2v-v1795672111151	n2v-l07	1795672111151	included	エコロジー	えころじー	Hệ sinh thái		1	n2_b07_015.png	
+n2v-v1795672111161	n2v-l07	1795672111161	included	エラー	えらー	Lỗi		1	n2_b07_016.png	
+n2v-v1795672111171	n2v-l07	1795672111171	included	エピソード	えぴそーど	Câu chuyện, tập, chương		1	n2_b07_017.png	
+n2v-v1795672111181	n2v-l07	1795672111181	included	オーバー	おーばー	Quá		1	n2_b07_018.png	
+n2v-v1795672111191	n2v-l07	1795672111191	included	オープン	おーぷん	Mở, mở cửa, khai trương		1	n2_b07_019.png	
+n2v-v1795672111201	n2v-l07	1795672111201	included	オリエンテーション	おりえんてーしょん	Định hướng		1	n2_b07_020.png	
+n2v-v1795672111211	n2v-l07	1795672111211	included	カウンター	かうんたー	Quầy		1	n2_b07_021.png	
+n2v-v1795672111221	n2v-l07	1795672111221	included	カウンセリング	かうんせりんぐ	Tư vấn, khuyến cáo		1	n2_b07_022.png	
+n2v-v1795672111231	n2v-l07	1795672111231	included	カット	かっと	Cắt bớt, giảm bớt		1	n2_b07_023.png	
+n2v-v1795672111241	n2v-l07	1795672111241	included	カルチャーショック	かるちゃーしょっく	Shock văn hóa		1	n2_b07_024.png	
+n2v-v1795672111251	n2v-l07	1795672111251	included	カロリー	かろりー	Calo		1	n2_b07_025.png	
+n2v-v1795672111261	n2v-l07	1795672111261	included	カーブ	かーぶ	Khúc cua, cong		1	n2_b07_026.png	
+n2v-v1795672111271	n2v-l07	1795672111271	included	カリキュラム	かりきゅらむ	Giáo án		1	n2_b07_027.png	
+n2v-v1795672111281	n2v-l07	1795672111281	included	カバー	かばー	Bao che, che phủ		1	n2_b07_028.png	
+n2v-v1795672111291	n2v-l07	1795672111291	included	キー	きー	Chìa khóa		1	n2_b07_029.png	
+n2v-v1795672111301	n2v-l07	1795672111301	included	キャラクター	きゃらくたー	Nhân vật, tính cách		1	n2_b07_030.png	
+n2v-v1795672111311	n2v-l07	1795672111311	included	キャプテン	きゃぷてん	Đội trưởng		1	n2_b07_031.png	
+n2v-v1795672111321	n2v-l07	1795672111321	included	キャンパス	きゃんぱす	Khuôn viên		1	n2_b07_032.png	
+n2v-v1795672111331	n2v-l07	1795672111331	included	キャッチ	きゃっち	Bắt		1	n2_b07_033.png	
+n2v-v1795672111341	n2v-l07	1795672111341	included	キャリア	きゃりあ	Sự nghiệp; kinh nghiệm		1	n2_b07_034.png	
+n2v-v1795672111351	n2v-l07	1795672111351	included	キャンセル	きゃんせる	Hủy bỏ		1	n2_b07_035.png	
+n2v-v1795672111361	n2v-l07	1795672111361	included	キャッシュ	きゃっしゅ	Tiền mặt		1	n2_b07_036.png	
+n2v-v1795672111371	n2v-l07	1795672111371	included	クレーム	くれーむ	Phàn nàn, phản đối		1	n2_b07_037.png	
+n2v-v1795672111381	n2v-l07	1795672111381	included	ケース	けーす	Trường hợp; bao, hộp		2	n2_b07_038.png	
+n2v-v1795672111391	n2v-l07	1795672111391	included	コード	こーど	Dây (điện)		1	n2_b07_039.png	
+n2v-v1795672111401	n2v-l07	1795672111401	included	コーチ	こーち	Huấn luyện viên		1	n2_b07_040.png	
+n2v-v1795672111411	n2v-l07	1795672111411	included	コース	こーす	Khóa học, quá trình, con đường		1	n2_b07_041.png	
+n2v-v1795672111421	n2v-l07	1795672111421	included	コーナー	こーなー	Góc, phần, mục		1	n2_b07_042.png	
+n2v-v1795672111431	n2v-l07	1795672111431	included	コラム	こらむ	Cột		1	n2_b07_043.png	
+n2v-v1795672111441	n2v-l07	1795672111441	included	コンクリート	こんくりーと	Bê tông		1	n2_b07_044.png	
+n2v-v1795672111451	n2v-l07	1795672111451	included	コントロール	こんとろーる	Kiểm soát, điều khiển		1	n2_b07_045.png	
+n2v-v1795672111461	n2v-l07	1795672111461	included	サイレン	さいれん	Còi		1	n2_b07_046.png	
+n2v-v1795672111471	n2v-l07	1795672111471	included	サイン	さいん	Chữ kí, kí		1	n2_b07_047.png	
+n2v-v1795672111481	n2v-l07	1795672111481	included	サークル	さーくる	Nhóm, đội, hội		1	n2_b07_048.png	
+n2v-v1795672111491	n2v-l07	1795672111491	included	サービス	さーびす	Dịch vụ, hỗ trợ, tặng kèm		1	n2_b07_049.png	
+n2v-v1795672111501	n2v-l07	1795672111501	included	サンブル	さんぷる	Hàng mẫu, vật mẫu		1	n2_b07_050.png	
+n2v-v1795672111511	n2v-l07	1795672111511	included	システム	しすてむ	Hệ thống		1	n2_b07_051.png	
+n2v-v1795672111521	n2v-l07	1795672111521	included	シーズン	しーずん	Mùa; kỳ		1	n2_b07_052.png	
+n2v-v1795672111531	n2v-l07	1795672111531	included	シリーズ	しりーず	Loạt, chuỗi, series		1	n2_b07_053.png	
+n2v-v1795672111541	n2v-l07	1795672111541	included	スター	すたー	Ngôi sao nổi tiếng		1	n2_b07_054.png	
+n2v-v1795672111551	n2v-l07	1795672111551	included	スタイル	すたいる	Kiểu cách, phong cách		1	n2_b07_055.png	
+n2v-v1795672111561	n2v-l07	1795672111561	included	スペース	すぺーす	Khoảng trống, chỗ		1	n2_b07_056.png	
+n2v-v1795672111571	n2v-l07	1795672111571	included	ストップ	すとっぷ	Dừng lại		1	n2_b07_057.png	
+n2v-v1795672111581	n2v-l07	1795672111581	included	センター	せんたー	Trung tâm		1	n2_b07_058.png	
+n2v-v1795672111591	n2v-l07	1795672111591	included	センス	せんす	Giác quan, cảm nhận		1	n2_b07_059.png	
+n2v-v1795672111601	n2v-l07	1795672111601	included	トップ	とっぷ	Đầu bảng		1	n2_b07_060.png	
+n2v-v1795672111611	n2v-l07	1795672111611	included	トラブル	とらぶる	Rắc rối		1	n2_b07_061.png	
+n2v-v1795672111621	n2v-l07	1795672111621	included	フリー	ふりー	Tự do; miễn phí		1	n2_b07_062.png	
+n2v-v1795672111631	n2v-l07	1795672111631	included	マーク	まーく	Đánh dấu		1	n2_b07_063.png	
+n2v-v1795672111641	n2v-l07	1795672111641	included	マスター	ますたー	Bậc thầy, giỏi, thành thạo		1	n2_b07_064.png	
+n2v-v1795672111651	n2v-l07	1795672111651	included	メーター	めーたー	Đồng hồ đo		1	n2_b07_065.png	
+n2v-v1795672111661	n2v-l07	1795672111661	included	メーカー	めーかー	Nhà chế tạo, nhà sản xuất		1	n2_b07_066.png	
+n2v-v1795672111671	n2v-l07	1795672111671	included	メディア	めでぃあ	Truyền thông		1	n2_b07_067.png	
+n2v-v1795672111681	n2v-l07	1795672111681	included	モニター	もにたー	- Màn hình - Theo dõi, giám sát		1	n2_b07_068.png	
+n2v-v1795672111691	n2v-l07	1795672111691	included	モデル	もでる	Mẫu, đồ mẫu, người mẫu		1	n2_b07_069.png	
+n2v-v1795672111701	n2v-l07	1795672111701	included	ユニークな	ゆにーくな	Độc nhất, đặc biệt		1	n2_b07_070.png	
+n2v-v1795672111711	n2v-l07	1795672111711	included	リハビリ	りはびり	Phục hồi chức năng		1	n2_b07_071.png	
+n2v-v1795672111721	n2v-l07	1795672111721	included	リード	りーど	- Dẫn đầu, dẫn trước - Lời mở đầu, lời tựa		1	n2_b07_072.png	
+n2v-v1795672111731	n2v-l07	1795672111731	included	リズム	りずむ	Nhịp điệu, âm tiết		1	n2_b07_073.png	
+n2v-v1795672111741	n2v-l07	1795672111741	included	ルーズな	るーずな	Luộm thuộm, không đúng giờ, lỏng lẻo		1	n2_b07_074.png	
+n2v-v1795672111751	n2v-l07	1795672111751	included	レクリエーション	れくりえーしょん	Hoạt động giải trí		1	n2_b07_075.png	
+n2v-v1795672111761	n2v-l07	1795672111761	included	レッスン	れっすん	Bài học		1	n2_b07_076.png	
+n2v-v1795672111771	n2v-l07	1795672111771	included	レース	れーす	Cuộc đua		1	n2_b07_077.png	
+n2v-v1795672111781	n2v-l07	1795672111781	included	レジャー	れじゃー	Nghỉ ngơi, giải trí		1	n2_b07_078.png	
+n2v-v1795672111791	n2v-l07	1795672111791	included	レギュラー	れぎゅらー	Phổ thông, chính thức,đều đặn		1	n2_b07_079.png	
+n2v-v1795672111801	n2v-l07	1795672111801	included	ロマンチックな	ろまんちっくな	Lãng mạn		1	n2_b07_080.png	
+n2v-v1795672111811	n2v-l07	1795672111811	included	ガイド	がいど	Hướng dẫn viên		1	n2_b07_081.png	
+n2v-v1795672111821	n2v-l07	1795672111821	included	ゴール	ごーる	Đạt thành tích, ghi bàn		1	n2_b07_082.png	
+n2v-v1795672111831	n2v-l07	1795672111831	included	ダイヤ	だいや	Lịch, lịch trình		1	n2_b07_083.png	
+n2v-v1795672111841	n2v-l07	1795672111841	included	ダム	だむ	Đập		1	n2_b07_084.png	
+n2v-v1795672111851	n2v-l07	1795672111851	included	デコレーション	でこれーしょん	Trang trí		1	n2_b07_085.png	
+n2v-v1795672111861	n2v-l07	1795672111861	included	デモ	でも	Biểu tình, phản đối		1	n2_b07_086.png	
+n2v-v1795672111871	n2v-l07	1795672111871	included	ビジネス	びじねす	Kinh doanh		1	n2_b07_087.png	
+n2v-v1795672111881	n2v-l07	1795672111881	included	ブーム	ぶーむ	Bùng nổ, thịnh hành		1	n2_b07_088.png	
+n2v-v1795672111891	n2v-l07	1795672111891	included	ベテラン	べてらん	Chuyên gia, có kinh nghiệm		1	n2_b07_089.png	
+n2v-v1795672111901	n2v-l07	1795672111901	included	ベスト	べすと	Tốt nhất		1	n2_b07_090.png	
+n2v-v1795672111911	n2v-l07	1795672111911	included	パターン	ぱたーん	Kiểu, mẫu, họa tiết		1	n2_b07_091.png	
+n2v-v1795672111921	n2v-l07	1795672111921	included	パス	ぱす	Qua, đỗ, cho qua,vé		1	n2_b07_092.png	
+n2v-v1795672111931	n2v-l07	1795672111931	included	プラン	ぷらん	Kế hoạch		1	n2_b07_093.png	
+n2v-v1795672111941	n2v-l07	1795672111941	included	プレッシャー	ぷれっしゃー	Áp lực		1	n2_b07_094.png	
+n2v-v1795672111951	n2v-l07	1795672111951	included	プログラム	ぷろぐらむ	Chương trình		1	n2_b07_095.png	
+n2v-v1795672111961	n2v-l07	1795672111961	included	ペア	ぺあ	Cặp		1	n2_b07_096.png	
+n2v-v1795672111971	n2v-l07	1795672111971	included	ポイント	ぽいんと	Điểm, mấu chốt		1	n2_b07_097.png	
+n2v-v1795672111981	n2v-l07	1795672111981	excluded	マーク	まーく	Đánh dấu		1	n2_b07_098.png	duplicate-entry
+n2v-v1795672446011	n2v-l08	1795672446011	included	改正	かいせい	Sự thay đổi; Sự chỉnh sửa		1	n2_b08_001.png	
+n2v-v1795672446021	n2v-l08	1795672446021	included	改定	かいてい	Sửa đổi		1	n2_b08_002.png	
+n2v-v1795672446031	n2v-l08	1795672446031	included	改修	かいしゅう	Cải tiến; nâng cấp; sự cải tạo		1	n2_b08_003.png	
+n2v-v1795672446041	n2v-l08	1795672446041	included	改革	かいかく	Cải cách		1	n2_b08_004.png	
+n2v-v1795672446051	n2v-l08	1795672446051	included	改善	かいぜん	Sự cải thiện		1	n2_b08_005.png	
+n2v-v1795672446061	n2v-l08	1795672446061	included	改良	かいりょう	Sự cải thiện, Cải tiến		1	n2_b08_006.png	
+n2v-v1795672446071	n2v-l08	1795672446071	included	開業	かいぎょう	Bắt đầu kinh doanh, khai trương		1	n2_b08_007.png	
+n2v-v1795672446081	n2v-l08	1795672446081	included	開発	かいはつ	Sự phát triển		1	n2_b08_008.png	
+n2v-v1795672446091	n2v-l08	1795672446091	included	開店	かいてん	Sự mở cửa hàng		1	n2_b08_009.png	
+n2v-v1795672446101	n2v-l08	1795672446101	included	開催	かいさい	Sự tổ chức; tổ chức		1	n2_b08_010.png	
+n2v-v1795672446111	n2v-l08	1795672446111	included	開放	かいほう	Sự mở cửa; sự tự do hoá		1	n2_b08_011.png	
+n2v-v1795672446121	n2v-l08	1795672446121	included	閉鎖	へいさ	Sự phong bế; Sự phong tỏa		1	n2_b08_012.png	
+n2v-v1795672446131	n2v-l08	1795672446131	included	密閉	みっぺい	Kín mít, Niêm phong		1	n2_b08_013.png	
+n2v-v1795672446141	n2v-l08	1795672446141	included	増税	ぞうぜい	Sự tăng thuế		1	n2_b08_014.png	
+n2v-v1795672446151	n2v-l08	1795672446151	included	増大	ぞうだい	Sự mở rộng; Sự tăng thêm		1	n2_b08_015.png	
+n2v-v1795672446161	n2v-l08	1795672446161	included	増員	ぞういん	Tăng số lượng người		1	n2_b08_016.png	
+n2v-v1795672446171	n2v-l08	1795672446171	included	増量	ぞうりょう	Sự tăng về lượng		1	n2_b08_017.png	
+n2v-v1795672446181	n2v-l08	1795672446181	included	減量	げんりょう	Giảm cân; giảm trọng lượng, hao hụt		1	n2_b08_018.png	
+n2v-v1795672446191	n2v-l08	1795672446191	included	減点	げんてん	Giảm điểm số		1	n2_b08_019.png	
+n2v-v1795672446201	n2v-l08	1795672446201	included	減退	げんたい	Sự giảm sút, sự suy yếu		1	n2_b08_020.png	
+n2v-v1795672446211	n2v-l08	1795672446211	included	一流	いちりゅう	Hạng nhất; hàng đầu; cao cấp		1	n2_b08_021.png	
+n2v-v1795672446221	n2v-l08	1795672446221	included	一定	いってい	Cố định; nhất định		1	n2_b08_022.png	
+n2v-v1795672446231	n2v-l08	1795672446231	included	一致	いっち	Sự nhất trí; sự giống nhau; sự thống nhất		1	n2_b08_023.png	
+n2v-v1795672446241	n2v-l08	1795672446241	included	一方	いっぽう	Một mặt, mặt khác		1	n2_b08_024.png	
+n2v-v1795672446251	n2v-l08	1795672446251	included	一人前	いちにんまえ	Người trưởng thành, khẩu phần một người		1	n2_b08_025.png	
+n2v-v1795673918011	n2v-l09	1795673918011	included	あっさり	あっさり	① Nhạt, thanh (vị) • ② Đơn giản, chóng vánh, dễ dàng		3	n2_b09_001.png	same-word-other-meaning
+n2v-v1795673918021	n2v-l09	1795673918021	included	さっぱり	さっぱり	① Nhạt, thanh • ② Hoàn toàn (không...) • ③ Thoải mái, sảng khoái • ④ Thẳng tính		5	n2_b09_002.png	same-word-other-meaning
+n2v-v1795673918031	n2v-l09	1795673918031	included	すっかり	すっかり	① Tất cả, hoàn toàn (hết sạch) • ② Thay đổi hoàn toàn (sang trạng thái mới)		4	n2_b09_003.png	
+n2v-v1795673918041	n2v-l09	1795673918041	included	犯す	おかす	Vi phạm luật định, luật pháp, luân thường đạo lý; phạm tội, phạm sai lầm	PHẠM	3	n2_b09_004.png	same-word-other-meaning
+n2v-v1795673918051	n2v-l09	1795673918051	included	侵す	おかす	Xâm phạm vào thứ thuộc về người khác (lãnh hải, thánh địa, quyền riêng tư, quyền lợi...)	XÂM	4	n2_b09_005.png	same-word-other-meaning
+n2v-v1795673918061	n2v-l09	1795673918061	included	冒す	おかす	① Đương đầu (nguy hiểm) • ② Ảnh hưởng, tàn phá (bệnh tật) • ③ Mạo phạm (tôn nghiêm)	MẠO	3	n2_b09_006.png	same-word-other-meaning
+n2v-v1795673918071	n2v-l09	1795673918071	included	治める・治まる	おさめる・おさまる	① Trị vì, cai trị • ② Làm cho ổn định, dẹp yên • ③ Được cải thiện, thuyên giảm (đau, cảm)	TRỊ	4	n2_b09_007.png	
+n2v-v1795673918081	n2v-l09	1795673918081	included	修める・修まる	おさめる・おさまる	① Trau dồi, tu luyện (học vấn, đạo đức) • ② Tốt lên, chuẩn mực hơn	TU	3	n2_b09_008.png	
+n2v-v1795673918091	n2v-l09	1795673918091	included	収める・収まる	おさめる・おさまる	① Cất đi • ② Thu được (thành công, quyền lợi) • ③ Vừa vặn (trong hộp) • ④ Trở nên ổn, lắng xuống	THU	6	n2_b09_009.png	
+n2v-v1795673918101	n2v-l09	1795673918101	included	納める・納まる	おさめる・おさまる	① Nộp, đóng (thuế, học phí) • ② Nhận chức, yên vị (phù hợp với vị trí)	NẠP	3	n2_b09_010.png	
+n2v-v1795673918111	n2v-l09	1795673918111	included	及ぼす	およぼす	① Gây ra, tác động đến (ảnh hưởng, phiền phức cho đối tượng khác)	CẬP	2	n2_b09_011.png	same-word-other-meaning
+n2v-v1795673918121	n2v-l09	1795673918121	included	及ぶ	およぶ	① Kéo dài • ② Đạt đến • ③ Ngang tầm • ④ Quay lại (hối không kịp) • ⑤ Cần thiết	CẬP	6	n2_b09_012.png	same-word-other-meaning
+n2v-v1795673918131	n2v-l09	1795673918131	included	発達	はったつ	Phát triển về tâm hồn, thể chất, năng lực...; hoặc phát triển về những hiện tượng tự nhiên (bão)	PHÁT ĐẠT	5	n2_b09_013.png	also-in-n3
+n2v-v1795673918141	n2v-l09	1795673918141	included	発展	はってん	Phát triển về quy mô, lĩnh vực, lãnh thổ, sức mạnh, tiềm lực... (kinh tế, công nghiệp, sự việc)	PHÁT TRIỂN	3	n2_b09_014.png	same-word-other-meaning
+n2v-v1795673918151	n2v-l09	1795673918151	included	内容	ないよう	Nội dung (cuộc nói chuyện, cuộc họp, bài giảng, sách, bản in...)	NỘI DUNG	2	n2_b09_015.png	also-in-n3
+n2v-v1795673918161	n2v-l09	1795673918161	included	中身	なかみ	Nội dung vật chất bên trong vật chứa (hộp, cặp, két sắt) hoặc nội tâm, thực chất bên trong	TRUNG THÂN	3	n2_b09_016.png	also-in-n3
+n2v-v1795673918171	n2v-l09	1795673918171	included	値段	ねだん	Giá cả, giá tiền (dùng trong văn nói giao tiếp hàng ngày)	TRỊ ĐOẠN	3	n2_b09_017.png	
+n2v-v1795673918181	n2v-l09	1795673918181	included	価格	かかく	Giá cả, giá tiền (dùng trong văn viết, báo chí, kinh tế, niêm yết)	GIÁ CÁCH	5	n2_b09_018.png	
+n2v-v1795673918191	n2v-l09	1795673918191	included	楽	らく	Đơn giản, thoải mái, tiện lợi, dễ chịu (nhàn thân, ít tốn sức)	LẠC	4	n2_b09_019.png	
+n2v-v1795673918201	n2v-l09	1795673918201	included	気楽	きらく	Thoải mái, dễ chịu về tinh thần, vô tư không gò bó lo âu	KHÍ LẠC	3	n2_b09_020.png	
+n2v-v1795673918211	n2v-l09	1795673918211	included	利益	りえき	Lợi nhuận (tiền lãi ròng sau khi trừ chi phí) hoặc lợi ích thiết thực	LỢI ÍCH	3	n2_b09_021.png	same-word-other-meaning
+n2v-v1795673918221	n2v-l09	1795673918221	included	収益	しゅうえき	Tổng doanh thu, khoản thu nhập kiếm được từ kinh doanh / nền tảng	THU ÍCH	3	n2_b09_022.png	
+n2v-v1795674517011	n2v-l10	1795674517011	included	不可能（な）	ふかのう	Không thể nào	BẤT KHẢ NĂNG	2	n2_b10_001.png	no-furigana-alignment
+n2v-v1795674517021	n2v-l10	1795674517021	included	不必要（な）	ふひつよう	Không cần thiết	BẤT TẤT YẾU	3	n2_b10_002.png	no-furigana-alignment
+n2v-v1795674517031	n2v-l10	1795674517031	included	不愉快（な）	ふゆかい	Không thoải mái, khó chịu	BẤT DU KHOÁI	1	n2_b10_003.png	no-furigana-alignment
+n2v-v1795674517041	n2v-l10	1795674517041	included	不健康（な）	ふけんこう	Không khoẻ, không tốt cho sức khoẻ	BẤT KIỆN KHANG	1	n2_b10_004.png	no-furigana-alignment
+n2v-v1795674517051	n2v-l10	1795674517051	included	無差別	むさべつ	Không phân biệt, bừa bãi	VÔ SAI BIỆT	1	n2_b10_005.png	
+n2v-v1795674517061	n2v-l10	1795674517061	included	無関係（な）	むかんけい	Không liên quan	VÔ QUAN HỆ	2	n2_b10_006.png	no-furigana-alignment
+n2v-v1795674517071	n2v-l10	1795674517071	included	無関心（な）	むかんしん	Không quan tâm, thờ ơ	VÔ QUAN TÂM	2	n2_b10_007.png	no-furigana-alignment
+n2v-v1795674517081	n2v-l10	1795674517081	included	無意識	むいしき	Không để ý xung quanh, vô thức	VÔ Ý THỨC	1	n2_b10_008.png	
+n2v-v1795674517091	n2v-l10	1795674517091	included	非常識（な）	ひじょうしき	Không có ý thức, thiếu lẽ thường, vô duyên	PHI THƯỜNG THỨC	2	n2_b10_009.png	no-furigana-alignment
+n2v-v1795674517101	n2v-l10	1795674517101	included	非科学的（な）	ひかがくてき	Không khoa học (phản khoa học, mê tín)	PHI KHOA HỌC ĐÍCH	2	n2_b10_010.png	no-furigana-alignment
+n2v-v1795674517111	n2v-l10	1795674517111	included	非公開	ひこうかい	Không công khai, bảo mật	PHI CÔNG KHAI	1	n2_b10_011.png	
+n2v-v1795674517121	n2v-l10	1795674517121	included	非公式	ひこうしき	Không chính thức	PHI CÔNG THỨC	3	n2_b10_012.png	
+n2v-v1795674517131	n2v-l10	1795674517131	included	未完成	みかんせい	Chưa hoàn thành	VỊ HOÀN THÀNH	1	n2_b10_013.png	
+n2v-v1795674517141	n2v-l10	1795674517141	included	未解決	みかいけつ	Chưa giải quyết	VỊ GIẢI QUYẾT	1	n2_b10_014.png	
+n2v-v1795674517151	n2v-l10	1795674517151	included	再出発（する）	さいしゅっぱつ	Khởi đầu lại một việc gì đó	TÁI XUẤT PHÁT	1	n2_b10_015.png	no-furigana-alignment
+n2v-v1795674517161	n2v-l10	1795674517161	included	再生産（する）	さいせいさん	Tái sản xuất	TÁI SINH SẢN	1	n2_b10_016.png	no-furigana-alignment
+n2v-v1795674517171	n2v-l10	1795674517171	included	再認識（する）	さいにんしき	Nhận thức lại điều gì đó	TÁI NHẬN THỨC	1	n2_b10_017.png	no-furigana-alignment
+n2v-v1795674517181	n2v-l10	1795674517181	included	再開発（する）	さいかいはつ	Phát triển lại một dự án nào đó (quy hoạch lại, xây dựng lại)	TÁI KHAI PHÁT	1	n2_b10_018.png	no-furigana-alignment
+n2v-v1795674517191	n2v-l10	1795674517191	included	超満員	ちょうまんいん	Quá đông người (chật cứng người)	SIÊU MÃN VIÊN	1	n2_b10_019.png	
+n2v-v1795674517201	n2v-l10	1795674517201	included	超小型	ちょうこがた	Cỡ quá nhỏ, siêu nhỏ	SIÊU TIỂU HÌNH	1	n2_b10_020.png	
+n2v-v1795674517211	n2v-l10	1795674517211	included	超特急	ちょうとっきゅう	Quá nhanh (cực nhanh, siêu tốc)	SIÊU ĐẶC CẤP	1	n2_b10_021.png	
+n2v-v1795674517221	n2v-l10	1795674517221	included	超忙しい	ちょういそがしい	Quá bận (siêu bận rộn)	SIÊU MANG	1	n2_b10_022.png	
+n2v-v1795674517231	n2v-l10	1795674517231	included	高カロリー	こうカロリー	Hàm lượng Calo cao	CAO CALORIE	1	n2_b10_023.png	
+n2v-v1795674517241	n2v-l10	1795674517241	included	高気圧	こうきあつ	Áp suất cao (vùng áp cao)	CAO KHÍ ÁP	1	n2_b10_024.png	
+n2v-v1795674517251	n2v-l10	1795674517251	included	高収入	こうしゅうにゅう	Thu nhập cao	CAO THU NHẬP	1	n2_b10_025.png	
+n2v-v1795674517261	n2v-l10	1795674517261	included	各クラス	かくクラス	Các lớp, từng lớp	CÁC CLASS	2	n2_b10_026.png	
+n2v-v1795674517271	n2v-l10	1795674517271	included	各家庭	かくかてい	Các hộ gia đình, từng gia đình	CÁC GIA ĐÌNH	1	n2_b10_027.png	
+n2v-v1795674517281	n2v-l10	1795674517281	included	長持ち（する）	ながもち	Bền, sử dụng lâu dài	TRƯỜNG TRÌ	2	n2_b10_028.png	no-furigana-alignment
+n2v-v1795674517291	n2v-l10	1795674517291	included	長話（する）	ながばなし	Cuộc nói chuyện dài	TRƯỜNG THOẠI	1	n2_b10_029.png	no-furigana-alignment
+n2v-v1795674517301	n2v-l10	1795674517301	included	長生き（する）	ながいき	Sống lâu, trường thọ	TRƯỜNG SINH	1	n2_b10_030.png	no-furigana-alignment
+n2v-v1795674517311	n2v-l10	1795674517311	included	長電話（する）	ながでんわ	Cuộc nói chuyện dài qua điện thoại	TRƯỜNG ĐIỆN THOẠI	1	n2_b10_031.png	no-furigana-alignment
+n2v-v1795674517321	n2v-l10	1795674517321	included	副社長	ふくしゃちょう	Phó giám đốc	PHÓ XÃ TRƯỞNG	1	n2_b10_032.png	
+n2v-v1795674517331	n2v-l10	1795674517331	included	副作用	ふくさよう	Tác dụng phụ	PHÓ TÁC DỤNG	1	n2_b10_033.png	
+n2v-v1795674517341	n2v-l10	1795674517341	included	副大臣	ふくだいじん	Thứ trưởng (Phó bộ trưởng)	PHÓ ĐẠI THẦN	1	n2_b10_034.png	
+n2v-v1795674517351	n2v-l10	1795674517351	included	名場面	めいばめん	Phân đoạn nổi tiếng, cảnh ấn tượng	DANH TRƯỜNG DIỆN	0	n2_b10_035.png	no-example
+n2v-v1795674517361	n2v-l10	1795674517361	included	名演奏	めいえんそう	Buổi biểu diễn ấn tượng (màn biểu diễn xuất sắc, tuyệt vời)	DANH DIỄN TẤU	0	n2_b10_036.png	no-example
+n2v-v1795674517371	n2v-l10	1795674517371	included	名女優	めいじょゆう	Nữ diễn viên nổi tiếng / xuất sắc	DANH NỮ ƯU	1	n2_b10_037.png	
+n2v-v1795674517381	n2v-l10	1795674517381	included	全世界	ぜんせかい	Toàn thế giới	TOÀN THẾ GIỚI	1	n2_b10_038.png	
+n2v-v1795674517391	n2v-l10	1795674517391	included	全学生	ぜんがくせい	Toàn thể học sinh / sinh viên	TOÀN HỌC SINH	1	n2_b10_039.png	
+n2v-v1795674517401	n2v-l10	1795674517401	included	全日本	ぜんにっぽん	Toàn nước Nhật	TOÀN NHẬT BẢN	1	n2_b10_040.png	
+n2v-v1795674517411	n2v-l10	1795674517411	included	全責任	ぜんせきにん	Toàn bộ trách nhiệm	TOÀN TRÁCH NHIỆM	1	n2_b10_041.png	
+n2v-v1795674517421	n2v-l10	1795674517421	included	総人数	そうにんずう	Tổng số người	TỔNG NHÂN SỐ	1	n2_b10_042.png	
+n2v-v1795674517431	n2v-l10	1795674517431	included	総収入	そうしゅうにゅう	Tổng thu nhập	TỔNG THU NHẬP	1	n2_b10_043.png	
+n2v-v1795674517441	n2v-l10	1795674517441	included	現社長	げんしゃちょう	Giám đốc hiện tại (đương nhiệm)	HIỆN XÃ TRƯỞNG	0	n2_b10_044.png	no-example
+n2v-v1795674517451	n2v-l10	1795674517451	included	現大臣	げんだいじん	Bộ trưởng hiện tại (đương nhiệm)	HIỆN ĐẠI THẦN	0	n2_b10_045.png	no-example
+n2v-v1795674517461	n2v-l10	1795674517461	included	前社長	ぜんしゃちょう	Giám đốc tiền nhiệm (ngay trước giám đốc hiện tại)	TIỀN XÃ TRƯỞNG	0	n2_b10_046.png	no-example
+n2v-v1795674517471	n2v-l10	1795674517471	included	前大臣	ぜんだいじん	Bộ trưởng tiền nhiệm (ngay trước bộ trưởng hiện tại)	TIỀN ĐẠI THẦN	0	n2_b10_047.png	no-example
+n2v-v1795674517481	n2v-l10	1795674517481	included	元社長	もとしゃちょう	Cựu giám đốc (nguyên giám đốc)	NGUYÊN XÃ TRƯỞNG	1	n2_b10_048.png	
+n2v-v1795674517491	n2v-l10	1795674517491	included	元大臣	もとだいじん	Cựu bộ trưởng (nguyên bộ trưởng)	NGUYÊN ĐẠI THẦN	1	n2_b10_049.png	
+n2v-v1795674517501	n2v-l10	1795674517501	included	故田中社長	こたなかしゃちょう	Cố giám đốc Tanaka (đã qua đời)	CỐ ĐIỀN TRUNG XÃ TRƯỞNG	0	n2_b10_050.png	no-example
+n2v-v1795674517511	n2v-l10	1795674517511	included	故田中大臣	こたなかだいじん	Cố bộ trưởng Tanaka (đã qua đời)	CỐ ĐIỀN TRUNG ĐẠI THẦN	1	n2_b10_051.png	
+n2v-v1795674517521	n2v-l10	1795674517521	included	時間内	じかんない	Trong thời gian cho phép	THỜI GIAN NỘI	1	n2_b10_052.png	
+n2v-v1795674517531	n2v-l10	1795674517531	included	期間内	きかんない	Trong thời hạn	KỲ GIAN NỘI	1	n2_b10_053.png	
+n2v-v1795674517541	n2v-l10	1795674517541	included	予算内	よさんない	Nằm trong ngân sách	DỰ TOÁN NỘI	1	n2_b10_054.png	
+n2v-v1795674517551	n2v-l10	1795674517551	included	予想外	よそうがい	Ngoài dự đoán, bất ngờ	DỰ TƯỞNG NGOẠI	1	n2_b10_055.png	
+n2v-v1795674517561	n2v-l10	1795674517561	included	時間外	じかんがい	Ngoài giờ	THỜI GIAN NGOẠI	1	n2_b10_056.png	
+n2v-v1795674517571	n2v-l10	1795674517571	included	範囲外	はんいがい	Ngoài phạm vi	PHẠM VI NGOẠI	1	n2_b10_057.png	
+n2v-v1795674517581	n2v-l10	1795674517581	included	自動化	じどうか	Tự động hóa	TỰ ĐỘNG HÓA	1	n2_b10_058.png	
+n2v-v1795674517591	n2v-l10	1795674517591	included	高齢化	こうれいか	Già hóa (dân số)	CAO LINH HÓA	1	n2_b10_059.png	
+n2v-v1795674517601	n2v-l10	1795674517601	included	温暖化	おんだんか	Nóng lên	ÔN NOÃN HÓA	1	n2_b10_060.png	
+n2v-v1795674517611	n2v-l10	1795674517611	included	一番目	いちばんめ	Thứ nhất, người/vật đầu tiên	NHẤT PHIÊN MỤC	0	n2_b10_061.png	no-example
+n2v-v1795674517621	n2v-l10	1795674517621	included	二番目	にばんめ	Thứ hai, người/vật thứ hai	NHỊ PHIÊN MỤC	0	n2_b10_062.png	no-example
+n2v-v1795674517631	n2v-l10	1795674517631	included	少な目	すくなめ	Một ít, hơi ít hơn bình thường	THIỂU MỤC	1	n2_b10_063.png	
+n2v-v1795674517641	n2v-l10	1795674517641	included	高め	たかめ	Cao một chút, hơi cao	CAO MỤC	1	n2_b10_064.png	
+n2v-v1795674517651	n2v-l10	1795674517651	included	変わり目	かわりめ	Thời điểm thay đổi, lúc giao mùa	BIẾN MỤC	1	n2_b10_065.png	
+n2v-v1795674517661	n2v-l10	1795674517661	included	当たる（① Chạm, trúng）	あたる（とうたて）	Chạm vào, va trúng vào	ĐƯƠNG	1	n2_b10_066.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517671	n2v-l10	1795674517671	included	当たる（② Trúng giải）	あたる（あたった）	Trúng giải (xổ số, bốc thăm)	ĐƯƠNG	1	n2_b10_067.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517681	n2v-l10	1795674517681	included	当たる（③ Nhiều nắng）	あたる（あたります）	Chiếu nhiều nắng, đón ánh nắng	ĐƯƠNG	1	n2_b10_068.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517691	n2v-l10	1795674517691	included	〜に当たって（④ Nhân dịp）	〜にあたって	Nhân dịp (sự kiện quan trọng)	ĐƯƠNG	1	n2_b10_069.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517701	n2v-l10	1795674517701	included	当たる（⑤ Tương đương）	あたる	Tương đương với, ứng với	ĐƯƠNG	2	n2_b10_070.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517711	n2v-l10	1795674517711	included	当たる（⑥ Trúng độc/gió）	あたる（あたって）	Trúng độc (ngộ độc thực phẩm), trúng gió/cảm nắng	ĐƯƠNG	2	n2_b10_071.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517721	n2v-l10	1795674517721	included	当てはまる（⑦ Phù hợp）	あてはまる	Phù hợp với, khớp với điều kiện	ĐƯƠNG	2	n2_b10_072.png	expression-has-annotation no-furigana-alignment
+n2v-v1795674517731	n2v-l10	1795674517731	included	代表的（な）	だいひょうてき	Mang tính biểu tượng, tiêu biểu	ĐẠI BIỂU ĐÍCH	1	n2_b10_073.png	no-furigana-alignment
+n2v-v1795674517741	n2v-l10	1795674517741	included	日常的（な）	にちじょうてき	Mang tính chất thường ngày	NHẬT THƯỜNG ĐÍCH	1	n2_b10_074.png	no-furigana-alignment
+n2v-v1795674517751	n2v-l10	1795674517751	included	進歩的（な）	しんぽてき	Mang tính tiến bộ, cấp tiến	TIẾN BỘ ĐÍCH	1	n2_b10_075.png	no-furigana-alignment
+n2v-v1795674517761	n2v-l10	1795674517761	included	科学的（な）	かがくてき	Mang tính khoa học	KHOA HỌC ĐÍCH	1	n2_b10_076.png	no-furigana-alignment
+n2v-v1795674517771	n2v-l10	1795674517771	included	政治的（な）	せいじてき	Mang hơi hướng chính trị	CHÍNH TRỊ ĐÍCH	1	n2_b10_077.png	no-furigana-alignment
+n2v-v1795674517781	n2v-l10	1795674517781	included	サラリーマン風	サラリーマンふう	Trông kiểu người làm công ăn lương	SALARYMAN PHONG	1	n2_b10_078.png	
+n2v-v1795674517791	n2v-l10	1795674517791	included	関西風	かんさいふう	Kiểu Kansai	QUAN TÂY PHONG	1	n2_b10_079.png	
+n2v-v1795674517801	n2v-l10	1795674517801	included	西洋風	せいようふう	Kiểu Tây Âu	TÂY DƯƠNG PHONG	1	n2_b10_080.png	
+n2v-v1795674517811	n2v-l10	1795674517811	included	こういう風に	こういうふうに	Kiểu như thế này, theo cách như thế này	PHONG	1	n2_b10_081.png	
+n2v-v1795674517821	n2v-l10	1795674517821	included	という風に	というふうに	Theo kiểu như vậy (＝と思います)	PHONG	1	n2_b10_082.png	
+n2v-v1795674517831	n2v-l10	1795674517831	included	存在感	そんざいかん	Cảm giác tồn tại, sức hút hiện diện nổi bật	TỒN TẠI CẢM	1	n2_b10_083.png	
+n2v-v1795674517841	n2v-l10	1795674517841	included	安定感	あんていかん	Cảm giác ổn định, vững chãi	ÔN ĐỊNH CẢM	1	n2_b10_084.png	
+n2v-v1795674517851	n2v-l10	1795674517851	included	清潔感	せいけつかん	Cảm giác gọn gàng, sạch sẽ, tươm tất	THANH KHIẾT CẢM	1	n2_b10_085.png	
+n2v-v1795674517861	n2v-l10	1795674517861	included	開放感	かいほうかん	Cảm giác giải phóng, thoáng đãng tự do	KHAI PHÓNG CẢM	1	n2_b10_086.png	
+n2v-v1795674517871	n2v-l10	1795674517871	included	創造性	そうぞうせい	Tính sáng tạo	SÁNG TẠO TÍNH	0	n2_b10_087.png	no-example
+n2v-v1795674517881	n2v-l10	1795674517881	included	安全性	あんぜんせい	Tính an toàn	AN TOÀN TÍNH	1	n2_b10_088.png	
+n2v-v1795674517891	n2v-l10	1795674517891	included	可能性	かのうせい	Tính khả năng, khả năng có thể xảy ra	KHẢ NĂNG TÍNH	1	n2_b10_089.png	
+n2v-v1795674517901	n2v-l10	1795674517901	included	植物性	しょくぶつせい	Tính chất thực vật (có nguồn gốc thực vật)	THỰC VẬT TÍNH	1	n2_b10_090.png	
+n2v-v1795674517911	n2v-l10	1795674517911	included	スチール製	スチールせい	Làm bằng thép (chất liệu thép)	STEEL CHẾ	1	n2_b10_091.png	
+n2v-v1795674517921	n2v-l10	1795674517921	included	日本製	にほんせい	Sản xuất tại Nhật Bản (Bonus: 〜製 cho máy móc/quần áo; 〜産 cho nông sản)	NHẬT BẢN CHẾ	0	n2_b10_092.png	no-example
+n2v-v1795674517931	n2v-l10	1795674517931	included	入学金	にゅうがくきん	Phí nhập học	NHẬP HỌC KIM	0	n2_b10_093.png	no-example
+n2v-v1795674517941	n2v-l10	1795674517941	included	税金	ぜいきん	Tiền thuế	THUẾ KIM	0	n2_b10_094.png	also-in-n3 no-example
+n2v-v1795674517951	n2v-l10	1795674517951	included	年金	ねんきん	Tiền lương hưu	NIÊN KIM	0	n2_b10_095.png	no-example
+n2v-v1795674517961	n2v-l10	1795674517961	included	奨学金	しょうがくきん	Tiền học bổng	TƯỞNG HỌC KIM	0	n2_b10_096.png	no-example
+n2v-v1795674517971	n2v-l10	1795674517971	included	保証金	ほしょうきん	Tiền đặt cọc / tiền bảo đảm	BẢO CHỨNG KIM	0	n2_b10_097.png	no-example
+n2v-v1795674517981	n2v-l10	1795674517981	included	授業料	じゅぎょうりょう	Tiền học phí	THỤ NGHIỆP LIỆU	0	n2_b10_098.png	no-example
+n2v-v1795674517991	n2v-l10	1795674517991	included	入場料	にゅうじょうりょう	Tiền phí vào cửa (vé vào cổng)	NHẬP TRƯỜNG LIỆU	0	n2_b10_099.png	no-example
+n2v-v1795674518001	n2v-l10	1795674518001	included	保険料	ほけんりょう	Tiền phí bảo hiểm	BẢO HIỂM LIỆU	0	n2_b10_100.png	no-example
+n2v-v1795674518011	n2v-l10	1795674518011	included	使用料	しようりょう	Tiền phí sử dụng	SỬ DỤNG LIỆU	0	n2_b10_101.png	no-example
+n2v-v1795674518021	n2v-l10	1795674518021	included	バイト料	バイトりょう	Tiền lương làm thêm	ARBEIT LIỆU	0	n2_b10_102.png	no-example
+n2v-v1795674518031	n2v-l10	1795674518031	included	電気代	でんきだい	Tiền điện	ĐIỆN KHÍ ĐẠI	0	n2_b10_103.png	no-example
+n2v-v1795674518041	n2v-l10	1795674518041	included	ガソリン代	ガソリンだい	Tiền xăng xe	GASOLINE ĐẠI	0	n2_b10_104.png	no-example
+n2v-v1795674518051	n2v-l10	1795674518051	included	修理代	しゅうりだい	Tiền sửa chữa	TU LÝ ĐẠI	0	n2_b10_105.png	no-example
+n2v-v1795674518061	n2v-l10	1795674518061	included	飲み代	のみだい	Tiền uống rượu / tiền nhậu	ẨM ĐẠI	0	n2_b10_106.png	no-example
+n2v-v1795674518071	n2v-l10	1795674518071	included	バイト代	バイトだい	Tiền làm thêm	ARBEIT ĐẠI	0	n2_b10_107.png	no-example
+n2v-v1795674518081	n2v-l10	1795674518081	included	運賃	うんちん	Tiền phí vận chuyển / cước tàu xe	VẬN NHẪM	0	n2_b10_108.png	no-example
+n2v-v1795674518091	n2v-l10	1795674518091	included	乗車賃	じょうしゃちん	Tiền phí lên xe / tiền vé xe	THỪA XA NHẪM	0	n2_b10_109.png	no-example
+n2v-v1795674518101	n2v-l10	1795674518101	included	家賃	やちん	Tiền thuê nhà	GIA NHẪM	0	n2_b10_110.png	also-in-n3 no-example
+n2v-v1795674518111	n2v-l10	1795674518111	included	借り賃	かりちん	Tiền thuê (đồ vật, mặt bằng)	TÁ NHẪM	0	n2_b10_111.png	no-example
+n2v-v1795674518121	n2v-l10	1795674518121	included	手間賃	てまちん	Tiền phí nhân công	THỦ GIAN NHẪM	0	n2_b10_112.png	no-example

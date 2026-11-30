@@ -31,6 +31,9 @@ private const val LESSON_SUMMARY_SELECT = """
 """
 
 /** Read queries over shared content. Writes go through [ContentPackDao]. */
+/** Content of one JLPT level (see [ContentDao.observeLevelSummaries]). */
+data class LevelSummaryRow(val level: String, val lessons: Int, val vocabulary: Int, val kanji: Int, val grammar: Int)
+
 @Dao
 abstract class ContentDao {
 
@@ -268,6 +271,7 @@ abstract class ContentDao {
         LEFT JOIN learning_progress p ON p.item_type = 'VOCABULARY' AND p.item_id = v.id
         LEFT JOIN item_marks m ON m.item_type = 'VOCABULARY' AND m.item_id = v.id
         WHERE (:lessonId IS NULL OR v.lesson_id = :lessonId)
+            AND (:level IS NULL OR l.jlpt_level = :level)
             AND (:tagId IS NULL OR EXISTS (
                 SELECT 1 FROM vocabulary_tags t WHERE t.vocabulary_id = v.id AND t.tag_id = :tagId))
             AND (:status IS NULL OR (:status = 'NEW' AND p.item_id IS NULL) OR p.state = :status)
@@ -277,7 +281,7 @@ abstract class ContentDao {
                 AND EXISTS (SELECT 1 FROM user_words u WHERE u.vocabulary_id = v.id)))
             AND (:includeSaved = 1 OR $STUDIED_WORD)
         ORDER BY CASE WHEN v.expression = :query OR v.reading = :query THEN 0 ELSE 1 END,
-            l.pack_id, l.number, v.sort_order
+            l.jlpt_level DESC, l.pack_id, l.number, v.sort_order
         LIMIT :limit
         """,
     )
@@ -293,6 +297,8 @@ abstract class ContentDao {
         userWordsOnly: Boolean = false,
         /** Also "Dịch nhanh" bookmarks not studied yet (lists of words only, never study flows). */
         includeSaved: Boolean = false,
+        /** JLPT level code of the word's lesson; null: every level. */
+        level: String? = null,
     ): Flow<List<VocabularyItemRow>>
 
     @Query(
@@ -333,10 +339,11 @@ abstract class ContentDao {
         LEFT JOIN learning_progress p ON p.item_type = 'GRAMMAR' AND p.item_id = g.id
         LEFT JOIN item_marks m ON m.item_type = 'GRAMMAR' AND m.item_id = g.id
         WHERE (:lessonId IS NULL OR g.lesson_id = :lessonId)
+            AND (:level IS NULL OR l.jlpt_level = :level)
             AND (:status IS NULL OR (:status = 'NEW' AND p.item_id IS NULL) OR p.state = :status)
             AND (:markedOnly = 0 OR m.item_id IS NOT NULL)
             AND (:pattern IS NULL OR g.search_text LIKE :pattern ESCAPE '\')
-        ORDER BY CASE WHEN g.pattern = :query THEN 0 ELSE 1 END, l.pack_id, l.number, g.sort_order
+        ORDER BY CASE WHEN g.pattern = :query THEN 0 ELSE 1 END, l.jlpt_level DESC, l.pack_id, l.number, g.sort_order
         LIMIT :limit
         """,
     )
@@ -347,7 +354,26 @@ abstract class ContentDao {
         pattern: String?,
         query: String?,
         limit: Int,
+        /** JLPT level code of the pattern's lesson; null: every level. */
+        level: String? = null,
     ): Flow<List<GrammarItemRow>>
+
+    /**
+     * Content per JLPT level (the level of each item's lesson), for level choices. The learner's
+     * own words ("Từ của tôi") are not course content of any level and are left out.
+     */
+    @Query(
+        """
+        SELECT l.jlpt_level AS level, COUNT(*) AS lessons,
+            (SELECT COUNT(*) FROM vocabulary v JOIN lessons x ON x.id = v.lesson_id
+                WHERE x.jlpt_level = l.jlpt_level AND x.id != 'user-words-l1') AS vocabulary,
+            (SELECT COUNT(*) FROM kanji k JOIN lessons x ON x.id = k.lesson_id WHERE x.jlpt_level = l.jlpt_level) AS kanji,
+            (SELECT COUNT(*) FROM grammar g JOIN lessons x ON x.id = g.lesson_id WHERE x.jlpt_level = l.jlpt_level) AS grammar
+        FROM lessons l WHERE l.id != 'user-words-l1'
+        GROUP BY l.jlpt_level ORDER BY l.jlpt_level DESC
+        """,
+    )
+    abstract fun observeLevelSummaries(): Flow<List<LevelSummaryRow>>
 
     // --- "Dịch nhanh" dictionary lookups. Candidates only: the caller keeps exact matches. ---
 

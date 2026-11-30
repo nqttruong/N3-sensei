@@ -1,5 +1,9 @@
 package com.n3sensei.app.feature.exam
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,9 +38,15 @@ class ErrorNotebookViewModel(
     errors: ErrorRepository,
     private val savedState: SavedStateHandle,
     private val clock: Clock = Clock.systemDefaultZone(),
+    /** Level chosen on Trang chủ: the level filter starts on it until another one is picked here. */
+    studyLevel: Flow<JlptLevel>? = null,
 ) : ViewModel() {
 
-    private val level = savedState.getStateFlow<String?>(KEY_LEVEL, null)
+    private val level: Flow<String?> = combine(
+        savedState.getStateFlow<String?>(KEY_LEVEL, null),
+        savedState.getStateFlow(KEY_LEVEL_PICKED, false),
+        studyLevel?.map<JlptLevel, String?> { it.code } ?: flowOf(null),
+    ) { picked, wasPicked, study -> if (wasPicked) picked else study }
     // The route may pre-select a skill (from a skill's details).
     private val skill = savedState.getStateFlow(KEY_SKILL, savedState.get<String>(ROUTE_SKILL))
     private val stateFilter = savedState.getStateFlow(KEY_STATE, NotebookStateFilter.ALL.name)
@@ -45,6 +55,9 @@ class ErrorNotebookViewModel(
      * computed off the main thread, and a field fed from that would lag and lose keystrokes.
      */
     val query: StateFlow<String> = savedState.getStateFlow(KEY_QUERY, "")
+
+    /** The level filter in force (the study level until another one is picked here); null: every level. */
+    val activeLevel: StateFlow<String?> = level.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val filter = combine(level, skill, stateFilter, query) { level, skill, state, query ->
         NotebookFilter(
@@ -75,6 +88,7 @@ class ErrorNotebookViewModel(
 
     fun selectLevel(value: String?) {
         savedState[KEY_LEVEL] = value
+        savedState[KEY_LEVEL_PICKED] = true
     }
 
     fun selectSkill(value: ExamSkill?) {
@@ -91,6 +105,7 @@ class ErrorNotebookViewModel(
 
     private companion object {
         const val KEY_LEVEL = "errors_level"
+        const val KEY_LEVEL_PICKED = "errors_level_picked"
         const val KEY_SKILL = "errors_skill"
         const val KEY_STATE = "errors_state"
         const val KEY_QUERY = "errors_query"

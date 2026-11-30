@@ -1,6 +1,7 @@
 package com.n3sensei.app.app.navigation
 
 import com.n3sensei.app.domain.model.ItemType
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.srs.ReviewMode
 import com.n3sensei.app.domain.srs.ReviewScope
 import kotlinx.serialization.Serializable
@@ -18,7 +19,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object LessonListRoute
 
 /** One "Bài học" lesson: [number] is its position in the course (1-based). */
-@Serializable data class LessonDetailRoute(val number: Int)
+/** Lesson [number] of the course of [level] ("N3", "N2"; null: N3), fixed whatever level is chosen later. */
+@Serializable data class LessonDetailRoute(val number: Int, val level: String? = null)
 
 /**
  * [status] pre-selects the learning-status filter (a LearningStatus name), [lessonId] the
@@ -91,7 +93,8 @@ import kotlinx.serialization.Serializable
  * Review of errors: today's due ones (only [skill]'s, at most [limit], for a task of the daily
  * plan), or only [errorId] ("Ôn ngay").
  */
-@Serializable data class ErrorReviewRoute(val errorId: Long? = null, val skill: String? = null, val limit: Int? = null)
+/** [level]: due errors of that JLPT level only (from Ôn tập); null: every level (e.g. from a reminder). */
+@Serializable data class ErrorReviewRoute(val errorId: Long? = null, val skill: String? = null, val limit: Int? = null, val level: String? = null)
 
 /** Weak points over all submitted exams. */
 @Serializable data object WeaknessRoute
@@ -131,6 +134,10 @@ import kotlinx.serialization.Serializable
     val courseLesson: Int? = null,
     /** Practice one vocabulary group of "Học → Từ vựng". */
     val vocabularyGroup: String? = null,
+    /** Level of the course [courseLesson] belongs to (null: N3). */
+    val courseLevel: String? = null,
+    /** Marked items of this JLPT level only ("N2"); null: every level (e.g. items just marked from a mistake). */
+    val level: String? = null,
 )
 
 /** Session result travels as arguments: it is not persisted anywhere. */
@@ -146,6 +153,8 @@ data class PracticeResultRoute(
     val durationSeconds: Long,
     val courseLesson: Int? = null,
     val vocabularyGroup: String? = null,
+    val courseLevel: String? = null,
+    val level: String? = null,
 )
 
 @Serializable data object ReviewRoute
@@ -157,13 +166,21 @@ data class PracticeResultRoute(
  * stack falls back to the usual session.
  */
 @Serializable
-data class ReviewSessionRoute(val type: String? = null, val mode: String = ReviewMode.SCHEDULED.name) {
-    constructor(scope: ReviewScope) : this(scope.type?.name, scope.mode.name)
+data class ReviewSessionRoute(
+    val type: String? = null,
+    val mode: String = ReviewMode.SCHEDULED.name,
+    /** Continue this stored session (Review screen, "Phiên đang dở"). */
+    val sessionId: String? = null,
+    /** JLPT level code the session is limited to; null: every level. */
+    val level: String? = null,
+) {
+    constructor(scope: ReviewScope) : this(scope.type?.name, scope.mode.name, level = scope.level?.code)
 
     val scope: ReviewScope
         get() = ReviewScope(
             type = type?.let { name -> ItemType.entries.firstOrNull { it.name == name } },
             mode = ReviewMode.entries.firstOrNull { it.name == mode } ?: ReviewMode.SCHEDULED,
+            level = JlptLevel.fromCode(level),
         )
 }
 

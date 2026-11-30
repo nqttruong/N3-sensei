@@ -1,5 +1,6 @@
 package com.n3sensei.app.domain.repository
 
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.analytics.ActivityTotals
 import com.n3sensei.app.domain.analytics.DueCounts
 import com.n3sensei.app.domain.analytics.PriorityItem
@@ -9,7 +10,9 @@ import com.n3sensei.app.domain.analytics.TypeActivity
 import com.n3sensei.app.domain.analytics.TroubleItem
 import com.n3sensei.app.domain.forecast.ScheduledItem
 import com.n3sensei.app.domain.model.ItemType
+import com.n3sensei.app.domain.model.ReviewRecord
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
 
 /**
@@ -17,6 +20,9 @@ import java.time.Instant
  * seed/test content and items that no longer exist. [from] null means "since the beginning".
  */
 interface AnalyticsRepository {
+    /** The same statistics counted over one JLPT level only (null: every level). */
+    fun atLevel(level: JlptLevel?): AnalyticsRepository = this
+
     fun observeActivity(from: Instant?, to: Instant): Flow<ActivityTotals>
 
     /** Answers grouped into 15-minute blocks within [from, to). */
@@ -48,4 +54,7 @@ interface AnalyticsRepository {
 
     /** Items with the most "Quên" + "Khó" answers in the period, most first. */
     fun observeTroubleItems(from: Instant?, to: Instant, limit: Int): Flow<List<TroubleItem>>
+
+    /** Latest answers (of this repository's level), newest first; same exclusions as the other figures. */
+    fun observeHistory(limit: Int): Flow<List<ReviewRecord>> = flowOf(emptyList())
 }

@@ -1,5 +1,6 @@
 package com.n3sensei.app.domain.mistakes
 
+import com.n3sensei.app.domain.exam.ExamSetFilter
 import com.n3sensei.app.domain.course.ItemLocations
 import com.n3sensei.app.domain.exam.ExamAttempt
 import com.n3sensei.app.domain.model.ItemRef
@@ -36,6 +37,8 @@ class MistakeAnalysisManager(
     private val content: ContentRepository,
     private val progress: ProgressRepository,
     private val analyzer: ErrorAnalyzer = RuleBasedErrorAnalyzer(),
+    /** Level shown in the app: weak points of sets of that level only; null: every level. */
+    private val level: (suspend () -> String?)? = null,
 ) {
 
     suspend fun analyzeAttempt(attemptId: String): AttemptMistakes? = withContext(Dispatchers.Default) { analyze(attemptId) }
@@ -59,7 +62,9 @@ class MistakeAnalysisManager(
     suspend fun weakness(): WeaknessOverview = withContext(Dispatchers.Default) { computeWeakness() }
 
     private suspend fun computeWeakness(): WeaknessOverview {
-        val history = exams.getGradedHistory()
+        val level = level?.invoke()
+        val sets = level?.let { l -> exams.observeExamSets(ExamSetFilter(jlptLevel = l)).first().mapTo(HashSet()) { it.id } }
+        val history = exams.getGradedHistory().filter { sets == null || it.examSetId in sets }
         val resolve = resolver()
         val weakness = WeaknessAnalyzer.analyze(history)
         val refs = (weakness.frequentKnowledge + weakness.unresolved + weakness.improved).map { it.ref }.distinct()

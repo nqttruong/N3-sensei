@@ -51,6 +51,11 @@ class FakeContentRepository : ContentRepository {
     val searchCalls = mutableListOf<Pair<String, String?>>()
 
     override fun observeLessons(): Flow<List<LessonSummary>> = lessons
+    override fun observeLevels(): Flow<List<com.n3sensei.app.domain.model.LevelSummary>> = lessons.map { all ->
+        all.groupBy { it.jlptLevel }.map { (level, l) ->
+            com.n3sensei.app.domain.model.LevelSummary(level, l.size, l.sumOf { it.vocabularyCount }, l.sumOf { it.kanjiCount }, l.sumOf { it.grammarCount })
+        }
+    }
     override fun observeLesson(id: String): Flow<LessonSummary?> = lessons.map { all -> all.firstOrNull { it.id == id } }
     override fun observeContentTotals(): Flow<ContentTotals> =
         kotlinx.coroutines.flow.combine(lessons, vocabulary, kanji, grammar) { l, v, k, g ->
@@ -82,7 +87,8 @@ class FakeContentRepository : ContentRepository {
             val levelOf = lessonList.associate { it.id to it.jlptLevel }
             items.asSequence()
                 .filter { query.lessonId == null || lessonOf(it) == query.lessonId }
-                .filter { query.jlptLevel == null || levelOf[lessonOf(it)] == query.jlptLevel }
+                // Like the DAO's join on lessons; a lesson a test did not list counts as N3 (all content before N2).
+                .filter { query.jlptLevel == null || (levelOf[lessonOf(it)] ?: "N3") == query.jlptLevel }
                 .filter { query.text.isBlank() || textOf(it).any { t -> query.text.trim() in t } }
                 .filter { !query.markedOnly || idOf(it) in marks }
                 .filter { query.status == null || query.status == LearningStatus.NEW }

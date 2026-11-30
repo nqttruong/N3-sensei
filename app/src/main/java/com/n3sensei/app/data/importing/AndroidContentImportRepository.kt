@@ -1,6 +1,7 @@
 package com.n3sensei.app.data.importing
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.net.toUri
 import com.n3sensei.app.domain.importing.ImportCheck
@@ -39,6 +40,16 @@ class AndroidContentImportRepository(
     var lastContrastReports: List<ContrastImportReport> = emptyList()
         private set
 
+    /** Asset path and result of each bundled pack at the last [installBundledContent] (import status). */
+    @Volatile
+    var lastBundledReports: List<Pair<String, ImportReport>> = emptyList()
+        private set
+
+    /** Duration of the last [installBundledContent] (all bundled packs), in milliseconds. */
+    @Volatile
+    var lastBundledMillis: Long = 0
+        private set
+
     /** Switched off by instrumented tests that need a database with only their own data. */
     @Volatile
     internal var bundledContentEnabled: Boolean = true
@@ -67,18 +78,33 @@ class AndroidContentImportRepository(
 
     override suspend fun installBundledContent(): List<ImportReport> {
         if (!bundledContentEnabled) return emptyList()
-        // Each pack on its own: one that fails does not stop the others.
+        // Each pack on its own: one that fails does not stop the others. Each pack is written in one
+        // transaction (ContentPackDao.replacePack), so a stop in the middle leaves the previous state,
+        // and the next start installs it again. A file already installed (same SHA-256) is not parsed.
+        val started = SystemClock.elapsedRealtime()
         return bundledAssetPaths.map { path ->
-            val text = withContext(Dispatchers.IO) {
+            val bytes = withContext(Dispatchers.IO) {
                 try {
-                    context.assets.open(path).use { it.readBytes().toString(Charsets.UTF_8) }
+                    context.assets.open(path).use { it.readBytes() }
                 } catch (e: IOException) {
                     null // missing or unreadable asset: reported, never a crash
                 }
             }
-            val report = if (text == null) ContentPackImporter.failed(IssueCode.READ_ERROR, path) else importer.import(text, onlyIfNewer = true)
-            report.also { if (it.outcome == ImportOutcome.FAILED) Log.e(TAG, "Bundled content $path failed to install: ${it.issues}") }
-        }.also { reports -> installContrast(sourcesReady = reports.none { it.outcome == ImportOutcome.FAILED }) }
+            val packStarted = SystemClock.elapsedRealtime()
+            val report = if (bytes == null) {
+                ContentPackImporter.failed(IssueCode.READ_ERROR, path)
+            } else {
+                withContext(Dispatchers.Default) { importer.importBundled(bytes.toString(Charsets.UTF_8), sha256(bytes)) }
+            }
+            report.also {
+                if (it.outcome == ImportOutcome.FAILED) Log.e(TAG, "Bundled content $path failed to install: ${it.issues}")
+                else if (it.outcome != ImportOutcome.UP_TO_DATE) Log.i(TAG, "Bundled content $path ${it.outcome} in ${SystemClock.elapsedRealtime() - packStarted} ms")
+            }
+        }.also { reports ->
+            lastBundledReports = bundledAssetPaths.zip(reports)
+            lastBundledMillis = SystemClock.elapsedRealtime() - started
+            installContrast(sourcesReady = reports.none { it.outcome == ImportOutcome.FAILED })
+        }
     }
 
     /**
@@ -139,8 +165,19 @@ class AndroidContentImportRepository(
         /** Kanji N2, built from the user's Anki deck by tools/content/n2_kanji (see docs/N2_KANJI.md). */
         const val N2_KANJI_PACK_ASSET = "content/n2-kanji.json"
 
+        /**
+         * Từ vựng N2 and Ngữ pháp N2, built by tools/content/n2_anki from the user's Anki export
+         * (docs/N2_DATA.md; checksums in docs/data/n2/manifest.json). Level N2: not part of the N3
+         * course and not introduced by review sessions unless the N2 level is asked for.
+         */
+        const val N2_VOCAB_PACK_ASSET = "content/n2-vocab.json"
+        const val N2_GRAMMAR_PACK_ASSET = "content/n2-grammar.json"
+
         /** Packs shipped with the app, installed in this order (see docs/CONTENT_FORMAT.md). */
-        val BUNDLED_PACK_ASSETS = listOf(BUNDLED_PACK_ASSET, MIMIKARA_PACK_ASSET, N3_GRAMMAR_PACK_ASSET, N3_KANJI_PACK_ASSET, N2_KANJI_PACK_ASSET)
+        val BUNDLED_PACK_ASSETS = listOf(
+            BUNDLED_PACK_ASSET, MIMIKARA_PACK_ASSET, N3_GRAMMAR_PACK_ASSET, N3_KANJI_PACK_ASSET,
+            N2_KANJI_PACK_ASSET, N2_VOCAB_PACK_ASSET, N2_GRAMMAR_PACK_ASSET,
+        )
 
         /**
          * Contrast Lab packs shipped with the app (installed after the packs above). EMPTY on purpose:
@@ -152,3 +189,6 @@ class AndroidContentImportRepository(
         private const val MAX_BYTES = 10 * 1024 * 1024
     }
 }
+
+private fun sha256(bytes: ByteArray): String =
+    java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

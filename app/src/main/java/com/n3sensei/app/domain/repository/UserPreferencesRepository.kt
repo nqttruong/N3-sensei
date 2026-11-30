@@ -1,6 +1,7 @@
 package com.n3sensei.app.domain.repository
 
 import com.n3sensei.app.domain.widget.WidgetSettings
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.model.ThemeMode
 import com.n3sensei.app.domain.model.UserPreferences
 import com.n3sensei.app.domain.reminder.ReminderSettings
@@ -32,4 +33,7 @@ interface UserPreferencesRepository {
     suspend fun setDailyStudyMinutes(minutes: Int)
 
     suspend fun setQuickTranslateSettings(settings: QuickTranslateSettings)
+
+    /** The JLPT level the app shows (see [UserPreferences.studyLevel]). */
+    suspend fun setStudyLevel(level: JlptLevel)
 }

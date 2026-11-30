@@ -31,6 +31,8 @@ data class ItemLocation(
     val sourceTitle: String? = null,
     /** Kanji outside Học → Bài học: the JLPT level and number of its own lesson. */
     val levelLesson: Pair<String, Int>? = null,
+    /** JLPT level of the course [courseLesson] / [vocabularyGroup] belong to ("N2"); null: the N3 course. */
+    val courseLevel: String? = null,
 ) {
     enum class Kind { VOCABULARY, KANJI, GRAMMAR, MY_WORDS, NONE }
 
@@ -72,36 +74,45 @@ class ItemLocations(
         ): ItemLocations {
             val titles = lessons.associate { it.id to it.title }
             val map = HashMap<ItemRef, ItemLocation>()
-            val course = CourseBuilder.build(lessons, kanji, vocabulary, grammar)
-            val courseOfWord = HashMap<String, Int>()
-            course.forEach { lesson ->
-                lesson.kanji.forEach {
-                    map[ItemRef(ItemType.KANJI, it.item.id)] =
-                        ItemLocation(ItemLocation.Kind.KANJI, courseLesson = lesson.number, sourceTitle = titles[it.item.lessonId])
-                }
-                lesson.grammar.forEach {
-                    map[ItemRef(ItemType.GRAMMAR, it.item.id)] =
-                        ItemLocation(ItemLocation.Kind.GRAMMAR, courseLesson = lesson.number, sourceTitle = titles[it.item.lessonId])
-                }
-                lesson.words.forEach { courseOfWord[it.item.id] = lesson.number }
-            }
-            // Kanji of another level (N2) are not in Học → Bài học: their own lesson at their level.
             val lessonById = lessons.associateBy { it.id }
-            kanji.forEach {
-                val ref = ItemRef(ItemType.KANJI, it.item.id)
-                val lesson = lessonById[it.item.lessonId]
-                if (ref !in map && lesson != null && lesson.jlptLevel != CourseBuilder.COURSE_LEVEL) {
-                    map[ref] = ItemLocation(ItemLocation.Kind.KANJI, sourceTitle = lesson.title, levelLesson = lesson.jlptLevel to lesson.number)
+            val levelOfLesson = lessons.associate { it.id to it.jlptLevel }
+            // Each level has its own Học → Bài học and its own vocabulary groups, numbered from 1:
+            // an item's location is in the course of its own level, whatever level is shown.
+            for (level in lessons.map { it.jlptLevel }.distinct()) {
+                val course = CourseBuilder.build(lessons, kanji, vocabulary, grammar, level)
+                val courseOfWord = HashMap<String, Int>()
+                course.forEach { lesson ->
+                    lesson.kanji.forEach {
+                        map[ItemRef(ItemType.KANJI, it.item.id)] = ItemLocation(ItemLocation.Kind.KANJI, courseLesson = lesson.number,
+                            sourceTitle = titles[it.item.lessonId], courseLevel = level.takeIf { it != CourseBuilder.COURSE_LEVEL })
+                    }
+                    lesson.grammar.forEach {
+                        map[ItemRef(ItemType.GRAMMAR, it.item.id)] = ItemLocation(ItemLocation.Kind.GRAMMAR, courseLesson = lesson.number,
+                            sourceTitle = titles[it.item.lessonId], courseLevel = level.takeIf { it != CourseBuilder.COURSE_LEVEL })
+                    }
+                    lesson.words.forEach { courseOfWord[it.item.id] = lesson.number }
+                }
+                VocabularyGroups.build(lessons, vocabulary.filter { levelOfLesson[it.item.lessonId] == level }).forEach { group ->
+                    group.words.forEach {
+                        map[ItemRef(ItemType.VOCABULARY, it.item.id)] = ItemLocation(
+                            ItemLocation.Kind.VOCABULARY,
+                            courseLesson = courseOfWord[it.item.id],
+                            vocabularyGroup = group.label,
+                            sourceTitle = group.sourceTitle.ifEmpty { null },
+                            courseLevel = level.takeIf { it != CourseBuilder.COURSE_LEVEL },
+                        )
+                    }
                 }
             }
-            VocabularyGroups.build(lessons, vocabulary).forEach { group ->
-                group.words.forEach {
-                    map[ItemRef(ItemType.VOCABULARY, it.item.id)] = ItemLocation(
-                        ItemLocation.Kind.VOCABULARY,
-                        courseLesson = courseOfWord[it.item.id],
-                        vocabularyGroup = group.label,
-                        sourceTitle = group.sourceTitle.ifEmpty { null },
-                    )
+            // An item no course holds (should not happen with pack content): its own lesson at its level.
+            for ((type, items) in listOf(ItemType.KANJI to kanji.map { it.item.id to it.item.lessonId }, ItemType.GRAMMAR to grammar.map { it.item.id to it.item.lessonId })) {
+                items.forEach { (id, lessonId) ->
+                    val ref = ItemRef(type, id)
+                    val lesson = lessonById[lessonId]
+                    if (ref !in map && lesson != null) {
+                        val kind = if (type == ItemType.KANJI) ItemLocation.Kind.KANJI else ItemLocation.Kind.GRAMMAR
+                        map[ref] = ItemLocation(kind, sourceTitle = lesson.title, levelLesson = lesson.jlptLevel to lesson.number)
+                    }
                 }
             }
             // The learner's own words (made by "Thêm từ của tôi", see UserWords.ID_PREFIX); any other

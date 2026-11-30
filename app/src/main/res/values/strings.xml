@@ -26,7 +26,8 @@
     <string name="common_clear_search">Xóa từ khóa</string>
     <string name="common_all">Tất cả</string>
     <string name="common_none">—</string>
-    <string name="common_no_content">Chưa có nội dung học. Ứng dụng chưa nạp gói nội dung N3 nào.</string>
+    <string name="common_no_content">Chưa có nội dung học. Ứng dụng chưa nạp gói nội dung nào.</string>
+    <string name="level_no_content">Chưa có nội dung học %1$s. Ứng dụng chưa nạp gói nội dung %1$s nào.</string>
     <string name="common_no_results">Không tìm thấy kết quả cho “%1$s”.</string>
     <string name="common_results_count">Tìm thấy %1$d kết quả.</string>
     <string name="common_results_capped">Chỉ hiển thị %1$d kết quả đầu tiên. Hãy nhập từ khóa cụ thể hơn.</string>
@@ -37,7 +38,7 @@
     <string name="onboarding_start">Bắt đầu</string>
     <string name="onboarding_page_indicator">Trang %1$d trên %2$d</string>
     <string name="onboarding_1_title">Chào mừng đến N3 Sensei</string>
-    <string name="onboarding_1_body">Ứng dụng học tiếng Nhật trình độ JLPT N3, hoạt động hoàn toàn ngoại tuyến.</string>
+    <string name="onboarding_1_body">Ứng dụng học tiếng Nhật trình độ JLPT N3 và N2, hoạt động hoàn toàn ngoại tuyến.</string>
     <string name="onboarding_2_title">Học theo bài</string>
     <string name="onboarding_2_body">Mỗi bài gồm từ vựng, Kanji và mẫu ngữ pháp, có furigana, nghĩa tiếng Việt và câu ví dụ.</string>
     <string name="onboarding_3_title">Luyện tập và ôn tập</string>
@@ -110,7 +111,7 @@
     <string name="kanji_review_lesson_label">Bài %1$d</string>
     <string name="kanji_review_lesson_details">%1$s · %2$d chữ</string>
     <string name="review_settings_kanji_lessons">Bài Kanji ôn tập</string>
-    <string name="review_settings_kanji_lessons_description">Chọn các bài Kanji N3, N2 mà phiên ôn lấy Kanji mới. Mặc định: mọi bài N3, chưa bài N2 nào.</string>
+    <string name="review_settings_kanji_lessons_description">Chọn các bài Kanji N3, N2 mà phiên ôn lấy Kanji mới. Mặc định: mọi bài của cấp độ đang học (chọn ở Trang chủ).</string>
     <string name="review_settings_kanji_lessons_choose">Chọn bài Kanji</string>
     <string name="location_kanji_level">Kanji %1$s · Bài %2$d</string>
     <string name="browse_level_tab">JLPT %1$s</string>
@@ -131,7 +132,7 @@
     <string name="vocabulary_group_not_found">Không tìm thấy nhóm từ vựng này. Nội dung có thể đã thay đổi.</string>
     <string name="vocabulary_detail_title">Thẻ từ</string>
     <string name="vocabulary_search_placeholder">Tìm theo chữ, cách đọc hoặc nghĩa</string>
-    <string name="vocabulary_empty">Chưa có từ vựng. Ứng dụng chưa nạp gói nội dung N3 nào.</string>
+    <string name="vocabulary_empty">Chưa có từ vựng cho cấp độ này.</string>
     <string name="vocabulary_reading">Cách đọc</string>
     <string name="vocabulary_meaning">Nghĩa</string>
     <string name="vocabulary_part_of_speech">Từ loại</string>
@@ -142,7 +143,7 @@
     <string name="kanji_title">Kanji</string>
     <string name="kanji_detail_title">Chi tiết Kanji</string>
     <string name="kanji_search_placeholder">Tìm theo chữ, âm đọc, Hán Việt hoặc nghĩa</string>
-    <string name="kanji_empty">Chưa có Kanji. Ứng dụng chưa nạp gói nội dung N3 nào.</string>
+    <string name="kanji_empty">Chưa có Kanji cho cấp độ này.</string>
     <string name="kanji_readings_line">On: %1$s · Kun: %2$s</string>
     <string name="kanji_on">Âm On</string>
     <string name="kanji_kun">Âm Kun</string>
@@ -228,7 +229,7 @@
     <string name="grammar_title">Ngữ pháp</string>
     <string name="grammar_detail_title">Chi tiết ngữ pháp</string>
     <string name="grammar_search_placeholder">Tìm theo mẫu hoặc nghĩa</string>
-    <string name="grammar_empty">Chưa có mẫu ngữ pháp. Ứng dụng chưa nạp gói nội dung N3 nào.</string>
+    <string name="grammar_empty">Chưa có mẫu ngữ pháp cho cấp độ này.</string>
     <string name="grammar_structure">Cấu trúc</string>
     <string name="grammar_meaning">Ý nghĩa</string>
     <string name="grammar_usage">Cách dùng</string>
@@ -354,6 +355,8 @@
     <string name="import_issue_MISSING_FIELD">Thiếu trường bắt buộc</string>
     <string name="import_issue_INVALID_VALUE">Giá trị không hợp lệ</string>
     <string name="import_issue_DUPLICATE_ID">ID bị trùng</string>
+    <string name="import_issue_ID_OF_ANOTHER_PACK">ID đã thuộc một gói khác; không nhập để không dùng nhầm tiến độ học</string>
+    <string name="import_issue_PROGRESS_REATTACHED">Mục có ID trùng nội dung đã xóa trước đây; tiến độ cũ của ID đó được dùng lại</string>
     <string name="import_issue_DUPLICATE_ENTRY">Mục bị trùng</string>
     <string name="import_issue_DUPLICATE_LESSON_NUMBER">Số bài bị trùng</string>
     <string name="import_issue_UNKNOWN_SOURCE">Nguồn không tồn tại</string>
@@ -1336,4 +1339,24 @@
     <string name="contrast_progress_group_none">Chưa trả lời câu nào</string>
     <string name="contrast_progress_open_review">Mở Ôn tập</string>
     <string name="contrast_progress_mastery_note">Thành thạo cần đủ số câu đúng, luyện tập qua nhiều ngày và đạt độ chính xác khi ôn lại sau ít nhất 7 ngày.</string>
+    <string name="review_session_resumed">Tiếp tục phiên đang dở: còn %1$d / %2$d thẻ. Mỗi câu trả lời được lưu ngay.</string>
+    <string name="review_session_resumed_web">%1$d thẻ của phiên này đã được trả lời trên Web; không hỏi lại.</string>
+    <string name="review_session_answered_elsewhere">%1$d thẻ vừa được trả lời trên Web nên câu trả lời ở đây không được ghi.</string>
+    <string name="review_session_conflicts">%1$d thẻ có câu trả lời khác trên thiết bị khác (xung đột). Câu trả lời trên máy này vẫn được giữ; xem mục Đồng bộ.</string>
+    <string name="review_session_completed_web">Phiên này đã hoàn thành trên Web (%1$d / %2$d thẻ trả lời ở Web). Không còn thẻ nào để ôn.</string>
+    <string name="review_session_closed">Phiên này không còn thẻ nào để ôn.</string>
+    <string name="review_in_progress_title">Phiên đang dở</string>
+    <string name="review_in_progress_line">%1$s · %2$d / %3$d thẻ</string>
+    <string name="review_in_progress_paused">tạm dừng</string>
+    <string name="review_in_progress_web">%1$d thẻ trả lời trên Web</string>
+    <string name="review_in_progress_conflict">%1$d xung đột</string>
+    <string name="review_in_progress_local">chỉ trên máy này</string>
+    <string name="review_in_progress_continue">Tiếp tục</string>
+    <string name="review_in_progress_pause">Để sau</string>
+    <string name="review_scope_all">Tất cả</string>
+    <string name="level_selector_title">Cấp độ đang học</string>
+    <string name="level_selector_counts">%1$d từ vựng · %2$d Kanji · %3$d mẫu ngữ pháp. Bài học, danh sách, ôn tập và thống kê theo cấp độ này.</string>
+    <string name="level_selector_empty">Chưa có nội dung %1$s.</string>
+    <string name="level_feature_unavailable">Chưa có nội dung %1$s</string>
+    <string name="level_lessons_title">Bài học %1$s</string>
 </resources>

@@ -58,8 +58,9 @@ object VocabularyGroups {
         }
     }
 
-    fun observe(contentRepository: ContentRepository): Flow<List<VocabularyGroup>> = combine(
+    /** Groups of one JLPT level, numbered from 1 for that level (null: every level, numbered on). */
+    fun observe(contentRepository: ContentRepository, level: String? = null): Flow<List<VocabularyGroup>> = combine(
         contentRepository.observeLessons(),
-        contentRepository.observeVocabularyItems(ItemQuery()),
+        contentRepository.observeVocabularyItems(ItemQuery(jlptLevel = level)),
     ) { lessons, vocabulary -> build(lessons, vocabulary) }
 }

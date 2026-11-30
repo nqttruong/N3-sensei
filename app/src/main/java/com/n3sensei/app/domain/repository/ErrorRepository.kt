@@ -33,6 +33,12 @@ interface ErrorRepository {
     fun observeDueCount(nowMillis: Long): Flow<Int>
 
     /**
+     * [observeDueCount] of errors made in sets of [level] ("N2"); an error of unknown level counts
+     * as N3 (the only level before levels were stored). Single-level implementations ignore it.
+     */
+    fun observeDueCount(nowMillis: Long, level: String?): Flow<Int> = observeDueCount(nowMillis)
+
+    /**
      * Grades [answer] against [question] (the error's own or another one on the same study item,
      * see ReviewQuestionPicker), records the review and reschedules (ErrorReviewSchedule).
      * Null if there is no such error.

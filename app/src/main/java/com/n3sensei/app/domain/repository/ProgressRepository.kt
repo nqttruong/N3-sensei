@@ -2,6 +2,7 @@ package com.n3sensei.app.domain.repository
 
 import com.n3sensei.app.domain.model.ItemRef
 import com.n3sensei.app.domain.model.ItemType
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.model.ItemUserState
 import com.n3sensei.app.domain.model.LearningProgress
 import com.n3sensei.app.domain.model.NewItemLimit
@@ -40,6 +41,9 @@ interface ProgressRepository {
 
     fun observeMarkedCount(): Flow<Int>
 
+    /** Marked items of [level] only; null: as [observeMarkedCount]. Single-level implementations count every mark. */
+    fun observeMarkedCount(level: JlptLevel?): Flow<Int> = observeMarkedCount()
+
     /**
      * Applies one answer atomically: reads the current progress, lets [compute] (the domain
      * scheduler) derive the new progress and record, and writes both in one transaction.
@@ -76,6 +80,32 @@ interface ProgressRepository {
 
     /** [getForgottenItemsOfType] for all types together: the due ones first, the earliest due first. */
     suspend fun getForgottenItems(limit: Int): List<ItemRef>
+
+    /** [observeReviewOverview] of one JLPT level; null: as [observeReviewOverview]. Implementations without levels count every item. */
+    fun observeReviewOverview(now: Instant, dayStart: Instant, dayEnd: Instant, level: JlptLevel?): Flow<ReviewOverview> =
+        observeReviewOverview(now, dayStart, dayEnd)
+
+    // ---- One JLPT level (an item's level is its lesson's). null: every level, same as above. ----
+    // Defaults for implementations with a single level (tests): the level filter is a no-op there.
+
+    suspend fun getDueItems(now: Instant, limit: Int, level: JlptLevel?): List<ItemRef> =
+        getDueItems(now, limit)
+
+    suspend fun getNewItems(limit: Int, level: JlptLevel?): List<ItemRef> =
+        getNewItems(limit)
+
+    suspend fun getDueItemsOfType(now: Instant, type: ItemType, limit: Int, level: JlptLevel?): List<ItemRef> =
+        getDueItemsOfType(now, type, limit)
+
+    /** Kanji: still only from the lessons chosen for review, and of [level] among them. */
+    suspend fun getNewItemsOfType(type: ItemType, limit: Int, level: JlptLevel?): List<ItemRef> =
+        getNewItemsOfType(type, limit)
+
+    suspend fun getForgottenItemsOfType(type: ItemType, limit: Int, level: JlptLevel?): List<ItemRef> =
+        getForgottenItemsOfType(type, limit)
+
+    suspend fun getForgottenItems(limit: Int, level: JlptLevel?): List<ItemRef> =
+        getForgottenItems(limit)
 
     /** Counts for the Review screen; [dayStart]/[dayEnd] bound "today" in local time. */
     fun observeReviewOverview(now: Instant, dayStart: Instant, dayEnd: Instant): Flow<ReviewOverview>

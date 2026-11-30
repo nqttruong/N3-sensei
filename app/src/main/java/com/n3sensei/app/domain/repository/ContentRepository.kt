@@ -16,11 +16,16 @@ import com.n3sensei.app.domain.model.TrackedItem
 import com.n3sensei.app.domain.model.Vocabulary
 import com.n3sensei.app.domain.model.VocabularyDetail
 import com.n3sensei.app.domain.practice.PracticeItem
+import com.n3sensei.app.domain.model.LevelSummary
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** Read access to shared learning content. */
 interface ContentRepository {
     fun observeLessons(): Flow<List<LessonSummary>>
+
+    /** Content per JLPT level, easiest level first (lessons, words, kanji, grammar points). */
+    fun observeLevels(): Flow<List<LevelSummary>> = flowOf(emptyList())
 
     /** Emits null when the lesson does not exist. */
     fun observeLesson(id: String): Flow<LessonSummary?>

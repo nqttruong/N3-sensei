@@ -1,0 +1,4700 @@
+{
+ "format": "n3sensei-content-pack",
+ "formatVersion": 1,
+ "pack": {
+  "id": "n2-grammar",
+  "title": "Ngữ pháp N2 (theo bộ thẻ Anki Ngữ Pháp N2)",
+  "version": 1,
+  "jlptLevel": "N2",
+  "defaultSourceId": "n2apkg-deck"
+ },
+ "sources": [
+  {
+   "id": "n2apkg-deck",
+   "name": "Bộ thẻ Anki “N2” (chủ dự án cung cấp)",
+   "url": null,
+   "license": "Bộ thẻ Anki “N2” (Từ Vựng N2, Ngữ Pháp N2) do chủ dự án cung cấp để học trong ứng dụng; quyền dùng lại nội dung bộ thẻ chưa được xác minh.",
+   "attribution": null,
+   "licenseVerified": false
+  }
+ ],
+ "tags": [],
+ "examples": [
+  {
+   "id": "n2g-x-1791901185983-1",
+   "japanese": "さすが Son Tung だけあって、歌が上手だ。",
+   "furigana": null,
+   "translationVi": "Quả nhiên đúng là Sơn Tùng nên hát hay thật.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791901185983
+   }
+  },
+  {
+   "id": "n2g-x-1791901693885-1",
+   "japanese": "寝坊したばかりに、彼女にフラれた。",
+   "furigana": "{寝坊|ねぼう}したばかりに、{彼女|かのじょ}にフラれた。",
+   "translationVi": "Chỉ vì ngủ quên mà bị bồ đá.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791901693885
+   }
+  },
+  {
+   "id": "n2g-x-1791903802716-1",
+   "japanese": "日本に来たものの、まだ友達ができない。",
+   "furigana": null,
+   "translationVi": "Đã sang Nhật rồi, nhưng vẫn chưa kết bạn được.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791903802716
+   }
+  },
+  {
+   "id": "n2g-x-1791944992700-1",
+   "japanese": "花が多いことから、この町は「花の町」と呼ばれている。",
+   "furigana": null,
+   "translationVi": "Vì có nhiều hoa nên thị trấn được gọi là “thị trấn hoa”.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791944992700
+   }
+  },
+  {
+   "id": "n2g-x-1791945273760-1",
+   "japanese": "まじめな彼のことだから、きっと合格するだろう。",
+   "furigana": null,
+   "translationVi": "Biết tính anh ấy chăm chỉ, chắc chắn sẽ đỗ.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791945273760
+   }
+  },
+  {
+   "id": "n2g-x-1791945447772-1",
+   "japanese": "金がないことには、デートできない！",
+   "furigana": null,
+   "translationVi": "Nếu không có tiền thì không thể đi hẹn hò",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791945447772
+   }
+  },
+  {
+   "id": "n2g-x-1791945857232-1",
+   "japanese": "失恋したくらいで、死ぬことはないよ。",
+   "furigana": "{失恋|しつれん}したくらいで、死ぬことはないよ。",
+   "translationVi": "Mới thất tình thôi mà, không cần phải đòi sống đòi chết thế đâu.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791945857232
+   }
+  },
+  {
+   "id": "n2g-x-1791945973162-1",
+   "japanese": "授業中にスマホを使わないこと。",
+   "furigana": null,
+   "translationVi": "Lệnh: Tuyệt đối không được xài điện thoại trong giờ học!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791945973162
+   }
+  },
+  {
+   "id": "n2g-x-1791946112991-1",
+   "japanese": "痩 たいなら、夜食 を食べないことだ。",
+   "furigana": "{痩|やせ} たいなら、{夜食|やしょく} を食べないことだ。",
+   "translationVi": "Muốn giảm cân thì tốt nhất là đừng có đớp đêm nữa.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791946112991
+   }
+  },
+  {
+   "id": "n2g-x-1791946350854-1",
+   "japanese": "宝 くじが当たるとは、幸せなことだ。",
+   "furigana": "{宝|たから} くじが当たるとは、幸せなことだ。",
+   "translationVi": "Trúng số độc đắc quả thật là một sự việc quá ư là sung sướng!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791946350854
+   }
+  },
+  {
+   "id": "n2g-x-1791946554724-1",
+   "japanese": "N2に合格できたなんて、どんなに嬉しいことか。",
+   "furigana": null,
+   "translationVi": "Đậu được N2 thì không biết là mị vui đến nhường nào luôn á (vui vãi chưởng)!!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791946554724
+   }
+  },
+  {
+   "id": "n2g-x-1791946695587-1",
+   "japanese": "納豆、食べられないことはないけど、好きじゃない。",
+   "furigana": "{納豆|なっとう}、食べられないことはないけど、好きじゃない。",
+   "translationVi": "Đậu Natto thì không phải là không ăn được, nhưng ngặt nỗi mị đéo thích, ok?",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791946695587
+   }
+  },
+  {
+   "id": "n2g-x-1791946934141-1",
+   "japanese": "雨だし、金もないことだし、家でゲームしよう。😂",
+   "furigana": null,
+   "translationVi": "Vì đã mưa, lại hết tiền, thôi ở nhà chơi game!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791946934141
+   }
+  },
+  {
+   "id": "n2g-x-1791947419485-1",
+   "japanese": "私が知っている限りでは、彼はまだ独身だ。",
+   "furigana": null,
+   "translationVi": "Theo như tầm hiểu biết của tao thì hình như lão ý vẫn ế.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791947419485
+   }
+  },
+  {
+   "id": "n2g-x-1791947558733-1",
+   "japanese": "アニメは子供に限らず、大人にも人気がある。",
+   "furigana": null,
+   "translationVi": "Anime thì không chỉ mỗi tụi nít ranh, mà người lớn cũng ghiền.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791947558733
+   }
+  },
+  {
+   "id": "n2g-x-1791947716001-1",
+   "japanese": "２０代でハゲるなんて、悲しいかぎりだ。",
+   "furigana": null,
+   "translationVi": "Mới 20 tuổi đầu mà đã hói, quả thực là bi thương vô cùng.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791947716001
+   }
+  },
+  {
+   "id": "n2g-x-1791947946301-1",
+   "japanese": "親の金で暮らす限りは、文句を言うな！",
+   "furigana": null,
+   "translationVi": "Chừng nào còn ăn bám bố mẹ thì đừng ý kiến!!!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791947946301
+   }
+  },
+  {
+   "id": "n2g-x-1791948048081-1",
+   "japanese": "疲れた時は、寝るに限る。",
+   "furigana": null,
+   "translationVi": "Mấy lúc vắt kiệt sức lực thế này thì đi ngủ là chân ái (là đỉnh nhất).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791948048081
+   }
+  },
+  {
+   "id": "n2g-x-1791948180447-1",
+   "japanese": "うちの子に限って、万引きなんてするはずがない！",
+   "furigana": null,
+   "translationVi": "Ai chứ riêng đứa con ngoan trò giỏi nhà tôi thì đời nào nó lại đi ăn cắp!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791948180447
+   }
+  },
+  {
+   "id": "n2g-x-1791948380366-1",
+   "japanese": "(Định luật Murphy) 急いでいる日に限って、渋滞にはまる。",
+   "furigana": null,
+   "translationVi": "Cứ đúng cái lúc đang vội cắm đầu cắm cổ thì lại kẹt xe cứng ngắc.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791948380366
+   }
+  },
+  {
+   "id": "n2g-x-1791948494660-1",
+   "japanese": "/ に限る (Đặc quyền VIP) 女性のお客様に限り、デザートが無料です。",
+   "furigana": null,
+   "translationVi": "Chỉ ưu đãi đặc biệt cho chị em phụ nữ là được free tráng miệng thui nha.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791948494660
+   }
+  },
+  {
+   "id": "n2g-x-1792032542878-1",
+   "japanese": "(Cờ đỏ, say \"No\") 1. あんなクソ会社、二度と行くまい - Ý chí 2. あいつは宿題を忘れたから、勉強しまい。- Suy đoán",
+   "furigana": null,
+   "translationVi": "1 . Cái công ty rác rưởi đó, tao thề quyết không bao giờ quay lại 2. Thằng đó quên bài tập rồi, chắc chẳng học hành gì đâu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792032542878
+   }
+  },
+  {
+   "id": "n2g-x-1792032781805-1",
+   "japanese": "告白 しようか、するまいか迷ってる。",
+   "furigana": "{告白|こくはく} しようか、するまいか{迷|まよ}ってる。",
+   "translationVi": "Phân vân có nên tỏ tình crush hay không!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792032781805
+   }
+  },
+  {
+   "id": "n2g-x-1792033019578-1",
+   "japanese": "寝るにしろゲームするにしろ、宿題を終わらせろ！",
+   "furigana": null,
+   "translationVi": "Dù ngủ hay dù chơi game thì làm xong bài tập trước đã!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792033019578
+   }
+  },
+  {
+   "id": "n2g-x-1792033184978-1",
+   "japanese": "(Luật lệ thép - Bơ đi mà sống) 雨にかかわらず、デートに行く",
+   "furigana": null,
+   "translationVi": "Bất kể mưa gió, vẫn phải đi hẹn hò!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792033184978
+   }
+  },
+  {
+   "id": "n2g-x-1792033354648-1",
+   "japanese": "(Thất vọng tràn trề / Ảo ma Canada) 失恋したにもかかわらず、飯は食う。",
+   "furigana": "(Thất vọng tràn trề / Ảo ma Canada) {失恋|しつれん}したにもかかわらず、{飯|めし}は食う。",
+   "translationVi": "Dù thất tình thảm cỡ nào vẫn phải ăn!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792033354648
+   }
+  },
+  {
+   "id": "n2g-x-1792033886311-1",
+   "japanese": "(Hệ suy nhược / Tâm trạng) 残高を見るにつけ、ため息が出る。",
+   "furigana": "(Hệ suy nhược / Tâm trạng) {残高|ざんだか}を見るにつけ、ため{息|いき}が{出|で}る。",
+   "translationVi": "Cứ mỗi khi check số dư tài khoản ngân hàng, tao lại bất giác thở dài (vì nghèo).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792033886311
+   }
+  },
+  {
+   "id": "n2g-x-1792033996159-1",
+   "japanese": "/ に反する Ví dụ: 親の期待に反して、ニートになった。",
+   "furigana": "/ に反する Ví dụ: {親|おや}の{期待|きたい}に反して、ニートになった。",
+   "translationVi": "Trái ngược với kỳ vọng của thầy bu, con đã trở thành \"báo thủ\" ăn bám toàn thời gian.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792033996159
+   }
+  },
+  {
+   "id": "n2g-x-1792034150714-1",
+   "japanese": "残高に応じて、態度が変わる。",
+   "furigana": "{残高|ざんだか}に応じて、態度が変わる。",
+   "translationVi": "Tùy theo Số dư tài khoản quyết định thái độ sống!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792034150714
+   }
+  },
+  {
+   "id": "n2g-x-1792034298043-1",
+   "japanese": "課題に加えて、テストもある。",
+   "furigana": "{課題|かだい}に加えて、テストもある。",
+   "translationVi": "Bài tập chưa xong, lại còn kiểm tra! 💀",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792034298043
+   }
+  },
+  {
+   "id": "n2g-x-1792034585438-1",
+   "japanese": "スマホ1台につき、彼女1人！😂",
+   "furigana": "スマホ1{台|だい}につき、彼女1人！😂",
+   "translationVi": "Cứ mỗi điện thoại là phải có một cô người yêu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792034585438
+   }
+  },
+  {
+   "id": "n2g-x-1792034585438-2",
+   "japanese": "店長不在につき、閉店！",
+   "furigana": "{店長|てんちょう}{不在|ふざい}につき、{閉店|へいてん}！",
+   "translationVi": "Do chủ quán đi vắng, cửa hàng đóng cửa!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792034585438
+   }
+  },
+  {
+   "id": "n2g-x-1792119739138-1",
+   "japanese": "先生 の 指示 に従って、全員 居残り！😂",
+   "furigana": "先生 の 指示 に{従|したが}って、全員 {居残|いのこ}り！😂",
+   "translationVi": "👉 Theo chỉ thị của giáo viên, cả lớp ở lại!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792119739138
+   }
+  },
+  {
+   "id": "n2g-x-1792119879173-1",
+   "japanese": "(2) 年 を 取る にしたがって、イケメンになる。😎",
+   "furigana": null,
+   "translationVi": "👉 Càng lớn tuổi, tôi càng đẹp trai!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792119879173
+   }
+  },
+  {
+   "id": "n2g-x-1792120029023-1",
+   "japanese": "/ に際し 面接 に際して、顔を盛った。😂",
+   "furigana": "/ に際し 面接 に際して、{顔|かお}を{盛|も}った。😂",
+   "translationVi": "👉 Nhân dịp Trước buổi phỏng vấn, phải chỉnh ảnh cho đẹp trai đã!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792120029023
+   }
+  },
+  {
+   "id": "n2g-x-1792120236592-1",
+   "japanese": "/ にあたり 日本 に留学 する にあたって、大きなスーツケースを買った。",
+   "furigana": null,
+   "translationVi": "Nhân dịp (chuẩn bị) sang Nhật du học, mị đã tậu quả vali siêu to khổng lồ.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792120236592
+   }
+  },
+  {
+   "id": "n2g-x-1792120332718-1",
+   "japanese": "川 にそって 歩くと、元 カレの家 に着く。",
+   "furigana": "川 にそって 歩くと、元 カレの家 に{着|つ}く。",
+   "translationVi": "Cứ đi bộ dọc theo con sông này là tới nhà thằng người yêu cũ.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792120332718
+   }
+  },
+  {
+   "id": "n2g-x-1792120506779-1",
+   "japanese": "② 説明書にそって 勉強したのに 、 0 点！",
+   "furigana": "② {説明書|せつめいしょ}にそって 勉強したのに 、 0 点！",
+   "translationVi": "Học dựa theo sách hướng dẫn mà vẫn 0 điểm!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792120506779
+   }
+  },
+  {
+   "id": "n2g-x-1792121297879-1",
+   "japanese": "(1) 年齢が上がる に伴って、徹夜がキツくなる。",
+   "furigana": "(1) {年齢|ねんれい}が上がる に{伴|ともな}って、{徹夜|てつや}がキツくなる。",
+   "translationVi": "👉 Càng có tuổi, càng thức đêm càng đuối!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792121297879
+   }
+  },
+  {
+   "id": "n2g-x-1792121463667-1",
+   "japanese": "(2) 値上 がり に伴 い、貯金 が消 えた。",
+   "furigana": null,
+   "translationVi": "👉 Do Giá tăng, Nên kéo theo tiền tiết kiệm bay màu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792121463667
+   }
+  },
+  {
+   "id": "n2g-x-1792121608634-1",
+   "japanese": "+ N (2) 一人暮らし に伴う 出費がエグい。😂",
+   "furigana": "+ N (2) 一人暮らし に伴う {出費|しゅっぴ}がエグい。😂",
+   "translationVi": "Ra ở riêng rồi mới biết: sống thôi cũng tốn tiền!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792121608634
+   }
+  },
+  {
+   "id": "n2g-x-1792121746594-1",
+   "japanese": "/ にかけてのN 寝坊 にかけては、彼 が 一番 だ。😂",
+   "furigana": null,
+   "translationVi": "Riêng khoản ngủ nướng thì nó vô địch!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792121746594
+   }
+  },
+  {
+   "id": "n2g-x-1792121873525-1",
+   "japanese": "N2 に 合格 した にしては、漢字 が 読 めないね。😂",
+   "furigana": null,
+   "translationVi": "Đỗ N2 rồi vậy mà đến kanji cũng không đọc nổi nhỉ!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792121873525
+   }
+  },
+  {
+   "id": "n2g-x-1792122000889-1",
+   "japanese": "忙しい にしても 、メッセージ くらい 返せるだろう。",
+   "furigana": null,
+   "translationVi": "Cứ cho là bận bù đầu đi chăng nữa, thì bét ra cũng phải rep được cái tin nhắn chứ!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122000889
+   }
+  },
+  {
+   "id": "n2g-x-1792122084933-1",
+   "japanese": "二人 は 人目もかまわず、イチャイチャしている。",
+   "furigana": "二人 は {人目|ひとめ}もかまわず、イチャイチャしている。",
+   "translationVi": "Hai đứa nó thản nhiên phát \"cơm chó\" mặc kệ ánh nhìn khinh bỉ của thiên hạ.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122084933
+   }
+  },
+  {
+   "id": "n2g-x-1792122393939-1",
+   "japanese": "怒りを 込めて、元カレの 写真 を破った。",
+   "furigana": null,
+   "translationVi": "Dồn hết Uất hận xé ảnh người yêu cũ!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122393939
+   }
+  },
+  {
+   "id": "n2g-x-1792122511581-1",
+   "japanese": "スマホ をぬきにしては、一日も 生きられない。😂",
+   "furigana": "スマホ をぬきにしては、一日も {生|い}きられない。😂",
+   "translationVi": "Nếu không có điện thoại thì không sống nổi một ngày!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122511581
+   }
+  },
+  {
+   "id": "n2g-x-1792122616797-1",
+   "japanese": "成績を問わず、みんな 追試！😂",
+   "furigana": "{成績|せいせき}を問わず、みんな {追試|ついし}！😂",
+   "translationVi": "Bất kể điểm cao hay thấp, cả lớp đều thi lại!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122616797
+   }
+  },
+  {
+   "id": "n2g-x-1792122691161-1",
+   "japanese": "iPhone をはじめ、Apple の 製品 が 高すぎる。",
+   "furigana": null,
+   "translationVi": "Đồ của Apple bán đắt lòi họng, mà đầu tiên phải kể đến là con iPhone.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122691161
+   }
+  },
+  {
+   "id": "n2g-x-1792122817769-1",
+   "japanese": "遺産をめぐって、兄弟が争っている。",
+   "furigana": "{遺産|いさん}をめぐって、{兄弟|きょうだい}が{争|あらそ}っている。",
+   "translationVi": "Anh em chém lộn sứt đầu mẻ trán xoay quanh cái gia tài của các cụ để lại.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792122817769
+   }
+  },
+  {
+   "id": "n2g-x-1792123028331-1",
+   "japanese": "親 のもとで、給料日 に 生活費 を徴収される。😂",
+   "furigana": "親 のもとで、給料日 に 生活費 を{徴収|ちょうしゅう}される。😂",
+   "translationVi": "Sống dựa vào với bố mẹ, vừa nhận lương đã bị thu tiền sinh hoạt!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123028331
+   }
+  },
+  {
+   "id": "n2g-x-1792123344856-1",
+   "japanese": "スマホは 時間 のみならず、睡眠 まで 奪う。😂",
+   "furigana": "スマホは 時間 のみならず、睡眠 まで {奪|うば}う。😂",
+   "translationVi": "Điện thoại không chỉ cướp thời gian mà còn cướp luôn giấc ngủ!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123344856
+   }
+  },
+  {
+   "id": "n2g-x-1792123416955-1",
+   "japanese": "平日 はもとより、週末 も休 みがない。",
+   "furigana": null,
+   "translationVi": "Ngày thường cày bục mặt thì đã đành, đây đến cả cuối tuần cũng đéo có ngày nghỉ.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123416955
+   }
+  },
+  {
+   "id": "n2g-x-1792123495092-1",
+   "japanese": "顔 はともかく、性格が悪すぎる。",
+   "furigana": null,
+   "translationVi": "Nhan sắc khoan bàn tới (xấu đẹp tính sau), nhưng cái nết thì thối không ngửi nổi.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123495092
+   }
+  },
+  {
+   "id": "n2g-x-1792123583449-1",
+   "japanese": "冗談 はさておき、本題に入ろう。",
+   "furigana": "冗談 はさておき、{本題|ほんだい}に入ろう。",
+   "translationVi": "Chuyện tấu hài tạm gác lại sang một bên đi, giờ vào vấn đề chính này anh em.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123583449
+   }
+  },
+  {
+   "id": "n2g-x-1792123654335-1",
+   "japanese": "/ 以上 / 上は やるからには、トップを目指す。",
+   "furigana": "/ {以上|は} / 上は やるからには、トップを{目指|めざ}す。",
+   "translationVi": "Một khi đã bắt tay vào làm thì bố mày phải cướp cái top 1.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123654335
+   }
+  },
+  {
+   "id": "n2g-x-1792123760104-1",
+   "japanese": "/ からいうと / からいえば 給料 からいうと、この 仕事 は 辞めたほうがいい。",
+   "furigana": null,
+   "translationVi": "Nếu chỉ xét về mặt tiền lương, thì tao khuyên mày nên sút mẹ cái job này đi.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123760104
+   }
+  },
+  {
+   "id": "n2g-x-1792123824386-1",
+   "japanese": "/ からすれば / からしたら 親 からすれば、子供 はいつまでも子供 だ。",
+   "furigana": null,
+   "translationVi": "Đứng từ góc nhìn của các cụ ở nhà, thì con cái lớn tồng ngồng vẫn chỉ là mấy đứa vắt mũi chưa sạch.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123824386
+   }
+  },
+  {
+   "id": "n2g-x-1792123892751-1",
+   "japanese": "タイトル からして、この映画はつまらないだろう。",
+   "furigana": "タイトル からして、この{映画|えいが}はつまらないだろう。",
+   "translationVi": "Ngay từ cái tên phim tao đã thấy rác rồi (nội dung chắc chắn dở tệ).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792123892751
+   }
+  },
+  {
+   "id": "n2g-x-1792124364891-1",
+   "japanese": "あいつが 彼女できる とは、夢にも思わなかった。😂",
+   "furigana": null,
+   "translationVi": "Không ngờ thằng đó cũng có người yêu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124364891
+   }
+  },
+  {
+   "id": "n2g-x-1792124451431-1",
+   "japanese": "フォーやバインミーといったベトナム料理 が大好きだ。😋",
+   "furigana": null,
+   "translationVi": "Tao mê mấy món Việt ví dụ như phở với bánh mì!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124451431
+   }
+  },
+  {
+   "id": "n2g-x-1792124622104-1",
+   "japanese": "雨 で靴がびしょ 濡れになったとしても、学校には行く。",
+   "furigana": "雨 で{靴|くつ}がびしょ {濡|ぬ}れになったとしても、学校には行く。",
+   "translationVi": "Dù giày ướt như vừa lội ruộng, vẫn phải vác xác đến trường!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124622104
+   }
+  },
+  {
+   "id": "n2g-x-1792124735004-1",
+   "japanese": "白髪が増えるとともに、腰も痛くなった。😂",
+   "furigana": "{白髪|しらが}が増えるとともに、{腰|こし}も痛くなった。😂",
+   "translationVi": "Tóc bạc tăng cùng với đau lưng!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124735004
+   }
+  },
+  {
+   "id": "n2g-x-1792124793745-1",
+   "japanese": "10億円 が 当たったとしたら、秒で会社を辞める。",
+   "furigana": "10億円 が 当たったとしたら、{秒|びょう}で会社を辞める。",
+   "translationVi": "Giả dụ mà trúng Vietlott 10 tỷ, tao sẽ nộp đơn xin nghỉ việc trong 1 nốt nhạc.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124793745
+   }
+  },
+  {
+   "id": "n2g-x-1792124889791-1",
+   "japanese": "月曜日の朝の絶望といったら、言葉にできない。",
+   "furigana": "月曜日の朝の{絶望|ぜつぼう}といったら、言葉にできない。",
+   "translationVi": "Nói về Nỗi tuyệt vọng sáng thứ Hai, thật không lời nào tả nổi!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124889791
+   }
+  },
+  {
+   "id": "n2g-x-1792124952340-1",
+   "japanese": ":返信がないのは、脈がないということだ。",
+   "furigana": ":{返信|へんしん}がないのは、{脈|みゃく}がないということだ。",
+   "translationVi": "Nhắn tin mà gái không thèm rep, tức là đéo có cửa đâu con ạ (tỉnh mộng đi).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792124952340
+   }
+  },
+  {
+   "id": "n2g-x-1792133495172-1",
+   "japanese": "昨日 のテスト、難しい のなんのって。",
+   "furigana": null,
+   "translationVi": "Đề thi hôm qua á, úi giời ơi cực kỳ khó, khó vãi cả linh hồn.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133495172
+   }
+  },
+  {
+   "id": "n2g-x-1792133549822-1",
+   "japanese": "緊張 のあまり、自分 の名前 を忘 れた。",
+   "furigana": null,
+   "translationVi": "Vì quá run, tao quên cmn luôn cả tên mình lúc đi phỏng vấn.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133549822
+   }
+  },
+  {
+   "id": "n2g-x-1792133649008-1",
+   "japanese": "隣 の部屋 の騒音 が気 になってならない。",
+   "furigana": null,
+   "translationVi": "Tiếng ồn phòng bên cạnh làm tôi bực không chịu nổi!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133649008
+   }
+  },
+  {
+   "id": "n2g-x-1792133694856-1",
+   "japanese": "焼肉 が食 べたくてたまらない。",
+   "furigana": null,
+   "translationVi": "Thèm ăn thịt nướng rất nhiều đến mức không chịu nổi (chảy hết cả nước dãi).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133694856
+   }
+  },
+  {
+   "id": "n2g-x-1792133747443-1",
+   "japanese": "/ うる） どんなに気 をつけても、事故 は起こりうる。",
+   "furigana": null,
+   "translationVi": "Có cẩn thận đến mấy thì tai nạn vẫn có khả năng ập đến.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133747443
+   }
+  },
+  {
+   "id": "n2g-x-1792133798384-1",
+   "japanese": "悲しいやら悔しいやら、涙が止まらない。",
+   "furigana": null,
+   "translationVi": "Nào là buồn, nào là cay cú, cảm xúc hỗn độn khiến mị khóc cạn nước mắt.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133798384
+   }
+  },
+  {
+   "id": "n2g-x-1792133844915-1",
+   "japanese": "お金もなければ、恋人もいない。",
+   "furigana": null,
+   "translationVi": "Tiền đã đéo có, bồ cũng đéo có nốt (tận cùng của sự loser).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133844915
+   }
+  },
+  {
+   "id": "n2g-x-1792133958619-1",
+   "japanese": "① バイトをする上で、遅刻 は絶対ダメだ。",
+   "furigana": null,
+   "translationVi": "Đi làm thêm thì tuyệt đối đừng đi muộn, không là bay màu tiền công!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792133958619
+   }
+  },
+  {
+   "id": "n2g-x-1792134011836-1",
+   "japanese": "② 親と相談した上で、お返事します。",
+   "furigana": null,
+   "translationVi": "Sau khi bẩm báo phụ mẫu xong xuôi thì hạ thần mới dám chốt câu trả lời.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134011836
+   }
+  },
+  {
+   "id": "n2g-x-1792134091298-1",
+   "japanese": "メニューに30分迷ったあげく、水を頼んだ。",
+   "furigana": null,
+   "translationVi": "Ngắm menu 30 phút, cuối cùng gọi cốc nước lọc!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134091298
+   }
+  },
+  {
+   "id": "n2g-x-1792134173392-1",
+   "japanese": "/で/では ① 明日の天気次第で、海に行くか決める。",
+   "furigana": null,
+   "translationVi": "Tùy vào tâm trạng của thời tiết ngày mai mà tao mới chốt có đi biển hay không.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134173392
+   }
+  },
+  {
+   "id": "n2g-x-1792134271672-1",
+   "japanese": "② 寝坊しまして、面接に遅刻した次第です。",
+   "furigana": null,
+   "translationVi": "Vì ngủ quên nên em đã đi phỏng vấn muộn ạ!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134271672
+   }
+  },
+  {
+   "id": "n2g-x-1792134319214-1",
+   "japanese": "③ スケジュールが決まり次第、連絡します。",
+   "furigana": null,
+   "translationVi": "Ngay sau khi chốt được lịch trình tao sẽ phím cho mày liền.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134319214
+   }
+  },
+  {
+   "id": "n2g-x-1792134430266-1",
+   "japanese": "ダイエットに悩んだ末、ケーキを食べた。",
+   "furigana": null,
+   "translationVi": "Đắn đo mãi chuyện giảm cân, cuối cùng vẫn ăn bánh kem!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134430266
+   }
+  },
+  {
+   "id": "n2g-x-1792134491226-1",
+   "japanese": "病気になってはじめて、健康のありがたみがわかった。",
+   "furigana": null,
+   "translationVi": "Chỉ sau khi ốm liệt giường thì mới thấm cái giá trị của sức khỏe (lúc khỏe thì toàn thức đêm cày game).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134491226
+   }
+  },
+  {
+   "id": "n2g-x-1792134534184-1",
+   "japanese": "彼にお金を貸したきり、連絡が取れない。",
+   "furigana": null,
+   "translationVi": "Kể từ sau khi cho thằng đó mượn tiền, tao mất cmn liên lạc với nó luôn (mất cả bạn lẫn tiền).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134534184
+   }
+  },
+  {
+   "id": "n2g-x-1792134586857-1",
+   "japanese": "お降りの際は、お忘れ物にご注意ください。",
+   "furigana": null,
+   "translationVi": "Khi xuống xe, quý khách vui lòng check kỹ lại đồ đạc (câu cửa miệng của mấy chị lơ xe bus/tàu điện).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134586857
+   }
+  },
+  {
+   "id": "n2g-x-1792134732764-1",
+   "japanese": "給料日に先立って、家賃の請求が来た。",
+   "furigana": null,
+   "translationVi": "Chưa đến ngày nhận lương, chủ trọ đã đòi tiền nhà!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134732764
+   }
+  },
+  {
+   "id": "n2g-x-1792134791018-1",
+   "japanese": "財布を確認したところ、千ドンしかなかった。",
+   "furigana": null,
+   "translationVi": "Kiểm tra ví xong, phát hiện còn đúng 1.000 đồng!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792134791018
+   }
+  },
+  {
+   "id": "n2g-x-1792135052825-1",
+   "japanese": "スマホを充電しつつ、充電器を探す。",
+   "furigana": null,
+   "translationVi": "Vừa cắm sạc điện thoại, vừa đi tìm cục sạc. 💀",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135052825
+   }
+  },
+  {
+   "id": "n2g-x-1792135116531-1",
+   "japanese": "② 勉強しなきゃと思いつつ、ゲームをしてしまった。",
+   "furigana": null,
+   "translationVi": "Mặc dù trong đầu luôn lẩm bẩm \"phải học N2 thôi\", nhưng tay vẫn vô thức bật máy lên leo rank.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135116531
+   }
+  },
+  {
+   "id": "n2g-x-1792135254184-1",
+   "japanese": "小学生 ながらも、親よりスマホに詳しい。",
+   "furigana": null,
+   "translationVi": "Dù mới học tiểu học, vẫn rành điện thoại hơn cả bố mẹ!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135254184
+   }
+  },
+  {
+   "id": "n2g-x-1792135390824-1",
+   "japanese": "米も炊けないようじゃ、一人暮らしは無理だぞ！😂",
+   "furigana": null,
+   "translationVi": "Đến nấu cơm còn không biết thì sống riêng kiểu gì trời!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135390824
+   }
+  },
+  {
+   "id": "n2g-x-1792135529036-1",
+   "japanese": "母は節約する一方、父は毎日ビールを買う。",
+   "furigana": null,
+   "translationVi": "Mẹ tiết kiệm từng đồng, còn bố ngày nào cũng mua bia!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135529036
+   }
+  },
+  {
+   "id": "n2g-x-1792135621912-1",
+   "japanese": "給料は下がる一方だ。",
+   "furigana": null,
+   "translationVi": "Tiền lương của tao cứ ngày càng tụt thê thảm.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135621912
+   }
+  },
+  {
+   "id": "n2g-x-1792135690674-1",
+   "japanese": "日本語の実力が伸びつつある。",
+   "furigana": null,
+   "translationVi": "Trình chém gió tiếng Nhật của tôi đang dần dần thăng hoa rồi đấy.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135690674
+   }
+  },
+  {
+   "id": "n2g-x-1792135748994-1",
+   "japanese": "貯金どころか、借金だらけだ。",
+   "furigana": null,
+   "translationVi": "Nói gì đến có tiền tiết kiệm, tao đang nợ ngập đầu đây này.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135748994
+   }
+  },
+  {
+   "id": "n2g-x-1792135837770-1",
+   "japanese": "明日が試験だから、遊んではいられない.",
+   "furigana": null,
+   "translationVi": "Mai thi chình ình ra rồi, đéo thể nào mà cứ rảnh rỗi đi chơi bời thêm được nữa.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135837770
+   }
+  },
+  {
+   "id": "n2g-x-1792135947956-1",
+   "japanese": "遅刻の原因は、寝坊にほかならない。",
+   "furigana": null,
+   "translationVi": "Nguyên nhân đi muộn chẳng gì khác ngoài… ngủ nướng!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135947956
+   }
+  },
+  {
+   "id": "n2g-x-1792135997728-1",
+   "japanese": "明日は大事なテストがあるので、休むわけにはいかない。",
+   "furigana": null,
+   "translationVi": "Mai có bài test chí mạng nên mị đéo thể nào mà bùng học được (dù trong lòng rất muốn bùng).",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792135997728
+   }
+  },
+  {
+   "id": "n2g-x-1792136049094-1",
+   "japanese": "お金がない彼が、車を買えるわけがない。",
+   "furigana": null,
+   "translationVi": "Cái thằng rách mồng tơi như nó thì làm chó gì có cửa mua được ô tô.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136049094
+   }
+  },
+  {
+   "id": "n2g-x-1792136087092-1",
+   "japanese": "嫌いなわけではないが、食べたくないだけだ。",
+   "furigana": null,
+   "translationVi": "Không hẳn là tao ghét món này, chỉ là giờ đéo có hứng ăn thôi.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136087092
+   }
+  },
+  {
+   "id": "n2g-x-1792136146944-1",
+   "japanese": ". 〜わけだ 毎日10時間も寝ている。太るわけだ。",
+   "furigana": ". 〜わけだ 毎日10時間も寝ている。{太|ふと}るわけだ。",
+   "translationVi": "Ngày đéo nào cũng ngủ 10 tiếng. Thảo nào con lợn này mập thây ra.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136146944
+   }
+  },
+  {
+   "id": "n2g-x-1792136204959-1",
+   "japanese": "日は朝まで飲もうではないか！",
+   "furigana": null,
+   "translationVi": "Hôm nay anh em mình cùng nhậu tới bến tới sáng đi nào!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136204959
+   }
+  },
+  {
+   "id": "n2g-x-1792136266973-1",
+   "japanese": "お金がないから、歩いて帰るよりほかない。",
+   "furigana": null,
+   "translationVi": "Hết sạch xèng rồi, chỉ còn cách lết bộ về nhà thôi.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136266973
+   }
+  },
+  {
+   "id": "n2g-x-1792136343299-1",
+   "japanese": "雨雲が近いので、洗濯物全滅するおそれがある。",
+   "furigana": null,
+   "translationVi": "Mây đen kéo đến, quần áo phơi ngoài trời có nguy cơ ướt sạch!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136343299
+   }
+  },
+  {
+   "id": "n2g-x-1792136487469-1",
+   "japanese": "終電を逃したら、歩かざるをえない。",
+   "furigana": null,
+   "translationVi": "Lỡ chuyến tàu cuối thì đành phải cuốc bộ về thôi!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136487469
+   }
+  },
+  {
+   "id": "n2g-x-1792136534448-1",
+   "japanese": "明日はJLPTだから、ゲームどころではない。",
+   "furigana": null,
+   "translationVi": "Mai thi JLPT mẹ rồi, giờ đéo phải lúc để cày rank đâu.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1792136534448
+   }
+  },
+  {
+   "id": "n2g-x-1791949029658-1",
+   "japanese": "お金さえあれば、何もいらない",
+   "furigana": null,
+   "translationVi": "Chỉ cần có tiền thì tao đếch cần gì nữa",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791949029658
+   }
+  },
+  {
+   "id": "n2g-x-1791949240445-1",
+   "japanese": "こんな簡単な問題、犬でさえ解ける",
+   "furigana": null,
+   "translationVi": "Bài dễ thế này, đến cả chó cũng giải được.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791949240445
+   }
+  },
+  {
+   "id": "n2g-x-1791949414235-1",
+   "japanese": "このゲームは暇人 向けです。",
+   "furigana": "このゲームは{暇人|ひまじん} 向けです。",
+   "translationVi": "Game này chỉ dành riêng cho hội rảnh rỗi.",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791949414235
+   }
+  },
+  {
+   "id": "n2g-x-1791949742657-1",
+   "japanese": "飲み会の翌日は、寝坊しがち。😂",
+   "furigana": null,
+   "translationVi": "Sau kèo nhậu, hôm sau thường hay ngủ quên!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791949742657
+   }
+  },
+  {
+   "id": "n2g-x-1791949868428-1",
+   "japanese": "あいつに奢るくらいなら、一人で食べる！😂",
+   "furigana": "あいつに{奢|おご}るくらいなら、一人で食べる！😂",
+   "translationVi": "Thà ăn một mình còn hơn bao thằng đó!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791949868428
+   }
+  },
+  {
+   "id": "n2g-x-1791950037314-1",
+   "japanese": "明日は Ha Noi から Ho Chi Minh にかけて、大雨が降る。",
+   "furigana": null,
+   "translationVi": "Mai mưa to rải rác từ HN trải tuốt đến HCM",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950037314
+   }
+  },
+  {
+   "id": "n2g-x-1791950166883-1",
+   "japanese": "友達を通じて、彼女と知り合った。",
+   "furigana": "友達を{通|つう}じて、彼女と知り合った。",
+   "translationVi": "Tao tán được ẻm là \"thông qua\" thằng bạn làm mai",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950166883
+   }
+  },
+  {
+   "id": "n2g-x-1791950306977-1",
+   "japanese": "宿題は手伝いかねます。",
+   "furigana": "宿題は{手伝|てつだ}いかねます。",
+   "translationVi": "Bài tập á? Tại hạ xin phép không thể giúp!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950306977
+   }
+  },
+  {
+   "id": "n2g-x-1791950465774-1",
+   "japanese": "二股すると、ボコボコにされかねない。",
+   "furigana": "{二股|ふたまた}すると、ボコボコにされかねない。",
+   "translationVi": "Bắt cá hai tay là có ngày ăn đòn!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950465774
+   }
+  },
+  {
+   "id": "n2g-x-1791950587329-1",
+   "japanese": "彼はバカというより、天才的なバカだ。",
+   "furigana": "彼はバカというより、{天才|てんさい}的なバカだ。",
+   "translationVi": "Nó không hẳn là ngu, mà ngu một cách thiên tài!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950587329
+   }
+  },
+  {
+   "id": "n2g-x-1791950753475-1",
+   "japanese": "料理ができるといっても、卵しか焼けない。",
+   "furigana": "料理ができるといっても、卵しか{焼|や}けない。",
+   "translationVi": "Nói là biết nấu ăn chứ chỉ biết chiên trứng!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950753475
+   }
+  },
+  {
+   "id": "n2g-x-1791950878601-1",
+   "japanese": "ベトナムの料理といえば、やっぱりフォーですね。",
+   "furigana": null,
+   "translationVi": "Nhắc tới đồ ăn VN là nảy số ngay bát phở",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791950878601
+   }
+  },
+  {
+   "id": "n2g-x-1791951011121-1",
+   "japanese": "若者だからといって、みんな TikTok が好きとは限らない。",
+   "furigana": "{若者|わかもの}だからといって、みんな TikTok が好きとは限らない。",
+   "translationVi": "👉 Không phải cứ là giới trẻ thì ai cũng nghiện TikTok đâu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791951011121
+   }
+  },
+  {
+   "id": "n2g-x-1791951158149-1",
+   "japanese": "給料 に関して、不満しかない。😂",
+   "furigana": null,
+   "translationVi": "👉 Về vấn đề lương thì chỉ có bất mãn!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791951158149
+   }
+  },
+  {
+   "id": "n2g-x-1791951297747-1",
+   "japanese": "彼女はただの同僚にすぎない。嫉妬するな！",
+   "furigana": "彼女はただの同僚にすぎない。{嫉妬|しっと}するな！",
+   "translationVi": "Cô ta chẳng qua chỉ là đồng nghiệp thôi, đừng ghen!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791951297747
+   }
+  },
+  {
+   "id": "n2g-x-1791951433353-1",
+   "japanese": "合コンは居酒屋において行われる。",
+   "furigana": "合コンは{居酒屋|いざかや}において{行|おこな}われる。",
+   "translationVi": "Kèo xem mắt tập thể được tổ chức tại quán nhậu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791951433353
+   }
+  },
+  {
+   "id": "n2g-x-1791951558283-1",
+   "japanese": "3日間 にわたる 飲み会 で、財布 が 死んだ。",
+   "furigana": null,
+   "translationVi": "Kèo nhậu kéo dài suốt 3 ngày, ví tiền bay màu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791951558283
+   }
+  },
+  {
+   "id": "n2g-x-1791951669778-1",
+   "japanese": "私 にとって、睡眠 は 恋人 だ。",
+   "furigana": null,
+   "translationVi": "Đối với tao, ngủ chính là người yêu!",
+   "sourceId": "n2apkg-deck",
+   "origin": {
+    "note": 1791951669778
+   }
+  }
+ ],
+ "lessons": [
+  {
+   "id": "n2g-l01",
+   "number": 1,
+   "title": "Ngữ pháp N2 · Chương 01",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 01”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791902096963",
+     "pattern": "〜げ",
+     "structure": "A-i (bỏ い) / A-na (bỏ な) / V-たい (bỏ い) + げ",
+     "meaningVi": "Trông có vẻ... (Nhìn mặt bắt hình dong).",
+     "usage": "Mẹo nhớ: \"げ\" (Ge) đọc na ná \"Ghê\" ➡️ Trông mặt nó sầu thảm... ghê chưa kìa (chỉ dùng phán đoán qua vẻ bề ngoài).",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 01",
+      "note": 1791902096963,
+      "guid": "uhoVBnC0sU",
+      "layout": "back-pattern",
+      "mnemonic": "\"げ\" (Ge) đọc na ná \"Ghê\" ➡️ Trông mặt nó sầu thảm... ghê chưa kìa (chỉ dùng phán đoán qua vẻ bề ngoài).",
+      "cloze": "彼は悲し(......)に月末の財布を見つめた。",
+      "translationVi": "Nó nhìn cái ví cuối tháng với vẻ mặt sầu thảm.",
+      "flags": [
+       "cloze-sentence",
+       "label-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791902183659",
+     "pattern": "〜とか",
+     "structure": "V / A-i / A-na / N (thể thường) + とか",
+     "meaningVi": "Nghe đồn là... (Hóng hớt drama).",
+     "usage": "Mẹo nhớ: \"とか\" (To-ka) ➡️ Thấy bảo thế CƠ (ca) á? Chuyên dùng để buôn dưa lê, hóng tin hành lang chưa kiểm chứng.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 01",
+      "note": 1791902183659,
+      "guid": "by1UT+Egv#",
+      "layout": "back-pattern",
+      "mnemonic": "\"とか\" (To-ka) ➡️ Thấy bảo thế CƠ (ca) á? Chuyên dùng để buôn dưa lê, hóng tin hành lang chưa kiểm chứng.",
+      "cloze": "課長の髪（かみ）、カツラだ(....)。",
+      "translationVi": "Nghe đồn tóc của sếp là tóc giả đấy mày.",
+      "flags": [
+       "also-in-n3",
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791902299483",
+     "pattern": "〜がたい",
+     "structure": "V-ます (bỏ ます) + がたい",
+     "meaningVi": "Khó mà... (Về mặt tâm lý: Khó tin, khó chịu đựng).",
+     "usage": "Mẹo nhớ: \"がたい\" (Gatai) nghe giống \"Cứng ngắc\" (硬い - katai) ➡️ Cứng quá nên khó nuốt trôi, khó chấp nhận nổi sự thật.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 01",
+      "note": 1791902299483,
+      "guid": "C{}F8dc`~u",
+      "layout": "back-pattern",
+      "mnemonic": "\"がたい\" (Gatai) nghe giống \"Cứng ngắc\" (硬い - katai) ➡️ Cứng quá nên khó nuốt trôi, khó chấp nhận nổi sự thật.",
+      "cloze": "彼女いない歴（れき）10年の男に彼女ができたなんて 信じ （ ）！。",
+      "translationVi": "Trai ế 10 năm mà có bạn gái, tin sao nổi! 😂",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791902440003",
+     "pattern": "〜かと思うと / 〜かと思ったら",
+     "structure": "V-た + かと思うと / かと思ったら",
+     "meaningVi": "Vừa mới... thì đã... (Lật mặt như lật bánh tráng).",
+     "usage": "Mẹo nhớ: Dịch sát nghĩa đen: Vừa mới TƯỞNG (思う - omou) là nắng... THÌ (と/たら) đã mưa rồi. Nhấn mạnh sự thay đổi đột ngột làm mình bất ngờ.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 01",
+      "note": 1791902440003,
+      "guid": "v8i@5ImD`^",
+      "layout": "back-pattern-line",
+      "mnemonic": "Dịch sát nghĩa đen: Vừa mới TƯỞNG (思う - omou) là nắng... THÌ (と/たら) đã mưa rồi. Nhấn mạnh sự thay đổi đột ngột làm mình bất ngờ.",
+      "cloze": "SaiGon の天気は晴（は）れた(.......)、大雨が降る。",
+      "translationVi": "Thời tiết Sài Gòn vừa mới thấy nắng bể đầu, ngoảnh lại đã mưa sấp mặt. 〜かと思うと / 〜かと思ったら",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791902588460",
+     "pattern": "〜かのうちに",
+     "structure": "V-る / V-た + か + V-ない + かのうちに",
+     "meaningVi": "Vừa mới... chưa kịp xong thì đã...(Tốc độ ánh sáng).",
+     "usage": "Mẹo nhớ: Lặp lại 2 lần động từ (Có làm / Không làm) + \"うちに\" (Trong lúc) ➡️ Trong lúc chưa kịp biết tiền ĐÃ VÀO HAY CHƯA thì đã bay màu. Nhấn mạnh sự việc xảy ra gấp gáp, nối tiếp nhau ngay lập tức.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 01",
+      "note": 1791902588460,
+      "guid": "mX`w$u}c+J",
+      "layout": "structure-field",
+      "mnemonic": "Lặp lại 2 lần động từ (Có làm / Không làm) + \"うちに\" (Trong lúc) ➡️ Trong lúc chưa kịp biết tiền ĐÃ VÀO HAY CHƯA thì đã bay màu. Nhấn mạnh sự việc xảy ra gấp gáp, nối tiếp nhau ngay lập tức.",
+      "cloze": "給料が入る(....)入らない(.......)、借金（しゃっきん）で消（き）えた。",
+      "translationVi": "Lương vừa \"ting ting\" chưa kịp ấm túi đã bay sạch vào tiền trả nợ.",
+      "flags": [
+       "cloze-sentence",
+       "pattern-from-structure"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l02",
+   "number": 2,
+   "title": "Ngữ pháp N2 · Chương 02",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 02”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791901185983",
+     "pattern": "〜だけあって",
+     "structure": "V (thường) / A-i / A-na (な) / N + だけあって",
+     "meaningVi": "Quả đúng là... / Xứng đáng với... (Kết quả tốt, đúng như mong đợi nhờ vào đặc điểm đó).",
+     "usage": "",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791901185983-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 02",
+      "note": 1791901185983,
+      "guid": "n|FUAXo7?.",
+      "layout": "front-pattern",
+      "mnemonic": null,
+      "cloze": null,
+      "translationVi": "Quả nhiên đúng là Sơn Tùng nên hát hay thật.",
+      "flags": [
+       "structure-unlabeled",
+       "translation-unlabeled"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791901578555",
+     "pattern": "〜ばこそ",
+     "structure": "V-ば / A-い (ければ) / A-な (であれば) / N (であれば) + こそ",
+     "meaningVi": "Chính vì...",
+     "usage": "Yêu cho roi cho vọt Vì quan tâm nên mới phũ/nghiêm khắc).",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 02",
+      "note": 1791901578555,
+      "guid": "msE0m3Os2x",
+      "layout": "back-pattern",
+      "mnemonic": null,
+      "cloze": "親友（しんゆう）であれば(.........)、「お前はバカか」と正直（しょうじき）に言うんだよ。",
+      "translationVi": "Chính vì là bạn thân nên tao mới thẳng thắn chửi \"Mày bị ngu à\" đấy.",
+      "flags": [
+       "cloze-sentence",
+       "label-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791901693885",
+     "pattern": "〜ばかりに",
+     "structure": "V-た (hoặc V-thường) / A-i / A-na (な/である) / N (である) + ばかりに",
+     "meaningVi": "Chỉ vì... mà...",
+     "usage": "Hối hận, cay đắng. Nguyên nhân lãng xẹt ➡️ Hậu quả \"toang\".",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791901693885-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 02",
+      "note": 1791901693885,
+      "guid": "E5]A9_-}[@",
+      "layout": "front-pattern",
+      "mnemonic": null,
+      "cloze": null,
+      "translationVi": "Chỉ vì ngủ quên mà bị bồ đá.",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l03",
+   "number": 3,
+   "title": "Ngữ pháp N2 · Chương 03",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 03”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791902927227",
+     "pattern": "〜ものだ",
+     "structure": "V-る / V-ない + ものだ",
+     "meaningVi": "Vốn dĩ là... / Đương nhiên là... (Nói về một chân lý, lẽ thường tình không thể chối cãi).",
+     "usage": "Mẹo nhớ: \"もの\" (Mono) là \"Sự vật/Bản chất\". Đã là bản chất của cuộc đời thì vốn dĩ nó phải \"khắc nghiệt\" như thế.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 03",
+      "note": 1791902927227,
+      "guid": "cau}b7$5!L",
+      "layout": "back-structure",
+      "mnemonic": "\"もの\" (Mono) là \"Sự vật/Bản chất\". Đã là bản chất của cuộc đời thì vốn dĩ nó phải \"khắc nghiệt\" như thế.",
+      "cloze": "貸したお金は戻（もど）ってこない(.......)。",
+      "translationVi": "Tiền đã cho bạn mượn thì vốn dĩ là một đi không trở lại.",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791903064794",
+     "pattern": "〜ものではない",
+     "structure": "Vる＋ものではない",
+     "meaningVi": "Không nên lén xem điện thoại của người yêu.",
+     "usage": "Không nên làm, xét theo chuẩn mực chung.\nMẹo nhớ: Việc không nên làm thì đừng làm.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 03",
+      "note": 1791903064794,
+      "guid": "jq*&55!xhP",
+      "layout": "structure-field",
+      "mnemonic": "Việc không nên làm thì đừng làm.",
+      "cloze": "彼女のスマホはこっそり見る[...]。",
+      "translationVi": null,
+      "flags": [
+       "cloze-sentence",
+       "pattern-from-structure"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791903194979",
+     "pattern": "〜ものだ",
+     "structure": "V / A + ものだ",
+     "meaningVi": "Thật là... biết bao / Quả là... (Nhấn mạnh cảm xúc sâu sắc, ngậm ngùi từ tận đáy lòng).",
+     "usage": "Mẹo nhớ: Nhắm mắt, thở dài một cái và nói \"Cái TÍNH CHẤT NÀY (ものだ) thật là tuyệt vời/đau đớn biết bao\". Dùng để cảm thán sau khi đã trải đời.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 03",
+      "note": 1791903194979,
+      "guid": "Gd_s<1s~s2",
+      "layout": "structure-field",
+      "mnemonic": "Nhắm mắt, thở dài một cái và nói \"Cái TÍNH CHẤT NÀY (ものだ) thật là tuyệt vời/đau đớn biết bao\". Dùng để cảm thán sau khi đã trải đời.",
+      "cloze": "徹夜明けのコーヒーはおいしい(......)。",
+      "translationVi": "Ly cà phê sau một đêm cày deadline quả thật là ngon biết bao!",
+      "flags": [
+       "cloze-sentence",
+       "label-repeated",
+       "pattern-from-structure",
+       "pattern-repeated",
+       "structure-unlabeled"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791903324384",
+     "pattern": "〜というものだ",
+     "structure": "V / A / N (thể thường) + というものだ (N và A-na thường bỏ だ).",
+     "meaningVi": "Đó chính là... / Đích thị là... / Phải gọi là...",
+     "usage": "Mẹo nhớ: \"という\" (gọi là) + \"もの\" (thứ). ➡️ Hành động ngang ngược đó, phải gọi là cái thứ... (Dùng để chốt hạ, khẳng định chắc nịch quan điểm của mình).",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 03",
+      "note": 1791903324384,
+      "guid": "fq@#p1OzMT",
+      "layout": "back-pattern-line",
+      "mnemonic": "\"という\" (gọi là) + \"もの\" (thứ). ➡️ Hành động ngang ngược đó, phải gọi là cái thứ... (Dùng để chốt hạ, khẳng định chắc nịch quan điểm của mình).",
+      "cloze": "給料なしで残業させるのは、搾取（さくしゅ） (.........)。",
+      "translationVi": "Bắt OT mà không trả thêm tiền thì đích thị là bóc lột sức lao động! 〜というものだ",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l04",
+   "number": 4,
+   "title": "Ngữ pháp N2 · Chương 04",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 04”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791903802716",
+     "pattern": "〜ものの",
+     "structure": "V普通形 / いA / なA（な・である） / N（である）+ ものの",
+     "meaningVi": "Mặc dù A, nhưng B trái kỳ vọng.",
+     "usage": "Mẹo nhớ: Có MÓN NỚ rồi, NHƯNG chẳng có dịp dùng!",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791903802716-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 04",
+      "note": 1791903802716,
+      "guid": "gwVp5*YAp.",
+      "layout": "back-pattern",
+      "mnemonic": "Có MÓN NỚ rồi, NHƯNG chẳng có dịp dùng!",
+      "cloze": "セールで服を買った（ ）、着ていく場所がない。",
+      "translationVi": "Mua đồ sale rồi, vậy mà chẳng có dịp mặc.",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791903887740",
+     "pattern": "〜ものなら",
+     "structure": "V-れる (Động từ thể khả năng) + ものなら",
+     "meaningVi": "Giá như có thể... / Nếu có thể... (thì tao cũng muốn làm).",
+     "usage": "Ước mơ viển vông, biết thừa là \"no hope\" (không thể xảy ra) nhưng vẫn ước. Luôn đi với thể khả năng.\nMẹo nhớ: \"なら\" (Nếu) + \"もの\" (Điều). ➡️ Nếu làm được cái điều đó thì mị đã làm cmnr (tiếc là bất lực).",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 04",
+      "note": 1791903887740,
+      "guid": "wX^yIolwIq",
+      "layout": "back-pattern-line",
+      "mnemonic": "\"なら\" (Nếu) + \"もの\" (Điều). ➡️ Nếu làm được cái điều đó thì mị đã làm cmnr (tiếc là bất lực).",
+      "cloze": "忘れられる(......)、元カノの借金（しゃっきん）を忘れたい。",
+      "translationVi": "Nếu mà có thể quên được thì tôi cũng muốn quên luôn món nợ của người yêu cũ. 〜ものなら",
+      "flags": [
+       "cloze-sentence",
+       "label-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791904158003",
+     "pattern": "〜というものでは(も)ない",
+     "structure": "V / A-i / A-na / N (thể thường) + というものでは(も)ない",
+     "meaningVi": "Đâu phải cứ... là... / Không hẳn là...",
+     "usage": "Phản bác lại mấy câu nói đạo lý rập khuôn, định kiến của xã hội.\nMẹo nhớ: Nhấn mạnh sự phủ định đanh thép: \"Không phải\" (ではない) \"cái thứ\" (もの) \"được người ta gọi là\" (という). ➡️ Đâu phải cứ áp dụng cái đạo lý đó là đúng hoàn toàn!",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 04",
+      "note": 1791904158003,
+      "guid": "yOw[yIW,?q",
+      "layout": "back-pattern-line",
+      "mnemonic": "Nhấn mạnh sự phủ định đanh thép: \"Không phải\" (ではない) \"cái thứ\" (もの) \"được người ta gọi là\" (という). ➡️ Đâu phải cứ áp dụng cái đạo lý đó là đúng hoàn toàn!",
+      "cloze": "お金があれば幸せになれる(.......)。でも、ないよりはマシだ",
+      "translationVi": "Đâu phải cứ có tiền là sẽ hạnh phúc đâu 〜というものでは(も)ない",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791904257483",
+     "pattern": "〜ものがある",
+     "structure": "V-る / A-i / A-na (な) + ものがあ",
+     "meaningVi": "Quả thật là có cái gì đó... / Cảm giác rất là",
+     "usage": "Cảm nhận cá nhân sâu sắc, không diễn tả hết được bằng lời nhưng tự tâm mình \"thấm\" nó là như vậy.\nMẹo nhớ: Dịch word-by-word: \"Có\" (ある) \"một cái gì đó\" (もの). ➡️ Dùng khi lấn cấn, \"Tao cảm giác có cái điều gì đó rất chua xót/nghẹn ngào ở đây...\". Chuyên dùng để thở dài ngẫm sự đời.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 04",
+      "note": 1791904257483,
+      "guid": "L1qA0g)hlX",
+      "layout": "back-pattern",
+      "mnemonic": "Dịch word-by-word: \"Có\" (ある) \"một cái gì đó\" (もの). ➡️ Dùng khi lấn cấn, \"Tao cảm giác có cái điều gì đó rất chua xót/nghẹn ngào ở đây...\". Chuyên dùng để thở dài ngẫm sự đời.",
+      "cloze": "毎日の残業には、泣きたくなる(......)。",
+      "translationVi": "Chuỗi ngày OT triền miên này quả thật có cái gì đó làm người ta chỉ muốn khóc.",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l05",
+   "number": 5,
+   "title": "Ngữ pháp N2 · Chương 05",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 05”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791944245419",
+     "pattern": "〜ことになる / 〜ことになっている",
+     "structure": "V-る / V-ない + ことになる / ことになっている",
+     "meaningVi": "Bị quyết định là... / Theo quy định thì...",
+     "usage": "Việc đâu đâu ập xuống đầu, mình ở thế bị động \"chịu trận\" hoặc phải tuân theo quy định của tổ chức.\nMẹo nhớ: \"こと\" (Việc) + \"になる\" (Trở thành). ➡️ Cái việc đó tự nó trở thành như thế, mình cản không nổi, chỉ biết chấp nhận.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 05",
+      "note": 1791944245419,
+      "guid": "BFlu2>c12",
+      "layout": "back-pattern",
+      "mnemonic": "\"こと\" (Việc) + \"になる\" (Trở thành). ➡️ Cái việc đó tự nó trở thành như thế, mình cản không nổi, chỉ biết chấp nhận.",
+      "cloze": "来月から給料が下（さ）がる(........)。",
+      "translationVi": "Đã có quyết định là từ tháng sau sẽ bị giảm lương (tới công chuyện luôn).",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791944372711",
+     "pattern": "〜ことなく",
+     "structure": "V-る + ことなく",
+     "meaningVi": "Mà không thèm... / Hoàn toàn không...",
+     "usage": "Cắm đầu cắm cổ làm việc gì đó liên tục, bỏ qua luôn những việc đáng lẽ phải làm (như nghỉ ngơi, ngủ). Phiên bản sang chảnh của 〜ないで.\nMẹo nhớ: Làm một lèo MÀ HOÀN TOÀN KHÔNG (なく) màng đến VIỆC (こと) khác.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 05",
+      "note": 1791944372711,
+      "guid": "rvBU3`Jf)]",
+      "layout": "back-pattern",
+      "mnemonic": "Làm một lèo MÀ HOÀN TOÀN KHÔNG (なく) màng đến VIỆC (こと) khác.",
+      "cloze": "彼は休む(......)働き続け、倒（たお）れた。",
+      "translationVi": "Nó cày cuốc liên tục không thèm nghỉ ngơi, để rồi lăn đùng ra ngất.",
+      "flags": [
+       "cloze-sentence",
+       "label-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791944620185",
+     "pattern": "〜ことに",
+     "structure": "V-た / A-i / A-na (な) + ことに",
+     "meaningVi": "Thật là... biết mấy.",
+     "usage": "Đưa cảm xúc (vui, buồn, nhọ, hên) lên đầu câu để \"nhấn mạnh\" trước khi trình bày sự việc.\nMẹo nhớ: Nhấn mạnh \"Cái SỰ VIỆC (こと) này nó mang lại cảm xúc là...\" ➡️ Chuẩn bị nghe mị kể khổ/kể lể nè.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 05",
+      "note": 1791944620185,
+      "guid": "pRAh<UA-mQ",
+      "layout": "back-pattern",
+      "mnemonic": "Nhấn mạnh \"Cái SỰ VIỆC (こと) này nó mang lại cảm xúc là...\" ➡️ Chuẩn bị nghe mị kể khổ/kể lể nè.",
+      "cloze": "悲しい(......)、彼女ができない。",
+      "translationVi": "Thật là đáng buồn biết mấy , tôi vẫn không có người yêu.",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791944992700",
+     "pattern": "〜ことから",
+     "structure": "V普通形 / いA / なA（な・である） / N（である）+ ことから",
+     "meaningVi": "Từ sự việc A → suy ra B.",
+     "usage": "Hóa thân thành Conan 🕵️ — nhìn dấu hiệu để suy luận, hoặc giải thích nguồn gốc tên gọi.\nMẹo nhớ: KO-TO = CÓ TỜ chứng cứ, KARA = TỪ → Có tờ chứng cứ, TỪ đó phá án!",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791944992700-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 05",
+      "note": 1791944992700,
+      "guid": "z<a+{MKY{F",
+      "layout": "back-pattern",
+      "mnemonic": "KO-TO = CÓ TỜ chứng cứ, KARA = TỪ → Có tờ chứng cứ, TỪ đó phá án!",
+      "cloze": "彼がパジャマのまま学校に来た（ ）、寝坊したのだろうと推測した。",
+      "translationVi": "Thấy cậu ta mặc đồ ngủ đến trường, đoán ngay là ngủ quên!",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791945273760",
+     "pattern": "〜のことだから",
+     "structure": "N (người) + のことだから",
+     "meaningVi": "Biết tính X mà, chắc sẽ...",
+     "usage": "Mẹo nhớ: NÓ CÓ TẬT, ĐÃ QUÁ RÕ! (no-koto-dakara) → Biết rõ tính nó nên đoán được chuyện sắp xảy ra.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791945273760-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 05",
+      "note": 1791945273760,
+      "guid": "cLM,?upf]8",
+      "layout": "back-pattern",
+      "mnemonic": "NÓ CÓ TẬT, ĐÃ QUÁ RÕ! (no-koto-dakara) → Biết rõ tính nó nên đoán được chuyện sắp xảy ra.",
+      "cloze": "いつも勉強しない彼（ ）、今回もテストで０点を取るだろう。",
+      "translationVi": "Biết cậu ta chẳng bao giờ học, chắc bài kiểm tra lần này lại được 0 điểm.",
+      "flags": [
+       "cloze-sentence"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791945447772",
+     "pattern": "〜ないことには",
+     "structure": "V-ない / A-i (bỏ い) くない / A-na・N ではない + ことには",
+     "meaningVi": "Nếu không... thì không thể...",
+     "usage": "Sự thật phũ phàng. Điều kiện bắt buộc phải có, nếu \"say đéo\" ở vế 1 thì vế 2 cũng \"tịt\" luôn (vế sau thường mang ý phủ định/tiêu cực).\nMẹo nhớ: Nhấn mạnh \"Về cái sự VIỆC (こと) mà KHÔNG xảy ra (ない)\", thì mọi thứ đằng sau toang hết. Phải làm vế 1 trước!",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791945447772-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 05",
+      "note": 1791945447772,
+      "guid": "f4>z;vC&&2",
+      "layout": "front-pattern",
+      "mnemonic": "Nhấn mạnh \"Về cái sự VIỆC (こと) mà KHÔNG xảy ra (ない)\", thì mọi thứ đằng sau toang hết. Phải làm vế 1 trước!",
+      "cloze": null,
+      "translationVi": "Nếu không có tiền thì không thể đi hẹn hò",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l06",
+   "number": 6,
+   "title": "Ngữ pháp N2 · Chương 06",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 06”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791945857232",
+     "pattern": "〜ことはない",
+     "structure": "V-る + ことはない",
+     "meaningVi": "Không cần phải...",
+     "usage": "Dùng để an ủi, khuyên nhủ ai đó đang \"bé xé ra to\", khuyên họ bình tĩnh lại vì việc đó không đáng phải làm thế.\nMẹo nhớ: HOÀN TOÀN KHÔNG CÓ (ない) cái VIỆC (こと) gì bắt mày phải làm thế cả. Rất là vô ích, bỏ đi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791945857232-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791945857232,
+      "guid": "kCEg8)2+BV",
+      "layout": "front-structure",
+      "mnemonic": "HOÀN TOÀN KHÔNG CÓ (ない) cái VIỆC (こと) gì bắt mày phải làm thế cả. Rất là vô ích, bỏ đi.",
+      "cloze": null,
+      "translationVi": "Mới thất tình thôi mà, không cần phải đòi sống đòi chết thế đâu.",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791945973162",
+     "pattern": "〜こと",
+     "structure": "V-る / V-ない + こと",
+     "meaningVi": "Hãy, phải... / Không được..",
+     "usage": "Thường thấy nhan nhản trên các bảng thông báo, nội quy công ty, hoặc sếp ra lệnh cho nhân viên. Ngắn gọn, súc tích và cực kỳ cứng ngắc.\nMẹo nhớ: Chốt hạ câu cụt lủn bằng mỗi chữ \"VIỆC\" (こと). ➡️ \"Tóm lại chốt hạ là làm/không làm cái VIỆC này cho tôi\". Không trình bày nhiều.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791945973162-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791945973162,
+      "guid": "B!wjks^V5:",
+      "layout": "front-structure",
+      "mnemonic": "Chốt hạ câu cụt lủn bằng mỗi chữ \"VIỆC\" (こと). ➡️ \"Tóm lại chốt hạ là làm/không làm cái VIỆC này cho tôi\". Không trình bày nhiều.",
+      "cloze": null,
+      "translationVi": "Lệnh: Tuyệt đối không được xài điện thoại trong giờ học!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791946112991",
+     "pattern": "〜ことだ",
+     "structure": "V-る / V-ない + ことだ",
+     "meaningVi": "Nên / Không nên...",
+     "usage": "Khuyên bảo ai đó một cách thật lòng, kiểu \"muốn tốt cho mị thì mị nên làm thế\". Nhẹ nhàng và tình cảm hơn cái nội quy số 25.\nMẹo nhớ: Thêm chữ \"だ\" (Là) vào sau chữ \"VIỆC\". ➡️ \"Cái VIỆC (こと) mà mày nên làm LÀ (だ)...\". Nghe rất trải đời và uy tín.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791946112991-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791946112991,
+      "guid": "N)*#!Rx3,;",
+      "layout": "front-structure",
+      "mnemonic": "Thêm chữ \"だ\" (Là) vào sau chữ \"VIỆC\". ➡️ \"Cái VIỆC (こと) mà mày nên làm LÀ (だ)...\". Nghe rất trải đời và uy tín.",
+      "cloze": null,
+      "translationVi": "Muốn giảm cân thì tốt nhất là đừng có đớp đêm nữa.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791946350854",
+     "pattern": "〜ことだ",
+     "structure": "A-i / A-na (な) + ことだ",
+     "meaningVi": "Vô cùng, rất... / Thật là...",
+     "usage": "Bộc lộ cảm xúc mãnh liệt từ tận đáy lòng về một sự việc xảy ra ngay trước mắt.\nMẹo nhớ: Tính từ + \"cái sự việc (こと) này LÀ (だ)...\". ➡️ Trực tiếp gán luôn cảm xúc vào sự việc đó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791946350854-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791946350854,
+      "guid": "fBDOj9w9RG",
+      "layout": "front-structure",
+      "mnemonic": "Tính từ + \"cái sự việc (こと) này LÀ (だ)...\". ➡️ Trực tiếp gán luôn cảm xúc vào sự việc đó.",
+      "cloze": null,
+      "translationVi": "Trúng số độc đắc quả thật là một sự việc quá ư là sung sướng!",
+      "flags": [
+       "pattern-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791946554724",
+     "pattern": "〜ことか",
+     "structure": "V/A-i (thể thường) / A-na (な) + ことか",
+     "meaningVi": "...Biết bao nhiêu / ...Vô cùng",
+     "usage": "Hay đi kèm với các từ để hỏi (どんなに、どれほど) để nhân đôi sự bùng nổ cảm xúc (vui sướng, xót xa, tiếc nuối).\nMẹo nhớ: \"か\" là dấu hiệu của câu hỏi. ➡️ \"Cái việc (こと) này nó mang lại cảm xúc kinh khủng đến mức nào KHÔNG? (か)\". Cảm thán không tả xiết.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791946554724-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791946554724,
+      "guid": "kWXQ0=8/AR",
+      "layout": "front-structure",
+      "mnemonic": "\"か\" là dấu hiệu của câu hỏi. ➡️ \"Cái việc (こと) này nó mang lại cảm xúc kinh khủng đến mức nào KHÔNG? (か)\". Cảm thán không tả xiết.",
+      "cloze": null,
+      "translationVi": "Đậu được N2 thì không biết là mị vui đến nhường nào luôn á (vui vãi chưởng)!!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791946695587",
+     "pattern": "〜ないことは(も)ない",
+     "structure": "V-ない / A-i (bỏ い) くない / A-na でない / N でない + ことは(も)ない",
+     "meaningVi": "Không phải là không... (mà là...) / Có lẽ là...",
+     "usage": "Phủ định của phủ định. Kiểu trả lời nước đôi, thảo mai, không muốn từ chối thẳng thừng hoặc làm thì cũng làm được nhưng hơi miễn cưỡng.\nMẹo nhớ: Lặp lại 2 chữ \"KHÔNG\" (ない...ない) ➡️ Dùng hai lần phủ định để thể hiện sự miễn cưỡng, khẳng định yếu ớt.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791946695587-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791946695587,
+      "guid": "L;^Qk+Z^q=",
+      "layout": "front-structure",
+      "mnemonic": "Lặp lại 2 chữ \"KHÔNG\" (ない...ない) ➡️ Dùng hai lần phủ định để thể hiện sự miễn cưỡng, khẳng định yếu ớt.",
+      "cloze": null,
+      "translationVi": "Đậu Natto thì không phải là không ăn được, nhưng ngặt nỗi mị đéo thích, ok?",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791946934141",
+     "pattern": "〜ことだし",
+     "structure": "V/A-i (thể thường) / A-na な/である / N である + ことだし",
+     "meaningVi": "Vì, bởi vì... nên (Viện cớ hợp lý)",
+     "usage": "Đưa ra một lý do (trong số rất nhiều lý do) nghe có vẻ rất \"hợp tình hợp lý\" để rủ rê, sai khiến hoặc đưa ra quyết định.\nMẹo nhớ: \"だし\" (vốn dĩ dùng để liệt kê lý do) + \"こと\". ➡️ \"Sẵn CÁI DỊP (こと) này ĐÂY (だし), triển luôn đi\". Rất hay dùng để bao biện cho sự lười biếng.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791946934141-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 06",
+      "note": 1791946934141,
+      "guid": "thRKF0}}%&",
+      "layout": "front-pattern",
+      "mnemonic": "\"だし\" (vốn dĩ dùng để liệt kê lý do) + \"こと\". ➡️ \"Sẵn CÁI DỊP (こと) này ĐÂY (だし), triển luôn đi\". Rất hay dùng để bao biện cho sự lười biếng.",
+      "cloze": null,
+      "translationVi": "Vì đã mưa, lại hết tiền, thôi ở nhà chơi game!",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l07",
+   "number": 7,
+   "title": "Ngữ pháp N2 · Chương 07",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 07”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791947419485",
+     "pattern": "〜限りでは",
+     "structure": "Nの / V-る / V-た / V-ている + 限り（では）",
+     "meaningVi": "Trong phạm vi... / Theo như... (những gì tôi biết/nghe/thấy).",
+     "usage": "Dùng để rào trước đón sau. \"Theo như radar hóng hớt của tao thì là vậy\", lỡ có sai thì đỡ mang tiếng xạo lìn.\nMẹo nhớ: \"限り\" (Giới hạn). ➡️ Sự việc nó chỉ nằm trong giới hạn radar thông tin của tao đến đó thôi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791947419485-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791947419485,
+      "guid": "lc1/>sCSow",
+      "layout": "front-pattern",
+      "mnemonic": "\"限り\" (Giới hạn). ➡️ Sự việc nó chỉ nằm trong giới hạn radar thông tin của tao đến đó thôi.",
+      "cloze": null,
+      "translationVi": "Theo như tầm hiểu biết của tao thì hình như lão ý vẫn ế.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791947558733",
+     "pattern": "〜に限らず",
+     "structure": "N + に限らず",
+     "meaningVi": "Không chỉ... (mà còn...).",
+     "usage": "Dùng để phủ định sự bó hẹp, mở rộng phạm vi ra đối tượng khác.\nMẹo nhớ: \"限る\" (Giới hạn) + \"ず\" (Không). ➡️ Không giới hạn ở riêng cái tệp này đâu, mà còn mở rộng ra nữa.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791947558733-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791947558733,
+      "guid": "C<tE7??@bT",
+      "layout": "front-pattern",
+      "mnemonic": "\"限る\" (Giới hạn) + \"ず\" (Không). ➡️ Không giới hạn ở riêng cái tệp này đâu, mà còn mở rộng ra nữa.",
+      "cloze": null,
+      "translationVi": "Anime thì không chỉ mỗi tụi nít ranh, mà người lớn cũng ghiền.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791947716001",
+     "pattern": "〜限りだ",
+     "structure": "A-i / A-na (な) + かぎりだ",
+     "meaningVi": "Vô cùng... / Rất... / Hết sức...",
+     "usage": "Bộc lộ cảm xúc max level, không thể nào hơn được nữa (chỉ đi với tính từ chỉ cảm xúc).\nMẹo nhớ: Cảm xúc đã dâng trào chạm đến mức \"Giới hạn\" (限り) rồi, muốn buồn/vui hơn cũng không được nữa.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791947716001-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791947716001,
+      "guid": "Ee7+f{>!vi",
+      "layout": "front-pattern",
+      "mnemonic": "Cảm xúc đã dâng trào chạm đến mức \"Giới hạn\" (限り) rồi, muốn buồn/vui hơn cũng không được nữa.",
+      "cloze": null,
+      "translationVi": "Mới 20 tuổi đầu mà đã hói, quả thực là bi thương vô cùng.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791947946301",
+     "pattern": "〜限りは",
+     "structure": "A-i/V (thể thường) / A-na・N (である) + かぎり（は）",
+     "meaningVi": "Chừng nào mà... / Suốt trong lúc... thì vẫn...",
+     "usage": "Điều kiện để duy trì. \"Chừng nào mị còn thở thì mị còn gánh team\".\nMẹo nhớ: Suốt trong cái giới hạn (thời gian/không gian) đó, thì vế sau vẫn có hiệu lực.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791947946301-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791947946301,
+      "guid": "O:r>V&qi)?",
+      "layout": "front-pattern",
+      "mnemonic": "Suốt trong cái giới hạn (thời gian/không gian) đó, thì vế sau vẫn có hiệu lực.",
+      "cloze": null,
+      "translationVi": "Chừng nào còn ăn bám bố mẹ thì đừng ý kiến!!!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791948048081",
+     "pattern": "〜に限る",
+     "structure": "V-る / V-ない / N + に限る",
+     "meaningVi": "...Là tốt nhất / ...Là số 1 (Không gì bằng).",
+     "usage": "Đưa ra lời khuyên hoặc khẳng định sở thích cá nhân một cách chắc nịch.\nMẹo nhớ: Trăm ngàn sự lựa chọn, nhưng tao chỉ \"Giới hạn\" (限る) lại một phương án này thôi vì nó là The Best.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791948048081-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791948048081,
+      "guid": "Ien}aLqT/S",
+      "layout": "front-pattern",
+      "mnemonic": "Trăm ngàn sự lựa chọn, nhưng tao chỉ \"Giới hạn\" (限る) lại một phương án này thôi vì nó là The Best.",
+      "cloze": null,
+      "translationVi": "Mấy lúc vắt kiệt sức lực thế này thì đi ngủ là chân ái (là đỉnh nhất).",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791948180447",
+     "pattern": "〜に限って",
+     "structure": "N + に限って",
+     "meaningVi": "Ai chứ... / Gì chứ riêng... thì (chắc chắn không có chuyện đó).",
+     "usage": "Đặt niềm tin tuyệt đối vào một đối tượng nào đó, cho rằng đối tượng đó vô tội hoặc ngoại lệ.\nMẹo nhớ: Nếu mà \"Giới hạn\" (限る) lại đúng cái đứa này, thì tao lấy mạng ra đảm bảo không có chuyện đó xảy ra.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791948180447-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791948180447,
+      "guid": "LPdtn*~@`I",
+      "layout": "front-pattern",
+      "mnemonic": "Nếu mà \"Giới hạn\" (限る) lại đúng cái đứa này, thì tao lấy mạng ra đảm bảo không có chuyện đó xảy ra.",
+      "cloze": null,
+      "translationVi": "Ai chứ riêng đứa con ngoan trò giỏi nhà tôi thì đời nào nó lại đi ăn cắp!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791948380366",
+     "pattern": "〜に限って",
+     "structure": "N (thời gian/hoàn cảnh) + に限って",
+     "meaningVi": "Đúng vào lúc... / Cứ hễ... (thì lại xui xẻo).",
+     "usage": "Bình thường thì êm đềm không sao, cứ me đúng cái lúc mình đang bận rộn/quan trọng nhất thì lại gặp trắc trở.\nMẹo nhớ: Ông trời cố tình \"Giới hạn\" (限る) đúng cái thời điểm mị đang dầu sôi lửa bỏng để \"độ kiếp\" mị. Cay!",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791948380366-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791948380366,
+      "guid": "GPe]}<GZ*t",
+      "layout": "front-pattern",
+      "mnemonic": "Ông trời cố tình \"Giới hạn\" (限る) đúng cái thời điểm mị đang dầu sôi lửa bỏng để \"độ kiếp\" mị. Cay!",
+      "cloze": null,
+      "translationVi": "Cứ đúng cái lúc đang vội cắm đầu cắm cổ thì lại kẹt xe cứng ngắc.",
+      "flags": [
+       "pattern-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791948494660",
+     "pattern": "〜に限り",
+     "structure": "N + に限り / に限る。",
+     "meaningVi": "Chỉ dành riêng cho... / Ngoại lệ ưu đãi đối với...",
+     "usage": "Dùng trong văn bản thông báo, luật lệ, bảng biển ở siêu thị, chương trình khuyến mãi. Mang tính trang trọng.\nMẹo nhớ: Dịch sát nghĩa đen luôn: Đóng khung \"Giới hạn\" đối tượng được hưởng đặc quyền. Người khác miễn vào.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791948494660-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 07",
+      "note": 1791948494660,
+      "guid": "mcda1$LWpn",
+      "layout": "front-pattern",
+      "mnemonic": "Dịch sát nghĩa đen luôn: Đóng khung \"Giới hạn\" đối tượng được hưởng đặc quyền. Người khác miễn vào.",
+      "cloze": null,
+      "translationVi": "Chỉ ưu đãi đặc biệt cho chị em phụ nữ là được free tráng miệng thui nha.",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l08",
+   "number": 8,
+   "title": "Ngữ pháp N2 · Chương 08",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 08”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792032542878",
+     "pattern": "〜まい",
+     "structure": "V-る (Nhóm I) / V-ます (bỏ ます) (Nhóm II) + まい. (Trường hợp đặc biệt: する -> すまい, 来る -> 来まい)",
+     "meaningVi": "(1) Quyết không... / Sẽ không bao giờ... | (2) Có lẽ không...",
+     "usage": "Dùng khi muốn thề độc găm trong lòng (ý chí cá nhân) hoặc đoán một vố chắc nịch (chắc là không có chuyện đó đâu). Ngôn ngữ hơi hoài cổ, văn viết.\nMẹo nhớ: \"まい\" (Mai) nghe như \"Mãi\". ➡️ Thề \"MÃI\" mãi không làm / Đoán \"MÃI\" chắc là không có đâu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792032542878-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 08",
+      "note": 1792032542878,
+      "guid": "K?672]6O6A",
+      "layout": "front-pattern",
+      "mnemonic": "\"まい\" (Mai) nghe như \"Mãi\". ➡️ Thề \"MÃI\" mãi không làm / Đoán \"MÃI\" chắc là không có đâu.",
+      "cloze": null,
+      "translationVi": "1 . Cái công ty rác rưởi đó, tao thề quyết không bao giờ quay lại 2. Thằng đó quên bài tập rồi, chắc chẳng học hành gì đâu!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792032781805",
+     "pattern": "〜ようか〜まいか",
+     "structure": "V-よう (Thể ý chí) + か + V-る + まいか (Nhóm II có thể chia là V-ます (bỏ ます) + まいか)",
+     "meaningVi": "Làm... hay là không...",
+     "usage": "Đầu nảy số 2 luồng suy nghĩ đấu đá nhau chát chúa. Kiểu phân vân \"ăn hay không ăn, không ăn hay ăn nói một lời\".\nMẹo nhớ: Cấu trúc lặp lại rất rõ ràng: \"Có YÔ (よう) làm KAAAA (か)... hay là SẼ KHÔNG (まい) làm KAAAA (か)\". Điệp khúc của sự thiếu nghị lực.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792032781805-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 08",
+      "note": 1792032781805,
+      "guid": "A7*(1&&Fa!",
+      "layout": "front-pattern",
+      "mnemonic": "Cấu trúc lặp lại rất rõ ràng: \"Có YÔ (よう) làm KAAAA (か)... hay là SẼ KHÔNG (まい) làm KAAAA (か)\". Điệp khúc của sự thiếu nghị lực.",
+      "cloze": null,
+      "translationVi": "Phân vân có nên tỏ tình crush hay không!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792033019578",
+     "pattern": "〜にしろ〜にしろ / 〜にせよ〜にせよ",
+     "structure": "N1 / V-る1 / V-る + にしろ + N2 / V-る2 / V-ない + にしろ. Hoặc đi với V/A-i (普通形) / A-na/N (である) + にせよ〜にせよ.",
+     "meaningVi": "Dù... Dù.... / Cho dù, dù cho, ngay cả..",
+     "usage": "Nêu ra 2 ví dụ điển hình (hoặc đối lập) để chốt hạ lại: Dù thế nào đi nữa thì kết quả hay đánh giá phía sau vẫn cào bằng như nhau. ( にせよ trang trọng hơn にしろ).\nMẹo nhớ: \"Shiro\" (白) là màu Trắng. ➡️ Dù là mèo Trắng hay chó Trắng thì tao cũng hốt hết. (Dù A hay B thì bản chất vẫn thế).",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792033019578-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 08",
+      "note": 1792033019578,
+      "guid": "Q0Flo2t|c.",
+      "layout": "front-pattern",
+      "mnemonic": "\"Shiro\" (白) là màu Trắng. ➡️ Dù là mèo Trắng hay chó Trắng thì tao cũng hốt hết. (Dù A hay B thì bản chất vẫn thế).",
+      "cloze": null,
+      "translationVi": "Dù ngủ hay dù chơi game thì làm xong bài tập trước đã!",
+      "flags": [
+       "label-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792033184978",
+     "pattern": "〜にかかわらず",
+     "structure": "V-る + V-ない / V (普) かどうか / N + にかかわらず",
+     "meaningVi": "Bất kể...",
+     "usage": "Dùng trong thông báo tuyển dụng, quy định sự kiện. Không thèm bận tâm đến sự khác biệt (như kinh nghiệm, giới tính, thời tiết), tất cả đều bị cào bằng, áp dụng chung 1 rule duy nhất.\nMẹo nhớ: \"Kakawaru\" (関わる) là liên quan. Thêm \"zu\" (ず) là KHÔNG. ➡️ KHÔNG liên quan, KHÔNG thèm đếm xỉa tới vế trước.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792033184978-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 08",
+      "note": 1792033184978,
+      "guid": "E9[tNFS>xc",
+      "layout": "front-pattern",
+      "mnemonic": "\"Kakawaru\" (関わる) là liên quan. Thêm \"zu\" (ず) là KHÔNG. ➡️ KHÔNG liên quan, KHÔNG thèm đếm xỉa tới vế trước.",
+      "cloze": null,
+      "translationVi": "Bất kể mưa gió, vẫn phải đi hẹn hò!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792033354648",
+     "pattern": "〜にもかかわらず",
+     "structure": "N / 普通形 (A-na / N (である)) + にもかかわらず",
+     "meaningVi": "Mặc dù... / Dù cho... / Không quản...",
+     "usage": "Bộc lộ sự ngạc nhiên, oán trách, ức chế. Rõ ràng điều kiện rành rành ra đấy, mà hành động/kết quả lại lật mặt 180 độ, đi ngược hoàn toàn với logic thông thường.\nMẹo nhớ: Khác với thằng số 23 (không bận tâm), thằng 24 này có thêm chữ \"MO\" (も). ➡️ \"Đã dính dáng đến mức đó CŨNG (も) ráng, vậy MÀ (ず) kết quả lại toang...\". Nhấn mạnh sự ức chế/bất ngờ.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792033354648-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 08",
+      "note": 1792033354648,
+      "guid": "f,)!H$5[iY",
+      "layout": "front-pattern",
+      "mnemonic": "Khác với thằng số 23 (không bận tâm), thằng 24 này có thêm chữ \"MO\" (も). ➡️ \"Đã dính dáng đến mức đó CŨNG (も) ráng, vậy MÀ (ず) kết quả lại toang...\". Nhấn mạnh sự ức chế/bất ngờ.",
+      "cloze": null,
+      "translationVi": "Dù thất tình thảm cỡ nào vẫn phải ăn!",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l09",
+   "number": 9,
+   "title": "Ngữ pháp N2 · Chương 09",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 09”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792033886311",
+     "pattern": "〜につけ",
+     "structure": "V-る / N + につけ",
+     "meaningVi": "Cứ mỗi khi... / Lúc nào cũng...",
+     "usage": "Hễ có cái \"cớ\" ở vế trước là y như rằng cảm xúc (vui/buồn/nhớ nhung) lại trào dâng ở vế sau. Thường đi chung với các từ chỉ cảm xúc hoặc suy nghĩ.\nMẹo nhớ: Chữ \"Tsuke\" nghe như \"Cứ kê\". ➡️ Cứ kê mắt vào nhìn là cảm xúc lại ùa về.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792033886311-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 09",
+      "note": 1792033886311,
+      "guid": "PfE%Kd)E:|",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ \"Tsuke\" nghe như \"Cứ kê\". ➡️ Cứ kê mắt vào nhìn là cảm xúc lại ùa về.",
+      "cloze": null,
+      "translationVi": "Cứ mỗi khi check số dư tài khoản ngân hàng, tao lại bất giác thở dài (vì nghèo).",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792033996159",
+     "pattern": "〜に反して",
+     "structure": "N + に反して hoặc bổ nghĩa cho danh từ: N + に反する + N",
+     "meaningVi": "Trái với... / Ngược lại với...",
+     "usage": "Kết quả thực tế vả đôm đốp vào những gì người ta kỳ vọng, dự đoán hay quy định ban đầu.\nMẹo nhớ: Chữ Hán là chữ Phản (反). ➡️ Tạo ra một cú phản dame cực mạnh, đi ngược lại với tất cả.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792033996159-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 09",
+      "note": 1792033996159,
+      "guid": "if9ktim40T",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Hán là chữ Phản (反). ➡️ Tạo ra một cú phản dame cực mạnh, đi ngược lại với tất cả.",
+      "cloze": null,
+      "translationVi": "Trái ngược với kỳ vọng của thầy bu, con đã trở thành \"báo thủ\" ăn bám toàn thời gian.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792034150714",
+     "pattern": "〜に応じて",
+     "structure": "N + に応じて",
+     "meaningVi": "Tùy theo / Phù hợp với / Ứng với.",
+     "usage": "Nhập gia tùy tục, \"tùy cơm gắp mắm\". Vế trước thay đổi thế nào thì vế sau cũng uốn éo linh hoạt xoay theo thế đó.\nMẹo nhớ: Chữ Hán là chữ Ứng (応). ➡️ Đáp ứng, tương ứng với sự thay đổi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792034150714-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 09",
+      "note": 1792034150714,
+      "guid": "bm^y)b*X|w",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Hán là chữ Ứng (応). ➡️ Đáp ứng, tương ứng với sự thay đổi.",
+      "cloze": null,
+      "translationVi": "Tùy theo Số dư tài khoản quyết định thái độ sống!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792034298043",
+     "pattern": "〜に加えて",
+     "structure": "N + に加えて",
+     "meaningVi": "Thêm vào đó nữa là... / Không chỉ... mà... cũng...",
+     "usage": "Đã có một cái nịt rồi, ông trời ưu ái bonus thêm cho một đòn nữa (thường là họa vô đơn chí, hoặc tốt thì tốt gấp đôi).\nMẹo nhớ: Chữ Hán là chữ Gia (加). ➡️ Gia tăng thêm, nếm thêm trái đắng (hoặc trái ngọt).",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792034298043-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 09",
+      "note": 1792034298043,
+      "guid": "fz4UztG,9-",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Hán là chữ Gia (加). ➡️ Gia tăng thêm, nếm thêm trái đắng (hoặc trái ngọt).",
+      "cloze": null,
+      "translationVi": "Bài tập chưa xong, lại còn kiểm tra! 💀",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792034585438",
+     "pattern": "〜につき",
+     "structure": "1. Số lượng từ + につき 2. N + につき",
+     "meaningVi": "1. Cứ mỗi... (Chia theo tỷ lệ/số lượng). 2. Vì, do... (Dùng trên biển báo, văn bản trang trọng).",
+     "usage": "Mẹo nhớ: Nhìn thấy Số lượng thì dịch là \"chia đều trên đầu người/vật\". Nhìn thấy Danh từ trạng thái (đang thi công, hết tiền, đang họp...) thì dịch là \"Do/Tại vì\" (như kiểu lý do để thông báo cho thiên hạ biết).",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792034585438-1",
+      "n2g-x-1792034585438-2"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 09",
+      "note": 1792034585438,
+      "guid": "zZ<v%*?RP?",
+      "layout": "front-pattern",
+      "mnemonic": "Nhìn thấy Số lượng thì dịch là \"chia đều trên đầu người/vật\". Nhìn thấy Danh từ trạng thái (đang thi công, hết tiền, đang họp...) thì dịch là \"Do/Tại vì\" (như kiểu lý do để thông báo cho thiên hạ biết).",
+      "cloze": null,
+      "translationVi": "1. Cứ mỗi điện thoại là phải có một cô người yêu! 2. Do chủ quán đi vắng, cửa hàng đóng cửa!",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l10",
+   "number": 10,
+   "title": "Ngữ pháp N2 · Chương 10",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 10”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792119602036",
+     "pattern": "〜に基づいて",
+     "structure": "N + に基（もと）づいて / N + に基（もと）づく + N / N + に基（もと）づいた + N",
+     "meaningVi": "Dựa trên / Dựa theo.",
+     "usage": "Dùng khi muốn flex số liệu, bằng chứng rõ ràng, nói có sách mách có chứng, không phải phán bừa.\nMẹo nhớ: Chữ Hán là chữ Cơ (基) trong \"cơ sở\". Phải có cơ sở vững chắc thì mới dám chốt đơn.",
+     "cautionNote": null,
+     "examples": [],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792119602036,
+      "guid": "w*.^15`$6.",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Hán là chữ Cơ (基) trong \"cơ sở\". Phải có cơ sở vững chắc thì mới dám chốt đơn.",
+      "cloze": null,
+      "translationVi": null,
+      "flags": [
+       "example-without-translation"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792119739138",
+     "pattern": "〜にしたがって",
+     "structure": "N + にしたがって",
+     "meaningVi": "Tuân theo / Theo đúng...",
+     "usage": "Phận con sen phải ngoan ngoãn nghe lời sếp, luật lệ hoặc chỉ thị. Trái lệnh là toang.\nMẹo nhớ: Chữ Tòng (従). Đã đi tòng quân thì phải phục tùng mệnh lệnh.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792119739138-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792119739138,
+      "guid": "v)hzIq:ZbU",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Tòng (従). Đã đi tòng quân thì phải phục tùng mệnh lệnh.",
+      "cloze": null,
+      "translationVi": "👉 Theo chỉ thị của giáo viên, cả lớp ở lại!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792119879173",
+     "pattern": "〜にしたがって",
+     "structure": "V-る / N + にしたがって",
+     "meaningVi": "Càng... thì càng...",
+     "usage": "Thể hiện sự biến đổi tỷ lệ thuận. Cái vế trước nhích lên một tí thì cái vế sau cũng tự động nhảy số theo.\nMẹo nhớ: Thằng A biến đổi lôi cổ theo (tòng) thằng B biến đổi cùng.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792119879173-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792119879173,
+      "guid": "N,2QLK4^C=",
+      "layout": "front-pattern",
+      "mnemonic": "Thằng A biến đổi lôi cổ theo (tòng) thằng B biến đổi cùng.",
+      "cloze": null,
+      "translationVi": "👉 Càng lớn tuổi, tôi càng đẹp trai!",
+      "flags": [
+       "pattern-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792120029023",
+     "pattern": "〜に際して",
+     "structure": "N / V-る + に際（さい）して",
+     "meaningVi": "Nhân dịp / Khi...",
+     "usage": "Rất trang trọng (thường dùng trong văn viết, phát biểu). Dùng khi đứng trước một sự kiện lớn, mang tính bước ngoặt (khai mạc, tốt nghiệp, nộp hồ sơ). Chống chỉ định dùng lúc chém gió trà đá.\nMẹo nhớ: Chữ \"Tế\" (際) âm On đọc là \"Sai\" (nghe như Xài). Dịp trọng đại cỡ này mới lôi bộ vest đắt tiền ra Xài.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792120029023-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792120029023,
+      "guid": "p]0$2=j2;(",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ \"Tế\" (際) âm On đọc là \"Sai\" (nghe như Xài). Dịp trọng đại cỡ này mới lôi bộ vest đắt tiền ra Xài.",
+      "cloze": null,
+      "translationVi": "👉 Nhân dịp Trước buổi phỏng vấn, phải chỉnh ảnh cho đẹp trai đã!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792120236592",
+     "pattern": "〜にあたって",
+     "structure": "V-る / N + にあたって",
+     "meaningVi": "Nhân dịp / Khi (chuẩn bị làm việc gì đó).",
+     "usage": "Giống (〜に際して) nhưng mang vibe tích cực, háo hức hơn. Tập trung vào công tác chuẩn bị đón chờ một chương mới (mở quán, du học, lấy chồng). Không dùng cho mấy việc xui xẻo (như nhập viện).\nMẹo nhớ: Chữ \"Đương\" (当 - trúng). Trúng mánh! Nhân cái dịp trúng quả này mình phải làm cái gì đó rình rang mới được.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792120236592-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792120236592,
+      "guid": "L=J/8w/[SE",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ \"Đương\" (当 - trúng). Trúng mánh! Nhân cái dịp trúng quả này mình phải làm cái gì đó rình rang mới được.",
+      "cloze": null,
+      "translationVi": "Nhân dịp (chuẩn bị) sang Nhật du học, mị đã tậu quả vali siêu to khổng lồ.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792120332718",
+     "pattern": "〜にそって",
+     "structure": "N + にそって",
+     "meaningVi": "Dọc theo... (con đường, dòng sông, bờ biển).",
+     "usage": "Chỉ dẫn đường lối vật lý, di chuyển bám sát mép một cái gì đó trải dài.\nMẹo nhớ: Sờ (そ) theo cái mép đường mà đi cho khỏi lạc.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792120332718-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792120332718,
+      "guid": "c)Gu)Izh-d",
+      "layout": "front-pattern",
+      "mnemonic": "Sờ (そ) theo cái mép đường mà đi cho khỏi lạc.",
+      "cloze": null,
+      "translationVi": "Cứ đi bộ dọc theo con sông này là tới nhà thằng người yêu cũ.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792120506779",
+     "pattern": "〜にそって",
+     "structure": "N + にそって",
+     "meaningVi": "Dựa theo / Bám sát theo... (Kỳ vọng, phương châm, kịch bản).",
+     "usage": "Làm việc chuẩn chỉ, đi đúng đường lối của Đảng và Nhà nước, không được lệch pha hay tự tiện thêm thắt.\nMẹo nhớ: Dịch là \"dọc theo\" kịch bản, tức là không được đi chệch ra ngoài cái ranh giới đã kẻ sẵn.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792120506779-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 10",
+      "note": 1792120506779,
+      "guid": "b.ht();L2i",
+      "layout": "front-pattern",
+      "mnemonic": "Dịch là \"dọc theo\" kịch bản, tức là không được đi chệch ra ngoài cái ranh giới đã kẻ sẵn.",
+      "cloze": null,
+      "translationVi": "Học dựa theo sách hướng dẫn mà vẫn 0 điểm!",
+      "flags": [
+       "pattern-repeated"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l11",
+   "number": 11,
+   "title": "Ngữ pháp N2 · Chương 11",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 11”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792121297879",
+     "pattern": "〜に伴って",
+     "structure": "N / V-る + に伴（ともな）って",
+     "meaningVi": "Cùng với... / Kéo theo... (Vế A thay đổi thì vế B cũng biến đổi theo).",
+     "usage": "Diễn tả một sự việc cứ nhích dần lên từng chút một, khiến mọi thứ xung quanh cũng \"nhảy múa\" biến đổi theo chiều hướng đó. Rất hay dùng để than thở sự thay đổi của thời đại hay tuổi tác.\nMẹo nhớ: Chữ BẠN (伴 - bạn đồng hành). ➡️ Thằng A đi đâu là kéo theo đứa bạn đồng hành B đi đó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792121297879-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792121297879,
+      "guid": "_[wp9#MKS",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ BẠN (伴 - bạn đồng hành). ➡️ Thằng A đi đâu là kéo theo đứa bạn đồng hành B đi đó.",
+      "cloze": null,
+      "translationVi": "👉 Càng có tuổi, càng thức đêm càng đuối!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792121463667",
+     "pattern": "〜に伴い",
+     "structure": "N / V-る + に伴（ともな）い",
+     "meaningVi": "Cùng với... / Do... nên kéo theo...",
+     "usage": "Văn mẫu công sở. (Trang trọng, cứng nhắc, dùng để thông báo/viết mail).\nMẹo nhớ: Đuôi \"te\" (て) chuyển thành \"i\" (い) ➡️ Ngắt câu kiểu rập khuôn, thắt cà vạt nghiêm túc.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792121463667-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792121463667,
+      "guid": "Q>&=rUfrC^",
+      "layout": "front-pattern",
+      "mnemonic": "Đuôi \"te\" (て) chuyển thành \"i\" (い) ➡️ Ngắt câu kiểu rập khuôn, thắt cà vạt nghiêm túc.",
+      "cloze": null,
+      "translationVi": "👉 Do Giá tăng, Nên kéo theo tiền tiết kiệm bay màu!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792121608634",
+     "pattern": "〜に伴う",
+     "structure": "N / V-る + に伴（ともな）う + N",
+     "meaningVi": "Cái [Danh từ] phát sinh kèm theo...",
+     "usage": "Gom rác vào 1 túi. (Biến cả cụm nguyên nhân - hệ quả thành 1 Cụm Danh Từ duy nhất).\nMẹo nhớ: Kết thúc bằng chữ \"U\" (う) ở thể từ điển ➡️ Mục đích là để làm \"cầu nối\" đính kèm thẳng vào cái Danh từ (N) đứng sau nó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792121608634-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792121608634,
+      "guid": "Bu]]zFSdJ+",
+      "layout": "front-pattern",
+      "mnemonic": "Kết thúc bằng chữ \"U\" (う) ở thể từ điển ➡️ Mục đích là để làm \"cầu nối\" đính kèm thẳng vào cái Danh từ (N) đứng sau nó.",
+      "cloze": null,
+      "translationVi": "Ra ở riêng rồi mới biết: sống thôi cũng tốn tiền!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792121746594",
+     "pattern": "〜にかけては",
+     "structure": "N + にかけては / にかけてのN",
+     "meaningVi": "Nói về khoản... / Xét về mặt... thì (là top 1, vô địch).",
+     "usage": "Dùng để tâng bốc (hoặc khịa) năng lực tối thượng của một người trong một lĩnh vực cụ thể. Phía sau luôn là sự khẳng định \"không ai độ lại\".\nMẹo nhớ: \"Kakeru\" (かける) là đặt cược. ➡️ Đem cái khoản này ra mà đặt cược thì tao cược hết tài sản cho nó vì nó là trùm.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792121746594-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792121746594,
+      "guid": "yDBD:ug/z2",
+      "layout": "front-pattern",
+      "mnemonic": "\"Kakeru\" (かける) là đặt cược. ➡️ Đem cái khoản này ra mà đặt cược thì tao cược hết tài sản cho nó vì nó là trùm.",
+      "cloze": null,
+      "translationVi": "Riêng khoản ngủ nướng thì nó vô địch!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792121873525",
+     "pattern": "〜にしては",
+     "structure": "V (普) / N + にしては",
+     "meaningVi": "...Vậy mà... (Trái với dự đoán, tiêu chuẩn).",
+     "usage": "Nhìn cái mác bên ngoài rành rành ra đấy, thế mà ruột bên trong lại chắp vá trái ngược hoàn toàn (có thể khen hoặc chê).\nMẹo nhớ: Dịch word-by-word: \"Ni shite wa\" -> \"Làm (shite) thế nào mà...\". Rõ ràng mang cái danh xưng đó mà làm thế nào kết quả lại ngược đời vậy.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792121873525-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792121873525,
+      "guid": "PlwTI]|gI<",
+      "layout": "front-pattern",
+      "mnemonic": "Dịch word-by-word: \"Ni shite wa\" -> \"Làm (shite) thế nào mà...\". Rõ ràng mang cái danh xưng đó mà làm thế nào kết quả lại ngược đời vậy.",
+      "cloze": null,
+      "translationVi": "Đỗ N2 rồi vậy mà đến kanji cũng không đọc nổi nhỉ!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792122000889",
+     "pattern": "〜にしても",
+     "structure": "普通形 (Aな/N + である) + にしても",
+     "meaningVi": "(Giả sử) Cứ cho là... thì... (Cũng quá đáng/Cũng không chấp nhận được).",
+     "usage": "Nhượng bộ sương sương. Chấp nhận lý do của đối phương đấy, nhưng vẫn phải chửi thêm một câu vì cái nết làm việc không ngửi nổi.\nMẹo nhớ: \"Demo\" là Dù. \"Ni shite mo\" -> Dù mày có TẠO RA (shite) cái lý do đó đi nữa (mo), thì tao vẫn đéo ngấm nổi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122000889-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792122000889,
+      "guid": "d#lmGRu,]^",
+      "layout": "front-pattern",
+      "mnemonic": "\"Demo\" là Dù. \"Ni shite mo\" -> Dù mày có TẠO RA (shite) cái lý do đó đi nữa (mo), thì tao vẫn đéo ngấm nổi.",
+      "cloze": null,
+      "translationVi": "Cứ cho là bận bù đầu đi chăng nữa, thì bét ra cũng phải rep được cái tin nhắn chứ!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792122084933",
+     "pattern": "〜もかまわず",
+     "structure": "N / 普通形＋の (Aな/N + である) + もかまわず",
+     "meaningVi": "Chẳng màng... / Mặc kệ... / Bất chấp...",
+     "usage": "Cất não ở nhà, quăng liêm sỉ đi. Làm một hành động chướng tai gai mắt mặc kệ sự phán xét của thiên hạ hay hoàn cảnh xung quanh.\nMẹo nhớ: \"Kamau\" (構う) là Bận tâm/Để ý. Thêm \"wazu\" (わず) là KHÔNG. ➡️ KHÔNG để ý cái gì sất, cứ thế mà quẩy.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122084933-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 11",
+      "note": 1792122084933,
+      "guid": "n9Y*s`Frrz",
+      "layout": "front-pattern",
+      "mnemonic": "\"Kamau\" (構う) là Bận tâm/Để ý. Thêm \"wazu\" (わず) là KHÔNG. ➡️ KHÔNG để ý cái gì sất, cứ thế mà quẩy.",
+      "cloze": null,
+      "translationVi": "Hai đứa nó thản nhiên phát \"cơm chó\" mặc kệ ánh nhìn khinh bỉ của thiên hạ.",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l12",
+   "number": 12,
+   "title": "Ngữ pháp N2 · Chương 12",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 12”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792122393939",
+     "pattern": "〜を込めて",
+     "structure": "N + を込（こ）めて / N + を込（こ）めた + N",
+     "meaningVi": "Chất chứa... / Dồn cả...",
+     "usage": "Dồn hết tâm can. (Dành trọn tình cảm, tâm huyết, hoặc sự phẫn nộ vào một hành động).\nMẹo nhớ: \"Komete\" (込めて) xuất phát từ động từ \"Gói ghém / Nhồi nhét\". ➡️ Nhồi nhét hết tình cảm dạt dào vào trong đó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122393939-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 12",
+      "note": 1792122393939,
+      "guid": "y:Ik,hJH&u",
+      "layout": "front-pattern",
+      "mnemonic": "\"Komete\" (込めて) xuất phát từ động từ \"Gói ghém / Nhồi nhét\". ➡️ Nhồi nhét hết tình cảm dạt dào vào trong đó.",
+      "cloze": null,
+      "translationVi": "Dồn hết Uất hận xé ảnh người yêu cũ!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792122511581",
+     "pattern": "〜をぬきにして",
+     "structure": "N + をぬきにして（は）",
+     "meaningVi": "Nếu mà không... (thì khó có thể...)",
+     "usage": "Thiếu N là toang. (Khẳng định vai trò độc tôn của N, vế sau thường đi với thể phủ định \"không thể xảy ra\").\nMẹo nhớ: \"Nuki\" (抜く) là rút ra, loại bỏ. ➡️ Thử rút cái N này ra khỏi cuộc đời xem, vế sau sụp đổ ngay.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122511581-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 12",
+      "note": 1792122511581,
+      "guid": "s`m@1kF3Tr",
+      "layout": "front-pattern",
+      "mnemonic": "\"Nuki\" (抜く) là rút ra, loại bỏ. ➡️ Thử rút cái N này ra khỏi cuộc đời xem, vế sau sụp đổ ngay.",
+      "cloze": null,
+      "translationVi": "Nếu không có điện thoại thì không sống nổi một ngày!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792122616797",
+     "pattern": "〜を問わず",
+     "structure": "N + を問（と）わず",
+     "meaningVi": "Bất kể",
+     "usage": "Đếch quan tâm. (Gạt phăng mọi điều kiện về tuổi tác, giới tính, kinh nghiệm, thời tiết... hốt tất, duyệt hết).\nMẹo nhớ: \"Tou\" (問う) là Hỏi. \"Wazu\" (ず) là Không. ➡️ Không thèm hỏi han điều kiện gì hết, auto cho qua.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122616797-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 12",
+      "note": 1792122616797,
+      "guid": "w}9eB[z?lY",
+      "layout": "front-pattern",
+      "mnemonic": "\"Tou\" (問う) là Hỏi. \"Wazu\" (ず) là Không. ➡️ Không thèm hỏi han điều kiện gì hết, auto cho qua.",
+      "cloze": null,
+      "translationVi": "Bất kể điểm cao hay thấp, cả lớp đều thi lại!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792122691161",
+     "pattern": "〜をはじめ（として） / 〜をはじめとする",
+     "structure": "N + をはじめ（として） / N + をはじめとする + N",
+     "meaningVi": "Đầu tiên phải kể đến là... / Đặc biệt là...",
+     "usage": "Lôi trùm cuối ra làm đại diện. (Trong một đống thứ liệt kê, bốc cái thằng tiêu biểu nhất ra làm mồi nhử).\nMẹo nhớ: \"Hajime\" (初め) là Đầu tiên. ➡️ Cái gì ngon nhất, đầu tiên nhất thì bế nó lên làm đại diện nhóm.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122691161-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 12",
+      "note": 1792122691161,
+      "guid": "Qp*#-;I`v+",
+      "layout": "front-pattern",
+      "mnemonic": "\"Hajime\" (初め) là Đầu tiên. ➡️ Cái gì ngon nhất, đầu tiên nhất thì bế nó lên làm đại diện nhóm.",
+      "cloze": null,
+      "translationVi": "Đồ của Apple bán đắt lòi họng, mà đầu tiên phải kể đến là con iPhone.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792122817769",
+     "pattern": "〜をめぐって / 〜をめぐる",
+     "structure": "N + をめぐって / N + をめぐる + N",
+     "meaningVi": "Xoay quanh",
+     "usage": "Hít hà drama. (Chỉ một vấn đề đang rần rần trên mạng, khiến dư luận/nhiều người xúm lại tranh cãi, mổ xẻ).\nMẹo nhớ: \"Meguru\" (巡る) là đi vòng vòng. ➡️ Cả đám chạy vòng vòng xoay quanh miếng mồi ngon để cắn xé.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792122817769-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 12",
+      "note": 1792122817769,
+      "guid": "J?wbr},,pO",
+      "layout": "front-pattern",
+      "mnemonic": "\"Meguru\" (巡る) là đi vòng vòng. ➡️ Cả đám chạy vòng vòng xoay quanh miếng mồi ngon để cắn xé.",
+      "cloze": null,
+      "translationVi": "Anh em chém lộn sứt đầu mẻ trán xoay quanh cái gia tài của các cụ để lại.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123028331",
+     "pattern": "〜のもとで",
+     "structure": "N + のもとで",
+     "meaningVi": "Dưới / Dựa vào / Nhờ vào",
+     "usage": "Dưới trướng đại ca. (Chịu sự ảnh hưởng, che chở, dạy dỗ hoặc chỉ đạo của một người/thế lực nào đó).\nMẹo nhớ: Chữ \"Moto\" (下) gốc Hán là chữ HẠ (bên dưới). ➡️ Phận làm em út thì phải ngoan ngoãn núp dưới trướng người ta.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123028331-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 12",
+      "note": 1792123028331,
+      "guid": "nXaHgWtdVt",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ \"Moto\" (下) gốc Hán là chữ HẠ (bên dưới). ➡️ Phận làm em út thì phải ngoan ngoãn núp dưới trướng người ta.",
+      "cloze": null,
+      "translationVi": "Sống dựa vào với bố mẹ, vừa nhận lương đã bị thu tiền sinh hoạt!",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l13",
+   "number": 13,
+   "title": "Ngữ pháp N2 · Chương 13",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 13”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792123344856",
+     "pattern": "〜のみならず",
+     "structure": "N / 普通形 (Aな/N + である) + のみならず",
+     "meaningVi": "Không chỉ... (mà còn).",
+     "usage": "Tham lam vô độ. (Hốt trọn combo, không chừa cái nào. Đây là phiên bản mặc vest cứng cáp của だけじゃなく).\nMẹo nhớ: \"Nomi\" (Chỉ) + \"Narazu\" (Không trở thành/Không dừng lại). ➡️ Không thèm dừng lại ở mức đó mà còn bú thêm.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123344856-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123344856,
+      "guid": "o5zbMt`N_]",
+      "layout": "front-pattern",
+      "mnemonic": "\"Nomi\" (Chỉ) + \"Narazu\" (Không trở thành/Không dừng lại). ➡️ Không thèm dừng lại ở mức đó mà còn bú thêm.",
+      "cloze": null,
+      "translationVi": "Điện thoại không chỉ cướp thời gian mà còn cướp luôn giấc ngủ!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123416955",
+     "pattern": "〜はもとより",
+     "structure": "N + はもとより",
+     "meaningVi": "...thì đã đành / Không chỉ...",
+     "usage": "Hiển nhiên như mặt trời mọc. (Cái vế trước là thứ \"đương nhiên khỏi cãi\", cái đáng trầm trồ/bức xúc là vế đằng sau kìa).\nMẹo nhớ: \"Moto\" (Vốn dĩ). ➡️ Căn bản vốn dĩ nó đã là vậy rồi, hiển nhiên không cần bàn cãi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123416955-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123416955,
+      "guid": "h/H5=Y|.fQ",
+      "layout": "front-pattern",
+      "mnemonic": "\"Moto\" (Vốn dĩ). ➡️ Căn bản vốn dĩ nó đã là vậy rồi, hiển nhiên không cần bàn cãi.",
+      "cloze": null,
+      "translationVi": "Ngày thường cày bục mặt thì đã đành, đây đến cả cuối tuần cũng đéo có ngày nghỉ.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123495092",
+     "pattern": "〜はともかく",
+     "structure": "N + はともかく",
+     "meaningVi": "Khoan bàn đến... / Bỏ qua... / Để sau hẵng tính.",
+     "usage": "Gác lại âu lo. (Ném cái vấn đề A sang một bên vì chưa quan trọng bằng cái B, hoặc do mình đéo quan tâm).\nMẹo nhớ: \"Tomokaku\" nghe na ná \"Tạm gác\". ➡️ Tạm gác cái vế trước lại một bên đã.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123495092-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123495092,
+      "guid": "nhryt~8J|D",
+      "layout": "front-pattern",
+      "mnemonic": "\"Tomokaku\" nghe na ná \"Tạm gác\". ➡️ Tạm gác cái vế trước lại một bên đã.",
+      "cloze": null,
+      "translationVi": "Nhan sắc khoan bàn tới (xấu đẹp tính sau), nhưng cái nết thì thối không ngửi nổi.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123583449",
+     "pattern": "〜はさておき",
+     "structure": "N + はさておき",
+     "meaningVi": "Khoan bàn đến... / Bỏ qua chuyện đó đi...",
+     "usage": "Quay xe khét lẹt. (Đang lan man tấu hài thì phanh gấp, gạt phăng chủ đề hiện tại để bẻ lái sang chuyện chính/chuyện hệ trọng hơn).\nMẹo nhớ: \"Oki\" (置く - Đặt/Để). ➡️ Nhấc cái vấn đề tào lao đó đặt gọn sang một góc.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123583449-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123583449,
+      "guid": "q^>/oN>}Kh",
+      "layout": "front-pattern",
+      "mnemonic": "\"Oki\" (置く - Đặt/Để). ➡️ Nhấc cái vấn đề tào lao đó đặt gọn sang một góc.",
+      "cloze": null,
+      "translationVi": "Chuyện tấu hài tạm gác lại sang một bên đi, giờ vào vấn đề chính này anh em.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123654335",
+     "pattern": "〜からには",
+     "structure": "普通形 (Aな/N + である) + からには / 以上（は） / 上は",
+     "meaningVi": "Một khi mà đã... (Vì... nên đương nhiên là...)",
+     "usage": "Phóng lao phải theo lao. (Đã lỡ nhúng chàm/leo lên lưng cọp rồi thì quất tới bến, thể hiện ý chí quyết tâm ngút trời).\nMẹo nhớ: \"Ijou / Ue\" (Trên / Đã là). ➡️ Đã leo lên đến cái tầm này rồi thì không có chuyện quay đầu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123654335-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123654335,
+      "guid": "ze_/V$T:L,",
+      "layout": "front-pattern",
+      "mnemonic": "\"Ijou / Ue\" (Trên / Đã là). ➡️ Đã leo lên đến cái tầm này rồi thì không có chuyện quay đầu.",
+      "cloze": null,
+      "translationVi": "Một khi đã bắt tay vào làm thì bố mày phải cướp cái top 1.",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792123760104",
+     "pattern": "〜からいって",
+     "structure": "N + からいって / からいうと / からいえば",
+     "meaningVi": "Xét từ phương diện... mà nói / Xét về mặt... mà nói.",
+     "usage": "Kính lúp soi mói. (Bốc đúng một khía cạnh, một tiêu chí cụ thể ra làm hệ quy chiếu để phán xét toàn cục).\nMẹo nhớ: \"Iu\" (Nói). ➡️ Cứ TỪ (から) cái góc độ này mà NÓI (いう) thì tao chốt là như vậy đấy.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123760104-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123760104,
+      "guid": "br|N7d8]li",
+      "layout": "front-pattern",
+      "mnemonic": "\"Iu\" (Nói). ➡️ Cứ TỪ (から) cái góc độ này mà NÓI (いう) thì tao chốt là như vậy đấy.",
+      "cloze": null,
+      "translationVi": "Nếu chỉ xét về mặt tiền lương, thì tao khuyên mày nên sút mẹ cái job này đi.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123824386",
+     "pattern": "〜からすると",
+     "structure": "N + からすると / からすれば / からしたら",
+     "meaningVi": "Xét từ lập trường/góc nhìn của...",
+     "usage": "Nhập vai diễn. (Đặt mình vào vị trí của người khác, phe khác để nhìn nhận vấn đề. Góc nhìn mang tính chủ quan của một đối tượng).\nMẹo nhớ: \"Suru\" (Làm). ➡️ Đóng vai / Làm người đó để xem họ nghĩ gì trong đầu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123824386-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123824386,
+      "guid": "s=:E]/Mg[.",
+      "layout": "front-pattern",
+      "mnemonic": "\"Suru\" (Làm). ➡️ Đóng vai / Làm người đó để xem họ nghĩ gì trong đầu.",
+      "cloze": null,
+      "translationVi": "Đứng từ góc nhìn của các cụ ở nhà, thì con cái lớn tồng ngồng vẫn chỉ là mấy đứa vắt mũi chưa sạch.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792123892751",
+     "pattern": "〜からして",
+     "structure": "N + からして",
+     "meaningVi": "Ngay từ (cái N) đã... (thì khỏi phải bàn).",
+     "usage": "Cờ đỏ rành rành. (Mới nhìn cái tiểu tiết ngoài rìa thôi đã thấy bốc mùi toang/bất ổn, thì cái bản chất bên trong chắc chắn thối nát. Chuyên dùng để chê).\nMẹo nhớ: \"Shite\" (Nhấn mạnh). Chỉ TỪ (から) một vết xước này LÀ ĐÃ (して) đủ chốt sổ loại từ vòng gửi xe.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792123892751-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 13",
+      "note": 1792123892751,
+      "guid": "Fu##(I{yPD",
+      "layout": "front-pattern",
+      "mnemonic": "\"Shite\" (Nhấn mạnh). Chỉ TỪ (から) một vết xước này LÀ ĐÃ (して) đủ chốt sổ loại từ vòng gửi xe.",
+      "cloze": null,
+      "translationVi": "Ngay từ cái tên phim tao đã thấy rác rồi (nội dung chắc chắn dở tệ).",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l14",
+   "number": 14,
+   "title": "Ngữ pháp N2 · Chương 14",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 14”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792124364891",
+     "pattern": "〜とは",
+     "structure": "普通形 + とは",
+     "meaningVi": "...thì thật là... / Thật không ngờ là...",
+     "usage": "Há hốc mồm. (Nhấn mạnh sự ngạc nhiên, sốc nặng trước một sự thật ngang trái không lường trước. Vế sau hay đi với cụm \"không ngờ tới\").\nMẹo nhớ: \"To wa\" đọc chệch đi nghe như \"To quá\". ➡️ Sự thật này to quá, đập thẳng vào mặt làm tao sốc.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124364891-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124364891,
+      "guid": "vq>D6N{01U",
+      "layout": "front-pattern",
+      "mnemonic": "\"To wa\" đọc chệch đi nghe như \"To quá\". ➡️ Sự thật này to quá, đập thẳng vào mặt làm tao sốc.",
+      "cloze": null,
+      "translationVi": "Không ngờ thằng đó cũng có người yêu!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792124451431",
+     "pattern": "〜といった",
+     "structure": "N1(や)N2... + といった + N (tổng quát)",
+     "meaningVi": "Những thứ như là... / Ví dụ như là...",
+     "usage": "Trưng bày sản phẩm. (Liệt kê sương sương 1-2 cái ví dụ điển hình để đối phương dễ mường tượng ra cái danh từ tổng quát đứng ở cuối).\nMẹo nhớ: \"To itta\" là \"Đã nói là\". ➡️ Tao đã nói là ví dụ mấy thứ như thằng N1, N2 ấy, mày mường tượng ra chưa?",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124451431-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124451431,
+      "guid": "I.2%A~1->+",
+      "layout": "front-pattern",
+      "mnemonic": "\"To itta\" là \"Đã nói là\". ➡️ Tao đã nói là ví dụ mấy thứ như thằng N1, N2 ấy, mày mường tượng ra chưa?",
+      "cloze": null,
+      "translationVi": "Tao mê mấy món Việt ví dụ như phở với bánh mì!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792124622104",
+     "pattern": "〜としても",
+     "structure": "普通形 + としても",
+     "meaningVi": "Dù cho là... (đi chăng nữa).",
+     "usage": "Trái tim sắt đá. (Đưa ra một giả định tồi tệ, nhưng vế sau khẳng định quyết tâm của bản thân vẫn đéo bao giờ lung lay).\nMẹo nhớ: \"To shite mo\" = Làm (shite) cũng (mo). ➡️ Cho dù nó có làm gì đi nữa cũng đéo cản được bước chân tao.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124622104-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124622104,
+      "guid": "E:5*4UVk;Y",
+      "layout": "front-pattern",
+      "mnemonic": "\"To shite mo\" = Làm (shite) cũng (mo). ➡️ Cho dù nó có làm gì đi nữa cũng đéo cản được bước chân tao.",
+      "cloze": null,
+      "translationVi": "Dù giày ướt như vừa lội ruộng, vẫn phải vác xác đến trường!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792124735004",
+     "pattern": "〜とともに",
+     "structure": "Vる / N / Aい / Aな/Nである + とともに",
+     "meaningVi": "Cùng với... / Đồng thời với...",
+     "usage": "Đi chung một xuồng. (Chỉ 2 hành động xảy ra song song, hoặc thằng A thay đổi lôi cổ thằng B đổi theo).\nMẹo nhớ: Chữ \"Tomo\" (共) là Cùng. ➡️ Cùng hội cùng thuyền, rủ nhau cùng thay đổi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124735004-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124735004,
+      "guid": "j)uwt=g4<,",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ \"Tomo\" (共) là Cùng. ➡️ Cùng hội cùng thuyền, rủ nhau cùng thay đổi.",
+      "cloze": null,
+      "translationVi": "Tóc bạc tăng cùng với đau lưng!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792124793745",
+     "pattern": "〜としたら",
+     "structure": "普通形 + としたら",
+     "meaningVi": "Giả sử nếu mà... / Giả dụ như...",
+     "usage": "Ngồi mơ mộng. (Đưa ra một giả thuyết, nếu cái đó là thật thì mình sẽ làm gì. Thường là những thứ viển vông, khó xảy ra).\nMẹo nhớ: Đuôi \"tara\" (たら) là Nếu. ➡️ Gắn mác giả định, tung não lên mây mộng tưởng.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124793745-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124793745,
+      "guid": "Q):@i0cwza",
+      "layout": "front-pattern",
+      "mnemonic": "Đuôi \"tara\" (たら) là Nếu. ➡️ Gắn mác giả định, tung não lên mây mộng tưởng.",
+      "cloze": null,
+      "translationVi": "Giả dụ mà trúng Vietlott 10 tỷ, tao sẽ nộp đơn xin nghỉ việc trong 1 nốt nhạc.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792124889791",
+     "pattern": "〜といったら",
+     "structure": "N + といったら",
+     "meaningVi": "Nói về... (thì khỏi phải bàn).",
+     "usage": "Cạn lời. (Nhấn mạnh mức độ cảm xúc cực đoan về một sự việc, tới mức không thốt nên lời. Chê thì chê thậm tệ, khen thì khen nức nở).\nMẹo nhớ: \"To ittara\" = Nếu nói là. ➡️ Nếu nói là cái chủ đề này thì tao có thể tuôn 3 ngày 3 đêm không hết cảm xúc.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124889791-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124889791,
+      "guid": "hz?~Tw%bpN",
+      "layout": "front-pattern",
+      "mnemonic": "\"To ittara\" = Nếu nói là. ➡️ Nếu nói là cái chủ đề này thì tao có thể tuôn 3 ngày 3 đêm không hết cảm xúc.",
+      "cloze": null,
+      "translationVi": "Nói về Nỗi tuyệt vọng sáng thứ Hai, thật không lời nào tả nổi!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792124952340",
+     "pattern": "〜ということだ",
+     "structure": "普通形 + ということだ",
+     "meaningVi": "Có nghĩa là / Tóm lại là / Tức là...",
+     "usage": "Vietsub sự đời. (Giải thích, tóm gọn lại ý nghĩa của một hiện tượng hay câu nói dông dài cho người ta dễ hiểu).\nMẹo nhớ: \"Koto\" (こと) là Việc, \"To iu\" (という) là Nói. ➡️ Sự việc đó quy ra CÓ NGHĨA LÀ thế này.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792124952340-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 14",
+      "note": 1792124952340,
+      "guid": "r^uex14@%p",
+      "layout": "front-pattern",
+      "mnemonic": "\"Koto\" (こと) là Việc, \"To iu\" (という) là Nói. ➡️ Sự việc đó quy ra CÓ NGHĨA LÀ thế này.",
+      "cloze": null,
+      "translationVi": "Nhắn tin mà gái không thèm rep, tức là đéo có cửa đâu con ạ (tỉnh mộng đi).",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l15",
+   "number": 15,
+   "title": "Ngữ pháp N2 · Chương 15",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 15”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792133495172",
+     "pattern": "〜のなんのって",
+     "structure": "V(普) / Aい / Aな + のなんのって",
+     "meaningVi": "Cực kì, rất...",
+     "usage": "Kêu trời kêu đất. (Nhấn mạnh mức độ kinh khủng của một việc gì đó bằng giọng điệu hơi lố, kiểu than vãn ỉ ôi).\nMẹo nhớ: \"No nan no tte\" = Cái gì cơ? (Chữ \"nan\" = cái gì). Ngạc nhiên thảng thốt đến mức phải hét lên \"Cái gì cơ???\".",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133495172-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133495172,
+      "guid": "e.&(u7g0iO",
+      "layout": "front-pattern",
+      "mnemonic": "\"No nan no tte\" = Cái gì cơ? (Chữ \"nan\" = cái gì). Ngạc nhiên thảng thốt đến mức phải hét lên \"Cái gì cơ???\".",
+      "cloze": null,
+      "translationVi": "Đề thi hôm qua á, úi giời ơi cực kỳ khó, khó vãi cả linh hồn.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792133549822",
+     "pattern": "〜あまり",
+     "structure": "V(普) / Aいさ/み / Aな/Nの + あまり",
+     "meaningVi": "Vì quá... (nên dẫn đến kết quả bất thường/tiêu cực).",
+     "usage": "Giọt nước tràn ly. (Cảm xúc bị đẩy lên mức max ping, khiến bản thân mất kiểm soát và làm ra hành động ngớ ngẩn).\nMẹo nhớ: \"Amari\" là Dư thừa. ➡️ Cảm xúc nén lại dư thừa quá mức nên nổ tung.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133549822-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133549822,
+      "guid": "q.)DWZjQ,Q",
+      "layout": "front-pattern",
+      "mnemonic": "\"Amari\" là Dư thừa. ➡️ Cảm xúc nén lại dư thừa quá mức nên nổ tung.",
+      "cloze": null,
+      "translationVi": "Vì quá run, tao quên cmn luôn cả tên mình lúc đi phỏng vấn.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792133649008",
+     "pattern": "〜てならない",
+     "structure": "Aいくて / Aなで / Vて + ならない",
+     "meaningVi": "Rất... (đến mức không kìm nén được).",
+     "usage": "Sóng ngầm trong tim. (Hay dùng với các từ chỉ cảm xúc tự phát từ bên trong như: nhớ, lo lắng, hối hận... Nó cứ quẩn quanh trong đầu không dứt ra được).\nMẹo nhớ: \"Naranai\" = Không trở thành / Không được. ➡️ Cứ để yên cảm xúc này thì không được mất, bứt rứt lắm.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133649008-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133649008,
+      "guid": "m>4gqsmP0|",
+      "layout": "front-pattern",
+      "mnemonic": "\"Naranai\" = Không trở thành / Không được. ➡️ Cứ để yên cảm xúc này thì không được mất, bứt rứt lắm.",
+      "cloze": null,
+      "translationVi": "Tiếng ồn phòng bên cạnh làm tôi bực không chịu nổi!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792133694856",
+     "pattern": "〜てたまらない",
+     "structure": "Aいくて / Aなで / Vたくて / Vて + たまらない",
+     "meaningVi": "Rất... (đến mức không chịu được).",
+     "usage": "Bản năng trỗi dậy. (Mức độ cao hơn số 65, thường đi với cảm giác thèm khát của cơ thể: đói, khát, ngứa, muốn gặp, muốn ăn...).\nMẹo nhớ: \"Tamaranai\" gốc từ \"Tamaru\" (Tích tụ). ➡️ Cảm giác thèm khát tích tụ đầy một ứ, không xả ra là điên mất.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133694856-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133694856,
+      "guid": "shDG@t>d_l",
+      "layout": "front-pattern",
+      "mnemonic": "\"Tamaranai\" gốc từ \"Tamaru\" (Tích tụ). ➡️ Cảm giác thèm khát tích tụ đầy một ứ, không xả ra là điên mất.",
+      "cloze": null,
+      "translationVi": "Thèm ăn thịt nướng rất nhiều đến mức không chịu nổi (chảy hết cả nước dãi).",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792133747443",
+     "pattern": "〜得る（える",
+     "structure": "Vます (bỏ ます) + 得（え／う）る (Dạng phủ định hay dùng là 得ない - enai).",
+     "meaningVi": "Có khả năng... / Có thể... (Xảy ra trong tương lai).",
+     "usage": "Phán đoán sự đời. (Mang tính dự đoán khách quan, có khả năng cao sẽ xảy ra. KHÔNG dùng để chỉ năng lực bản thân kiểu \"tao có thể bơi\").\nMẹo nhớ: Chữ Đắc (得). Đắc đạo ➡️ Có khả năng nhìn thấu tương lai và sự đời.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133747443-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133747443,
+      "guid": "kW&<!>tUrP",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Đắc (得). Đắc đạo ➡️ Có khả năng nhìn thấu tương lai và sự đời.",
+      "cloze": null,
+      "translationVi": "Có cẩn thận đến mấy thì tai nạn vẫn có khả năng ập đến.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792133798384",
+     "pattern": "〜やら〜やら",
+     "structure": "Vる / A1 / N1 + やら + Vる / A2 / N2 + やら",
+     "meaningVi": "Vừa... vừa... / Nào là... nào là...",
+     "usage": "Rối bời / Ngợp thở. (Liệt kê một mớ hỗn độn cảm xúc hoặc công việc khiến bản thân bị ngợp, không biết đằng nào mà lần).\nMẹo nhớ: Đọc chữ \"Yara Yara\" dồn dập ➡️ Tiếng réo lên ầm ĩ giữa một đống hỗn độn ngổn ngang.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133798384-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133798384,
+      "guid": "nNaJa=1~A_",
+      "layout": "front-pattern",
+      "mnemonic": "Đọc chữ \"Yara Yara\" dồn dập ➡️ Tiếng réo lên ầm ĩ giữa một đống hỗn độn ngổn ngang.",
+      "cloze": null,
+      "translationVi": "Nào là buồn, nào là cay cú, cảm xúc hỗn độn khiến mị khóc cạn nước mắt.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792133844915",
+     "pattern": "〜も〜ば〜も / 〜も〜なら〜も",
+     "structure": "N1 も Vば N2 も / N1 も Aければ N2 も / N1 も Aな/Nなら N2 も",
+     "meaningVi": "Cả N1, N2 đều...",
+     "usage": "Tát nước theo mưa. (Liệt kê thêm 1 cái cùng đẳng cấp để củng cố sức mạnh. Đã tốt thì tốt cả đôi, đã nát thì nát bét cả cụm).\nMẹo nhớ: Cấu trúc gọng kìm: Mo... ba... Mo ➡️ Cả cái này... nếu tính tới... thì cái kia cũng y chang.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133844915-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 15",
+      "note": 1792133844915,
+      "guid": "ds-`TQy?Z2",
+      "layout": "front-pattern",
+      "mnemonic": "Cấu trúc gọng kìm: Mo... ba... Mo ➡️ Cả cái này... nếu tính tới... thì cái kia cũng y chang.",
+      "cloze": null,
+      "translationVi": "Tiền đã đéo có, bồ cũng đéo có nốt (tận cùng của sự loser).",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l16",
+   "number": 16,
+   "title": "Ngữ pháp N2 · Chương 16",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 16”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792133958619",
+     "pattern": "〜上で",
+     "structure": "Vる / Nの + 上（うえ）で",
+     "meaningVi": "Khi, trong trường hợp... (thì cái gì là quan trọng)",
+     "usage": "Cẩm nang sinh tồn. (Dùng để dặn dò những điều cốt lõi, bắt buộc phải nhớ khi chuẩn bị bắt tay vào làm một việc gì đó. Vế sau toàn là những từ mang tính \"cần thiết\", \"quan trọng\").\nMẹo nhớ: \"Ue\" là Trên. Đặt vấn đề đó lên trên bàn cân để xem xét xem thứ gì là hệ trọng nhất. (Nhớ là đi với V-ru nhé).",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792133958619-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792133958619,
+      "guid": "HI1c{li8Hm",
+      "layout": "front-pattern",
+      "mnemonic": "\"Ue\" là Trên. Đặt vấn đề đó lên trên bàn cân để xem xét xem thứ gì là hệ trọng nhất. (Nhớ là đi với V-ru nhé).",
+      "cloze": null,
+      "translationVi": "Đi làm thêm thì tuyệt đối đừng đi muộn, không là bay màu tiền công!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134011836",
+     "pattern": "〜上で",
+     "structure": "Vた / Nの + 上（うえ）で",
+     "meaningVi": "Sau khi...",
+     "usage": "Làm cao. (Phải hoàn thành cái A xong xuôi đã, lấy đó làm cơ sở/bước đệm rồi mới quất tiếp cái B. Không có chuyện cầm đèn chạy trước ô tô).\nMẹo nhớ: Chữ \"Ta\" (Vた) là thì quá khứ. Đã LÀM XONG rồi mới dám bước lên trên (Ue) cái nền tảng đó để đi tiếp.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134011836-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792134011836,
+      "guid": "N~,*/]-=y?",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ \"Ta\" (Vた) là thì quá khứ. Đã LÀM XONG rồi mới dám bước lên trên (Ue) cái nền tảng đó để đi tiếp.",
+      "cloze": null,
+      "translationVi": "Sau khi bẩm báo phụ mẫu xong xuôi thì hạ thần mới dám chốt câu trả lời.",
+      "flags": [
+       "pattern-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792134091298",
+     "pattern": "〜あげく",
+     "structure": "Vた / Nの + あげく Dich :",
+     "meaningVi": "Kết cục thì / Cuối cùng thì...",
+     "usage": "Toang. (Cố đấm ăn xôi một thời gian dài, vật vã mệt mỏi và chốt lại bằng một cái kết đắng ngắt/hậu quả tồi tệ).\nMẹo nhớ: Nghe như \"À rế cục\" (Cục... tức). Loay hoay một hồi chả được tích sự gì, chỉ rước vào người một \"cục\" tức.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134091298-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792134091298,
+      "guid": "CH8+^,&$/7",
+      "layout": "front-pattern",
+      "mnemonic": "Nghe như \"À rế cục\" (Cục... tức). Loay hoay một hồi chả được tích sự gì, chỉ rước vào người một \"cục\" tức.",
+      "cloze": null,
+      "translationVi": "Ngắm menu 30 phút, cuối cùng gọi cốc nước lọc!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134173392",
+     "pattern": "〜次第だ",
+     "structure": "N + 次第（しだい）だ / で / では",
+     "meaningVi": "Tùy vào...",
+     "usage": "Thân bất do kỷ. (Mọi quyết định, kết cục ở vế sau đều bị phụ thuộc hoàn toàn vào thái độ/tình trạng của cái N đứng ở vế trước).\nMẹo nhớ: \"Shidai\" (次第) Hán Việt là \"Thứ đệ\" (thứ tự). Cứ bám theo thứ tự con tạo xoay vần mà làm, số phận mày phụ thuộc vào nó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134173392-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792134173392,
+      "guid": "mL#cD_/XJ$",
+      "layout": "front-pattern",
+      "mnemonic": "\"Shidai\" (次第) Hán Việt là \"Thứ đệ\" (thứ tự). Cứ bám theo thứ tự con tạo xoay vần mà làm, số phận mày phụ thuộc vào nó.",
+      "cloze": null,
+      "translationVi": "Tùy vào tâm trạng của thời tiết ngày mai mà tao mới chốt có đi biển hay không.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134271672",
+     "pattern": "〜次第だ",
+     "structure": "普通形 (Aな/N+である) + 次第（しだい）だ Dich :",
+     "meaningVi": "Thế nên là... / Lý do là vì...",
+     "usage": "Khép nép thanh minh. (Sắc thái rất trang trọng, lịch sự. Dùng để trình bày, giải thích ngọn ngành lý do tại sao lại dẫn đến cớ sự này với sếp hoặc đối tác).\nMẹo nhớ: Trải lòng cả một thứ tự (shidai) sự kiện từ đầu đến đuôi chỉ để chốt lại nguyên nhân \"đó là lý do tại sao...\".",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134271672-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792134271672,
+      "guid": "h^|KgD)A{6",
+      "layout": "front-pattern",
+      "mnemonic": "Trải lòng cả một thứ tự (shidai) sự kiện từ đầu đến đuôi chỉ để chốt lại nguyên nhân \"đó là lý do tại sao...\".",
+      "cloze": null,
+      "translationVi": "Vì ngủ quên nên em đã đi phỏng vấn muộn ạ!",
+      "flags": [
+       "pattern-repeated"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792134319214",
+     "pattern": "〜次第",
+     "structure": "Vます (bỏ ます) + 次第（しだい）",
+     "meaningVi": "Ngay sau khi...",
+     "usage": "Nổ máy chờ sẵn. (Hễ vế trước vừa chốt đơn/hoàn thành xong một phát là vế sau auto kích hoạt hành động ngay tắp lự. Hay dùng trong mail công sở).\nMẹo nhớ: Động từ đang ở V-masu (chưa xảy ra). Cứ đúng thứ tự đó, việc A vừa \"done\" phát là táng luôn việc B không lằng nhằng.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134319214-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792134319214,
+      "guid": "g2fB*cd-cg",
+      "layout": "front-pattern",
+      "mnemonic": "Động từ đang ở V-masu (chưa xảy ra). Cứ đúng thứ tự đó, việc A vừa \"done\" phát là táng luôn việc B không lằng nhằng.",
+      "cloze": null,
+      "translationVi": "Ngay sau khi chốt được lịch trình tao sẽ phím cho mày liền.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134430266",
+     "pattern": "〜末（に）",
+     "structure": "Vた / Nの + 末（すえ）(に)",
+     "meaningVi": "Cuối cùng thì... / Kết quả là...",
+     "usage": "Thở phào (hoặc thở dài). (Trải qua một chặng đường dài gian nan, dằn vặt, trăn trở nát óc mới rặn ra được cái kết quả. Khác với \"ageku\" toàn hậu quả xấu, \"sue\" ra kết quả TỐT hay XẤU đều quất được).\nMẹo nhớ: Chữ Hán là chữ MẠT (末 - phần ngọn, phần cuối). ➡️ Phải cày cuốc đi đến tận cùng con đường mới hái được quả.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134430266-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 16",
+      "note": 1792134430266,
+      "guid": "of5/&|2#Pw",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Hán là chữ MẠT (末 - phần ngọn, phần cuối). ➡️ Phải cày cuốc đi đến tận cùng con đường mới hái được quả.",
+      "cloze": null,
+      "translationVi": "Đắn đo mãi chuyện giảm cân, cuối cùng vẫn ăn bánh kem!",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l17",
+   "number": 17,
+   "title": "Ngữ pháp N2 · Chương 17",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 17”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792134491226",
+     "pattern": "〜てはじめて",
+     "structure": "Vて + はじめて",
+     "meaningVi": "Kể từ sau khi... thì mới / Chỉ sau khi... mới.",
+     "usage": "Giác ngộ chân lý. (Trải qua một biến cố hoặc tự tay làm thử một việc thì mới bừng tỉnh, nhận ra cái đạo lý mà trước giờ mình mù tịt).\nMẹo nhớ: \"Hajimete\" là Lần đầu tiên. ➡️ Làm xong hành động đó thì lần đầu tiên trong đời não mới nảy số giác ngộ.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134491226-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 17",
+      "note": 1792134491226,
+      "guid": "F[zrts.{|G",
+      "layout": "front-pattern",
+      "mnemonic": "\"Hajimete\" là Lần đầu tiên. ➡️ Làm xong hành động đó thì lần đầu tiên trong đời não mới nảy số giác ngộ.",
+      "cloze": null,
+      "translationVi": "Chỉ sau khi ốm liệt giường thì mới thấm cái giá trị của sức khỏe (lúc khỏe thì toàn thức đêm cày game).",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134534184",
+     "pattern": "〜たきり / 〜たっきり",
+     "structure": "Vた + きり / っきり",
+     "meaningVi": "Kể từ sau khi... (một đi không trở lại).",
+     "usage": "Bóng chim tăm cá. (Kể từ cái mốc đó là trạng thái đóng băng luôn, không thấy có sự biến chuyển hay lặp lại nào nữa. Thường mang sắc thái tiêu cực hoặc chưng hửng).\nMẹo nhớ: \"Kiri\" nghe như \"Cắt đứt\". ➡️ Làm xong hành động đó là cắt đứt mọi dây dưa, không còn đoạn sau nữa.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134534184-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 17",
+      "note": 1792134534184,
+      "guid": "cqmR?JQc!`",
+      "layout": "front-pattern",
+      "mnemonic": "\"Kiri\" nghe như \"Cắt đứt\". ➡️ Làm xong hành động đó là cắt đứt mọi dây dưa, không còn đoạn sau nữa.",
+      "cloze": null,
+      "translationVi": "Kể từ sau khi cho thằng đó mượn tiền, tao mất cmn liên lạc với nó luôn (mất cả bạn lẫn tiền).",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134586857",
+     "pattern": "〜際（に・は）",
+     "structure": "Vる / Vた / Nの + 際（さい）（に・は）",
+     "meaningVi": "Khi... / Lúc...",
+     "usage": "Mặc vest nói chuyện. (Chính là \"Toki\" nhưng ở phiên bản sang trọng. Chuyên xuất hiện trên biển báo, thông báo công cộng, hoặc nhân viên xưng hô với khách hàng).\nMẹo nhớ: Chữ TẾ (際) trong \"quốc tế, thực tế\". Nghe rất formal, trang trọng, dùng để phát loa cho cả thiên hạ cùng nghe.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134586857-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 17",
+      "note": 1792134586857,
+      "guid": "lN]NQMrb7c",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ TẾ (際) trong \"quốc tế, thực tế\". Nghe rất formal, trang trọng, dùng để phát loa cho cả thiên hạ cùng nghe.",
+      "cloze": null,
+      "translationVi": "Khi xuống xe, quý khách vui lòng check kỹ lại đồ đạc (câu cửa miệng của mấy chị lơ xe bus/tàu điện).",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134732764",
+     "pattern": "〜に先立って",
+     "structure": "N / Vる + に先立（さきだ）って",
+     "meaningVi": "Trước khi...",
+     "usage": "Làm mầu trước giờ G. (Trước khi diễn ra một SỰ KIỆN LỚN mang tính cộng đồng/dự án, người ta phải làm công tác chuẩn bị. Tuyệt đối không dùng cho mấy việc vặt vãnh như \"trước khi ngủ\").\nMẹo nhớ: \"Saki\" (先 - Trước), \"Tatte\" (立って - Đứng). ➡️ Đứng ra đằng trước dẹp đường, rải hoa chuẩn bị cho sự kiện lớn sắp tới.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134732764-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 17",
+      "note": 1792134732764,
+      "guid": "gyJ%]11+6r",
+      "layout": "front-pattern",
+      "mnemonic": "\"Saki\" (先 - Trước), \"Tatte\" (立って - Đứng). ➡️ Đứng ra đằng trước dẹp đường, rải hoa chuẩn bị cho sự kiện lớn sắp tới.",
+      "cloze": null,
+      "translationVi": "Chưa đến ngày nhận lương, chủ trọ đã đòi tiền nhà!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792134791018",
+     "pattern": "〜たところ",
+     "structure": "Vた + ところ",
+     "meaningVi": "Sau khi... (thì phát hiện ra/biết được kết quả).",
+     "usage": "Mở bát. (Thử làm một việc gì đó, như hỏi han, kiểm tra, và bùm... nhận lại được một cái kết quả rõ rành rành, thường là hơi bất ngờ).\nMẹo nhớ: \"Tokoro\" là Chỗ/Lúc. ➡️ Đang vào cái lúc làm xong việc đó thì tòi ra cái kết quả giật bắn mình.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792134791018-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 17",
+      "note": 1792134791018,
+      "guid": "QJg[x)eQoa",
+      "layout": "front-pattern",
+      "mnemonic": "\"Tokoro\" là Chỗ/Lúc. ➡️ Đang vào cái lúc làm xong việc đó thì tòi ra cái kết quả giật bắn mình.",
+      "cloze": null,
+      "translationVi": "Kiểm tra ví xong, phát hiện còn đúng 1.000 đồng!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l18",
+   "number": 18,
+   "title": "Ngữ pháp N2 · Chương 18",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 18”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792135052825",
+     "pattern": "〜つつ",
+     "structure": "Vます (bỏ ます) + つつ",
+     "meaningVi": "Vừa... vừa...",
+     "usage": "Multi-tasking. (Hai hành động diễn ra song song cùng lúc, bản chất giống hệt ながら nhưng cứng hơn, rặc mùi văn viết và báo chí).\nMẹo nhớ: Đọc là \"Tsu tsu\" ➡️ Từ từ. Từ từ làm cái này rồi làm luôn cái kia một thể.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135052825-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135052825,
+      "guid": "m03YD3V=D@",
+      "layout": "front-pattern",
+      "mnemonic": "Đọc là \"Tsu tsu\" ➡️ Từ từ. Từ từ làm cái này rồi làm luôn cái kia một thể.",
+      "cloze": null,
+      "translationVi": "Vừa cắm sạc điện thoại, vừa đi tìm cục sạc. 💀",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135116531",
+     "pattern": "〜つつ（も）",
+     "structure": "Vます (bỏ ます) + つつ",
+     "meaningVi": "Mặc dù... (nhưng)...",
+     "usage": "Biết sai nhưng vẫn cắm đầu vào. (Trong thâm tâm biết mười mươi là phải làm thế này, nhưng cơ thể lại hành động trái ngược hoàn toàn, thường mang tâm lý áy náy).\nMẹo nhớ: Biết rõ là (Tsu) sai mà vẫn Cứ (Tsu) làm.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135116531-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135116531,
+      "guid": "z/}4ntNy^=",
+      "layout": "front-pattern",
+      "mnemonic": "Biết rõ là (Tsu) sai mà vẫn Cứ (Tsu) làm.",
+      "cloze": null,
+      "translationVi": "Mặc dù trong đầu luôn lẩm bẩm \"phải học N2 thôi\", nhưng tay vẫn vô thức bật máy lên leo rank.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135254184",
+     "pattern": "〜ながら（も）",
+     "structure": "Vます (bỏ ます) / Aい / Aな / N + ながら（も） (Aな và N có thể thêm であり)",
+     "meaningVi": "Mặc dù... nhưng...",
+     "usage": "Khác bọt với vẻ bề ngoài. (Đánh giá một người/vật có xuất phát điểm hoặc vẻ ngoài trông rất phèn, nhưng bản chất bên trong lại out trình, hoặc ngược lại).\nMẹo nhớ: Dù LÀ (Nagara) vậy, nhưng sự thật nó đấm vỡ mồm cái ngoại hình.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135254184-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135254184,
+      "guid": "iD~WFQo~#1",
+      "layout": "front-pattern",
+      "mnemonic": "Dù LÀ (Nagara) vậy, nhưng sự thật nó đấm vỡ mồm cái ngoại hình.",
+      "cloze": null,
+      "translationVi": "Dù mới học tiểu học, vẫn rành điện thoại hơn cả bố mẹ!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135390824",
+     "pattern": "〜ようじゃ / 〜ようでは",
+     "structure": "Vる / Vない / Vている + ようじゃ / ようでは",
+     "meaningVi": "Nếu cứ... thì (kết quả xấu).",
+     "usage": "Phán bừa tương lai. (Nhìn cái thái độ lồi lõm hoặc tình trạng bết bát hiện tại để chê bai, cảnh báo rằng tương lai chắc chắn sẽ ăn cám).\nMẹo nhớ: \"You ja\" ➡️ Trông cái \"dáng vẻ\" (you) tồi tệ hiện tại là thấy mạt vận rồi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135390824-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135390824,
+      "guid": "v}o]nI)[bw",
+      "layout": "front-pattern",
+      "mnemonic": "\"You ja\" ➡️ Trông cái \"dáng vẻ\" (you) tồi tệ hiện tại là thấy mạt vận rồi.",
+      "cloze": null,
+      "translationVi": "Đến nấu cơm còn không biết thì sống riêng kiểu gì trời!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135529036",
+     "pattern": "〜一方（で）",
+     "structure": "普通形 (Aな/Aなである / Nの/Nである) + 一方（いっぽう）（で）",
+     "meaningVi": "Mặt khác / Trái lại.",
+     "usage": "So sánh khập khiễng. (Đặt lên bàn cân 2 mặt đối lập của cùng một vấn đề, hoặc 2 con người có hoàn cảnh trái ngược nhau rành rành).\nMẹo nhớ: \"Ippou\" (一方) là Nhất Phương (Một hướng/Một mặt). ➡️ Phương này thế này, phương kia lại thế khác.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135529036-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135529036,
+      "guid": "Ff*3Zl.NX4",
+      "layout": "front-pattern",
+      "mnemonic": "\"Ippou\" (一方) là Nhất Phương (Một hướng/Một mặt). ➡️ Phương này thế này, phương kia lại thế khác.",
+      "cloze": null,
+      "translationVi": "Mẹ tiết kiệm từng đồng, còn bố ngày nào cũng mua bia!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135621912",
+     "pattern": "〜一方だ / 〜ばかりだ",
+     "structure": "Vる + 一方（いっぽう）だ / ばかりだ",
+     "meaningVi": "Ngày càng... / Cứ dần dần...",
+     "usage": "Mất phanh. (Tình trạng trượt dài theo một đường thẳng, thường dùng cho biến đổi tiêu cực. Riêng ばかりだ thì 100% là xấu hẳn).\nMẹo nhớ: Lao thẳng về MỘT PHƯƠNG (Ippou), đứt phanh không có điểm dừng.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135621912-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135621912,
+      "guid": "iMP[1=UKD&",
+      "layout": "front-pattern",
+      "mnemonic": "Lao thẳng về MỘT PHƯƠNG (Ippou), đứt phanh không có điểm dừng.",
+      "cloze": null,
+      "translationVi": "Tiền lương của tao cứ ngày càng tụt thê thảm.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135690674",
+     "pattern": "〜つつある",
+     "structure": "Vます (bỏ ます) + つつある",
+     "meaningVi": "Đang dần... / Đang ngày càng...",
+     "usage": "Trạng thái tịnh tiến. (Sự việc đang trong quá trình chuyển biến từ từ, chưa hoàn tất hẳn. Mang hơi hướm văn viết, thời sự).\nMẹo nhớ: \"Tsutsu\" (vừa) + \"Aru\" (Có). ➡️ Quá trình đó có đang diễn ra một cách từ từ.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135690674-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135690674,
+      "guid": "s<!ZBV~6$n",
+      "layout": "front-pattern",
+      "mnemonic": "\"Tsutsu\" (vừa) + \"Aru\" (Có). ➡️ Quá trình đó có đang diễn ra một cách từ từ.",
+      "cloze": null,
+      "translationVi": "Trình chém gió tiếng Nhật của tôi đang dần dần thăng hoa rồi đấy.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135748994",
+     "pattern": "〜どころか",
+     "structure": "V(普) / Aい(普) / Aな / N + どころか",
+     "meaningVi": "Chẳng những không... mà còn / Nói gì đến...",
+     "usage": "Sự thật phũ phàng. (Gạt phăng cái kỳ vọng hão huyền ở vế trước, tạt một gáo nước lạnh bằng thực tế thảm khốc/trái ngược hoàn toàn ở vế sau).\nMẹo nhớ: \"Dokoro\" (Chỗ). ➡️ Đừng mộng mơ lết đến cái chỗ mười điểm đó, cái chỗ 1 điểm còn chưa qua nổi kia kìa.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135748994-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 18",
+      "note": 1792135748994,
+      "guid": "Fl`_di[oGu",
+      "layout": "front-pattern",
+      "mnemonic": "\"Dokoro\" (Chỗ). ➡️ Đừng mộng mơ lết đến cái chỗ mười điểm đó, cái chỗ 1 điểm còn chưa qua nổi kia kìa.",
+      "cloze": null,
+      "translationVi": "Nói gì đến có tiền tiết kiệm, tao đang nợ ngập đầu đây này.",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l19",
+   "number": 19,
+   "title": "Ngữ pháp N2 · Chương 19",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 19”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1792135837770",
+     "pattern": "〜てはいられない",
+     "structure": "Vて + はいられない",
+     "meaningVi": "Không thể cứ... mãi được / Không thể nào mà... thêm nữa.",
+     "usage": "Hết thời gian để ngâm cứu. (Không thể cứ tiếp tục kéo dài trạng thái đó nữa vì tình thế đã cấp bách, phải đứng lên hành động ngay lập tức).\nMẹo nhớ: \"Irarenai\" gốc từ \"Iru\" (Tồn tại/Ở). Không thể cứ ngồi ì ra ở cái trạng thái đó thêm một giây nào nữa.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135837770-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792135837770,
+      "guid": "JhY7LEp0hp",
+      "layout": "front-pattern",
+      "mnemonic": "\"Irarenai\" gốc từ \"Iru\" (Tồn tại/Ở). Không thể cứ ngồi ì ra ở cái trạng thái đó thêm một giây nào nữa.",
+      "cloze": null,
+      "translationVi": "Mai thi chình ình ra rồi, đéo thể nào mà cứ rảnh rỗi đi chơi bời thêm được nữa.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135947956",
+     "pattern": "〜にほかならない",
+     "structure": "N + にほかならない",
+     "meaningVi": "Chắc chắn là... / Chỉ có thể là... / Không gì khác ngoài...",
+     "usage": "Chốt hạ không trượt phát nào. (Khẳng định 100% bản chất, nguyên nhân cốt lõi của sự việc quy về đúng cái Danh từ đứng trước nó).\nMẹo nhớ: \"Hoka naranai\" (Không trở thành cái khác). ➡️ Chân lý chỉ có một, không thể biến thành thứ khác được.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135947956-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792135947956,
+      "guid": "CU%!Uv^<)O",
+      "layout": "front-pattern",
+      "mnemonic": "\"Hoka naranai\" (Không trở thành cái khác). ➡️ Chân lý chỉ có một, không thể biến thành thứ khác được.",
+      "cloze": null,
+      "translationVi": "Nguyên nhân đi muộn chẳng gì khác ngoài… ngủ nướng!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792135997728",
+     "pattern": "〜わけにはいかない",
+     "structure": "Vる / Vない + わけにはいかない",
+     "meaningVi": "Không thể nào mà lại... (Vる) / Buộc phải... (Vない).",
+     "usage": "Bị kìm kẹp bởi đạo lý. (Khác với đứt tay đứt chân không làm được, cái này là do áp lực xã hội, trách nhiệm, đạo đức cản bước, khiến bạn KHÔNG THỂ làm (dù muốn) hoặc BUỘC PHẢI làm (dù đéo muốn)).\nMẹo nhớ: \"Ikanai\" (Không đi được). ➡️ Lý trí nói muốn làm, nhưng đạo lý cản bước không cho đi.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792135997728-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792135997728,
+      "guid": "L9f?;k8i1i",
+      "layout": "front-pattern",
+      "mnemonic": "\"Ikanai\" (Không đi được). ➡️ Lý trí nói muốn làm, nhưng đạo lý cản bước không cho đi.",
+      "cloze": null,
+      "translationVi": "Mai có bài test chí mạng nên mị đéo thể nào mà bùng học được (dù trong lòng rất muốn bùng).",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792136049094",
+     "pattern": "〜わけがない",
+     "structure": "普通形 (Aな / Nの) + わけがない",
+     "meaningVi": "Làm sao có thể... / Tuyệt đối không thể...",
+     "usage": "Khẳng định chắc nịch. (Phản bác cực gắt, tự tin 100% chuyện đó đéo bao giờ có cửa xảy ra trên cõi đời này).\nMẹo nhớ: \"Ga nai\" (Không tồn tại). ➡️ Cái lý do/cơ sở để chuyện đó xảy ra hoàn toàn không tồn tại trên đời.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136049094-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136049094,
+      "guid": "fFA5oT5#x!",
+      "layout": "front-pattern",
+      "mnemonic": "\"Ga nai\" (Không tồn tại). ➡️ Cái lý do/cơ sở để chuyện đó xảy ra hoàn toàn không tồn tại trên đời.",
+      "cloze": null,
+      "translationVi": "Cái thằng rách mồng tơi như nó thì làm chó gì có cửa mua được ô tô.",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792136087092",
+     "pattern": "〜わけではない",
+     "structure": "普通形 (Aな / Nの) + わけではない",
+     "meaningVi": "Không hẳn là... / Không có nghĩa là...",
+     "usage": "Đừng có suy diễn. (Dội gáo nước lạnh vào cái kết luận vội vàng của người khác, đính chính lại để tránh bị hiểu lầm 100%).\nMẹo nhớ: Thêm \"nai\" vào phủ định cái \"wake\". ➡️ Cái lý do mày nghĩ không phải thế đâu, bớt tưởng bở.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136087092-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136087092,
+      "guid": "zhMa_[il$q",
+      "layout": "front-pattern",
+      "mnemonic": "Thêm \"nai\" vào phủ định cái \"wake\". ➡️ Cái lý do mày nghĩ không phải thế đâu, bớt tưởng bở.",
+      "cloze": null,
+      "translationVi": "Không hẳn là tao ghét món này, chỉ là giờ đéo có hứng ăn thôi.",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792136146944",
+     "pattern": "〜わけだ",
+     "structure": "普通形 (Aな / Nの) + わけだ",
+     "meaningVi": "Thế nên là / Đương nhiên là / Thảo nào...",
+     "usage": "Chân lý được khai sáng. (Sau khi nghe trình bày ngọn ngành hoặc tự liên kết dữ kiện, bạn gật gù nhận ra nguyên nhân logic của vấn đề).\nMẹo nhớ: \"Wake\" (Lý do/Sự tình). Biết được cái lý do rồi thì mọi thứ trở nên hiển nhiên, hoàn toàn thuyết phục.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136146944-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136146944,
+      "guid": "pZTt:/KOb2",
+      "layout": "structure-field",
+      "mnemonic": "\"Wake\" (Lý do/Sự tình). Biết được cái lý do rồi thì mọi thứ trở nên hiển nhiên, hoàn toàn thuyết phục.",
+      "cloze": null,
+      "translationVi": "Ngày đéo nào cũng ngủ 10 tiếng. Thảo nào con lợn này mập thây ra.",
+      "flags": [
+       "also-in-n3",
+       "pattern-from-structure"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792136204959",
+     "pattern": "〜（意向形）ではないか",
+     "structure": "V (Thể ý hướng - 意向形) + ではないか",
+     "meaningVi": "Hãy cùng... nhé! / Chẳng phải là... hay sao!",
+     "usage": "Lên nòng, anh em! (Lời kêu gọi rực lửa, hô hào đám đông cùng làm một việc gì đó. Rất mang tính \"đại ca\" xúi giục đàn em).\nMẹo nhớ: Đuôi là phủ định \"dewa naika\" nhưng thực chất là câu hỏi tu từ: \"Cùng làm việc này đi, chẳng phải rất xịn sao?\".",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136204959-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136204959,
+      "guid": "qt[;mp2H^8",
+      "layout": "front-pattern",
+      "mnemonic": "Đuôi là phủ định \"dewa naika\" nhưng thực chất là câu hỏi tu từ: \"Cùng làm việc này đi, chẳng phải rất xịn sao?\".",
+      "cloze": null,
+      "translationVi": "Hôm nay anh em mình cùng nhậu tới bến tới sáng đi nào!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792136266973",
+     "pattern": "〜よりほかない",
+     "structure": "Vる + よりほかない",
+     "meaningVi": "Chỉ còn cách...",
+     "usage": "Hết đường lui. (Tất cả các cánh cửa khác đã bị bưng bít, chỉ còn duy nhất một con đường này để lết đi tiếp).\nMẹo nhớ: \"Hoka\" là Khác, \"Nai\" là Không có. ➡️ Không có cái cách nào khác để mà so sánh (yori) hay chọn lựa nữa.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136266973-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136266973,
+      "guid": "fR[2:`oDh/",
+      "layout": "front-pattern",
+      "mnemonic": "\"Hoka\" là Khác, \"Nai\" là Không có. ➡️ Không có cái cách nào khác để mà so sánh (yori) hay chọn lựa nữa.",
+      "cloze": null,
+      "translationVi": "Hết sạch xèng rồi, chỉ còn cách lết bộ về nhà thôi.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792136343299",
+     "pattern": "〜おそれがある",
+     "structure": "Vる / Vない / Nの + おそれがある",
+     "meaningVi": "Có nguy cơ / E rằng...",
+     "usage": "Lên thớt. (Dự báo một cái tương lai đen tối, hậu quả khôn lường sắp giáng xuống. Chuyên dùng cho bản tin thời sự hoặc dọa dẫm).\nMẹo nhớ: Chữ Hán là chữ KHỦNG (恐れ). ➡️ Mang đến một nỗi khủng hoảng, đe dọa rình rập.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136343299-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136343299,
+      "guid": "e]2R%Cu|i/",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Hán là chữ KHỦNG (恐れ). ➡️ Mang đến một nỗi khủng hoảng, đe dọa rình rập.",
+      "cloze": null,
+      "translationVi": "Mây đen kéo đến, quần áo phơi ngoài trời có nguy cơ ướt sạch!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1792136487469",
+     "pattern": "〜ざるをえない",
+     "structure": "Vない (bỏ ない) + ざるをえない (Riêng する đổi thành せざるを得ない).",
+     "meaningVi": "Buộc phải / Đành phải.",
+     "usage": "Bị ép vào thế bí. (Dù trong lòng gào thét \"say no\" vạn lần, nhưng hoàn cảnh bắt buộc nên vẫn phải nuốt nước mắt vào trong mà làm).\nMẹo nhớ: \"Zaru\" (Không) + \"Enai\" (Không thể). KHÔNG làm thì KHÔNG THỂ sống yên ổn được.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136487469-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136487469,
+      "guid": "u,H/2Z6Z.[",
+      "layout": "front-pattern",
+      "mnemonic": "\"Zaru\" (Không) + \"Enai\" (Không thể). KHÔNG làm thì KHÔNG THỂ sống yên ổn được.",
+      "cloze": null,
+      "translationVi": "Lỡ chuyến tàu cuối thì đành phải cuốc bộ về thôi!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1792136534448",
+     "pattern": "〜どころではない",
+     "structure": "N / Vる / Vている + どころではない",
+     "meaningVi": "Không phải trong hoàn cảnh để... / Không còn tâm trí để...",
+     "usage": "Đang dầu sôi lửa bỏng. (Bản thân đang ngập ngụa trong deadline, ốm đau hoặc rắc rối, làm đéo gì có thời gian hay tâm trí mà đú đởn làm mấy việc phù phiếm khác).\nMẹo nhớ: \"Dokoro\" (Chỗ). Đang cháy nhà rồi, đéo có chỗ cho mày nhởn nhơ đâu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1792136534448-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 19",
+      "note": 1792136534448,
+      "guid": "dSl-u]u<sZ",
+      "layout": "front-pattern",
+      "mnemonic": "\"Dokoro\" (Chỗ). Đang cháy nhà rồi, đéo có chỗ cho mày nhởn nhơ đâu.",
+      "cloze": null,
+      "translationVi": "Mai thi JLPT mẹ rồi, giờ đéo phải lúc để cày rank đâu.",
+      "flags": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2g-l20",
+   "number": 20,
+   "title": "Ngữ pháp N2 · Chương 20",
+   "description": "Theo deck Anki “N2::Ngữ Pháp N2::Chương 20”.",
+   "vocabulary": [],
+   "kanji": [],
+   "grammar": [
+    {
+     "id": "n2g-g1791949029658",
+     "pattern": "〜さえ〜ば",
+     "structure": "V-ます (bỏ ます) + さえすれば / N + さえ + V-ば",
+     "meaningVi": "Chỉ cần... thì... (Điều kiện tối thiểu).",
+     "usage": "Ra điều kiện tối giản nhất. \"Chỉ cần 1 thứ này thôi là đời nở hoa, mấy cái khác có hay không không quan trọng\".\nMẹo nhớ: \"さえ\" (Đến mức/Ngay cả), \"ば\" (Nếu). Nắm được cái \"nếu\" cốt lõi này là xong chuyện.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791949029658-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791949029658,
+      "guid": "kS]f2L<#m0",
+      "layout": "front-pattern",
+      "mnemonic": "\"さえ\" (Đến mức/Ngay cả), \"ば\" (Nếu). Nắm được cái \"nếu\" cốt lõi này là xong chuyện.",
+      "cloze": null,
+      "translationVi": "Chỉ cần có tiền thì tao đếch cần gì nữa",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791949240445",
+     "pattern": "〜（で）さえ",
+     "structure": "N + （で）さえ",
+     "meaningVi": "Ngay cả / Đến cả... cũng...",
+     "usage": "Dùng để khịa hoặc bày tỏ sự ngạc nhiên tột độ. Lấy một ví dụ thấp nhất/hiển nhiên nhất ra để hạ nhục đối phương.\nMẹo nhớ: Ngay \"ĐẾN\" (で) cái đứa dở nhất còn làm được huống hồ gì mày.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791949240445-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791949240445,
+      "guid": "h~K~giPR[7",
+      "layout": "front-pattern",
+      "mnemonic": "Ngay \"ĐẾN\" (で) cái đứa dở nhất còn làm được huống hồ gì mày.",
+      "cloze": null,
+      "translationVi": "Bài dễ thế này, đến cả chó cũng giải được.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791949414235",
+     "pattern": "〜むけ",
+     "structure": "N + 向（む）け",
+     "meaningVi": "Dành riêng cho... / Hướng tới đối tượng...",
+     "usage": "Giải thích đối tượng mục tiêu của một sản phẩm. Cắt may \"đo ni đóng giày\" cho chuẩn tệp khách đó.\nMẹo nhớ: Động từ \"向ける\" là \"Hướng về\". Sản phẩm hướng tới ai thì gắn người đó vào.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791949414235-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791949414235,
+      "guid": "F]R_o9uOE+",
+      "layout": "front-pattern",
+      "mnemonic": "Động từ \"向ける\" là \"Hướng về\". Sản phẩm hướng tới ai thì gắn người đó vào.",
+      "cloze": null,
+      "translationVi": "Game này chỉ dành riêng cho hội rảnh rỗi.",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791949742657",
+     "pattern": "〜がち",
+     "structure": "V-ます(bỏ ます) / N + がち",
+     "meaningVi": "Hay bị... / Thường hay... (mang tính tiêu cực).",
+     "usage": "Bóc phốt tật xấu. Tần suất xảy ra một việc tiêu cực rất nhiều (hay ốm, hay quên, hay cúp làm).\nMẹo nhớ: Đọc là \"Gachi\" nghe như \"Gắt\". Động tí là gắt, xu hướng toàn rớt vào mấy cái tật xấu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791949742657-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791949742657,
+      "guid": "D.lhQ}7l8|",
+      "layout": "front-pattern",
+      "mnemonic": "Đọc là \"Gachi\" nghe như \"Gắt\". Động tí là gắt, xu hướng toàn rớt vào mấy cái tật xấu.",
+      "cloze": null,
+      "translationVi": "Sau kèo nhậu, hôm sau thường hay ngủ quên!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791949868428",
+     "pattern": "〜くらいなら",
+     "structure": "V-る + くらいなら",
+     "meaningVi": "Nếu phải... thì thà... còn hơn.",
+     "usage": "Thể hiện sự ghét bỏ tột cùng. Bị dồn vào chân tường thì thà chọn cái chết còn hơn chọn làm vế 1.\nMẹo nhớ: Tới cái MỨC (くらい) mà NẾU (なら) bắt mị làm thì mị say đéo.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791949868428-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791949868428,
+      "guid": "A%:Bg/VDJK",
+      "layout": "front-pattern",
+      "mnemonic": "Tới cái MỨC (くらい) mà NẾU (なら) bắt mị làm thì mị say đéo.",
+      "cloze": null,
+      "translationVi": "Thà ăn một mình còn hơn bao thằng đó!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791950037314",
+     "pattern": "〜から〜にかけて",
+     "structure": "N1 から N2 にかけて",
+     "meaningVi": "Trải dài từ... đến... (Thời gian/không gian không rõ ràng).",
+     "usage": "Dự báo thời tiết, sự kiện không gian/thời gian chung chung. Điểm bắt đầu và kết thúc lờ mờ, không mồn một như \"から～まで\".\nMẹo nhớ: Động từ \"かける\" là \"Trải lên / Vắt ngang\". Trải một tấm lụa từ điểm A vắt sang điểm B.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950037314-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950037314,
+      "guid": "u@p*VNPy@N",
+      "layout": "front-pattern",
+      "mnemonic": "Động từ \"かける\" là \"Trải lên / Vắt ngang\". Trải một tấm lụa từ điểm A vắt sang điểm B.",
+      "cloze": null,
+      "translationVi": "Mai mưa to rải rác từ HN trải tuốt đến HCM",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791950166883",
+     "pattern": "〜を通（つう）じて／を通（とお）して",
+     "structure": "N + を通じて／を通して",
+     "meaningVi": "Thông qua (trung gian) / Trong suốt (thời gian).",
+     "usage": "Nhờ vả \"ông tơ bà nguyệt\" (trung gian) hoặc miêu tả một trạng thái kéo dài đằng đẵng không ngừng nghỉ.\nMẹo nhớ: Chữ Thông (通). Đi \"xuyên qua/thông qua\" một cái ống trung gian N để đạt mục đích.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950166883-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950166883,
+      "guid": "B6!<BGWbp]",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Thông (通). Đi \"xuyên qua/thông qua\" một cái ống trung gian N để đạt mục đích.",
+      "cloze": null,
+      "translationVi": "Tao tán được ẻm là \"thông qua\" thằng bạn làm mai",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791950306977",
+     "pattern": "〜かねる",
+     "structure": "V-ます(bỏます) + かねる",
+     "meaningVi": "Lực bất tòng tâm / Khó mà...",
+     "usage": "Cách chối khéo \"nghìn đô\" của dân sale, CSKH Nhật. Dù rất muốn giúp nhưng \"lực bất tòng tâm\", từ chối lịch sự.\nMẹo nhớ: Đọc na ná \"Cản\". Cái tâm thì muốn nhưng bị hoàn cảnh \"cản\" lại nên đành bó tay.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950306977-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950306977,
+      "guid": "KgKS>>fIqD",
+      "layout": "front-pattern",
+      "mnemonic": "Đọc na ná \"Cản\". Cái tâm thì muốn nhưng bị hoàn cảnh \"cản\" lại nên đành bó tay.",
+      "cloze": null,
+      "translationVi": "Bài tập á? Tại hạ xin phép không thể giúp!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791950465774",
+     "pattern": "〜かねない",
+     "structure": "V-ます(bỏ ます) + かねない",
+     "meaningVi": "Rất có thể / Có nguy cơ sẽ toang.",
+     "usage": "Cảnh báo đỏ. Nhìn cái nết hiện tại là đoán ngay tương lai sẽ dẫn đến một hậu quả thê thảm.\nMẹo nhớ: Phủ định của かねる. Đã KHÔNG CÓ GÌ (ない) \"Cản\" lại -> Thì chuyện xấu cứ thế lao thẳng tới rầm rầm.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950465774-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950465774,
+      "guid": "enm0I0o!yZ",
+      "layout": "front-pattern",
+      "mnemonic": "Phủ định của かねる. Đã KHÔNG CÓ GÌ (ない) \"Cản\" lại -> Thì chuyện xấu cứ thế lao thẳng tới rầm rầm.",
+      "cloze": null,
+      "translationVi": "Bắt cá hai tay là có ngày ăn đòn!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791950587329",
+     "pattern": "〜というより",
+     "structure": "V/A/N (thể thường) + というより",
+     "meaningVi": "Nói là... thì đúng hơn là...",
+     "usage": "Chốt lại bản chất thực sự của sự việc. Vế trước cũng đúng đấy nhưng vế sau mới gọi là chuẩn bài.\nMẹo nhớ: \"Yori\" (より) là HƠN. Cùng là gọi tên, nhưng gọi bằng cái vế sau thì nó chuẩn xác HƠN nhiều.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950587329-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950587329,
+      "guid": "nsS>@75@Pz",
+      "layout": "front-pattern",
+      "mnemonic": "\"Yori\" (より) là HƠN. Cùng là gọi tên, nhưng gọi bằng cái vế sau thì nó chuẩn xác HƠN nhiều.",
+      "cloze": null,
+      "translationVi": "Nó không hẳn là ngu, mà ngu một cách thiên tài!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791950753475",
+     "pattern": "〜といっても",
+     "structure": "V/A/N (thể thường) + といっても",
+     "meaningVi": "Nói là vậy... nhưng thực ra...",
+     "usage": "Đập tan sự ảo tưởng. Người nghe cứ tưởng vĩ đại lắm nhưng sự thật thì chỉ bé như hột cát (khiêm tốn hoặc đính chính).\nMẹo nhớ: \"Cho DÙ (ても) mày có NÓI (いう) thế đi nữa\" -> Thì cái ruột bên trong cũng không xịn đến thế đâu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950753475-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950753475,
+      "guid": "C3*R,2orLg",
+      "layout": "front-pattern",
+      "mnemonic": "\"Cho DÙ (ても) mày có NÓI (いう) thế đi nữa\" -> Thì cái ruột bên trong cũng không xịn đến thế đâu.",
+      "cloze": null,
+      "translationVi": "Nói là biết nấu ăn chứ chỉ biết chiên trứng!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791950878601",
+     "pattern": "〜というと・といえば・といったら",
+     "structure": "N + というと/といえば/といったら",
+     "meaningVi": "Nhắc đến... là nghĩ ngay đến...",
+     "usage": "Bật auto nảy số. Nhắc tới một chủ đề là não tự động load ra cái hình ảnh đặc trưng, tiêu biểu nhất của nó.\nMẹo nhớ: Hễ cái mỏ vừa NÓI (いう) tới từ khóa đó -> Là trong não nảy số ra hình ảnh đặc trưng lập tức.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791950878601-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791950878601,
+      "guid": "o^g#`;0L6^",
+      "layout": "front-pattern",
+      "mnemonic": "Hễ cái mỏ vừa NÓI (いう) tới từ khóa đó -> Là trong não nảy số ra hình ảnh đặc trưng lập tức.",
+      "cloze": null,
+      "translationVi": "Nhắc tới đồ ăn VN là nảy số ngay bát phở",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791951011121",
+     "pattern": "〜からといって",
+     "structure": "V/A/N (thể thường) + からといって",
+     "meaningVi": "Chỉ vì... thì cũng không hẳn là... (Vế sau luôn phủ định)",
+     "usage": "Tạt gáo nước lạnh vào định kiến. Dùng để phản bác lại suy nghĩ đám đông (Đâu phải cứ thế A là chắc chắn sẽ thế B).\nMẹo nhớ: Chỉ TỪ (から) một cái lý do người ta hay NÓI (といって), tao hoàn toàn phản bác lại định kiến đó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791951011121-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791951011121,
+      "guid": "nR*[lvp1Kd",
+      "layout": "front-pattern",
+      "mnemonic": "Chỉ TỪ (から) một cái lý do người ta hay NÓI (といって), tao hoàn toàn phản bác lại định kiến đó.",
+      "cloze": null,
+      "translationVi": "👉 Không phải cứ là giới trẻ thì ai cũng nghiện TikTok đâu!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791951158149",
+     "pattern": "〜に関（かん）して",
+     "structure": "N + に関して",
+     "meaningVi": "Liên quan đến... / Xoay quanh vấn đề...",
+     "usage": "Đi hóng hớt drama hoặc họp hành công sở. Cần focus vào một chủ đề cụ thể (Trang trọng hơn について).\nMẹo nhớ: Chữ Quan (関) trong \"Liên quan\".",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791951158149-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791951158149,
+      "guid": "zo2T~wY3Y:",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Quan (関) trong \"Liên quan\".",
+      "cloze": null,
+      "translationVi": "👉 Về vấn đề lương thì chỉ có bất mãn!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791951297747",
+     "pattern": "〜にすぎない",
+     "structure": "V/N (thể thường) + にすぎない",
+     "meaningVi": "Chẳng qua cũng chỉ là... (Không hơn không kém).",
+     "usage": "Hạ mình khiêm tốn hoặc coi thường một sự việc \"Bình thường thôi, có gì đâu mà làm quá\".\nMẹo nhớ: \"Sugi\" (quá), \"Nai\" (Không). -> Không thể nào vượt QUÁ được cái ranh giới đó. Phận tép riu muôn đời là tép riu.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791951297747-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791951297747,
+      "guid": "MAwItUx6Mz",
+      "layout": "front-pattern",
+      "mnemonic": "\"Sugi\" (quá), \"Nai\" (Không). -> Không thể nào vượt QUÁ được cái ranh giới đó. Phận tép riu muôn đời là tép riu.",
+      "cloze": null,
+      "translationVi": "Cô ta chẳng qua chỉ là đồng nghiệp thôi, đừng ghen!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791951433353",
+     "pattern": "〜において",
+     "structure": "N + において",
+     "meaningVi": "Tại / Ở / Trong lĩnh vực...",
+     "usage": "Đóng thùng mặc vest. Dùng trong thông báo chính thức, giấy tờ, tin tức để chỉ địa điểm, thời đại, bối cảnh (Sang chảnh hơn \"で\").\nMẹo nhớ: Phiên bản đeo cà vạt, xịt nước hoa của trợ từ \"で\" (ở/tại).",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791951433353-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791951433353,
+      "guid": "w<xKhLJfk=",
+      "layout": "front-pattern",
+      "mnemonic": "Phiên bản đeo cà vạt, xịt nước hoa của trợ từ \"で\" (ở/tại).",
+      "cloze": null,
+      "translationVi": "Kèo xem mắt tập thể được tổ chức tại quán nhậu!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    },
+    {
+     "id": "n2g-g1791951558283",
+     "pattern": "〜にわたる",
+     "structure": "N (không gian/thời gian/phạm vi) + にわたる",
+     "meaningVi": "Trải suốt / Trải khắp (Quy mô lớn).",
+     "usage": "Flex quy mô khủng. Sự việc càn quét, bao phủ cả một diện tích lớn hoặc thời gian dài dằng dặc.\nMẹo nhớ: Chữ Độ (渡) trong \"Băng qua\". Sự việc nó băng qua, bao phủ toàn bộ cái bề mặt khổng lồ đó.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791951558283-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791951558283,
+      "guid": "D^Zu)H^(qR",
+      "layout": "front-pattern",
+      "mnemonic": "Chữ Độ (渡) trong \"Băng qua\". Sự việc nó băng qua, bao phủ toàn bộ cái bề mặt khổng lồ đó.",
+      "cloze": null,
+      "translationVi": "Kèo nhậu kéo dài suốt 3 ngày, ví tiền bay màu!",
+      "flags": []
+     }
+    },
+    {
+     "id": "n2g-g1791951669778",
+     "pattern": "〜にとって",
+     "structure": "N + にとって",
+     "meaningVi": "Đối với... (Góc nhìn / Đánh giá cá nhân).",
+     "usage": "Nêu lên góc nhìn, hệ tư tưởng CÁ NHÂN. (Với thiên hạ thế nào không biết, nhưng với mị thì là như vầy).\nMẹo nhớ: \"Totte\" (Lấy). -> Lấy đứa N ra làm tâm điểm, rồi đứng từ hệ tư tưởng của nó để phán xét vấn đề.",
+     "cautionNote": null,
+     "examples": [
+      "n2g-x-1791951669778-1"
+     ],
+     "exercises": [],
+     "sourceId": "n2apkg-deck",
+     "origin": {
+      "deck": "N2::Ngữ Pháp N2::Chương 20",
+      "note": 1791951669778,
+      "guid": "g:-80_I2mi",
+      "layout": "front-pattern",
+      "mnemonic": "\"Totte\" (Lấy). -> Lấy đứa N ra làm tâm điểm, rồi đứng từ hệ tư tưởng của nó để phán xét vấn đề.",
+      "cloze": null,
+      "translationVi": "Đối với tao, ngủ chính là người yêu!",
+      "flags": [
+       "also-in-n3"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

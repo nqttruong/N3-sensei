@@ -108,10 +108,10 @@ class WidgetContentPicker(
         }.orEmpty()
     }
 
-    private suspend fun vocabulary() = content.observeVocabularyItems(ItemQuery()).first().map { ItemRef(ItemType.VOCABULARY, it.item.id) }
-    // The course's kanji (N3), as before other levels existed; Kanji N2 is studied in Học → Kanji.
+    private suspend fun vocabulary() = content.observeVocabularyItems(ItemQuery(jlptLevel = KanjiReviewLessons.COURSE_LEVEL)).first().map { ItemRef(ItemType.VOCABULARY, it.item.id) }
+    // The course's items (N3), as before other levels existed; N2 items are studied in Học.
     private suspend fun kanji() = content.observeKanjiItems(ItemQuery(jlptLevel = KanjiReviewLessons.COURSE_LEVEL)).first().map { ItemRef(ItemType.KANJI, it.item.id) }
-    private suspend fun grammar() = content.observeGrammarItems(ItemQuery()).first().map { ItemRef(ItemType.GRAMMAR, it.item.id) }
+    private suspend fun grammar() = content.observeGrammarItems(ItemQuery(jlptLevel = KanjiReviewLessons.COURSE_LEVEL)).first().map { ItemRef(ItemType.GRAMMAR, it.item.id) }
 
     private companion object {
         const val REVIEW_SCAN_LIMIT = 500

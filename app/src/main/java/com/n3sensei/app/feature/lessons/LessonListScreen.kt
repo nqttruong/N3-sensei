@@ -1,5 +1,7 @@
 package com.n3sensei.app.feature.lessons
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,17 +33,25 @@ fun LessonListScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.lessons.collectAsStateWithLifecycle()
-    UiStateContent(state = state, emptyMessage = stringResource(R.string.common_no_content), modifier = modifier) { lessons ->
+    val level by viewModel.level.collectAsStateWithLifecycle()
+    UiStateContent(state = state, emptyMessage = stringResource(R.string.level_no_content, level.code), modifier = modifier) { lessons ->
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "intro") {
-                Text(
-                    stringResource(R.string.course_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        stringResource(R.string.level_lessons_title, level.code),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(R.string.course_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             items(lessons, key = { it.number }) { lesson ->
                 CourseLessonCard(lesson, onOpen = { onOpenLesson(lesson.number) })

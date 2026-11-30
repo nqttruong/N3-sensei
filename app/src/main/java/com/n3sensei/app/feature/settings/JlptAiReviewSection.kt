@@ -1,5 +1,10 @@
 package com.n3sensei.app.feature.settings
 
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.domain.repository.SyncRepository
@@ -25,10 +30,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-class JlptAiReviewViewModel(private val repository: SyncRepository) : ViewModel() {
-    val knowledge = repository.observeKnowledge().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val mistakes = repository.observeMistakes().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val reviewItems = repository.observeReviewItems().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+/**
+ * Web's JLPT AI Review mirror, shown for the level chosen on Trang chủ ([studyLevel]); an entry
+ * whose level Web did not give (or Android does not know) is shown at every level, as nothing
+ * says which one it belongs to.
+ */
+class JlptAiReviewViewModel(private val repository: SyncRepository, studyLevel: Flow<JlptLevel>? = null) : ViewModel() {
+    private val level: Flow<String?> = studyLevel?.map<JlptLevel, String?> { it.code } ?: flowOf(null)
+    private fun ofLevel(itemLevel: String?, shown: String?) = shown == null || itemLevel == null || itemLevel == shown
+
+    val knowledge = combine(repository.observeKnowledge(), level) { all, shown -> all.filter { ofLevel(it.level, shown) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val mistakes = combine(repository.observeMistakes(), level) { all, shown -> all.filter { ofLevel(it.level, shown) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val reviewItems = combine(repository.observeReviewItems(), level) { all, shown -> all.filter { ofLevel(it.level, shown) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val pendingCount = repository.observePendingEventCount().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
     private val _detail = MutableStateFlow<JlptMistakeDetail?>(null)
     val detail = _detail.asStateFlow()

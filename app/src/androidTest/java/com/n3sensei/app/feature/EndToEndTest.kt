@@ -91,10 +91,10 @@ class EndToEndTest {
     @Test
     fun emptyDatabase_screensSayNoContentIsLoaded() {
         launch(seedContent = false).use {
-            waitForText(string(R.string.common_no_content))
+            waitForText(string(R.string.level_no_content, "N3"))
             openTab(TopLevelDestination.LEARN)
             clickable(string(R.string.lessons_title)).performClick()
-            waitForText(string(R.string.common_no_content))
+            waitForText(string(R.string.level_no_content, "N3"))
             Espresso.pressBack()
             clickable(string(R.string.vocabulary_title)).performClick()
             awaitClickable(string(R.string.vocabulary_all)).performClick()
@@ -107,7 +107,7 @@ class EndToEndTest {
         launch().use {
             // The seed pack is marked is_seed = 1, so statistics treat the app as having no content.
             waitForText(string(R.string.dashboard_goal))
-            composeRule.onNodeWithText(string(R.string.common_no_content)).assertIsDisplayed()
+            composeRule.onNodeWithText(string(R.string.level_no_content, "N3")).performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText(string(R.string.dashboard_priority_empty)).performScrollTo().assertIsDisplayed()
         }
     }
@@ -281,9 +281,9 @@ class EndToEndTest {
             waitForText(string(R.string.flashcard_kanji_words, 3))
             waitForText("Quyết tâm")
         }
-        val vocabulary = AppTestState.appContainer.database.countRows("vocabulary")
-        // Illustration 30 + Mimikara 880; the kanji pack adds no vocabulary.
-        assertEquals(30 + 880, vocabulary)
+        // Illustration 30 + Mimikara 880; the kanji pack adds no vocabulary. N3 rows only: the N2
+        // packs install after these, in the background, and may still be on their way.
+        assertEquals(30 + 880, n3Rows("vocabulary"))
     }
 
     @Test
@@ -297,7 +297,7 @@ class EndToEndTest {
             waitForText("Vì sức khỏe, tôi có thói quen đi bộ ba mươi phút mỗi sáng.")
         }
         // 7 grammar points of the illustration pack + 110 + 64 from N3.pdf.
-        assertEquals(7 + 174, AppTestState.appContainer.database.countRows("grammar"))
+        assertEquals(7 + 174, n3Rows("grammar"))
     }
 
     @Test
@@ -316,8 +316,12 @@ class EndToEndTest {
         }
         // 27 kanji of the illustration pack + 393 of N3 + 448 of Kanji N2; the kanji words are kanji examples.
         assertEquals(27 + 393 + 448, AppTestState.appContainer.database.countRows("kanji"))
-        assertEquals(30 + 880, AppTestState.appContainer.database.countRows("vocabulary"))
+        assertEquals(30 + 880, n3Rows("vocabulary"))
     }
+
+    /** Rows of [table] whose lesson is N3 (the bundled N2 packs may still be installing). */
+    private fun n3Rows(table: String): Int = AppTestState.appContainer.database.openHelper.readableDatabase
+        .query("SELECT COUNT(*) FROM $table t JOIN lessons l ON l.id = t.lesson_id WHERE l.jlpt_level = 'N3'").use { it.moveToFirst(); it.getInt(0) }
 
     @Test
     fun editingAKanjiMeaning_isShownOnItsDetail_andCanBeReverted() {
@@ -412,7 +416,7 @@ class EndToEndTest {
             awaitClickable(string(R.string.vocabulary_group_title, "1.2")).performClick()
             waitForText("$group12 · " + string(R.string.vocabulary_group_progress, 1, 30))
         }
-        assertEquals(30 + 880, db.countRows("vocabulary"))
+        assertEquals(30 + 880, n3Rows("vocabulary"))
     }
 
     @Test

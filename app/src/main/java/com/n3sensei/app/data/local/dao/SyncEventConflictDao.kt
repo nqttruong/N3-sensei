@@ -57,7 +57,7 @@ abstract class SyncEventConflictDao {
     abstract suspend fun jlptEvents(ids: List<String>): List<com.n3sensei.app.data.local.entity.SyncedReviewEventEntity>
 
     /** History rows up to the cursor that carry a UUID-shaped request id (sent or settled). */
-    @Query("SELECT COUNT(*) FROM review_records WHERE id <= :cursor AND length(request_id) = 36")
+    @Query("SELECT COUNT(*) FROM review_records WHERE id <= :cursor AND length(request_id) = 36 AND request_id NOT IN (SELECT w.request_id FROM review_session_slots w WHERE w.answer_origin = 'WEB')")
     abstract suspend fun historyUpTo(cursor: Long): Int
 
     @Query("SELECT COUNT(*) FROM sync_event_conflicts WHERE source = 'REVIEW_RECORD' AND (resolution IS NULL OR resolution = 'DIFFERENT_ON_SERVER')")

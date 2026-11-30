@@ -72,9 +72,10 @@ abstract class ErrorDao {
         """
         SELECT COUNT(*) FROM error_records e JOIN review_items r ON r.error_record_id = e.id
         WHERE e.status = 'ACTIVE' AND r.review_status != 'MASTERED' AND r.next_review_at <= :now
+            AND (:level IS NULL OR COALESCE(e.jlpt_level, 'N3') = :level)
         """,
     )
-    abstract fun observeDueCount(now: Long): Flow<Int>
+    abstract fun observeDueCount(now: Long, level: String? = null): Flow<Int>
 
     @Query(
         """

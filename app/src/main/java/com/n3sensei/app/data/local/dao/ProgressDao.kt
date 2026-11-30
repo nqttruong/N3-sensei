@@ -1,5 +1,6 @@
 package com.n3sensei.app.data.local.dao
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -32,6 +33,26 @@ private const val LAST_ANSWER_FORGOTTEN = """
         ORDER BY r.reviewed_at DESC, r.id DESC LIMIT 1) = 'AGAIN'
 """
 
+// The item's lesson has JLPT level :level (null: any level). The level is the lesson's, so an item
+// has one level without any level column of its own, and its progress key never depends on it.
+private const val PROGRESS_AT_LEVEL = """
+    (:level IS NULL
+        OR (p.item_type = 'VOCABULARY' AND EXISTS (SELECT 1 FROM vocabulary lv JOIN lessons ll ON ll.id = lv.lesson_id
+            WHERE lv.id = p.item_id AND ll.jlpt_level = :level))
+        OR (p.item_type = 'KANJI' AND EXISTS (SELECT 1 FROM kanji lk JOIN lessons ll ON ll.id = lk.lesson_id
+            WHERE lk.id = p.item_id AND ll.jlpt_level = :level))
+        OR (p.item_type = 'GRAMMAR' AND EXISTS (SELECT 1 FROM grammar lg JOIN lessons ll ON ll.id = lg.lesson_id
+            WHERE lg.id = p.item_id AND ll.jlpt_level = :level)))
+"""
+
+// A review record that is not a Web answer applied from a synced session.
+private const val NOT_WEB_ANSWER = """
+    request_id NOT IN (SELECT w.request_id FROM review_session_slots w WHERE w.answer_origin = 'WEB')
+"""
+
+/** A lesson and its JLPT level code. */
+data class LessonLevelRow(@ColumnInfo(name = "lesson_id") val lessonId: String, val level: String)
+
 @Dao
 abstract class ProgressDao {
 
@@ -63,18 +84,23 @@ abstract class ProgressDao {
     abstract suspend fun deleteMark(type: ItemType, id: String)
 
     /** Marks whose content still exists. */
-    @Query("SELECT COUNT(*) FROM item_marks p WHERE $CONTENT_EXISTS")
-    abstract fun observeMarkedCount(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM item_marks p WHERE $CONTENT_EXISTS AND $PROGRESS_AT_LEVEL")
+    abstract fun observeMarkedCount(level: String? = null): Flow<Int>
 
     @Insert
     abstract suspend fun insertRecord(record: ReviewRecordEntity): Long
 
-    /** Android sync reads learner events only; it never writes remote state into Room progress. */
-    @Query("SELECT * FROM review_records WHERE id > :afterId AND request_id IS NOT NULL ORDER BY id LIMIT :limit")
+    /**
+     * Android sync reads learner events only. Answers given on Web and applied here (session slots
+     * with answer_origin WEB) are the server's own events: they are never sent back as Android events.
+     * Answers of offline-only levels (N2) stay on this device ([RECORD_STAYS_LOCAL]); the cursor
+     * simply passes them.
+     */
+    @Query("SELECT * FROM review_records WHERE id > :afterId AND request_id IS NOT NULL AND $NOT_WEB_ANSWER AND NOT $RECORD_STAYS_LOCAL ORDER BY id LIMIT :limit")
     abstract suspend fun syncEventsAfter(afterId: Long, limit: Int): List<ReviewRecordEntity>
 
     /** Learner history not yet sent to JLPT AI Review (the upload queue is this cursor over review_records). */
-    @Query("SELECT COUNT(*) FROM review_records WHERE id > :afterId AND request_id IS NOT NULL")
+    @Query("SELECT COUNT(*) FROM review_records WHERE id > :afterId AND request_id IS NOT NULL AND $NOT_WEB_ANSWER AND NOT $RECORD_STAYS_LOCAL")
     abstract suspend fun countSyncEventsAfter(afterId: Long): Int
 
     /** Progress update and its history record succeed or fail together. */
@@ -123,79 +149,84 @@ abstract class ProgressDao {
     @Query(
         """
         SELECT p.item_type, p.item_id FROM learning_progress p
-        WHERE p.due_at IS NOT NULL AND p.due_at <= :now AND $CONTENT_EXISTS
+        WHERE p.due_at IS NOT NULL AND p.due_at <= :now AND $CONTENT_EXISTS AND $PROGRESS_AT_LEVEL
         ORDER BY p.due_at, p.item_type, p.item_id
         LIMIT :limit
         """,
     )
-    abstract suspend fun getDueRefs(now: Long, limit: Int): List<ItemRefRow>
+    abstract suspend fun getDueRefs(now: Long, limit: Int, level: String? = null): List<ItemRefRow>
 
-    /** Never-answered items in course order: pack, lesson, then vocabulary, kanji, grammar. */
+    /**
+     * Never-answered items in course order: the easiest JLPT level first (N3 before N2), then pack,
+     * lesson, then vocabulary, kanji, grammar. [level] limits them to one level (null: every level).
+     */
     @Query(
         """
         SELECT item_type, item_id FROM (
-            SELECT 'VOCABULARY' AS item_type, v.id AS item_id, l.pack_id AS pack, l.number AS lesson, 0 AS kind, v.sort_order AS pos
+            SELECT 'VOCABULARY' AS item_type, v.id AS item_id, l.jlpt_level AS lvl, l.pack_id AS pack, l.number AS lesson, 0 AS kind, v.sort_order AS pos
             FROM vocabulary v JOIN lessons l ON l.id = v.lesson_id
             WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'VOCABULARY' AND p.item_id = v.id)
-                AND $STUDIED_WORD
+                AND $STUDIED_WORD AND (:level IS NULL OR l.jlpt_level = :level)
             UNION ALL
-            SELECT 'KANJI', k.id, l.pack_id, l.number, 1, k.sort_order
+            SELECT 'KANJI', k.id, l.jlpt_level, l.pack_id, l.number, 1, k.sort_order
             FROM kanji k JOIN lessons l ON l.id = k.lesson_id
             WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'KANJI' AND p.item_id = k.id)
+                AND (:level IS NULL OR l.jlpt_level = :level)
             UNION ALL
-            SELECT 'GRAMMAR', g.id, l.pack_id, l.number, 2, g.sort_order
+            SELECT 'GRAMMAR', g.id, l.jlpt_level, l.pack_id, l.number, 2, g.sort_order
             FROM grammar g JOIN lessons l ON l.id = g.lesson_id
             WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'GRAMMAR' AND p.item_id = g.id)
+                AND (:level IS NULL OR l.jlpt_level = :level)
         )
-        ORDER BY pack, lesson, kind, pos
+        ORDER BY lvl DESC, pack, lesson, kind, pos
         LIMIT :limit
         """,
     )
-    abstract suspend fun getNewRefs(limit: Int): List<ItemRefRow>
+    abstract suspend fun getNewRefs(limit: Int, level: String? = null): List<ItemRefRow>
 
     @Query(
         """
         SELECT p.item_type, COUNT(*) AS count FROM learning_progress p
-        WHERE p.due_at IS NOT NULL AND p.due_at <= :now AND $CONTENT_EXISTS
+        WHERE p.due_at IS NOT NULL AND p.due_at <= :now AND $CONTENT_EXISTS AND $PROGRESS_AT_LEVEL
         GROUP BY p.item_type
         """,
     )
-    abstract fun observeDueByType(now: Long): Flow<List<TypeCountRow>>
+    abstract fun observeDueByType(now: Long, level: String? = null): Flow<List<TypeCountRow>>
 
     /** [getDueRefs] for one type: its own schedule, oldest due first. */
     @Query(
         """
         SELECT p.item_type, p.item_id FROM learning_progress p
-        WHERE p.item_type = :type AND p.due_at IS NOT NULL AND p.due_at <= :now AND $CONTENT_EXISTS
+        WHERE p.item_type = :type AND p.due_at IS NOT NULL AND p.due_at <= :now AND $CONTENT_EXISTS AND $PROGRESS_AT_LEVEL
         ORDER BY p.due_at, p.item_id
         LIMIT :limit
         """,
     )
-    abstract suspend fun getDueRefsOfType(now: Long, type: ItemType, limit: Int): List<ItemRefRow>
+    abstract suspend fun getDueRefsOfType(now: Long, type: ItemType, limit: Int, level: String? = null): List<ItemRefRow>
 
     /** [getNewRefs] for one type, in course order. */
     @Query(
         """
         SELECT item_type, item_id FROM (
-            SELECT 'VOCABULARY' AS item_type, v.id AS item_id, l.pack_id AS pack, l.number AS lesson, v.sort_order AS pos
+            SELECT 'VOCABULARY' AS item_type, v.id AS item_id, l.jlpt_level AS lvl, l.pack_id AS pack, l.number AS lesson, v.sort_order AS pos
             FROM vocabulary v JOIN lessons l ON l.id = v.lesson_id
             WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'VOCABULARY' AND p.item_id = v.id)
                 AND $STUDIED_WORD
             UNION ALL
-            SELECT 'KANJI', k.id, l.pack_id, l.number, k.sort_order
+            SELECT 'KANJI', k.id, l.jlpt_level, l.pack_id, l.number, k.sort_order
             FROM kanji k JOIN lessons l ON l.id = k.lesson_id
             WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'KANJI' AND p.item_id = k.id)
             UNION ALL
-            SELECT 'GRAMMAR', g.id, l.pack_id, l.number, g.sort_order
+            SELECT 'GRAMMAR', g.id, l.jlpt_level, l.pack_id, l.number, g.sort_order
             FROM grammar g JOIN lessons l ON l.id = g.lesson_id
             WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'GRAMMAR' AND p.item_id = g.id)
         )
-        WHERE item_type = :type
-        ORDER BY pack, lesson, pos
+        WHERE item_type = :type AND (:level IS NULL OR lvl = :level)
+        ORDER BY lvl DESC, pack, lesson, pos
         LIMIT :limit
         """,
     )
-    abstract suspend fun getNewRefsOfType(type: ItemType, limit: Int): List<ItemRefRow>
+    abstract suspend fun getNewRefsOfType(type: ItemType, limit: Int, level: String? = null): List<ItemRefRow>
 
     /**
      * Items of [type] whose last answer was "Quên" (AGAIN), due or not yet; those due first,
@@ -204,32 +235,32 @@ abstract class ProgressDao {
     @Query(
         """
         SELECT p.item_type, p.item_id FROM learning_progress p
-        WHERE p.item_type = :type AND $CONTENT_EXISTS AND $LAST_ANSWER_FORGOTTEN
+        WHERE p.item_type = :type AND $CONTENT_EXISTS AND $LAST_ANSWER_FORGOTTEN AND $PROGRESS_AT_LEVEL
         ORDER BY p.due_at IS NULL, p.due_at, p.item_id
         LIMIT :limit
         """,
     )
-    abstract suspend fun getForgottenRefsOfType(type: ItemType, limit: Int): List<ItemRefRow>
+    abstract suspend fun getForgottenRefsOfType(type: ItemType, limit: Int, level: String? = null): List<ItemRefRow>
 
     @Query(
         """
         SELECT p.item_type, COUNT(*) AS count FROM learning_progress p
-        WHERE $CONTENT_EXISTS AND $LAST_ANSWER_FORGOTTEN
+        WHERE $CONTENT_EXISTS AND $LAST_ANSWER_FORGOTTEN AND $PROGRESS_AT_LEVEL
         GROUP BY p.item_type
         """,
     )
-    abstract fun observeForgottenByType(): Flow<List<TypeCountRow>>
+    abstract fun observeForgottenByType(level: String? = null): Flow<List<TypeCountRow>>
 
     /** [getForgottenRefsOfType] for all types together, in the same order (due ones first, earliest due first). */
     @Query(
         """
         SELECT p.item_type, p.item_id FROM learning_progress p
-        WHERE $CONTENT_EXISTS AND $LAST_ANSWER_FORGOTTEN
+        WHERE $CONTENT_EXISTS AND $LAST_ANSWER_FORGOTTEN AND $PROGRESS_AT_LEVEL
         ORDER BY p.due_at IS NULL, p.due_at, p.item_type, p.item_id
         LIMIT :limit
         """,
     )
-    abstract suspend fun getForgottenRefs(limit: Int): List<ItemRefRow>
+    abstract suspend fun getForgottenRefs(limit: Int, level: String? = null): List<ItemRefRow>
 
     /** Items of each type introduced (first answered) in [dayStart, dayEnd). */
     @Query(
@@ -244,11 +275,11 @@ abstract class ProgressDao {
     @Query(
         """
         SELECT p.item_type, COUNT(*) AS count FROM learning_progress p
-        WHERE p.due_at IS NOT NULL AND p.due_at < :dayStart AND $CONTENT_EXISTS
+        WHERE p.due_at IS NOT NULL AND p.due_at < :dayStart AND $CONTENT_EXISTS AND $PROGRESS_AT_LEVEL
         GROUP BY p.item_type
         """,
     )
-    abstract fun observeOverdueByType(dayStart: Long): Flow<List<TypeCountRow>>
+    abstract fun observeOverdueByType(dayStart: Long, level: String? = null): Flow<List<TypeCountRow>>
 
     /** Distinct items of each type answered in [dayStart, dayEnd) (new or review). */
     @Query(
@@ -275,30 +306,38 @@ abstract class ProgressDao {
     )
     abstract suspend fun getNewKanjiRefsInLessons(lessonIds: List<String>, limit: Int): List<ItemRefRow>
 
+    /** JLPT level code of each of [lessonIds]. */
+    @Query("SELECT id AS lesson_id, jlpt_level AS level FROM lessons WHERE id IN (:lessonIds)")
+    abstract suspend fun lessonLevels(lessonIds: List<String>): List<LessonLevelRow>
+
     /** New kanji (never answered) per lesson; lessons with none are absent. */
     @Query(
         """
         SELECT k.lesson_id AS lesson_id, COUNT(*) AS count FROM kanji k
         WHERE NOT EXISTS (SELECT 1 FROM learning_progress p WHERE p.item_type = 'KANJI' AND p.item_id = k.id)
+            AND (:level IS NULL OR EXISTS (SELECT 1 FROM lessons l WHERE l.id = k.lesson_id AND l.jlpt_level = :level))
         GROUP BY k.lesson_id
         """,
     )
-    abstract fun observeNewKanjiByLesson(): Flow<List<LessonCountRow>>
+    abstract fun observeNewKanjiByLesson(level: String? = null): Flow<List<LessonCountRow>>
 
     /** [observeNewAvailable] broken down by type. */
     @Query(
         """
         SELECT 'VOCABULARY' AS item_type, COUNT(*) AS count FROM vocabulary v WHERE NOT EXISTS
             (SELECT 1 FROM learning_progress p WHERE p.item_type = 'VOCABULARY' AND p.item_id = v.id) AND $STUDIED_WORD
+            AND (:wordLevel IS NULL OR EXISTS (SELECT 1 FROM lessons l WHERE l.id = v.lesson_id AND l.jlpt_level = :wordLevel))
         UNION ALL
         SELECT 'KANJI', COUNT(*) FROM kanji k WHERE NOT EXISTS
             (SELECT 1 FROM learning_progress p WHERE p.item_type = 'KANJI' AND p.item_id = k.id)
+            AND (:kanjiLevel IS NULL OR EXISTS (SELECT 1 FROM lessons l WHERE l.id = k.lesson_id AND l.jlpt_level = :kanjiLevel))
         UNION ALL
         SELECT 'GRAMMAR', COUNT(*) FROM grammar g WHERE NOT EXISTS
             (SELECT 1 FROM learning_progress p WHERE p.item_type = 'GRAMMAR' AND p.item_id = g.id)
+            AND (:wordLevel IS NULL OR EXISTS (SELECT 1 FROM lessons l WHERE l.id = g.lesson_id AND l.jlpt_level = :wordLevel))
         """,
     )
-    abstract fun observeNewByType(): Flow<List<TypeCountRow>>
+    abstract fun observeNewByType(wordLevel: String? = null, kanjiLevel: String? = null): Flow<List<TypeCountRow>>
 
 
     @Query(

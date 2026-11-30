@@ -3,6 +3,7 @@ package com.n3sensei.app.testing
 import com.n3sensei.app.domain.model.ItemRef
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.model.ItemUserState
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.model.LearningProgress
 import com.n3sensei.app.domain.model.LearningStatus
 import com.n3sensei.app.domain.model.NewItemLimit
@@ -38,6 +39,10 @@ class FakeProgressRepository(
     var newItems: List<ItemRef> = emptyList()
     var forgottenItems: List<ItemRef> = emptyList()
     var overview = ReviewOverview(emptyMap(), 0, TodayCounts(0, 0), 0)
+
+    /** Level of each item, for the level overloads; an empty map keeps them unfiltered (single level). */
+    var levelOf: Map<ItemRef, JlptLevel> = emptyMap()
+    private fun List<ItemRef>.at(level: JlptLevel?) = if (level == null || levelOf.isEmpty()) this else filter { levelOf[it] == level }
 
     /** Number of upcoming submitReview calls that throw, to simulate a failed write. */
     var failNextSubmits = 0
@@ -84,6 +89,12 @@ class FakeProgressRepository(
     override suspend fun getForgottenItemsOfType(type: ItemType, limit: Int) = forgottenItems.filter { it.type == type }.take(limit)
     override suspend fun getForgottenItems(limit: Int) = forgottenItems.take(limit)
     override fun observeReviewOverview(now: Instant, dayStart: Instant, dayEnd: Instant): Flow<ReviewOverview> = flowOf(overview)
+    override suspend fun getDueItems(now: Instant, limit: Int, level: JlptLevel?) = dueItems.at(level).take(limit)
+    override suspend fun getNewItems(limit: Int, level: JlptLevel?) = newItems.at(level).take(limit)
+    override suspend fun getDueItemsOfType(now: Instant, type: ItemType, limit: Int, level: JlptLevel?) = dueItems.at(level).filter { it.type == type }.take(limit)
+    override suspend fun getNewItemsOfType(type: ItemType, limit: Int, level: JlptLevel?) = newItems.at(level).filter { it.type == type }.take(limit)
+    override suspend fun getForgottenItemsOfType(type: ItemType, limit: Int, level: JlptLevel?) = forgottenItems.at(level).filter { it.type == type }.take(limit)
+    override suspend fun getForgottenItems(limit: Int, level: JlptLevel?) = forgottenItems.at(level).take(limit)
 
     override fun observeSummary(now: Instant): Flow<ProgressSummary> {
         summaryRequestedAt = now

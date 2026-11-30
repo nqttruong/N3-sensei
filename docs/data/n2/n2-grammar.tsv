@@ -1,0 +1,140 @@
+id	lesson	note	status	layout	pattern	structure	meaning_vi	example	flags
+n2g-g1791902096963	n2g-l01	1791902096963	included	back-pattern	〜げ	A-i (bỏ い) / A-na (bỏ な) / V-たい (bỏ い) + げ	Trông có vẻ... (Nhìn mặt bắt hình dong).		cloze-sentence label-repeated
+n2g-g1791902183659	n2g-l01	1791902183659	included	back-pattern	〜とか	V / A-i / A-na / N (thể thường) + とか	Nghe đồn là... (Hóng hớt drama).		also-in-n3 cloze-sentence
+n2g-g1791902299483	n2g-l01	1791902299483	included	back-pattern	〜がたい	V-ます (bỏ ます) + がたい	Khó mà... (Về mặt tâm lý: Khó tin, khó chịu đựng).		cloze-sentence
+n2g-g1791902440003	n2g-l01	1791902440003	included	back-pattern-line	〜かと思うと / 〜かと思ったら	V-た + かと思うと / かと思ったら	Vừa mới... thì đã... (Lật mặt như lật bánh tráng).		cloze-sentence
+n2g-g1791902588460	n2g-l01	1791902588460	included	structure-field	〜かのうちに	V-る / V-た + か + V-ない + かのうちに	Vừa mới... chưa kịp xong thì đã...(Tốc độ ánh sáng).		cloze-sentence pattern-from-structure
+n2g-g1791901185983	n2g-l02	1791901185983	included	front-pattern	〜だけあって	V (thường) / A-i / A-na (な) / N + だけあって	Quả đúng là... / Xứng đáng với... (Kết quả tốt, đúng như mong đợi nhờ vào đặc điểm đó).	さすが Son Tung だけあって、歌が上手だ。	structure-unlabeled translation-unlabeled
+n2g-g1791901427445	n2g-l02	1791901427445	excluded	back-pattern	〜だけに		Chính vì... nên càng...		cloze-sentence label-repeated missing-structure
+n2g-g1791901578555	n2g-l02	1791901578555	included	back-pattern	〜ばこそ	V-ば / A-い (ければ) / A-な (であれば) / N (であれば) + こそ	Chính vì...		cloze-sentence label-repeated
+n2g-g1791901693885	n2g-l02	1791901693885	included	front-pattern	〜ばかりに	V-た (hoặc V-thường) / A-i / A-na (な/である) / N (である) + ばかりに	Chỉ vì... mà...	寝坊したばかりに、彼女にフラれた。	
+n2g-g1791902927227	n2g-l03	1791902927227	included	back-structure	〜ものだ	V-る / V-ない + ものだ	Vốn dĩ là... / Đương nhiên là... (Nói về một chân lý, lẽ thường tình không thể chối cãi).		cloze-sentence
+n2g-g1791903064794	n2g-l03	1791903064794	included	structure-field	〜ものではない	Vる＋ものではない	Không nên lén xem điện thoại của người yêu.		cloze-sentence pattern-from-structure
+n2g-g1791903194979	n2g-l03	1791903194979	included	structure-field	〜ものだ	V / A + ものだ	Thật là... biết bao / Quả là... (Nhấn mạnh cảm xúc sâu sắc, ngậm ngùi từ tận đáy lòng).		cloze-sentence label-repeated pattern-from-structure pattern-repeated structure-unlabeled
+n2g-g1791903324384	n2g-l03	1791903324384	included	back-pattern-line	〜というものだ	V / A / N (thể thường) + というものだ (N và A-na thường bỏ だ).	Đó chính là... / Đích thị là... / Phải gọi là...		cloze-sentence
+n2g-g1791903802716	n2g-l04	1791903802716	included	back-pattern	〜ものの	V普通形 / いA / なA（な・である） / N（である）+ ものの	Mặc dù A, nhưng B trái kỳ vọng.	日本に来たものの、まだ友達ができない。	cloze-sentence
+n2g-g1791903887740	n2g-l04	1791903887740	included	back-pattern-line	〜ものなら	V-れる (Động từ thể khả năng) + ものなら	Giá như có thể... / Nếu có thể... (thì tao cũng muốn làm).		cloze-sentence label-repeated
+n2g-g1791904158003	n2g-l04	1791904158003	included	back-pattern-line	〜というものでは(も)ない	V / A-i / A-na / N (thể thường) + というものでは(も)ない	Đâu phải cứ... là... / Không hẳn là...		cloze-sentence
+n2g-g1791904257483	n2g-l04	1791904257483	included	back-pattern	〜ものがある	V-る / A-i / A-na (な) + ものがあ	Quả thật là có cái gì đó... / Cảm giác rất là		cloze-sentence
+n2g-g1791944245419	n2g-l05	1791944245419	included	back-pattern	〜ことになる / 〜ことになっている	V-る / V-ない + ことになる / ことになっている	Bị quyết định là... / Theo quy định thì...		cloze-sentence
+n2g-g1791944372711	n2g-l05	1791944372711	included	back-pattern	〜ことなく	V-る + ことなく	Mà không thèm... / Hoàn toàn không...		cloze-sentence label-repeated
+n2g-g1791944620185	n2g-l05	1791944620185	included	back-pattern	〜ことに	V-た / A-i / A-na (な) + ことに	Thật là... biết mấy.		cloze-sentence
+n2g-g1791944992700	n2g-l05	1791944992700	included	back-pattern	〜ことから	V普通形 / いA / なA（な・である） / N（である）+ ことから	Từ sự việc A → suy ra B.	花が多いことから、この町は「花の町」と呼ばれている。	cloze-sentence
+n2g-g1791945273760	n2g-l05	1791945273760	included	back-pattern	〜のことだから	N (người) + のことだから	Biết tính X mà, chắc sẽ...	まじめな彼のことだから、きっと合格するだろう。	cloze-sentence
+n2g-g1791945447772	n2g-l05	1791945447772	included	front-pattern	〜ないことには	V-ない / A-i (bỏ い) くない / A-na・N ではない + ことには	Nếu không... thì không thể...	金がないことには、デートできない！	
+n2g-g1791945857232	n2g-l06	1791945857232	included	front-structure	〜ことはない	V-る + ことはない	Không cần phải...	失恋したくらいで、死ぬことはないよ。	also-in-n3
+n2g-g1791945973162	n2g-l06	1791945973162	included	front-structure	〜こと	V-る / V-ない + こと	Hãy, phải... / Không được..	授業中にスマホを使わないこと。	also-in-n3
+n2g-g1791946112991	n2g-l06	1791946112991	included	front-structure	〜ことだ	V-る / V-ない + ことだ	Nên / Không nên...	痩 たいなら、夜食 を食べないことだ。	
+n2g-g1791946350854	n2g-l06	1791946350854	included	front-structure	〜ことだ	A-i / A-na (な) + ことだ	Vô cùng, rất... / Thật là...	宝 くじが当たるとは、幸せなことだ。	pattern-repeated
+n2g-g1791946554724	n2g-l06	1791946554724	included	front-structure	〜ことか	V/A-i (thể thường) / A-na (な) + ことか	...Biết bao nhiêu / ...Vô cùng	N2に合格できたなんて、どんなに嬉しいことか。	
+n2g-g1791946695587	n2g-l06	1791946695587	included	front-structure	〜ないことは(も)ない	V-ない / A-i (bỏ い) くない / A-na でない / N でない + ことは(も)ない	Không phải là không... (mà là...) / Có lẽ là...	納豆、食べられないことはないけど、好きじゃない。	
+n2g-g1791946934141	n2g-l06	1791946934141	included	front-pattern	〜ことだし	V/A-i (thể thường) / A-na な/である / N である + ことだし	Vì, bởi vì... nên (Viện cớ hợp lý)	雨だし、金もないことだし、家でゲームしよう。😂	
+n2g-g1791947419485	n2g-l07	1791947419485	included	front-pattern	〜限りでは	Nの / V-る / V-た / V-ている + 限り（では）	Trong phạm vi... / Theo như... (những gì tôi biết/nghe/thấy).	私が知っている限りでは、彼はまだ独身だ。	
+n2g-g1791947558733	n2g-l07	1791947558733	included	front-pattern	〜に限らず	N + に限らず	Không chỉ... (mà còn...).	アニメは子供に限らず、大人にも人気がある。	
+n2g-g1791947716001	n2g-l07	1791947716001	included	front-pattern	〜限りだ	A-i / A-na (な) + かぎりだ	Vô cùng... / Rất... / Hết sức...	２０代でハゲるなんて、悲しいかぎりだ。	
+n2g-g1791947946301	n2g-l07	1791947946301	included	front-pattern	〜限りは	A-i/V (thể thường) / A-na・N (である) + かぎり（は）	Chừng nào mà... / Suốt trong lúc... thì vẫn...	親の金で暮らす限りは、文句を言うな！	
+n2g-g1791948048081	n2g-l07	1791948048081	included	front-pattern	〜に限る	V-る / V-ない / N + に限る	...Là tốt nhất / ...Là số 1 (Không gì bằng).	疲れた時は、寝るに限る。	
+n2g-g1791948180447	n2g-l07	1791948180447	included	front-pattern	〜に限って	N + に限って	Ai chứ... / Gì chứ riêng... thì (chắc chắn không có chuyện đó).	うちの子に限って、万引きなんてするはずがない！	
+n2g-g1791948380366	n2g-l07	1791948380366	included	front-pattern	〜に限って	N (thời gian/hoàn cảnh) + に限って	Đúng vào lúc... / Cứ hễ... (thì lại xui xẻo).	(Định luật Murphy) 急いでいる日に限って、渋滞にはまる。	pattern-repeated
+n2g-g1791948494660	n2g-l07	1791948494660	included	front-pattern	〜に限り	N + に限り / に限る。	Chỉ dành riêng cho... / Ngoại lệ ưu đãi đối với...	/ に限る (Đặc quyền VIP) 女性のお客様に限り、デザートが無料です。	
+n2g-g1792032542878	n2g-l08	1792032542878	included	front-pattern	〜まい	V-る (Nhóm I) / V-ます (bỏ ます) (Nhóm II) + まい. (Trường hợp đặc biệt: する -> すまい, 来る -> 来まい)	(1) Quyết không... / Sẽ không bao giờ... | (2) Có lẽ không...	"(Cờ đỏ, say ""No"") 1. あんなクソ会社、二度と行くまい - Ý chí 2. あいつは宿題を忘れたから、勉強しまい。- Suy đoán"	
+n2g-g1792032781805	n2g-l08	1792032781805	included	front-pattern	〜ようか〜まいか	V-よう (Thể ý chí) + か + V-る + まいか (Nhóm II có thể chia là V-ます (bỏ ます) + まいか)	Làm... hay là không...	告白 しようか、するまいか迷ってる。	
+n2g-g1792033019578	n2g-l08	1792033019578	included	front-pattern	〜にしろ〜にしろ / 〜にせよ〜にせよ	N1 / V-る1 / V-る + にしろ + N2 / V-る2 / V-ない + にしろ. Hoặc đi với V/A-i (普通形) / A-na/N (である) + にせよ〜にせよ.	Dù... Dù.... / Cho dù, dù cho, ngay cả..	寝るにしろゲームするにしろ、宿題を終わらせろ！	label-repeated
+n2g-g1792033184978	n2g-l08	1792033184978	included	front-pattern	〜にかかわらず	V-る + V-ない / V (普) かどうか / N + にかかわらず	Bất kể...	(Luật lệ thép - Bơ đi mà sống) 雨にかかわらず、デートに行く	
+n2g-g1792033354648	n2g-l08	1792033354648	included	front-pattern	〜にもかかわらず	N / 普通形 (A-na / N (である)) + にもかかわらず	Mặc dù... / Dù cho... / Không quản...	(Thất vọng tràn trề / Ảo ma Canada) 失恋したにもかかわらず、飯は食う。	
+n2g-g1792033886311	n2g-l09	1792033886311	included	front-pattern	〜につけ	V-る / N + につけ	Cứ mỗi khi... / Lúc nào cũng...	(Hệ suy nhược / Tâm trạng) 残高を見るにつけ、ため息が出る。	
+n2g-g1792033996159	n2g-l09	1792033996159	included	front-pattern	〜に反して	N + に反して hoặc bổ nghĩa cho danh từ: N + に反する + N	Trái với... / Ngược lại với...	/ に反する Ví dụ: 親の期待に反して、ニートになった。	
+n2g-g1792034150714	n2g-l09	1792034150714	included	front-pattern	〜に応じて	N + に応じて	Tùy theo / Phù hợp với / Ứng với.	残高に応じて、態度が変わる。	
+n2g-g1792034298043	n2g-l09	1792034298043	included	front-pattern	〜に加えて	N + に加えて	Thêm vào đó nữa là... / Không chỉ... mà... cũng...	課題に加えて、テストもある。	
+n2g-g1792034585438	n2g-l09	1792034585438	included	front-pattern	〜につき	1. Số lượng từ + につき 2. N + につき	1. Cứ mỗi... (Chia theo tỷ lệ/số lượng). 2. Vì, do... (Dùng trên biển báo, văn bản trang trọng).	スマホ1台につき、彼女1人！😂	
+n2g-g1792119602036	n2g-l10	1792119602036	included	front-pattern	〜に基づいて	N + に基（もと）づいて / N + に基（もと）づく + N / N + に基（もと）づいた + N	Dựa trên / Dựa theo.		example-without-translation
+n2g-g1792119739138	n2g-l10	1792119739138	included	front-pattern	〜にしたがって	N + にしたがって	Tuân theo / Theo đúng...	先生 の 指示 に従って、全員 居残り！😂	
+n2g-g1792119879173	n2g-l10	1792119879173	included	front-pattern	〜にしたがって	V-る / N + にしたがって	Càng... thì càng...	(2) 年 を 取る にしたがって、イケメンになる。😎	pattern-repeated
+n2g-g1792120029023	n2g-l10	1792120029023	included	front-pattern	〜に際して	N / V-る + に際（さい）して	Nhân dịp / Khi...	/ に際し 面接 に際して、顔を盛った。😂	
+n2g-g1792120236592	n2g-l10	1792120236592	included	front-pattern	〜にあたって	V-る / N + にあたって	Nhân dịp / Khi (chuẩn bị làm việc gì đó).	/ にあたり 日本 に留学 する にあたって、大きなスーツケースを買った。	
+n2g-g1792120332718	n2g-l10	1792120332718	included	front-pattern	〜にそって	N + にそって	Dọc theo... (con đường, dòng sông, bờ biển).	川 にそって 歩くと、元 カレの家 に着く。	
+n2g-g1792120506779	n2g-l10	1792120506779	included	front-pattern	〜にそって	N + にそって	Dựa theo / Bám sát theo... (Kỳ vọng, phương châm, kịch bản).	② 説明書にそって 勉強したのに 、 0 点！	pattern-repeated
+n2g-g1792121297879	n2g-l11	1792121297879	included	front-pattern	〜に伴って	N / V-る + に伴（ともな）って	Cùng với... / Kéo theo... (Vế A thay đổi thì vế B cũng biến đổi theo).	(1) 年齢が上がる に伴って、徹夜がキツくなる。	
+n2g-g1792121463667	n2g-l11	1792121463667	included	front-pattern	〜に伴い	N / V-る + に伴（ともな）い	Cùng với... / Do... nên kéo theo...	(2) 値上 がり に伴 い、貯金 が消 えた。	
+n2g-g1792121608634	n2g-l11	1792121608634	included	front-pattern	〜に伴う	N / V-る + に伴（ともな）う + N	Cái [Danh từ] phát sinh kèm theo...	+ N (2) 一人暮らし に伴う 出費がエグい。😂	
+n2g-g1792121746594	n2g-l11	1792121746594	included	front-pattern	〜にかけては	N + にかけては / にかけてのN	Nói về khoản... / Xét về mặt... thì (là top 1, vô địch).	/ にかけてのN 寝坊 にかけては、彼 が 一番 だ。😂	
+n2g-g1792121873525	n2g-l11	1792121873525	included	front-pattern	〜にしては	V (普) / N + にしては	...Vậy mà... (Trái với dự đoán, tiêu chuẩn).	N2 に 合格 した にしては、漢字 が 読 めないね。😂	
+n2g-g1792122000889	n2g-l11	1792122000889	included	front-pattern	〜にしても	普通形 (Aな/N + である) + にしても	(Giả sử) Cứ cho là... thì... (Cũng quá đáng/Cũng không chấp nhận được).	忙しい にしても 、メッセージ くらい 返せるだろう。	
+n2g-g1792122084933	n2g-l11	1792122084933	included	front-pattern	〜もかまわず	N / 普通形＋の (Aな/N + である) + もかまわず	Chẳng màng... / Mặc kệ... / Bất chấp...	二人 は 人目もかまわず、イチャイチャしている。	
+n2g-g1792122393939	n2g-l12	1792122393939	included	front-pattern	〜を込めて	N + を込（こ）めて / N + を込（こ）めた + N	Chất chứa... / Dồn cả...	怒りを 込めて、元カレの 写真 を破った。	
+n2g-g1792122511581	n2g-l12	1792122511581	included	front-pattern	〜をぬきにして	N + をぬきにして（は）	Nếu mà không... (thì khó có thể...)	スマホ をぬきにしては、一日も 生きられない。😂	
+n2g-g1792122616797	n2g-l12	1792122616797	included	front-pattern	〜を問わず	N + を問（と）わず	Bất kể	成績を問わず、みんな 追試！😂	
+n2g-g1792122691161	n2g-l12	1792122691161	included	front-pattern	〜をはじめ（として） / 〜をはじめとする	N + をはじめ（として） / N + をはじめとする + N	Đầu tiên phải kể đến là... / Đặc biệt là...	iPhone をはじめ、Apple の 製品 が 高すぎる。	
+n2g-g1792122817769	n2g-l12	1792122817769	included	front-pattern	〜をめぐって / 〜をめぐる	N + をめぐって / N + をめぐる + N	Xoay quanh	遺産をめぐって、兄弟が争っている。	
+n2g-g1792123028331	n2g-l12	1792123028331	included	front-pattern	〜のもとで	N + のもとで	Dưới / Dựa vào / Nhờ vào	親 のもとで、給料日 に 生活費 を徴収される。😂	
+n2g-g1792123344856	n2g-l13	1792123344856	included	front-pattern	〜のみならず	N / 普通形 (Aな/N + である) + のみならず	Không chỉ... (mà còn).	スマホは 時間 のみならず、睡眠 まで 奪う。😂	
+n2g-g1792123416955	n2g-l13	1792123416955	included	front-pattern	〜はもとより	N + はもとより	...thì đã đành / Không chỉ...	平日 はもとより、週末 も休 みがない。	
+n2g-g1792123495092	n2g-l13	1792123495092	included	front-pattern	〜はともかく	N + はともかく	Khoan bàn đến... / Bỏ qua... / Để sau hẵng tính.	顔 はともかく、性格が悪すぎる。	
+n2g-g1792123583449	n2g-l13	1792123583449	included	front-pattern	〜はさておき	N + はさておき	Khoan bàn đến... / Bỏ qua chuyện đó đi...	冗談 はさておき、本題に入ろう。	
+n2g-g1792123654335	n2g-l13	1792123654335	included	front-pattern	〜からには	普通形 (Aな/N + である) + からには / 以上（は） / 上は	Một khi mà đã... (Vì... nên đương nhiên là...)	/ 以上 / 上は やるからには、トップを目指す。	also-in-n3
+n2g-g1792123760104	n2g-l13	1792123760104	included	front-pattern	〜からいって	N + からいって / からいうと / からいえば	Xét từ phương diện... mà nói / Xét về mặt... mà nói.	/ からいうと / からいえば 給料 からいうと、この 仕事 は 辞めたほうがいい。	
+n2g-g1792123824386	n2g-l13	1792123824386	included	front-pattern	〜からすると	N + からすると / からすれば / からしたら	Xét từ lập trường/góc nhìn của...	/ からすれば / からしたら 親 からすれば、子供 はいつまでも子供 だ。	
+n2g-g1792123892751	n2g-l13	1792123892751	included	front-pattern	〜からして	N + からして	Ngay từ (cái N) đã... (thì khỏi phải bàn).	タイトル からして、この映画はつまらないだろう。	
+n2g-g1792124364891	n2g-l14	1792124364891	included	front-pattern	〜とは	普通形 + とは	...thì thật là... / Thật không ngờ là...	あいつが 彼女できる とは、夢にも思わなかった。😂	
+n2g-g1792124451431	n2g-l14	1792124451431	included	front-pattern	〜といった	N1(や)N2... + といった + N (tổng quát)	Những thứ như là... / Ví dụ như là...	フォーやバインミーといったベトナム料理 が大好きだ。😋	
+n2g-g1792124622104	n2g-l14	1792124622104	included	front-pattern	〜としても	普通形 + としても	Dù cho là... (đi chăng nữa).	雨 で靴がびしょ 濡れになったとしても、学校には行く。	
+n2g-g1792124735004	n2g-l14	1792124735004	included	front-pattern	〜とともに	Vる / N / Aい / Aな/Nである + とともに	Cùng với... / Đồng thời với...	白髪が増えるとともに、腰も痛くなった。😂	also-in-n3
+n2g-g1792124793745	n2g-l14	1792124793745	included	front-pattern	〜としたら	普通形 + としたら	Giả sử nếu mà... / Giả dụ như...	10億円 が 当たったとしたら、秒で会社を辞める。	
+n2g-g1792124889791	n2g-l14	1792124889791	included	front-pattern	〜といったら	N + といったら	Nói về... (thì khỏi phải bàn).	月曜日の朝の絶望といったら、言葉にできない。	
+n2g-g1792124952340	n2g-l14	1792124952340	included	front-pattern	〜ということだ	普通形 + ということだ	Có nghĩa là / Tóm lại là / Tức là...	:返信がないのは、脈がないということだ。	also-in-n3
+n2g-g1792133495172	n2g-l15	1792133495172	included	front-pattern	〜のなんのって	V(普) / Aい / Aな + のなんのって	Cực kì, rất...	昨日 のテスト、難しい のなんのって。	
+n2g-g1792133549822	n2g-l15	1792133549822	included	front-pattern	〜あまり	V(普) / Aいさ/み / Aな/Nの + あまり	Vì quá... (nên dẫn đến kết quả bất thường/tiêu cực).	緊張 のあまり、自分 の名前 を忘 れた。	
+n2g-g1792133649008	n2g-l15	1792133649008	included	front-pattern	〜てならない	Aいくて / Aなで / Vて + ならない	Rất... (đến mức không kìm nén được).	隣 の部屋 の騒音 が気 になってならない。	also-in-n3
+n2g-g1792133694856	n2g-l15	1792133694856	included	front-pattern	〜てたまらない	Aいくて / Aなで / Vたくて / Vて + たまらない	Rất... (đến mức không chịu được).	焼肉 が食 べたくてたまらない。	also-in-n3
+n2g-g1792133747443	n2g-l15	1792133747443	included	front-pattern	〜得る（える	Vます (bỏ ます) + 得（え／う）る (Dạng phủ định hay dùng là 得ない - enai).	Có khả năng... / Có thể... (Xảy ra trong tương lai).	/ うる） どんなに気 をつけても、事故 は起こりうる。	
+n2g-g1792133798384	n2g-l15	1792133798384	included	front-pattern	〜やら〜やら	Vる / A1 / N1 + やら + Vる / A2 / N2 + やら	Vừa... vừa... / Nào là... nào là...	悲しいやら悔しいやら、涙が止まらない。	
+n2g-g1792133844915	n2g-l15	1792133844915	included	front-pattern	〜も〜ば〜も / 〜も〜なら〜も	N1 も Vば N2 も / N1 も Aければ N2 も / N1 も Aな/Nなら N2 も	Cả N1, N2 đều...	お金もなければ、恋人もいない。	
+n2g-g1792133958619	n2g-l16	1792133958619	included	front-pattern	〜上で	Vる / Nの + 上（うえ）で	Khi, trong trường hợp... (thì cái gì là quan trọng)	① バイトをする上で、遅刻 は絶対ダメだ。	
+n2g-g1792134011836	n2g-l16	1792134011836	included	front-pattern	〜上で	Vた / Nの + 上（うえ）で	Sau khi...	② 親と相談した上で、お返事します。	pattern-repeated
+n2g-g1792134091298	n2g-l16	1792134091298	included	front-pattern	〜あげく	Vた / Nの + あげく Dich :	Kết cục thì / Cuối cùng thì...	メニューに30分迷ったあげく、水を頼んだ。	
+n2g-g1792134173392	n2g-l16	1792134173392	included	front-pattern	〜次第だ	N + 次第（しだい）だ / で / では	Tùy vào...	/で/では ① 明日の天気次第で、海に行くか決める。	
+n2g-g1792134271672	n2g-l16	1792134271672	included	front-pattern	〜次第だ	普通形 (Aな/N+である) + 次第（しだい）だ Dich :	Thế nên là... / Lý do là vì...	② 寝坊しまして、面接に遅刻した次第です。	pattern-repeated
+n2g-g1792134319214	n2g-l16	1792134319214	included	front-pattern	〜次第	Vます (bỏ ます) + 次第（しだい）	Ngay sau khi...	③ スケジュールが決まり次第、連絡します。	
+n2g-g1792134430266	n2g-l16	1792134430266	included	front-pattern	〜末（に）	Vた / Nの + 末（すえ）(に)	Cuối cùng thì... / Kết quả là...	ダイエットに悩んだ末、ケーキを食べた。	
+n2g-g1792134491226	n2g-l17	1792134491226	included	front-pattern	〜てはじめて	Vて + はじめて	Kể từ sau khi... thì mới / Chỉ sau khi... mới.	病気になってはじめて、健康のありがたみがわかった。	
+n2g-g1792134534184	n2g-l17	1792134534184	included	front-pattern	〜たきり / 〜たっきり	Vた + きり / っきり	Kể từ sau khi... (một đi không trở lại).	彼にお金を貸したきり、連絡が取れない。	
+n2g-g1792134586857	n2g-l17	1792134586857	included	front-pattern	〜際（に・は）	Vる / Vた / Nの + 際（さい）（に・は）	Khi... / Lúc...	お降りの際は、お忘れ物にご注意ください。	
+n2g-g1792134732764	n2g-l17	1792134732764	included	front-pattern	〜に先立って	N / Vる + に先立（さきだ）って	Trước khi...	給料日に先立って、家賃の請求が来た。	
+n2g-g1792134791018	n2g-l17	1792134791018	included	front-pattern	〜たところ	Vた + ところ	Sau khi... (thì phát hiện ra/biết được kết quả).	財布を確認したところ、千ドンしかなかった。	also-in-n3
+n2g-g1792135052825	n2g-l18	1792135052825	included	front-pattern	〜つつ	Vます (bỏ ます) + つつ	Vừa... vừa...	スマホを充電しつつ、充電器を探す。	
+n2g-g1792135116531	n2g-l18	1792135116531	included	front-pattern	〜つつ（も）	Vます (bỏ ます) + つつ	Mặc dù... (nhưng)...	② 勉強しなきゃと思いつつ、ゲームをしてしまった。	
+n2g-g1792135254184	n2g-l18	1792135254184	included	front-pattern	〜ながら（も）	Vます (bỏ ます) / Aい / Aな / N + ながら（も） (Aな và N có thể thêm であり)	Mặc dù... nhưng...	小学生 ながらも、親よりスマホに詳しい。	
+n2g-g1792135390824	n2g-l18	1792135390824	included	front-pattern	〜ようじゃ / 〜ようでは	Vる / Vない / Vている + ようじゃ / ようでは	Nếu cứ... thì (kết quả xấu).	米も炊けないようじゃ、一人暮らしは無理だぞ！😂	
+n2g-g1792135529036	n2g-l18	1792135529036	included	front-pattern	〜一方（で）	普通形 (Aな/Aなである / Nの/Nである) + 一方（いっぽう）（で）	Mặt khác / Trái lại.	母は節約する一方、父は毎日ビールを買う。	
+n2g-g1792135621912	n2g-l18	1792135621912	included	front-pattern	〜一方だ / 〜ばかりだ	Vる + 一方（いっぽう）だ / ばかりだ	Ngày càng... / Cứ dần dần...	給料は下がる一方だ。	
+n2g-g1792135690674	n2g-l18	1792135690674	included	front-pattern	〜つつある	Vます (bỏ ます) + つつある	Đang dần... / Đang ngày càng...	日本語の実力が伸びつつある。	
+n2g-g1792135748994	n2g-l18	1792135748994	included	front-pattern	〜どころか	V(普) / Aい(普) / Aな / N + どころか	Chẳng những không... mà còn / Nói gì đến...	貯金どころか、借金だらけだ。	
+n2g-g1792135837770	n2g-l19	1792135837770	included	front-pattern	〜てはいられない	Vて + はいられない	Không thể cứ... mãi được / Không thể nào mà... thêm nữa.	明日が試験だから、遊んではいられない.	
+n2g-g1792135947956	n2g-l19	1792135947956	included	front-pattern	〜にほかならない	N + にほかならない	Chắc chắn là... / Chỉ có thể là... / Không gì khác ngoài...	遅刻の原因は、寝坊にほかならない。	
+n2g-g1792135997728	n2g-l19	1792135997728	included	front-pattern	〜わけにはいかない	Vる / Vない + わけにはいかない	Không thể nào mà lại... (Vる) / Buộc phải... (Vない).	明日は大事なテストがあるので、休むわけにはいかない。	also-in-n3
+n2g-g1792136049094	n2g-l19	1792136049094	included	front-pattern	〜わけがない	普通形 (Aな / Nの) + わけがない	Làm sao có thể... / Tuyệt đối không thể...	お金がない彼が、車を買えるわけがない。	also-in-n3
+n2g-g1792136087092	n2g-l19	1792136087092	included	front-pattern	〜わけではない	普通形 (Aな / Nの) + わけではない	Không hẳn là... / Không có nghĩa là...	嫌いなわけではないが、食べたくないだけだ。	also-in-n3
+n2g-g1792136146944	n2g-l19	1792136146944	included	structure-field	〜わけだ	普通形 (Aな / Nの) + わけだ	Thế nên là / Đương nhiên là / Thảo nào...	. 〜わけだ 毎日10時間も寝ている。太るわけだ。	also-in-n3 pattern-from-structure
+n2g-g1792136204959	n2g-l19	1792136204959	included	front-pattern	〜（意向形）ではないか	V (Thể ý hướng - 意向形) + ではないか	Hãy cùng... nhé! / Chẳng phải là... hay sao!	日は朝まで飲もうではないか！	
+n2g-g1792136266973	n2g-l19	1792136266973	included	front-pattern	〜よりほかない	Vる + よりほかない	Chỉ còn cách...	お金がないから、歩いて帰るよりほかない。	
+n2g-g1792136343299	n2g-l19	1792136343299	included	front-pattern	〜おそれがある	Vる / Vない / Nの + おそれがある	Có nguy cơ / E rằng...	雨雲が近いので、洗濯物全滅するおそれがある。	also-in-n3
+n2g-g1792136487469	n2g-l19	1792136487469	included	front-pattern	〜ざるをえない	Vない (bỏ ない) + ざるをえない (Riêng する đổi thành せざるを得ない).	Buộc phải / Đành phải.	終電を逃したら、歩かざるをえない。	
+n2g-g1792136534448	n2g-l19	1792136534448	included	front-pattern	〜どころではない	N / Vる / Vている + どころではない	Không phải trong hoàn cảnh để... / Không còn tâm trí để...	明日はJLPTだから、ゲームどころではない。	
+n2g-g1791949029658	n2g-l20	1791949029658	included	front-pattern	〜さえ〜ば	V-ます (bỏ ます) + さえすれば / N + さえ + V-ば	Chỉ cần... thì... (Điều kiện tối thiểu).	お金さえあれば、何もいらない	
+n2g-g1791949240445	n2g-l20	1791949240445	included	front-pattern	〜（で）さえ	N + （で）さえ	Ngay cả / Đến cả... cũng...	こんな簡単な問題、犬でさえ解ける	
+n2g-g1791949414235	n2g-l20	1791949414235	included	front-pattern	〜むけ	N + 向（む）け	Dành riêng cho... / Hướng tới đối tượng...	このゲームは暇人 向けです。	
+n2g-g1791949742657	n2g-l20	1791949742657	included	front-pattern	〜がち	V-ます(bỏ ます) / N + がち	Hay bị... / Thường hay... (mang tính tiêu cực).	飲み会の翌日は、寝坊しがち。😂	also-in-n3
+n2g-g1791949868428	n2g-l20	1791949868428	included	front-pattern	〜くらいなら	V-る + くらいなら	Nếu phải... thì thà... còn hơn.	あいつに奢るくらいなら、一人で食べる！😂	
+n2g-g1791950037314	n2g-l20	1791950037314	included	front-pattern	〜から〜にかけて	N1 から N2 にかけて	Trải dài từ... đến... (Thời gian/không gian không rõ ràng).	明日は Ha Noi から Ho Chi Minh にかけて、大雨が降る。	also-in-n3
+n2g-g1791950166883	n2g-l20	1791950166883	included	front-pattern	〜を通（つう）じて／を通（とお）して	N + を通じて／を通して	Thông qua (trung gian) / Trong suốt (thời gian).	友達を通じて、彼女と知り合った。	
+n2g-g1791950306977	n2g-l20	1791950306977	included	front-pattern	〜かねる	V-ます(bỏます) + かねる	Lực bất tòng tâm / Khó mà...	宿題は手伝いかねます。	also-in-n3
+n2g-g1791950465774	n2g-l20	1791950465774	included	front-pattern	〜かねない	V-ます(bỏ ます) + かねない	Rất có thể / Có nguy cơ sẽ toang.	二股すると、ボコボコにされかねない。	also-in-n3
+n2g-g1791950587329	n2g-l20	1791950587329	included	front-pattern	〜というより	V/A/N (thể thường) + というより	Nói là... thì đúng hơn là...	彼はバカというより、天才的なバカだ。	also-in-n3
+n2g-g1791950753475	n2g-l20	1791950753475	included	front-pattern	〜といっても	V/A/N (thể thường) + といっても	Nói là vậy... nhưng thực ra...	料理ができるといっても、卵しか焼けない。	also-in-n3
+n2g-g1791950878601	n2g-l20	1791950878601	included	front-pattern	〜というと・といえば・といったら	N + というと/といえば/といったら	Nhắc đến... là nghĩ ngay đến...	ベトナムの料理といえば、やっぱりフォーですね。	
+n2g-g1791951011121	n2g-l20	1791951011121	included	front-pattern	〜からといって	V/A/N (thể thường) + からといって	Chỉ vì... thì cũng không hẳn là... (Vế sau luôn phủ định)	若者だからといって、みんな TikTok が好きとは限らない。	also-in-n3
+n2g-g1791951158149	n2g-l20	1791951158149	included	front-pattern	〜に関（かん）して	N + に関して	Liên quan đến... / Xoay quanh vấn đề...	給料 に関して、不満しかない。😂	
+n2g-g1791951297747	n2g-l20	1791951297747	included	front-pattern	〜にすぎない	V/N (thể thường) + にすぎない	Chẳng qua cũng chỉ là... (Không hơn không kém).	彼女はただの同僚にすぎない。嫉妬するな！	
+n2g-g1791951433353	n2g-l20	1791951433353	included	front-pattern	〜において	N + において	Tại / Ở / Trong lĩnh vực...	合コンは居酒屋において行われる。	also-in-n3
+n2g-g1791951558283	n2g-l20	1791951558283	included	front-pattern	〜にわたる	N (không gian/thời gian/phạm vi) + にわたる	Trải suốt / Trải khắp (Quy mô lớn).	3日間 にわたる 飲み会 で、財布 が 死んだ。	
+n2g-g1791951669778	n2g-l20	1791951669778	included	front-pattern	〜にとって	N + にとって	Đối với... (Góc nhìn / Đánh giá cá nhân).	私 にとって、睡眠 は 恋人 だ。	also-in-n3

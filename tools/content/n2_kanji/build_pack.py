@@ -41,7 +41,10 @@ from furigana import furigana  # noqa: E402
 
 args = sys.argv[1:]
 strict = "--strict" in args
-args = [a for a in args if a != "--strict"]
+# A full "N2" export also holds other decks (Từ Vựng N2, Ngữ Pháp N2: tools/content/n2_anki);
+# with this flag their cards are counted in the report instead of failing the build.
+ignore_other_decks = "--ignore-other-decks" in args
+args = [a for a in args if a not in ("--strict", "--ignore-other-decks")]
 apkg_path, kanjidic_path, n3_pack_path, out_pack, out_report, tables_dir = args[:6]
 
 PACK_ID = "n2-kanji"
@@ -92,6 +95,7 @@ deck_format = deck.format
 n3_chars = {k["character"] for l in json.loads(Path(n3_pack_path).read_text(encoding="utf-8"))["lessons"] for k in l["kanji"]}
 
 problems, notes_out = [], []
+other_deck_cards = 0
 lessons: list[dict] = []          # {"deck", "groups": [group]}
 by_char: dict[str, dict] = {}     # first kanji card of each character
 skipped_media = []
@@ -99,6 +103,9 @@ fixed = []
 current = None
 for c in cards:
     if not c["deck"].startswith(DECK_PREFIX):
+        if ignore_other_decks:
+            other_deck_cards += 1
+            continue
         problems.append(f"card {c['card_id']} outside {DECK_PREFIX}: {c['deck']}")
         continue
     if len(c["values"]) < 2:
@@ -311,8 +318,8 @@ if problems:
     print("SKIPPED:", *problems, sep="\n  ")
     if strict:
         sys.exit(1)
-elif stats["kanjiCards"] + stats["wordCards"] != len(cards):
-    sys.exit(f"cards: {stats['kanjiCards']} kanji + {stats['wordCards']} words != {len(cards)}")
+elif stats["kanjiCards"] + stats["wordCards"] + other_deck_cards != len(cards):
+    sys.exit(f"cards: {stats['kanjiCards']} kanji + {stats['wordCards']} words + {other_deck_cards} other decks != {len(cards)}")
 
 Path(out_pack).write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 tables = Path(tables_dir)
@@ -327,7 +334,7 @@ with open(tables / "n2-kanji-words.tsv", "w", encoding="utf-8", newline="") as f
     w.writerow(["lesson", "kanji", "deck", "note", "expression", "reading", "meaning_vi", "han_viet", "example_id", "flags"])
     w.writerows(word_rows)
 report = {
-    "apkg": {"format": deck_format, "cards": len(cards), "mediaFiles": media_in_deck},
+    "apkg": {"format": deck_format, "cards": len(cards), "mediaFiles": media_in_deck, "otherDeckCards": other_deck_cards},
     "kanjidic2": {"version": kd_version[0], "date": kd_version[1]},
     **stats,
     "kanji": len(kanji_rows),

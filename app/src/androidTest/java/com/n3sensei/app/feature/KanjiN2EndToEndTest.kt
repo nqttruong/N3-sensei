@@ -3,7 +3,6 @@ package com.n3sensei.app.feature
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -23,6 +22,8 @@ import com.n3sensei.app.MainActivity
 import com.n3sensei.app.R
 import com.n3sensei.app.app.navigation.TopLevelDestination
 import com.n3sensei.app.core.ui.content.ItemBrowserTags
+import com.n3sensei.app.core.ui.content.JlptLevelSelectorTags
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.reminder.LessonSelection
 import com.n3sensei.app.feature.review.ReviewTags
@@ -70,21 +71,30 @@ class KanjiN2EndToEndTest {
     private fun openKanjiList() {
         openTab(TopLevelDestination.LEARN)
         awaitClickable(string(R.string.kanji_title)).performClick()
-        // Bundled content installs on first launch: wait for both levels.
-        waitFor { composeRule.onAllNodes(hasTestTag(ItemBrowserTags.level("N2"))).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** The level is chosen on Trang chủ (bundled content installs on first launch: wait for N2). */
+    private fun chooseLevel(level: JlptLevel) {
+        openTab(TopLevelDestination.HOME)
+        waitFor { composeRule.onAllNodes(hasTestTag(JlptLevelSelectorTags.option(level))).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag(JlptLevelSelectorTags.option(level)).performClick()
+        waitFor { runBlocking { AppTestState.preferences.first() }.studyLevel == level }
     }
 
     @Test
     fun learnKanji_n3First_n2OnItsOwnTab_neverMixed_andAnN2LessonCanBeStudied() {
         launch().use {
+            chooseLevel(JlptLevel.N3)
             openKanjiList()
-            composeRule.onNodeWithTag(ItemBrowserTags.level("N3")).assertIsSelected()
             waitForText("意")
             assertTrue("no N2 kanji in the N3 list", !exists("井"))
+            // The level comes from Trang chủ: no level tabs of the list's own.
+            assertTrue(composeRule.onAllNodes(hasTestTag(ItemBrowserTags.level("N2"))).fetchSemanticsNodes().isEmpty())
 
-            composeRule.onNodeWithTag(ItemBrowserTags.level("N2")).performClick()
+            Espresso.pressBack()
+            chooseLevel(JlptLevel.N2)
+            openKanjiList()
             waitForText("井")
-            composeRule.onNodeWithTag(ItemBrowserTags.level("N2")).assertIsSelected()
             assertTrue("no N3 kanji in the N2 list", !exists("意"))
             // The lesson chips are the N2 lessons only (one pack: short labels).
             composeRule.onNodeWithText(string(R.string.lesson_number, 1, "N2")).assertIsDisplayed()
@@ -95,8 +105,9 @@ class KanjiN2EndToEndTest {
             waitForText("TỈNH")
             // Its meaning (also the meaning of its word 井戸).
             composeRule.onAllNodes(hasText("Cái giếng")).onFirst().assertIsDisplayed()
-            // Where it is studied: its N2 lesson (tag at the top and in "Vị trí học").
-            composeRule.onAllNodes(hasText(string(R.string.location_kanji_level, "N2", 1))).onFirst().assertIsDisplayed()
+            // Where it is studied: lesson 1 of the N2 course (tag at the top and in "Vị trí học").
+            val n2Lesson = string(R.string.location_in_course, string(R.string.course_lesson_title, 1), string(R.string.totals_kanji) + " N2")
+            composeRule.onAllNodes(hasText(n2Lesson)).onFirst().assertIsDisplayed()
             composeRule.onNodeWithText("井戸").performScrollTo().assertIsDisplayed()
 
             // Flashcards of its lesson, as for N3: 23 cards, answer shown on reveal.
@@ -132,10 +143,14 @@ class KanjiN2EndToEndTest {
         }
         // A new start of the app: the choice is read back from DataStore.
         ActivityScenario.launch(MainActivity::class.java).use {
+            // Review counts the level studied: N3 is unchanged, N2 offers the 23 kanji of its lesson 1.
             openTab(TopLevelDestination.REVIEW)
-            // 420 N3 + the 23 kanji of N2 lesson 1; same daily kanji cap (10).
-            waitFor { exists(string(R.string.review_type_new_today, 0, 10, 443)) }
+            waitFor { exists(string(R.string.review_type_new_today, 0, 10, 420)) }
+            chooseLevel(JlptLevel.N2)
+            openTab(TopLevelDestination.REVIEW)
+            waitFor { exists(string(R.string.review_type_new_today, 0, 10, 23)) }
             composeRule.onNodeWithTag(ReviewTags.typeCard(ItemType.KANJI)).assertIsDisplayed()
+            chooseLevel(JlptLevel.N3)
 
             openTab(TopLevelDestination.SETTINGS)
             awaitClickable(string(R.string.review_settings_title)).performClick()

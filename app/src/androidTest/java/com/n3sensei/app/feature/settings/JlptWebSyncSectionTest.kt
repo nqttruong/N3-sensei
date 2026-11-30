@@ -94,12 +94,13 @@ class JlptWebSyncSectionTest {
 
         repository.confirmedOnWeb = true
         composeRule.waitUntil(10_000) { composeRule.onAllNodesWithTag(JlptWebSyncTags.SYNC_NOW).fetchSemanticsNodes().isNotEmpty() }
-        composeRule.onNodeWithText("Đã ghép nối: https://jlpt.example.test").assertIsDisplayed()
-        composeRule.onNodeWithText("Lịch sử ôn tập chờ gửi: 3 lượt · JLPT review chờ gửi: 0").assertIsDisplayed()
+        composeRule.onNodeWithText("Trạng thái: Đã kết nối").assertIsDisplayed()
+        composeRule.onNodeWithText("Máy chủ: https://jlpt.example.test").assertIsDisplayed()
+        composeRule.onNodeWithText("Lượt ôn chờ gửi: 3").assertIsDisplayed()
 
         composeRule.onNodeWithTag(JlptWebSyncTags.SYNC_NOW).performClick()
         composeRule.waitUntil(5_000) { repository.syncCalls == 1 }
-        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText("Lịch sử ôn tập chờ gửi: 0 lượt · JLPT review chờ gửi: 0")).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText("Lượt ôn chờ gửi: 0")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun invalidPastedQrShowsReasonAndStaysUnpaired() {

@@ -80,35 +80,41 @@ data class CourseLesson(
 /** Builds the lessons from the content as it is now, and again whenever it changes. */
 class CourseBuilder(private val contentRepository: ContentRepository) {
 
-    fun observe(): Flow<List<CourseLesson>> = combine(
+    /** The course of one JLPT level (default: N3, the course the app had before other levels). */
+    fun observe(level: String = COURSE_LEVEL): Flow<List<CourseLesson>> = combine(
         contentRepository.observeLessons(),
-        contentRepository.observeKanjiItems(ItemQuery()),
-        contentRepository.observeVocabularyItems(ItemQuery()),
-        contentRepository.observeGrammarItems(ItemQuery()),
-    ) { lessons, kanji, vocabulary, grammar -> build(lessons, kanji, vocabulary, grammar) }
+        contentRepository.observeKanjiItems(ItemQuery(jlptLevel = level)),
+        contentRepository.observeVocabularyItems(ItemQuery(jlptLevel = level)),
+        contentRepository.observeGrammarItems(ItemQuery(jlptLevel = level)),
+    ) { lessons, kanji, vocabulary, grammar -> build(lessons, kanji, vocabulary, grammar, level) }
 
     companion object {
-        /** Level of the course (Học → Bài học); kanji of other levels are left out. */
+        /** Default level of the course (Học → Bài học): N3, the course before other levels existed. */
         const val COURSE_LEVEL = KanjiReviewLessons.COURSE_LEVEL
 
         /**
          * The learner's own words ("Từ của tôi") are not part of the course: they change at any
-         * time and would shift every lesson after them. Neither are kanji of another JLPT level
-         * than the course's (Kanji N2): they are studied by their own lessons in Học → Kanji.
+         * time and would shift every lesson after them. Neither are items of another JLPT level
+         * than the course's (Kanji, Từ vựng, Ngữ pháp N2): they are studied by their own lessons.
          */
         fun build(
             lessons: List<LessonSummary>,
             kanji: List<TrackedItem<Kanji>>,
             vocabulary: List<TrackedItem<Vocabulary>>,
             grammar: List<TrackedItem<GrammarPoint>>,
+            /** The course's JLPT level: Học → Bài học of N3 or of N2, built the same way. */
+            level: String = COURSE_LEVEL,
         ): List<CourseLesson> {
-            val words = vocabulary.filter { it.item.lessonId != UserWords.LESSON_ID }
             val levels = lessons.associate { it.id to it.jlptLevel }
-            val courseKanji = kanji.filter { (levels[it.item.lessonId] ?: COURSE_LEVEL) == COURSE_LEVEL }
+            fun inCourse(lessonId: String) = (levels[lessonId] ?: COURSE_LEVEL) == level
+            // Every item type of another level (Kanji, Từ vựng, Ngữ pháp N2) stays out of the course.
+            val words = vocabulary.filter { it.item.lessonId != UserWords.LESSON_ID && inCourse(it.item.lessonId) }
+            val courseKanji = kanji.filter { inCourse(it.item.lessonId) }
+            val courseGrammar = grammar.filter { inCourse(it.item.lessonId) }
             val labels = CoursePlan.subgroupLabels(words.map { it.item.lessonId })
             val titles = lessons.associate { it.id to it.title }
             val labelled = words.mapIndexed { i, w -> Triple(labels[i], titles[w.item.lessonId].orEmpty(), w) }
-            return CoursePlan.lessons(courseKanji, labelled, grammar).mapIndexed { i, (k, v, g) ->
+            return CoursePlan.lessons(courseKanji, labelled, courseGrammar).mapIndexed { i, (k, v, g) ->
                 val sections = mutableListOf<VocabularySection>()
                 v.forEach { (label, title, word) ->
                     val last = sections.lastOrNull()

@@ -65,6 +65,9 @@ abstract class SyncDao {
     abstract fun observeReviewItems(): Flow<List<SyncedReviewItemEntity>>
     @Query("SELECT * FROM synced_questions WHERE is_deleted = 0 AND answer_verified = 1 AND id IN (SELECT question_id FROM synced_attempt_answers WHERE is_correct = 0 AND is_deleted = 0) ORDER BY question_number")
     abstract fun observeMistakes(): Flow<List<SyncedQuestionEntity>>
+    /** JLPT level of each question's exam (as Web wrote it). */
+    @Query("SELECT q.id AS id, e.jlpt_level AS level FROM synced_questions q JOIN synced_exams e ON e.id = q.exam_id WHERE q.is_deleted = 0")
+    abstract fun observeQuestionLevels(): Flow<List<SyncedLevelRow>>
     @Query("SELECT * FROM synced_exams WHERE is_deleted = 0 ORDER BY title")
     abstract fun observeExams(): Flow<List<SyncedExamEntity>>
     @Query("SELECT * FROM synced_exams WHERE id = :id")
@@ -98,3 +101,5 @@ abstract class SyncDao {
     @Query("UPDATE synced_attempt_answers SET is_deleted = 1, updated_cursor = :cursor WHERE question_id = :id")
     abstract suspend fun deleteAttemptAnswersForQuestion(id: String, cursor: Long)
 }
+
+data class SyncedLevelRow(val id: String, val level: String?)

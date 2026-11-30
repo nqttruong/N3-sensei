@@ -10,6 +10,7 @@ import com.n3sensei.app.domain.model.ContentTotals
 import com.n3sensei.app.domain.model.GrammarDetail
 import com.n3sensei.app.domain.model.GrammarPoint
 import com.n3sensei.app.domain.model.ItemQuery
+import com.n3sensei.app.domain.model.LevelSummary
 import com.n3sensei.app.domain.model.ItemRef
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.model.Kanji
@@ -55,6 +56,7 @@ class OfflineContentRepository(
             query.lessonId, query.tagId, query.status?.name, query.markedOnly, text.pattern, text.raw, text.limit,
             query.userWordsOnly,
             query.includeSaved,
+            query.jlptLevel,
         ).map { rows -> rows.map { it.toDomain() } }
     }
 
@@ -68,9 +70,12 @@ class OfflineContentRepository(
     override fun observeGrammarItems(query: ItemQuery): Flow<List<TrackedItem<GrammarPoint>>> {
         val text = BrowseText.of(query)
         return contentDao.observeGrammarItems(
-            query.lessonId, query.status?.name, query.markedOnly, text.pattern, text.raw, text.limit,
+            query.lessonId, query.status?.name, query.markedOnly, text.pattern, text.raw, text.limit, query.jlptLevel,
         ).map { rows -> rows.map { it.toDomain() } }
     }
+
+    override fun observeLevels(): Flow<List<LevelSummary>> =
+        contentDao.observeLevelSummaries().map { rows -> rows.map { LevelSummary(it.level, it.lessons, it.vocabulary, it.kanji, it.grammar) } }
 
     override fun observeVocabulary(lessonId: String?): Flow<List<Vocabulary>> =
         contentDao.observeVocabulary(lessonId).map { rows -> rows.map { it.toDomain() } }

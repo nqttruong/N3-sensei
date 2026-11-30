@@ -1,0 +1,144 @@
+{
+ "tool": "n2-anki/1",
+ "categories": {
+  "vocabulary": {
+   "notes": 1229,
+   "evidence": "deck N2::Từ Vựng N2::*, note types TuVungN2_Model/TuVungN2_Visual_Model"
+  },
+  "kanji": {
+   "notes": 2278,
+   "evidence": "deck N2::Kanji N2::* (tools/content/n2_kanji)"
+  },
+  "grammar": {
+   "notes": 139,
+   "evidence": "deck N2::Ngữ Pháp N2::*"
+  },
+  "reading": {
+   "notes": 0,
+   "evidence": "không có deck/note đọc hiểu (deck khớp: [])"
+  },
+  "listening": {
+   "notes": 0,
+   "evidence": "không có audio: 0 tham chiếu [sound:], 0 file audio (deck khớp: [])"
+  },
+  "examQuestions": {
+   "notes": 0,
+   "evidence": "không có câu hỏi trắc nghiệm có đáp án; note type không dùng: []; deck khớp: []"
+  },
+  "explanation": {
+   "notes": 139,
+   "evidence": "giải thích ngữ pháp nằm trong mặt sau thẻ ngữ pháp (Ý nghĩa, Cách chia, Bối cảnh, Mẹo nhớ); không có lời giải đề thi"
+  },
+  "mediaAssets": {
+   "files": 642,
+   "images": 642,
+   "audio": 0,
+   "evidence": "ảnh minh họa (HinhMinhHoa của từ vựng, ảnh trong thẻ Kanji); không đưa vào gói"
+  },
+  "other": {
+   "notes": 0,
+   "decks": []
+  }
+ },
+ "issues": {
+  "vocabulary": {
+   "error:duplicate-entry": 1,
+   "info:also-in-n3": 7,
+   "info:no-furigana-alignment": 51,
+   "info:reading-whitespace-removed": 9,
+   "info:same-word-other-meaning": 11,
+   "warning:example-translation-count-mismatch": 1,
+   "warning:example-without-translation": 3,
+   "warning:expression-has-annotation": 7,
+   "warning:no-example": 31
+  },
+  "grammar": {
+   "error:missing-structure": 1,
+   "info:also-in-n3": 23,
+   "info:cloze-sentence": 20,
+   "info:label-repeated": 7,
+   "warning:example-without-translation": 1,
+   "warning:pattern-from-structure": 4,
+   "warning:pattern-repeated": 7,
+   "warning:structure-unlabeled": 2,
+   "warning:translation-unlabeled": 1
+  }
+ },
+ "media": {
+  "files": 642,
+  "problems": {},
+  "hashed": true,
+  "storedBytes": 409430533,
+  "bytes": 415336432,
+  "formats": {
+   "jpeg": 4,
+   "png": 638
+  }
+ },
+ "ids": {
+  "prefixes": {
+   "vocabulary": "n2v-v<note id>",
+   "vocabularyExample": "n2v-x-<note id>-<n>",
+   "grammar": "n2g-g<note id>",
+   "grammarExample": "n2g-x-<note id>-<n>",
+   "lessons": "n2v-lNN / n2g-lNN"
+  },
+  "collisionsWithBundledPacks": 0,
+  "bundledPacksChecked": [
+   "mimikara-n3-vocab",
+   "n2-kanji",
+   "n3-grammar",
+   "n3-kanji",
+   "n3sensei-illustration"
+  ]
+ },
+ "n3Overlap": {
+  "vocabulary": 7,
+  "grammar": 23
+ },
+ "layouts": {
+  "back-pattern": 12,
+  "back-pattern-line": 4,
+  "back-structure": 1,
+  "front-pattern": 112,
+  "front-structure": 6,
+  "structure-field": 4
+ },
+ "kanji": {
+  "staged": {
+   "lessons": 18,
+   "kanji": 448,
+   "examples": 1808,
+   "skippedNotes": 1
+  },
+  "shipped": {
+   "kanji": 448,
+   "examples": 1811
+  },
+  "sameKanjiIds": true,
+  "sameLessonIds": true,
+  "kanjiChanged": [
+   "n2k-k05727",
+   "n2k-k06fc3",
+   "n2k-k08d8a"
+  ],
+  "examplesGone": [
+   "n2k-x-1788072643322",
+   "n2k-x-1788073144365",
+   "n2k-x-1788075218328"
+  ],
+  "examplesNew": [],
+  "examplesChanged": 20,
+  "skipped": [
+   "note 1788073144365 (味が入濃い): no reading: ['Nồng', 'あじが iri こい', 'Giàu hương vị']"
+  ],
+  "leftOutAlreadyInN3": [
+   "祭",
+   "調",
+   "殺",
+   "寝",
+   "脂"
+  ],
+  "otherDeckCards": 1368
+ }
+}

@@ -26,9 +26,13 @@ fun ReviewSessionScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val closed by viewModel.closed.collectAsStateWithLifecycle()
     UiStateContent(
         state = state,
-        emptyMessage = stringResource(R.string.review_session_empty),
+        emptyMessage = closed?.let { notice ->
+            if (notice.completedOnWeb) stringResource(R.string.review_session_completed_web, notice.answeredOnWeb, notice.total)
+            else stringResource(R.string.review_session_closed)
+        } ?: stringResource(R.string.review_session_empty),
         onRetry = viewModel::load,
         modifier = modifier,
     ) { ui ->
@@ -40,9 +44,15 @@ fun ReviewSessionScreen(
             val hints = card.hints.mapValues { (_, interval) -> intervalLabel(interval) }
             FlashcardSession(
                 // Said once, on the first card; repeating it on every card only takes room.
-                banner = if (ui.index == 0) stringResource(R.string.review_session_saved_note) else null,
-                position = ui.index,
-                total = ui.cards.size,
+                banner = when {
+                    ui.index != 0 -> null
+                    ui.resumed -> stringResource(R.string.review_session_resumed, ui.cards.size, ui.sessionTotal) +
+                        (if (ui.answeredOnWeb > 0) "\n" + stringResource(R.string.review_session_resumed_web, ui.answeredOnWeb) else "")
+                    else -> stringResource(R.string.review_session_saved_note)
+                },
+                // N / M over the whole stored session, not only the cards left.
+                position = ui.displayNumber - 1,
+                total = ui.sessionTotal,
                 item = card.item,
                 isAnswerRevealed = ui.isAnswerRevealed,
                 onReveal = viewModel::revealAnswer,
@@ -59,6 +69,16 @@ fun ReviewSessionScreen(
                         )
                     } else if (ui.skippedMissing > 0 && ui.index == 0) {
                         Text(stringResource(R.string.review_session_skipped), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (ui.answeredElsewhereNow > 0) {
+                        Text(
+                            stringResource(R.string.review_session_answered_elsewhere, ui.answeredElsewhereNow),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    if (ui.conflicts > 0 && ui.index == 0) {
+                        Text(stringResource(R.string.review_session_conflicts, ui.conflicts), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                     if (ui.skippedLimit > 0) {
                         Text(

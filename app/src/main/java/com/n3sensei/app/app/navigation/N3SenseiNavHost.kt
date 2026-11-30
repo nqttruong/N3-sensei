@@ -29,7 +29,12 @@ import com.n3sensei.app.app.di.appViewModel
 import com.n3sensei.app.app.reminder.ReminderDeepLinks
 import com.n3sensei.app.core.designsystem.theme.LocalReduceMotion
 import com.n3sensei.app.core.designsystem.theme.N3Motion
+import com.n3sensei.app.core.ui.state.StudyLevelViewModel
 import com.n3sensei.app.core.ui.state.DashboardViewModel
+import com.n3sensei.app.domain.model.JlptLevel
+import com.n3sensei.app.domain.level.StudyLevels
+import com.n3sensei.app.domain.session.reviewScopeOf
+import com.n3sensei.app.domain.srs.ReviewScope
 import com.n3sensei.app.domain.contrast.ContrastSourceIds
 import com.n3sensei.app.domain.dashboard.ExamDashboardManager
 import com.n3sensei.app.domain.dashboard.PlanTask
@@ -143,6 +148,7 @@ import com.n3sensei.app.feature.vocabulary.VocabularyGroupsScreen
 import com.n3sensei.app.feature.vocabulary.VocabularyGroupsViewModel
 import com.n3sensei.app.feature.vocabulary.VocabularyListScreen
 import com.n3sensei.app.feature.vocabulary.VocabularyListViewModel
+import kotlinx.coroutines.flow.first
 
 /**
  * The whole navigation graph. ViewModels are created here from the app container and passed
@@ -190,6 +196,7 @@ fun N3SenseiNavHost(
             HomeScreen(
                 viewModel = appViewModel { DashboardViewModel(analyticsRepository, reviewSessionRepository, userPreferencesRepository, clock, progressRepository) },
                 proverbViewModel = appViewModel { ProverbViewModel(proverbRepository, clock) },
+                studyLevelViewModel = appViewModel { StudyLevelViewModel(userPreferencesRepository, contentRepository) },
                 onOpenReview = { navController.navigateToTopLevel(TopLevelDestination.REVIEW) },
                 onStartSession = { navController.navigate(ReviewSessionRoute()) },
                 onOpenLessons = { navController.navigateToLessons() },
@@ -208,6 +215,7 @@ fun N3SenseiNavHost(
                     onOpenErrors = { navController.navigate(ErrorNotebookRoute()) },
                     onOpenJlpt = { navController.navigate(ExamDashboardRoute) },
                     onOpenContrast = { navController.navigate(ContrastHomeRoute) },
+                    studyLevelViewModel = appViewModel { StudyLevelViewModel(userPreferencesRepository, contentRepository, examRepository) },
                 )
             }
             composable<ContrastHomeRoute>(enterTransition = contrastEnter, exitTransition = contrastExit, popEnterTransition = contrastPopEnter, popExitTransition = contrastPopExit) {
@@ -320,7 +328,7 @@ fun N3SenseiNavHost(
             }
             composable<ExamListRoute> {
                 ExamListScreen(
-                    viewModel = appViewModel { ExamListViewModel(examRepository, ExamSubmissionManager(examRepository, clock)) },
+                    viewModel = appViewModel { ExamListViewModel(examRepository, ExamSubmissionManager(examRepository, clock), StudyLevels.selected(userPreferencesRepository)) },
                     onOpenExam = { navController.navigate(ExamIntroRoute(it)) },
                 )
             }
@@ -381,7 +389,7 @@ fun N3SenseiNavHost(
             }
             composable<ErrorNotebookRoute> {
                 ErrorNotebookScreen(
-                    viewModel = appSavedStateViewModel { saved -> ErrorNotebookViewModel(errorRepository, saved, clock) },
+                    viewModel = appSavedStateViewModel { saved -> ErrorNotebookViewModel(errorRepository, saved, clock, StudyLevels.selected(userPreferencesRepository)) },
                     onOpenError = { navController.navigate(ErrorDetailRoute(it)) },
                     onOpenWeakness = { navController.navigate(WeaknessRoute) },
                     onReviewDue = { navController.navigate(ErrorReviewRoute()) },
@@ -406,30 +414,34 @@ fun N3SenseiNavHost(
                     viewModel = appViewModel {
                         ErrorReviewSessionViewModel(
                             route.errorId, ErrorReviewSessionManager(errorRepository, examRepository, clock),
-                            ExamSkill.entries.firstOrNull { it.name == route.skill }, route.limit,
+                            ExamSkill.entries.firstOrNull { it.name == route.skill }, route.limit, route.level,
                         )
                     },
                     onDone = { navController.popBackStack() },
                 )
             }
             composable<WeaknessRoute> {
-                val viewModel = appViewModel { WeaknessViewModel(MistakeAnalysisManager(examRepository, contentRepository, progressRepository)) }
+                val viewModel = appViewModel { WeaknessViewModel(
+                        MistakeAnalysisManager(examRepository, contentRepository, progressRepository, level = { userPreferencesRepository.preferences.first().studyLevel.code }),
+                    )
+                }
                 WeaknessScreen(viewModel, navController.mistakeActions { refs, then -> viewModel.practiceWords(refs, then) })
             }
             composable<LessonListRoute> {
+                val viewModel = appViewModel { LessonListViewModel(contentRepository, StudyLevels.selected(userPreferencesRepository)) }
                 LessonListScreen(
-                    viewModel = appViewModel { LessonListViewModel(contentRepository) },
-                    onOpenLesson = { navController.navigate(LessonDetailRoute(it)) },
+                    viewModel = viewModel,
+                    onOpenLesson = { navController.navigate(LessonDetailRoute(it, viewModel.level.value.code)) },
                 )
             }
             composable<LessonDetailRoute> { entry ->
                 val route = entry.toRoute<LessonDetailRoute>()
                 LessonDetailScreen(
-                    viewModel = appViewModel { LessonDetailViewModel(route.number, contentRepository) },
+                    viewModel = appViewModel { LessonDetailViewModel(route.number, contentRepository, route.level ?: JlptLevel.DEFAULT.code) },
                     onOpenVocabulary = { navController.navigate(VocabularyDetailRoute(it)) },
                     onOpenKanji = { navController.navigate(KanjiDetailRoute(it)) },
                     onOpenGrammar = { navController.navigate(GrammarDetailRoute(it)) },
-                    onStartPractice = { navController.navigate(PracticeRoute(courseLesson = route.number)) },
+                    onStartPractice = { navController.navigate(PracticeRoute(courseLesson = route.number, courseLevel = route.level)) },
                     contrastLinks = { lesson ->
                         val sources = remember(lesson) {
                             ContrastSourceIds(
@@ -445,16 +457,17 @@ fun N3SenseiNavHost(
             composable<VocabularyRoute> { entry ->
                 val route = entry.toRoute<VocabularyRoute>()
                 val status = route.status.toLearningStatus()
+                val listViewModel = appViewModel { VocabularyListViewModel(contentRepository, status, route.lessonId, studyLevel = StudyLevels.selected(userPreferencesRepository)) }
                 VocabularyListScreen(
-                    viewModel = appViewModel { VocabularyListViewModel(contentRepository, status, route.lessonId) },
+                    viewModel = listViewModel,
                     onOpenVocabulary = { navController.navigate(VocabularyDetailRoute(it)) },
-                    onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true)) },
+                    onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true, level = listViewModel.appliedLevel.value)) },
                     onAddWord = { navController.navigate(AddWordRoute) },
                 )
             }
             composable<VocabularyGroupsRoute> {
                 VocabularyGroupsScreen(
-                    viewModel = appViewModel { VocabularyGroupsViewModel(contentRepository) },
+                    viewModel = appViewModel { VocabularyGroupsViewModel(contentRepository, StudyLevels.selected(userPreferencesRepository)) },
                     onOpenGroup = { navController.navigate(VocabularyGroupRoute(it)) },
                     onOpenAll = { navController.navigate(VocabularyRoute()) },
                 )
@@ -511,10 +524,11 @@ fun N3SenseiNavHost(
             }
             composable<KanjiRoute> { entry ->
                 val status = entry.toRoute<KanjiRoute>().status.toLearningStatus()
+                val listViewModel = appViewModel { KanjiListViewModel(contentRepository, status, StudyLevels.selected(userPreferencesRepository)) }
                 KanjiListScreen(
-                    viewModel = appViewModel { KanjiListViewModel(contentRepository, status) },
+                    viewModel = listViewModel,
                     onOpenKanji = { navController.navigate(KanjiDetailRoute(it)) },
-                    onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true)) },
+                    onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true, level = listViewModel.appliedLevel.value)) },
                 )
             }
             composable<KanjiDetailRoute>(
@@ -540,10 +554,11 @@ fun N3SenseiNavHost(
             }
             composable<GrammarRoute> { entry ->
                 val status = entry.toRoute<GrammarRoute>().status.toLearningStatus()
+                val listViewModel = appViewModel { GrammarListViewModel(contentRepository, status, StudyLevels.selected(userPreferencesRepository)) }
                 GrammarListScreen(
-                    viewModel = appViewModel { GrammarListViewModel(contentRepository, status) },
+                    viewModel = listViewModel,
                     onOpenGrammar = { navController.navigate(GrammarDetailRoute(it)) },
-                    onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true)) },
+                    onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true, level = listViewModel.appliedLevel.value)) },
                 )
             }
             composable<GrammarDetailRoute>(
@@ -573,6 +588,8 @@ fun N3SenseiNavHost(
                         PracticeViewModel(
                             route.lessonId, route.markedOnly, contentRepository, clock,
                             progressRepository, userPreferencesRepository, route.courseLesson, route.vocabularyGroup,
+                            courseLevel = route.courseLevel ?: JlptLevel.DEFAULT.code,
+                            level = route.level,
                         )
                     },
                     markedOnly = route.markedOnly,
@@ -589,7 +606,7 @@ fun N3SenseiNavHost(
                 PracticeResultScreen(
                     result = PracticeResult(route.total, route.again, route.hard, route.good, route.easy, route.durationSeconds),
                     onPracticeAgain = {
-                        navController.navigate(PracticeRoute(route.lessonId, route.markedOnly, route.courseLesson, route.vocabularyGroup)) {
+                        navController.navigate(PracticeRoute(route.lessonId, route.markedOnly, route.courseLesson, route.vocabularyGroup, route.courseLevel, route.level)) {
                             popUpTo<PracticeResultRoute> { inclusive = true }
                         }
                     },
@@ -631,12 +648,17 @@ fun N3SenseiNavHost(
             }
         }
         composable<ReviewRoute> {
+            val reviewViewModel = appViewModel { ReviewViewModel(progressRepository, userPreferencesRepository, clock, errorRepository, reviewSessionRepository) }
             ReviewScreen(
-                viewModel = appViewModel { ReviewViewModel(progressRepository, userPreferencesRepository, clock, errorRepository) },
-                onStartErrorReview = { navController.navigate(ErrorReviewRoute()) },
+                viewModel = reviewViewModel,
+                onContinueSession = { session ->
+                    val scope = session.scopeKey?.let(::reviewScopeOf) ?: ReviewScope.ALL
+                    navController.navigate(ReviewSessionRoute(scope.type?.name, scope.mode.name, sessionId = session.id, level = scope.level?.code))
+                },
+                onStartErrorReview = { navController.navigate(ErrorReviewRoute(level = reviewViewModel.level.value.code)) },
                 onStartSession = { navController.navigate(ReviewSessionRoute(it)) },
                 onOpenLessons = { navController.navigateToLessons() },
-                onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true)) },
+                onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true, level = reviewViewModel.level.value.code)) },
             )
         }
         composable<ReviewSessionRoute> { entry ->
@@ -647,6 +669,9 @@ fun N3SenseiNavHost(
                         contentRepository, progressRepository, userPreferencesRepository,
                         SubmitReviewUseCase(progressRepository), reviewSessionRepository, clock,
                         scope = route.scope,
+                        resumeSessionId = route.sessionId,
+                        // Web answers first, so a slot answered there is not asked again; offline → no wait.
+                        refreshRemote = { kotlinx.coroutines.withTimeoutOrNull(SESSION_REFRESH_TIMEOUT_MILLIS) { syncRepository.refreshSessions() } },
                     )
                 },
                 onFinished = { result ->
@@ -671,7 +696,7 @@ fun N3SenseiNavHost(
         }
         composable<StatsRoute> {
             StatsScreen(
-                viewModel = appViewModel { StatsViewModel(analyticsRepository, clock) },
+                viewModel = appViewModel { StatsViewModel(analyticsRepository, clock, StudyLevels.selected(userPreferencesRepository)) },
                 dashboardViewModel = appViewModel { DashboardViewModel(analyticsRepository, reviewSessionRepository, userPreferencesRepository, clock, progressRepository) },
                 onOpenReview = { navController.navigateToTopLevel(TopLevelDestination.REVIEW) },
                 onOpenList = { type, status -> navController.navigateToItemList(type, status) },
@@ -684,7 +709,7 @@ fun N3SenseiNavHost(
                 viewModel = appViewModel { SettingsViewModel(userPreferencesRepository, contentRepository, contentImportRepository) },
                 backupViewModel = appViewModel { BackupViewModel(backupRepository, clock) },
                 syncViewModel = appViewModel { AndroidSyncViewModel(syncRepository) },
-                jlptAiReviewViewModel = appViewModel { JlptAiReviewViewModel(syncRepository) },
+                jlptAiReviewViewModel = appViewModel { JlptAiReviewViewModel(syncRepository, StudyLevels.selected(userPreferencesRepository)) },
                 onOpenReviewSettings = { navController.navigate(ReviewSettingsRoute) },
                 onOpenReminderSettings = { navController.navigate(ReminderSettingsRoute) },
                 onOpenWidgetSettings = { navController.navigate(WidgetSettingsRoute) },
@@ -736,6 +761,7 @@ private const val CONTRAST_OUT = 180
 private fun PracticeResult.toRoute(practice: PracticeRoute) =
     PracticeResultRoute(
         practice.lessonId, practice.markedOnly, total, again, hard, good, easy, durationSeconds, practice.courseLesson, practice.vocabularyGroup,
+        practice.courseLevel, practice.level,
     )
 
 private fun String?.toLearningStatus(): LearningStatus? = LearningStatus.entries.firstOrNull { it.name == this }
@@ -778,3 +804,6 @@ private fun retiredGroupLabel(): (String) -> String {
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
     return { id -> resources.getString(com.n3sensei.app.R.string.contrast_group_retired_title, id) }
 }
+
+/** Longest wait for Web answers before a synced review session is shown. */
+private const val SESSION_REFRESH_TIMEOUT_MILLIS = 4_000L

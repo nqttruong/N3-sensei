@@ -1,5 +1,12 @@
 package com.n3sensei.app.feature.learn
 
+import com.n3sensei.app.domain.model.JlptLevel
+import com.n3sensei.app.core.ui.state.StudyLevelViewModel
+import com.n3sensei.app.core.ui.content.JlptLevelSelector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -31,8 +38,16 @@ fun LearnHubScreen(
     modifier: Modifier = Modifier,
     onOpenJlpt: () -> Unit = {},
     onOpenContrast: () -> Unit = {},
+    /** "Cấp độ đang học" (same choice as Trang chủ); null leaves the selector out and every section open. */
+    studyLevelViewModel: StudyLevelViewModel? = null,
 ) {
+    val levelState = studyLevelViewModel?.state?.collectAsStateWithLifecycle()?.value
+    val examLevels = studyLevelViewModel?.examLevels?.collectAsStateWithLifecycle()?.value
+    val level = levelState?.selected
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        if (studyLevelViewModel != null) {
+            JlptLevelSelector(levelState, onSelect = studyLevelViewModel::select, modifier = Modifier.padding(16.dp))
+        }
         LearnSectionItem("課", R.string.lessons_title, R.string.learn_lessons_description, onOpenLessons)
         HorizontalDivider()
         LearnSectionItem("語", R.string.vocabulary_title, R.string.learn_vocabulary_description, onOpenVocabulary)
@@ -43,13 +58,18 @@ fun LearnHubScreen(
         HorizontalDivider()
         LearnSectionItem("私", R.string.learn_my_words, R.string.learn_my_words_description, onOpenMyWords)
         HorizontalDivider()
-        LearnSectionItem("試", R.string.learn_exam, R.string.learn_exam_description, onOpenExams)
+        // Sets of other levels only: the section says this level has none. Without any set, the
+        // list opens and explains it is empty.
+        LearnSectionItem("試", R.string.learn_exam, R.string.learn_exam_description, onOpenExams,
+            unavailableLevel = level?.takeIf { !examLevels.isNullOrEmpty() && it.code !in examLevels })
         HorizontalDivider()
         LearnSectionItem("誤", R.string.mistakes_title, R.string.learn_errors_description, onOpenErrors)
         HorizontalDivider()
         LearnSectionItem("析", R.string.jlpt_dashboard_title, R.string.jlpt_dashboard_entry_description, onOpenJlpt)
         HorizontalDivider()
-        LearnSectionItem("比", R.string.learn_contrast_title, R.string.learn_contrast_description, onOpenContrast)
+        // Contrast Lab content is N3 only.
+        LearnSectionItem("比", R.string.learn_contrast_title, R.string.learn_contrast_description, onOpenContrast,
+            unavailableLevel = level?.takeIf { it != JlptLevel.N3 })
     }
 }
 
@@ -59,15 +79,20 @@ private fun LearnSectionItem(
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
     onClick: () -> Unit,
+    /** Level with no content for this section: shown disabled, saying so. */
+    unavailableLevel: JlptLevel? = null,
 ) {
+    val enabled = unavailableLevel == null
     ListItem(
         headlineContent = { Text(stringResource(titleRes)) },
-        supportingContent = { Text(stringResource(descriptionRes)) },
+        supportingContent = {
+            Text(if (enabled) stringResource(descriptionRes) else stringResource(R.string.level_feature_unavailable, unavailableLevel!!.code))
+        },
         leadingContent = {
             // Decorative glyph; the headline already names the section.
             GlyphTile(glyph, size = GlyphSize.Small, decorative = true)
         },
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.alpha(if (enabled) 1f else 0.5f).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     )
 }
 

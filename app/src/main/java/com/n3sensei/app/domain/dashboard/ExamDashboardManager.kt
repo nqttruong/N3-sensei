@@ -1,5 +1,9 @@
 package com.n3sensei.app.domain.dashboard
 
+import com.n3sensei.app.domain.mistakes.NotebookError
+import com.n3sensei.app.domain.mistakes.GradedOccurrence
+import com.n3sensei.app.domain.exam.ExamSetFilter
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.course.ItemLocations
 import com.n3sensei.app.domain.exam.ExamSkill
 import com.n3sensei.app.domain.mistakes.ErrorReviewPriority
@@ -59,25 +63,39 @@ class ExamDashboardManager(
 
     suspend fun load(): ExamDashboard = withContext(Dispatchers.Default) { compute() }
 
+    /** The level shown in the app (Trang chủ): sets, graded answers and errors of that level only. */
+    private suspend fun level(): String = preferences.preferences.first().studyLevel.code
+
+    /** Graded answers in sets of [level]. */
+    private suspend fun historyOf(level: String): List<GradedOccurrence> {
+        val sets = exams.observeExamSets(ExamSetFilter(jlptLevel = level)).first().mapTo(HashSet()) { it.id }
+        return exams.getGradedHistory().filter { it.examSetId in sets }
+    }
+
+    /** Errors of sets of [level]; an error of unknown level counts as N3 (the only level then). */
+    private suspend fun notebookOf(level: String): List<NotebookError> =
+        errors.observeErrors().first().filter { (it.jlptLevel ?: JlptLevel.DEFAULT.code) == level }
+
     private suspend fun compute(): ExamDashboard {
         val now = clock.instant()
         val zone = clock.zone
-        val history = exams.getGradedHistory()
-        val notebook = errors.observeErrors().first()
+        val level = level()
+        val history = historyOf(level)
+        val notebook = notebookOf(level)
         val weakness = WeaknessAnalyzer.analyze(history)
         val resolve = resolver()
         val named = (weakness.frequentKnowledge + weakness.unresolved).map { it.ref }.distinct()
         val knowledge = named.associateWith { resolve(it) }
 
         val dueErrors = notebook.filter { it.isOpen && it.record.question != null && it.review != null && it.review.nextReviewAt <= now.toEpochMilli() }
-        val dueFlashcards = progress.observeReviewOverview(now, ReviewTime.startOfDay(now, zone), ReviewTime.startOfNextDay(now, zone)).first().due
+        val dueFlashcards = progress.observeReviewOverview(now, ReviewTime.startOfDay(now, zone), ReviewTime.startOfNextDay(now, zone), JlptLevel.fromCode(level)).first().due
         val weakSkills = weakness.skills.filter { it.reliable && it.missRate >= WEAK_MISS_RATE }.map { it.skill }
         val plan = DailyPlanner.plan(
             PlanInput(
                 dueErrors = dueErrors.map { it to ErrorReviewPriority.of(it, now.toEpochMilli()) },
                 weakItems = weakness.unresolved.mapNotNull { knowledge[it.ref] },
                 weakSkills = weakSkills,
-                exams = exams.observeExamSets().first(),
+                exams = exams.observeExamSets(ExamSetFilter(jlptLevel = level)).first(),
                 dueFlashcards = dueFlashcards,
             ),
             preferences.preferences.first().dailyStudyMinutes,
@@ -99,7 +117,8 @@ class ExamDashboardManager(
 
     private suspend fun computeSkill(skill: ExamSkill): SkillDetail {
         val now = clock.instant()
-        val history = exams.getGradedHistory()
+        val level = level()
+        val history = historyOf(level)
         val mine = history.filter { it.skill == skill }
         val resolve = resolver()
         val weakItems = WeaknessAnalyzer.analyze(mine).frequentKnowledge.map { it to resolve(it.ref) }
@@ -109,7 +128,7 @@ class ExamDashboardManager(
             weekly = ExamStatistics.weekly(history, skill, now, clock.zone),
             byType = ExamStatistics.byType(history, skill),
             weakItems = weakItems,
-            openErrors = errors.observeErrors().first().count { it.isOpen && it.skill == skill },
+            openErrors = notebookOf(level).count { it.isOpen && it.skill == skill },
         )
     }
 

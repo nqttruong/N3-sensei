@@ -39,6 +39,8 @@ class ErrorReviewSessionViewModel(
     private val sessions: ErrorReviewSessionManager,
     private val skill: ExamSkill? = null,
     private val limit: Int? = null,
+    /** Due errors of this JLPT level only; null: every level. */
+    private val level: String? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<UiState<ErrorReviewSessionUiState>>(UiState.Loading)
@@ -51,7 +53,7 @@ class ErrorReviewSessionViewModel(
     fun load() {
         viewModelScope.launch {
             _state.value = try {
-                val cards = errorId?.let { sessions.singleSession(it) } ?: sessions.dueSession(skill, limit)
+                val cards = errorId?.let { sessions.singleSession(it) } ?: sessions.dueSession(skill, limit, level)
                 if (cards.isEmpty()) UiState.Empty else UiState.Success(ErrorReviewSessionUiState(cards, dueSession = errorId == null))
             } catch (e: CancellationException) {
                 throw e

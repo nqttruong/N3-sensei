@@ -43,7 +43,7 @@ class KanjiReviewLessonsViewModel(
     private val lessons = content.observeLessons()
 
     val state: StateFlow<UiState<KanjiReviewLessonsUiState>> = combine(lessons, preferences.preferences) { lessons, prefs ->
-        val groups = levelsOf(lessons).map { (level, list) -> KanjiLevelLessons(level, list, prefs.kanjiReviewLessons.of(level)) }
+        val groups = levelsOf(lessons).map { (level, list) -> KanjiLevelLessons(level, list, prefs.kanjiReviewLessons.of(level, prefs.studyLevel.code)) }
         if (groups.isEmpty()) UiState.Empty else UiState.Success(KanjiReviewLessonsUiState(groups))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), UiState.Loading)
 
@@ -64,8 +64,9 @@ class KanjiReviewLessonsViewModel(
         viewModelScope.launch {
             writes.withLock {
                 val ids = levelsOf(lessons.first())[level].orEmpty().map { it.id }
-                val current = preferences.preferences.first().kanjiReviewLessons
-                val updated = current.with(level, next(ids, current.of(level)))
+                val prefs = preferences.preferences.first()
+                val current = prefs.kanjiReviewLessons
+                val updated = current.with(level, next(ids, current.of(level, prefs.studyLevel.code)))
                 if (updated != current) preferences.setKanjiReviewLessons(updated)
             }
         }

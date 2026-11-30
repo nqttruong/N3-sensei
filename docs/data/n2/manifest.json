@@ -1,0 +1,53 @@
+{
+ "tool": "n2-anki/1",
+ "schema": "n3sensei-n2-dataset/1",
+ "source": {
+  "files": {
+   "collection.anki21b": "6ad58a34cec9a44eba6261208346509dd3f38ada6617309a37a13a2fd5bd0def",
+   "collection.anki2": "7e5012fe8d9f446b415df2f6f298e68e53b44cd8c7e917473557aab83e16d4bd",
+   "media": "a9a17413511bd620a442aefed8b511f5d542384366a2957feb70d248e8b8492f",
+   "meta": "2d88972e9536ba54deed37db380728b3c58eab9bca1d173ae523098b0774cdf5"
+  },
+  "mediaSetSha256": "22d70ad76abe86c9db35496d8cb1b0b1bcb60b60e7c596f5e8bf8670d36ea513",
+  "mediaFiles": 642
+ },
+ "outputs": {
+  "kanji/n2-kanji.json": {
+   "sha256": "9c51ce73e631afa06fa7ef2b62c7c6ea746d3bce2dee1c24ab3833bc44c2760a",
+   "bytes": 1046909
+  },
+  "kanji/report.json": {
+   "sha256": "ac29e14a5ccb6592d0b1b8b690586cd124f22d46fca7d8d8999606f0c5d7b673",
+   "bytes": 7553
+  },
+  "media-manifest.json": {
+   "sha256": "4dacceb8b5156186ebfeb6654959e45c674f56ed4cf7eff2a1915c380db4bbad",
+   "bytes": 252505
+  },
+  "n2-dataset.json": {
+   "sha256": "53ec549973d0fe74f922687f38fd6a304cc6e83543235ffa98822bc074fac905",
+   "bytes": 2004826
+  },
+  "n2-grammar.json": {
+   "sha256": "2c1dcfea3084dcbdb690becba0fad0c5007dca14f698ba0e57f8e153889f97aa",
+   "bytes": 204699
+  },
+  "n2-vocab.json": {
+   "sha256": "07843311d1a29280d738d0cc2b48615792d8b46bc367ea959ef880814a0c0fb3",
+   "bytes": 1409012
+  },
+  "review.tsv": {
+   "sha256": "00ec7d81e1b26699646aafc188c8f84d989f44bc7c2065022c113d8eaf6e0727",
+   "bytes": 13819
+  },
+  "stats.json": {
+   "sha256": "ff4347d7eb8ce90c5739b2e96336840b72ec7a435c6636a48d3b93c3a4085a2e",
+   "bytes": 637
+  },
+  "validation-report.json": {
+   "sha256": "3d2f49c12334c77199c9087e8c8d4a4f122bf960797bf874c60f89392690a2c1",
+   "bytes": 3355
+  }
+ },
+ "datasetVersion": "af82dd817c59abda"
+}

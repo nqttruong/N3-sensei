@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.n3sensei.app.core.ui.state.StudyLevelViewModel
+import com.n3sensei.app.core.ui.content.JlptLevelSelector
 import com.n3sensei.app.R
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.CardTone
@@ -62,8 +64,11 @@ fun HomeScreen(
     onOpenLessons: () -> Unit,
     onOpenItem: (ItemRef) -> Unit,
     modifier: Modifier = Modifier,
+    /** "Cấp độ đang học" selector; null leaves it out. */
+    studyLevelViewModel: StudyLevelViewModel? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val level by viewModel.level.collectAsStateWithLifecycle()
     val proverb by proverbViewModel.state.collectAsStateWithLifecycle()
     Column(
         modifier = modifier
@@ -72,13 +77,17 @@ fun HomeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (studyLevelViewModel != null) {
+            val levelState by studyLevelViewModel.state.collectAsStateWithLifecycle()
+            JlptLevelSelector(levelState, onSelect = studyLevelViewModel::select)
+        }
         // Independent of the study data: shows even while the dashboard loads or fails.
         ProverbCard(proverb, onNext = proverbViewModel::next, onRetry = proverbViewModel::load)
         when (val s = state) {
             is UiState.Success -> {
                 val ui = s.data
                 if (!ui.hasContent) {
-                    InfoBanner(stringResource(R.string.common_no_content))
+                    InfoBanner(stringResource(R.string.level_no_content, level.code))
                     OutlinedButton(onClick = onOpenLessons) { Text(stringResource(R.string.dashboard_open_lessons)) }
                 }
                 GoalCard(ui, onStartSession, onOpenReview)

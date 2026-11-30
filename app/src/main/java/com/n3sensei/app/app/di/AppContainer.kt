@@ -31,7 +31,9 @@ import com.n3sensei.app.data.repository.OfflineContentRepository
 import com.n3sensei.app.data.repository.OfflineErrorRepository
 import com.n3sensei.app.data.repository.OfflineExamRepository
 import com.n3sensei.app.data.repository.OfflineProgressRepository
+import com.n3sensei.app.data.repository.ContentPinResolver
 import com.n3sensei.app.data.repository.OfflineReviewSessionRepository
+import com.n3sensei.app.data.sync.ContentPins
 import com.n3sensei.app.data.repository.OfflineUserContentRepository
 import com.n3sensei.app.data.repository.RoomReminderHistory
 import com.n3sensei.app.data.sync.AndroidSyncClient
@@ -126,7 +128,17 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val analyticsRepository: AnalyticsRepository by lazy { OfflineAnalyticsRepository(database.analyticsDao()) }
 
-    override val reviewSessionRepository: ReviewSessionRepository by lazy { OfflineReviewSessionRepository(database.reviewSessionDao()) }
+    /** Content identity/hash of bundled pack items, as Web imports them (session manifests). */
+    private val contentPins by lazy {
+        ContentPins({ path -> appContext.assets.open(path).use { it.readBytes().toString(Charsets.UTF_8) } }, AndroidContentImportRepository.BUNDLED_PACK_ASSETS)
+    }
+
+    override val reviewSessionRepository: ReviewSessionRepository by lazy {
+        OfflineReviewSessionRepository(
+            database.reviewSessionDao(), database.sessionContinuityDao(), database,
+            ContentPinResolver { type, id -> contentPins.pin(type, id).let { it.packId to it.contentHash } },
+        )
+    }
 
     override val progressRepository: ProgressRepository by lazy {
         OfflineProgressRepository(

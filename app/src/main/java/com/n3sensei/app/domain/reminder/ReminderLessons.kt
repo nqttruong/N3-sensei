@@ -136,8 +136,10 @@ data class ReminderLessonCatalog(
         fun observe(content: ContentRepository): Flow<ReminderLessonCatalog> = combine(
             content.observeLessons(),
             content.observeKanjiItems(ItemQuery()),
-            content.observeVocabularyItems(ItemQuery()),
-            content.observeGrammarItems(ItemQuery()),
+            // The course's level only ("Từ của tôi" included, its lesson is N3): reminders never
+            // introduce Từ vựng / Ngữ pháp N2 that the learner did not choose to study.
+            content.observeVocabularyItems(ItemQuery(jlptLevel = CourseBuilder.COURSE_LEVEL)),
+            content.observeGrammarItems(ItemQuery(jlptLevel = CourseBuilder.COURSE_LEVEL)),
         ) { lessons, kanji, vocabulary, grammar -> build(lessons, kanji, vocabulary, grammar) }
     }
 }

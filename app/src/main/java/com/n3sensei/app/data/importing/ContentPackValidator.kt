@@ -22,6 +22,7 @@ import com.n3sensei.app.domain.importing.ImportOutcome
 import com.n3sensei.app.domain.importing.ImportRecordType
 import com.n3sensei.app.domain.importing.ImportReport
 import com.n3sensei.app.domain.importing.IssueCode
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.importing.IssueSeverity
 
 /** Target size of one lesson unit; differences are reported as warnings only. */
@@ -79,7 +80,11 @@ class ContentPackValidator(
         val packTitle = pack.title.clean() ?: return fail(pack, IssueCode.MISSING_FIELD, "pack.title")
         val packVersion = pack.version ?: return fail(pack, IssueCode.MISSING_FIELD, "pack.version")
         if (packVersion < 1) return fail(pack, IssueCode.INVALID_VALUE, "pack.version", packVersion.toString())
-        val jlptLevel = pack.jlptLevel.clean() ?: "N3"
+        // The level code ("n2", "JLPT N2" -> "N2"). None: N3, as every pack before N2. An unknown
+        // value is reported and the pack keeps N3, never a guessed level.
+        val declaredLevel = pack.jlptLevel.clean()
+        val jlptLevel = (JlptLevel.fromCode(declaredLevel) ?: JlptLevel.DEFAULT).code
+        if (declaredLevel != null && JlptLevel.fromCode(declaredLevel) == null) warning(IssueCode.INVALID_VALUE, "pack.jlptLevel", declaredLevel)
 
         val sources = validateSources(dto.sources)
         if (sources.isEmpty()) return fail(pack, IssueCode.MISSING_FIELD, "sources")
@@ -138,7 +143,7 @@ class ContentPackValidator(
 
         val bundle = ContentPackBundle(
             sources = sources,
-            pack = ContentPackEntity(packId, packTitle, packVersion, defaultSourceId, isSeed = false, importedAt = importedAt),
+            pack = ContentPackEntity(packId, packTitle, packVersion, defaultSourceId, isSeed = false, importedAt = importedAt, jlptLevel = jlptLevel),
             lessons = builder.lessons,
             vocabulary = builder.vocabulary,
             kanji = builder.kanji,

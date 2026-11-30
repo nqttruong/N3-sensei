@@ -29,6 +29,10 @@ import com.n3sensei.app.core.designsystem.component.SectionCard
 import com.n3sensei.app.core.ui.content.StatItem
 import com.n3sensei.app.core.ui.state.UiStateContent
 import com.n3sensei.app.domain.model.ItemType
+import com.n3sensei.app.domain.session.InProgressSession
+import com.n3sensei.app.domain.session.SessionStatus
+import com.n3sensei.app.domain.session.SessionSyncState
+import com.n3sensei.app.domain.session.reviewScopeOf
 import com.n3sensei.app.domain.srs.ReviewMode
 import com.n3sensei.app.domain.srs.ReviewScope
 
@@ -36,6 +40,8 @@ object ReviewTags {
     const val START = "review_start"
     const val DUE_ONLY = "review_due_only"
     const val FORGOTTEN = "review_forgotten"
+    const val IN_PROGRESS = "review_in_progress"
+    fun continueSession(id: String) = "review_continue_$id"
     fun typeCard(type: ItemType) = "review_type_${type.name}"
     fun startType(type: ItemType) = "review_start_${type.name}"
 }
@@ -49,8 +55,11 @@ fun ReviewScreen(
     onPracticeMarked: () -> Unit,
     modifier: Modifier = Modifier,
     onStartErrorReview: () -> Unit = {},
+    /** Opens a stored session (its id and scope) at its first pending card. */
+    onContinueSession: (InProgressSession) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val inProgress by viewModel.inProgress.collectAsStateWithLifecycle()
     val markedCount by viewModel.markedCount.collectAsStateWithLifecycle()
     val errorsDue by viewModel.errorsDue.collectAsStateWithLifecycle()
     UiStateContent(state = state, modifier = modifier) { ui ->
@@ -62,6 +71,13 @@ fun ReviewScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (inProgress.isNotEmpty()) {
+                SectionCard(stringResource(R.string.review_in_progress_title), modifier = Modifier.testTag(ReviewTags.IN_PROGRESS)) {
+                    inProgress.forEach { session ->
+                        InProgressRow(session, onContinue = { onContinueSession(session) }, onPause = { viewModel.pauseSession(session.id) })
+                    }
+                }
+            }
             if (errorsDue > 0) {
                 SectionCard(stringResource(R.string.review_error_card_title)) {
                     Text(stringResource(R.string.review_error_card_body, errorsDue), style = MaterialTheme.typography.bodyMedium)
@@ -182,6 +198,38 @@ private fun TypeCard(review: TypeReview, onStart: () -> Unit) {
                 .testTag(ReviewTags.startType(review.type)),
         ) {
             Text(stringResource(R.string.review_type_start, name, review.sessionSize))
+        }
+    }
+}
+
+/** One stored session: scope, N / M, where it stands (paused, answered on Web, conflicts, local only). */
+@Composable
+private fun InProgressRow(session: InProgressSession, onContinue: () -> Unit, onPause: () -> Unit) {
+    val scope = session.scopeKey?.let(::reviewScopeOf)
+    val scopeLabel = when (scope?.type) {
+        ItemType.VOCABULARY -> stringResource(R.string.totals_vocabulary)
+        ItemType.KANJI -> stringResource(R.string.totals_kanji)
+        ItemType.GRAMMAR -> stringResource(R.string.totals_grammar)
+        null -> stringResource(R.string.review_scope_all)
+    }
+    val notes = buildList {
+        if (session.status == SessionStatus.PAUSED) add(stringResource(R.string.review_in_progress_paused))
+        if (session.answeredOnWeb > 0) add(stringResource(R.string.review_in_progress_web, session.answeredOnWeb))
+        if (session.conflicts > 0) add(stringResource(R.string.review_in_progress_conflict, session.conflicts))
+        if (session.syncState != SessionSyncState.SYNCED && session.syncState != SessionSyncState.PENDING_UPLOAD) add(stringResource(R.string.review_in_progress_local))
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.review_in_progress_line, scopeLabel, session.answered, session.total), style = MaterialTheme.typography.bodyLarge)
+        if (notes.isNotEmpty()) {
+            Text(notes.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onContinue, modifier = Modifier.testTag(ReviewTags.continueSession(session.id))) {
+                Text(stringResource(R.string.review_in_progress_continue))
+            }
+            if (session.status == SessionStatus.ACTIVE) {
+                OutlinedButton(onClick = onPause) { Text(stringResource(R.string.review_in_progress_pause)) }
+            }
         }
     }
 }

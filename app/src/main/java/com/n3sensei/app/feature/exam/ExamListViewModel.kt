@@ -1,5 +1,9 @@
 package com.n3sensei.app.feature.exam
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.core.ui.state.UiState
@@ -38,9 +42,17 @@ data class ExamListUiState(
     val totalSets: Int,
 )
 
-class ExamListViewModel(exams: ExamRepository, submission: ExamSubmissionManager) : ViewModel() {
+class ExamListViewModel(
+    exams: ExamRepository,
+    submission: ExamSubmissionManager,
+    /** Level chosen on Trang chủ: the level filter starts on it until another filter is picked here. */
+    studyLevel: Flow<JlptLevel>? = null,
+) : ViewModel() {
 
-    private val level = MutableStateFlow<String?>(null)
+    /** The filter picked on this screen (its value may be null: every level); null: none picked yet. */
+    private val picked = MutableStateFlow<Picked?>(null)
+    private data class Picked(val level: String?)
+    private val level = combine(picked, studyLevel?.map<JlptLevel, String?> { it.code } ?: flowOf(null)) { picked, study -> if (picked != null) picked.level else study }
     private val kind = MutableStateFlow(ExamKindFilter.ALL)
 
     val state: StateFlow<UiState<ExamListUiState>> =
@@ -56,7 +68,7 @@ class ExamListViewModel(exams: ExamRepository, submission: ExamSubmissionManager
         viewModelScope.launch { submission.submitExpired() }
     }
 
-    fun selectLevel(value: String?) = level.update { value }
+    fun selectLevel(value: String?) = picked.update { Picked(value) }
 
     fun selectKind(value: ExamKindFilter) = kind.update { value }
 

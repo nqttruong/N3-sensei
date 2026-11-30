@@ -3,6 +3,7 @@ package com.n3sensei.app.data.local.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.n3sensei.app.domain.model.ItemType
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
@@ -44,6 +45,14 @@ abstract class ContentPackDao {
     @Query("SELECT * FROM content_packs WHERE id = :id")
     abstract suspend fun getPack(id: String): ContentPackEntity?
 
+    /** The installed pack whose file had this SHA-256, if any. */
+    @Query("SELECT * FROM content_packs WHERE content_sha256 = :sha256 LIMIT 1")
+    abstract suspend fun getPackByChecksum(sha256: String): ContentPackEntity?
+
+    /** Records the checksum of the file already installed at [version] (packs installed before v21). */
+    @Query("UPDATE content_packs SET content_sha256 = :sha256 WHERE id = :id AND version = :version")
+    abstract suspend fun setChecksum(id: String, version: Int, sha256: String): Int
+
     /** `TYPE:id` of every item in a pack. */
     @Query(
         """
@@ -57,6 +66,28 @@ abstract class ContentPackDao {
     /** How many of [keys] (`TYPE:id`) have learner progress. */
     @Query("SELECT COUNT(*) FROM learning_progress WHERE item_type || ':' || item_id IN (:keys)")
     abstract suspend fun countWithProgress(keys: List<String>): Int
+
+    // ---- Item IDs across packs (progress is keyed by type and ID, never by pack or level) ----
+
+    @Query("SELECT v.id FROM vocabulary v JOIN lessons l ON l.id = v.lesson_id WHERE l.pack_id != :packId AND v.id IN (:ids)")
+    abstract suspend fun vocabularyOfOtherPacks(packId: String, ids: List<String>): List<String>
+
+    @Query("SELECT k.id FROM kanji k JOIN lessons l ON l.id = k.lesson_id WHERE l.pack_id != :packId AND k.id IN (:ids)")
+    abstract suspend fun kanjiOfOtherPacks(packId: String, ids: List<String>): List<String>
+
+    @Query("SELECT g.id FROM grammar g JOIN lessons l ON l.id = g.lesson_id WHERE l.pack_id != :packId AND g.id IN (:ids)")
+    abstract suspend fun grammarOfOtherPacks(packId: String, ids: List<String>): List<String>
+
+    /** IDs among [ids] of [type] that have progress but no content row (left by removed content). */
+    @Query(
+        """
+        SELECT p.item_id FROM learning_progress p WHERE p.item_type = :type AND p.item_id IN (:ids)
+            AND NOT EXISTS (SELECT 1 FROM vocabulary v WHERE p.item_type = 'VOCABULARY' AND v.id = p.item_id)
+            AND NOT EXISTS (SELECT 1 FROM kanji k WHERE p.item_type = 'KANJI' AND k.id = p.item_id)
+            AND NOT EXISTS (SELECT 1 FROM grammar g WHERE p.item_type = 'GRAMMAR' AND g.id = p.item_id)
+        """,
+    )
+    abstract suspend fun orphanProgress(type: ItemType, ids: List<String>): List<String>
 
     /** Deletes the pack and, via cascades, its lessons, items, examples and links. */
     @Query("DELETE FROM content_packs WHERE id = :id")

@@ -1,5 +1,6 @@
 package com.n3sensei.app.domain.mistakes
 
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.exam.AnswerInput
 import com.n3sensei.app.domain.exam.ExamSkill
 import com.n3sensei.app.domain.repository.ErrorRepository
@@ -33,10 +34,12 @@ class ErrorReviewSessionManager(
      * Errors due now (overdue included), highest priority first, then the longest overdue; only
      * those of [skill] when given, and at most [limit] (a task of the daily plan).
      */
-    suspend fun dueSession(skill: ExamSkill? = null, limit: Int? = null): List<ReviewCard> {
+    /** [level]: errors of sets of that level only (unknown level counts as N3); null: every level. */
+    suspend fun dueSession(skill: ExamSkill? = null, limit: Int? = null, level: String? = null): List<ReviewCard> {
         val now = clock.millis()
         val due = errors.observeErrors().first().filter { e ->
-            e.isOpen && e.record.question != null && e.review != null && e.review.nextReviewAt <= now && (skill == null || e.skill == skill)
+            e.isOpen && e.record.question != null && e.review != null && e.review.nextReviewAt <= now && (skill == null || e.skill == skill) &&
+                (level == null || (e.jlptLevel ?: JlptLevel.DEFAULT.code) == level)
         }
         val sorted = cards(due, now).sortedWith(compareByDescending<ReviewCard> { it.priority.ordinal }.thenBy { it.error.review!!.nextReviewAt })
         return if (limit != null) sorted.take(limit) else sorted

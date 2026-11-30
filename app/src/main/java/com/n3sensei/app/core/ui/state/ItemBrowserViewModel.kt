@@ -1,5 +1,8 @@
 package com.n3sensei.app.core.ui.state
 
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.flowOf
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.domain.course.ItemLocations
@@ -44,6 +47,11 @@ abstract class ItemBrowserViewModel<T>(
     initialLessonId: String? = null,
     /** "Từ của tôi": only the learner's own words, with no lesson to switch to. */
     userWordsOnly: Boolean = false,
+    /**
+     * The level chosen on Trang chủ: when given, the list shows that level only (no level tabs of
+     * its own) and a lesson filter of another level is dropped. "Từ của tôi" ignores it.
+     */
+    studyLevel: Flow<JlptLevel>? = null,
 ) : ViewModel() {
 
     private val _filters = MutableStateFlow(ItemQuery(status = initialStatus, lessonId = initialLessonId, userWordsOnly = userWordsOnly))
@@ -54,18 +62,24 @@ abstract class ItemBrowserViewModel<T>(
     private val lessonsWithItems: Flow<List<LessonSummary>> = contentRepository.observeLessons()
         .map { all -> if (userWordsOnly) emptyList() else all.filter { it.countOf(itemType) > 0 } }
 
+    private val forcedLevel: Flow<String?> =
+        if (studyLevel != null && !userWordsOnly) studyLevel.map { it.code }.distinctUntilChanged() else flowOf(null)
+
     /**
      * JLPT levels of the lessons listed, lower level first ("N3", "N2"). With more than one, the
      * list shows one level at a time (Học → Kanji: N3 / N2), never both mixed.
      */
-    val levels: StateFlow<List<String>> = lessonsWithItems
-        .map { all -> all.map { it.jlptLevel }.distinct().sortedDescending() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+    val levels: StateFlow<List<String>> = combine(lessonsWithItems, forcedLevel) { all, forced ->
+        if (forced != null) emptyList() else all.map { it.jlptLevel }.distinct().sortedDescending()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
-    /** The filters as applied: with several levels, the chosen one (or the lesson's, or the first). */
-    private val applied: Flow<ItemQuery> = combine(_filters, lessonsWithItems) { query, lessons ->
+    /** The filters as applied: the study level when given; else with several levels, the chosen one (or the lesson's, or the first). */
+    private val applied: Flow<ItemQuery> = combine(_filters, lessonsWithItems, forcedLevel) { query, lessons, forced ->
         val levels = lessons.map { it.jlptLevel }.distinct().sortedDescending()
-        if (levels.size < 2) {
+        if (forced != null) {
+            val lessonOfLevel = query.lessonId == null || lessons.any { it.id == query.lessonId && it.jlptLevel == forced }
+            query.copy(jlptLevel = forced, lessonId = query.lessonId.takeIf { lessonOfLevel })
+        } else if (levels.size < 2) {
             query
         } else {
             val level = query.jlptLevel ?: lessons.firstOrNull { it.id == query.lessonId }?.jlptLevel ?: levels.first()
@@ -77,9 +91,14 @@ abstract class ItemBrowserViewModel<T>(
     val level: StateFlow<String?> = combine(applied, levels) { query, levels -> query.jlptLevel.takeIf { levels.size > 1 } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
+    /** JLPT level of the items listed (null: every level); "Luyện mục đã đánh dấu" practises the same level. */
+    val appliedLevel: StateFlow<String?> = applied.map { it.jlptLevel }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     /** Lesson chips: the lessons of the level shown. */
-    val lessons: StateFlow<List<LessonSummary>> = combine(lessonsWithItems, level) { all, level ->
-        if (level == null) all else all.filter { it.jlptLevel == level }
+    val lessons: StateFlow<List<LessonSummary>> = combine(lessonsWithItems, level, forcedLevel) { all, level, forced ->
+        val shown = forced ?: level
+        if (shown == null) all else all.filter { it.jlptLevel == shown }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
     /** Where every item is studied, for the location tag on each card. */
@@ -120,8 +139,14 @@ fun <T> browseItems(
         .map { it.copy(text = it.text.trim()) }
         .distinctUntilChanged()
         .debounceTextChanges()
-        .flatMapLatest(observe)
-        .asListUiState()
+        // (level of the previous query, query): another level shows Loading until its items come,
+        // never the items of the level before.
+        .scan<ItemQuery, Pair<String?, ItemQuery>?>(null) { previous, query -> previous?.second?.jlptLevel to query }
+        .filterNotNull()
+        .flatMapLatest { (previousLevel, query) ->
+            val items = observe(query).asListUiState()
+            if (previousLevel != query.jlptLevel && previousLevel != null) items.onStart { emit(UiState.Loading) } else items
+        }
 
 /** Waits for typing to pause; filter changes and clearing the text apply immediately. */
 @OptIn(FlowPreview::class)

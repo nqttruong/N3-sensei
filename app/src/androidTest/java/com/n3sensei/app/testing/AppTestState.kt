@@ -1,5 +1,6 @@
 package com.n3sensei.app.testing
 
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.test.platform.app.InstrumentationRegistry
 import com.n3sensei.app.N3SenseiApplication
 import com.n3sensei.app.app.di.DefaultAppContainer
@@ -52,7 +53,8 @@ object AppTestState {
             setShowFurigana(true)
             setReviewSettings(ReviewSettings())
             // Both levels back to their defaults (N3: every lesson, N2: none).
-            setKanjiReviewLessons(KanjiReviewLessons(mapOf("N3" to KanjiReviewLessons.default("N3"), "N2" to KanjiReviewLessons.default("N2"))))
+            setKanjiReviewLessons(KanjiReviewLessons(emptyMap()))
+            setStudyLevel(JlptLevel.DEFAULT)
             setReminderSettings(ReminderSettings())
             setQuickTranslateSettings(QuickTranslateSettings())
         }

@@ -21,6 +21,11 @@ data class UserPreferences(
     /** Time the learner plans to study a day, in minutes: the daily plan never goes over it. */
     val dailyStudyMinutes: Int = DEFAULT_DAILY_STUDY_MINUTES,
     val quickTranslate: QuickTranslateSettings = QuickTranslateSettings(),
+    /**
+     * JLPT level the app shows (Trang chủ selector): lessons, lists, review and statistics follow
+     * it. N3 for every learner who never chose, as the app was before other levels existed.
+     */
+    val studyLevel: JlptLevel = JlptLevel.DEFAULT,
 ) {
     companion object {
         const val DEFAULT_DAILY_STUDY_MINUTES = 20

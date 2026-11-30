@@ -57,6 +57,8 @@ class OfflineErrorRepository(database: N3Database, private val clock: Clock) : E
 
     override fun observeDueCount(nowMillis: Long): Flow<Int> = dao.observeDueCount(nowMillis)
 
+    override fun observeDueCount(nowMillis: Long, level: String?): Flow<Int> = dao.observeDueCount(nowMillis, level)
+
     override suspend fun review(id: Long, question: ExamQuestion, kind: ReviewQuestionKind, answer: AnswerInput): ReviewResult? {
         val row = dao.getError(id) ?: return null
         val now = clock.millis()

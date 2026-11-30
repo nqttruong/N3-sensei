@@ -5,6 +5,8 @@ import com.n3sensei.app.data.local.entity.ItemMarkEntity
 import com.n3sensei.app.data.local.model.TypeCountRow
 import com.n3sensei.app.domain.model.ItemRef
 import com.n3sensei.app.domain.model.ItemType
+import com.n3sensei.app.domain.model.JlptLevel
+import com.n3sensei.app.data.local.model.ItemRefRow
 import com.n3sensei.app.domain.model.ItemUserState
 import com.n3sensei.app.domain.model.LearningProgress
 import com.n3sensei.app.domain.model.LearningStatus
@@ -15,6 +17,7 @@ import com.n3sensei.app.domain.model.ReviewRating
 import com.n3sensei.app.domain.model.ReviewRecord
 import com.n3sensei.app.domain.model.SubmitOutcome
 import com.n3sensei.app.domain.repository.ProgressRepository
+import com.n3sensei.app.domain.srs.KanjiReviewLessons
 import com.n3sensei.app.domain.srs.ScheduledReview
 import com.n3sensei.app.domain.srs.TodayCounts
 import kotlinx.coroutines.flow.Flow
@@ -80,15 +83,20 @@ class OfflineProgressRepository(
             val lessons = newKanjiLessons.first()
             if (lessons.isEmpty()) emptyList() else progressDao.getNewKanjiRefsInLessons(lessons.toList(), limit.coerceAtLeast(0))
         } else {
-            progressDao.getNewRefsOfType(type, limit.coerceAtLeast(0))
+            // Vocabulary and grammar of the course level only, unless a level is asked for (N2).
+            progressDao.getNewRefsOfType(type, limit.coerceAtLeast(0), KanjiReviewLessons.COURSE_LEVEL.takeIf { type != ItemType.KANJI })
         }
         return rows.map { ItemRef(it.itemType, it.itemId) }
     }
 
-    /** New items by type; new kanji only from [newKanjiLessons]. */
-    private fun observeNewByType(): Flow<List<TypeCountRow>> {
-        val lessons = newKanjiLessons ?: return progressDao.observeNewByType()
-        return combine(progressDao.observeNewByType(), progressDao.observeNewKanjiByLesson(), lessons) { byType, kanji, allowed ->
+    /**
+     * New items by type; new kanji only from [newKanjiLessons]. [level] null: words and grammar of
+     * the course level, kanji of every level; a level: all three of that level only.
+     */
+    private fun observeNewByType(level: String? = null): Flow<List<TypeCountRow>> {
+        val wordLevel = level ?: KanjiReviewLessons.COURSE_LEVEL
+        val lessons = newKanjiLessons ?: return progressDao.observeNewByType(wordLevel, level)
+        return combine(progressDao.observeNewByType(wordLevel, level), progressDao.observeNewKanjiByLesson(level), lessons) { byType, kanji, allowed ->
             byType.filter { it.itemType != ItemType.KANJI } +
                 TypeCountRow(ItemType.KANJI, kanji.filter { it.lessonId in allowed }.sumOf { it.count })
         }
@@ -100,15 +108,55 @@ class OfflineProgressRepository(
     override suspend fun getForgottenItems(limit: Int): List<ItemRef> =
         progressDao.getForgottenRefs(limit.coerceAtLeast(0)).map { ItemRef(it.itemType, it.itemId) }
 
-    override fun observeReviewOverview(now: Instant, dayStart: Instant, dayEnd: Instant): Flow<ReviewOverview> = combine(
+    override suspend fun getDueItems(now: Instant, limit: Int, level: JlptLevel?): List<ItemRef> =
+        progressDao.getDueRefs(now.toEpochMilli(), limit.coerceAtLeast(0), level?.code).refs()
+
+    override suspend fun getNewItems(limit: Int, level: JlptLevel?): List<ItemRef> =
+        progressDao.getNewRefs(limit.coerceAtLeast(0), level?.code).refs()
+
+    override suspend fun getDueItemsOfType(now: Instant, type: ItemType, limit: Int, level: JlptLevel?): List<ItemRef> =
+        progressDao.getDueRefsOfType(now.toEpochMilli(), type, limit.coerceAtLeast(0), level?.code).refs()
+
+    override suspend fun getNewItemsOfType(type: ItemType, limit: Int, level: JlptLevel?): List<ItemRef> {
+        if (level == null) return getNewItemsOfType(type, limit)
+        val rows = if (type == ItemType.KANJI && newKanjiLessons != null) {
+            // The chosen lessons, narrowed to the level's own lessons.
+            val chosen = newKanjiLessons.first()
+            val ofLevel = contentLessonLevels(chosen).filterValues { it == level.code }.keys
+            if (ofLevel.isEmpty()) emptyList() else progressDao.getNewKanjiRefsInLessons(ofLevel.toList(), limit.coerceAtLeast(0))
+        } else {
+            progressDao.getNewRefsOfType(type, limit.coerceAtLeast(0), level.code)
+        }
+        return rows.refs()
+    }
+
+    override suspend fun getForgottenItemsOfType(type: ItemType, limit: Int, level: JlptLevel?): List<ItemRef> =
+        progressDao.getForgottenRefsOfType(type, limit.coerceAtLeast(0), level?.code).refs()
+
+    override suspend fun getForgottenItems(limit: Int, level: JlptLevel?): List<ItemRef> =
+        progressDao.getForgottenRefs(limit.coerceAtLeast(0), level?.code).refs()
+
+    private suspend fun contentLessonLevels(lessonIds: Set<String>): Map<String, String> =
+        if (lessonIds.isEmpty()) emptyMap() else progressDao.lessonLevels(lessonIds.toList()).associate { it.lessonId to it.level }
+
+    private fun List<ItemRefRow>.refs(): List<ItemRef> = map { ItemRef(it.itemType, it.itemId) }
+
+    override fun observeReviewOverview(now: Instant, dayStart: Instant, dayEnd: Instant): Flow<ReviewOverview> =
+        observeReviewOverview(now, dayStart, dayEnd, null)
+
+    /**
+     * Due, overdue, new and forgotten counts of one level (null: as before levels). Today's answers
+     * stay counted over every level: the daily limits are per type, shared by the levels.
+     */
+    override fun observeReviewOverview(now: Instant, dayStart: Instant, dayEnd: Instant, level: JlptLevel?): Flow<ReviewOverview> = combine(
         combine(
-            progressDao.observeDueByType(now.toEpochMilli()),
-            progressDao.observeOverdueByType(dayStart.toEpochMilli()),
+            progressDao.observeDueByType(now.toEpochMilli(), level?.code),
+            progressDao.observeOverdueByType(dayStart.toEpochMilli(), level?.code),
             progressDao.observeTodayCounts(dayStart.toEpochMilli(), dayEnd.toEpochMilli()),
-            observeNewByType(),
+            observeNewByType(level?.code),
         ) { due, overdue, today, new -> Triple(due to overdue, today, new) },
         progressDao.observeDoneByType(dayStart.toEpochMilli(), dayEnd.toEpochMilli()),
-        progressDao.observeForgottenByType(),
+        progressDao.observeForgottenByType(level?.code),
         progressDao.observeNewByTypeBetween(dayStart.toEpochMilli(), dayEnd.toEpochMilli()),
     ) { (dueOverdue, today, new), done, forgotten, newToday ->
         val (due, overdue) = dueOverdue
@@ -137,6 +185,8 @@ class OfflineProgressRepository(
     }
 
     override fun observeMarkedCount(): Flow<Int> = progressDao.observeMarkedCount()
+
+    override fun observeMarkedCount(level: JlptLevel?): Flow<Int> = progressDao.observeMarkedCount(level?.code)
 
     override fun observeProgress(item: ItemRef): Flow<LearningProgress?> =
         progressDao.observe(item.type, item.id).map { it?.toDomain() }

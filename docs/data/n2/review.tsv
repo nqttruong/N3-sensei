@@ -1,0 +1,84 @@
+category	severity	code	id	note	deck	label	detail
+grammar	error	missing-structure	n2g-g1791901427445	1791901427445	Chương 02	〜だけに	
+grammar	warning	example-without-translation	n2g-g1792119602036	1792119602036	Chương 10	〜に基づいて	友達の話 に基（もと）づいて、元カレをブロックした。😂
+grammar	warning	pattern-from-structure	n2g-g1791902588460	1791902588460	Chương 01	〜かのうちに	V-る / V-た + か + V-ない + かのうちに
+grammar	warning	pattern-from-structure	n2g-g1791903064794	1791903064794	Chương 03	〜ものではない	Vる＋ものではない
+grammar	warning	pattern-from-structure	n2g-g1791903194979	1791903194979	Chương 03	〜ものだ	V / A + ものだ
+grammar	warning	pattern-from-structure	n2g-g1792136146944	1792136146944	Chương 19	〜わけだ	普通形 (Aな / Nの) + わけだ
+grammar	warning	pattern-repeated	n2g-g1791903194979	1791903194979	Chương 03	〜ものだ	cùng mẫu với n2g-g1791902927227
+grammar	warning	pattern-repeated	n2g-g1791946350854	1791946350854	Chương 06	〜ことだ	cùng mẫu với n2g-g1791946112991
+grammar	warning	pattern-repeated	n2g-g1791948380366	1791948380366	Chương 07	〜に限って	cùng mẫu với n2g-g1791948180447
+grammar	warning	pattern-repeated	n2g-g1792119879173	1792119879173	Chương 10	〜にしたがって	cùng mẫu với n2g-g1792119739138
+grammar	warning	pattern-repeated	n2g-g1792120506779	1792120506779	Chương 10	〜にそって	cùng mẫu với n2g-g1792120332718
+grammar	warning	pattern-repeated	n2g-g1792134011836	1792134011836	Chương 16	〜上で	cùng mẫu với n2g-g1792133958619
+grammar	warning	pattern-repeated	n2g-g1792134271672	1792134271672	Chương 16	〜次第だ	cùng mẫu với n2g-g1792134173392
+grammar	warning	structure-unlabeled	n2g-g1791901185983	1791901185983	Chương 02	〜だけあって	
+grammar	warning	structure-unlabeled	n2g-g1791903194979	1791903194979	Chương 03	〜ものだ	
+grammar	warning	translation-unlabeled	n2g-g1791901185983	1791901185983	Chương 02	〜だけあって	
+kanji	error	kanji-note-skipped		1788073144365			note 1788073144365 (味が入濃い): no reading: ['Nồng', 'あじが iri こい', 'Giàu hương vị']
+kanji	warning	kanji-example-changed-upstream	n2k-x-1784636689359	1784636689359		冷徹	translationVi: ( suy nghĩ ) thực tế, sắc bén, cái đầu lạnh → Lạnh lùng ( suy nghĩ ) thực tế, sắc bén, cái đầu lạnh
+kanji	warning	kanji-example-changed-upstream	n2k-x-1785899196137	1785899196137		操る	translationVi: Điều khiển, vận dụng, thông thạo (ngôn ngữ) Bị con bồ cũ THA → Điều khiển, vận dụng, thông thạo (ngôn ngữ) ẢO THẬT SỰ (あやつる
+kanji	warning	kanji-example-changed-upstream	n2k-x-1787626336263	1787626336263		嵐が来る	translationVi: Cơn bão đang đến → Cơn bão đang đến Gió (風) bão trên đỉnh núi (山) giật mạnh đến
+kanji	warning	kanji-example-changed-upstream	n2k-x-1787626945862	1787626945862		聴衆	translationVi: Thính giả, người nghe 聴 - mười (十) cái mắt (目) không bằng cá → Thính giả, người nghe
+kanji	warning	kanji-example-changed-upstream	n2k-x-1787627070383	1787627070383		考え方を改める	"translationVi: Thay đổi quan điểm/cách suy nghĩ → Thay đổi quan điểm/cách suy nghĩ ""À ra, ta mở rồi"" — Tự gõ đ"
+kanji	warning	kanji-example-changed-upstream	n2k-x-1787628458177	1787628458177		態勢を整える	translationVi: Chuẩn bị/sắp xếp tư thế, sẵn sàng 勢 - Người vừa có (埶) tài n → Chuẩn bị/sắp xếp tư thế, sẵn sàng
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788071893343	1788071893343		表札	translationVi: Biển tên treo trước nhà → Biển tên treo trước nhà Cầm xấp tiền giấy (札) mới cứng đếm x
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788072526631	1788072526631		ご飯を盛る	translationVi: Xới cơm → Xới cơm Đem mổ rùa (もる) bày đầy lên đĩa (皿) làm mâm cỗ.
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788072748914	1788072748914		腰を抜かす	translationVi: Bủn rủn chân tay/chết đứng vì sợ 腰 = 月 (Nhục - Bộ phận cơ th → Bủn rủn chân tay/chết đứng vì sợ
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788072774466	1788072774466		仕事を手抜きする	translationVi: Làm việc qua loa/rút bớt công đoạn → Làm việc qua loa/rút bớt công đoạn 抜 = 扌 (Thủ - bàn tay) + 友
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788074221612	1788074221612		墓参り	"translationVi: Đi tảo mộ → Đi tảo mộ Ra mộ hái cỏ (はか), thắp 3 nén hương khấn tổ tiên """
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788074558455	1788074558455		頑丈な骨	translationVi: Xương chắc khỏe 丈 Liên tưởng: Một bậc đại trượng phu thân hì → Xương chắc khỏe Dựng giàn giáo (がんじょう) thì khung sắt (丈) phả
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788074653152	1788074653152		地雷を踏む	translationVi: Đạp phải mìn (nghĩa đen & bóng) → Đạp phải mìn (nghĩa đen & bóng) 踏 (ĐẠP)- Dùng bàn chân (足) c
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788074769900	1788074769900		足の震えがとまらない	"translationVi: Chân run không ngừng → Chân run không ngừng Trời mưa gió (雨) lạnh buốt, thổi ""phù.."
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788075088741	1788075088741		血を吐く	translationVi: Thổ huyết/nôn ra máu → Thổ huyết/nôn ra máu Uống say bị hạ gục (はく), ôm miệng (口) n
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788075529411	1788075529411		布を裁つ	"translationVi: Cắt vải → Cắt vải ""Nữ nô"" — Ngày xưa các nữ nô (ぬの) dùng tay (ナ) dệt t"
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788075539720	1788075539720		相手を裁く	translationVi: Phán xét/xử lý đối phương → Phán xét/xử lý đối phương Vị quan tòa cầm lưỡi dao sắc (戈) c
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788075580496	1788075580496		自我が芽生える	translationVi: Cái tôi bắt đầu nảy mầm/hình thành → Cái tôi bắt đầu nảy mầm/hình thành NHA SINH Hạt giống vừa nh
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788163704782	1788163704782		宝を発掘する	translationVi: Phát quật kho báu → Đào kho báu
+kanji	warning	kanji-example-changed-upstream	n2k-x-1788163793048	1788163793048		鏡台	translationVi: Bàn trang điểm → Bàn trang điểm kéo dài (きょうだい)
+kanji	warning	kanji-example-gone	n2k-x-1788072643322	1788072643322		年越しそばを食べる	có trong gói đang phát hành, không còn trong bản xuất mới
+kanji	warning	kanji-example-gone	n2k-x-1788073144365	1788073144365		味が入濃い	có trong gói đang phát hành, không còn trong bản xuất mới
+kanji	warning	kanji-example-gone	n2k-x-1788075218328	1788075218328		圧倒的な存在感	có trong gói đang phát hành, không còn trong bản xuất mới
+vocabulary	error	duplicate-entry	n2v-v1795672111981	1795672111981	Bài 07 - Katakana (7章)	マーク	trùng n2v-v1795672111631
+vocabulary	warning	example-translation-count-mismatch	n2v-v1732500301248	1732500301248	Bài 01 - Động từ (1章)	緩める	2 câu, 1 bản dịch
+vocabulary	warning	example-without-translation	n2v-v1732500301040	1732500301040	Bài 01 - Động từ (1章)	好む	1 câu, 0 bản dịch
+vocabulary	warning	example-without-translation	n2v-v1732500302266	1732500302266	Bài 02 - Danh từ (2章)	処分	1 câu, 0 bản dịch
+vocabulary	warning	example-without-translation	n2v-v1732500303005	1732500303005	Bài 03 - Tính từ đuôi い (3章)	憎らしい	1 câu, 0 bản dịch
+vocabulary	warning	expression-has-annotation	n2v-v1795674517661	1795674517661	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	当たる（① Chạm, trúng）	当たる（① Chạm, trúng）
+vocabulary	warning	expression-has-annotation	n2v-v1795674517671	1795674517671	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	当たる（② Trúng giải）	当たる（② Trúng giải）
+vocabulary	warning	expression-has-annotation	n2v-v1795674517681	1795674517681	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	当たる（③ Nhiều nắng）	当たる（③ Nhiều nắng）
+vocabulary	warning	expression-has-annotation	n2v-v1795674517691	1795674517691	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	〜に当たって（④ Nhân dịp）	〜に当たって（④ Nhân dịp）
+vocabulary	warning	expression-has-annotation	n2v-v1795674517701	1795674517701	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	当たる（⑤ Tương đương）	当たる（⑤ Tương đương）
+vocabulary	warning	expression-has-annotation	n2v-v1795674517711	1795674517711	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	当たる（⑥ Trúng độc/gió）	当たる（⑥ Trúng độc/gió）
+vocabulary	warning	expression-has-annotation	n2v-v1795674517721	1795674517721	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	当てはまる（⑦ Phù hợp）	当てはまる（⑦ Phù hợp）
+vocabulary	warning	no-example	n2v-v1795674517351	1795674517351	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	名場面	
+vocabulary	warning	no-example	n2v-v1795674517361	1795674517361	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	名演奏	
+vocabulary	warning	no-example	n2v-v1795674517441	1795674517441	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	現社長	
+vocabulary	warning	no-example	n2v-v1795674517451	1795674517451	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	現大臣	
+vocabulary	warning	no-example	n2v-v1795674517461	1795674517461	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	前社長	
+vocabulary	warning	no-example	n2v-v1795674517471	1795674517471	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	前大臣	
+vocabulary	warning	no-example	n2v-v1795674517501	1795674517501	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	故田中社長	
+vocabulary	warning	no-example	n2v-v1795674517611	1795674517611	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	一番目	
+vocabulary	warning	no-example	n2v-v1795674517621	1795674517621	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	二番目	
+vocabulary	warning	no-example	n2v-v1795674517871	1795674517871	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	創造性	
+vocabulary	warning	no-example	n2v-v1795674517921	1795674517921	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	日本製	
+vocabulary	warning	no-example	n2v-v1795674517931	1795674517931	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	入学金	
+vocabulary	warning	no-example	n2v-v1795674517941	1795674517941	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	税金	
+vocabulary	warning	no-example	n2v-v1795674517951	1795674517951	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	年金	
+vocabulary	warning	no-example	n2v-v1795674517961	1795674517961	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	奨学金	
+vocabulary	warning	no-example	n2v-v1795674517971	1795674517971	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	保証金	
+vocabulary	warning	no-example	n2v-v1795674517981	1795674517981	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	授業料	
+vocabulary	warning	no-example	n2v-v1795674517991	1795674517991	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	入場料	
+vocabulary	warning	no-example	n2v-v1795674518001	1795674518001	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	保険料	
+vocabulary	warning	no-example	n2v-v1795674518011	1795674518011	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	使用料	
+vocabulary	warning	no-example	n2v-v1795674518021	1795674518021	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	バイト料	
+vocabulary	warning	no-example	n2v-v1795674518031	1795674518031	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	電気代	
+vocabulary	warning	no-example	n2v-v1795674518041	1795674518041	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	ガソリン代	
+vocabulary	warning	no-example	n2v-v1795674518051	1795674518051	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	修理代	
+vocabulary	warning	no-example	n2v-v1795674518061	1795674518061	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	飲み代	
+vocabulary	warning	no-example	n2v-v1795674518071	1795674518071	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	バイト代	
+vocabulary	warning	no-example	n2v-v1795674518081	1795674518081	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	運賃	
+vocabulary	warning	no-example	n2v-v1795674518091	1795674518091	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	乗車賃	
+vocabulary	warning	no-example	n2v-v1795674518101	1795674518101	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	家賃	
+vocabulary	warning	no-example	n2v-v1795674518111	1795674518111	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	借り賃	
+vocabulary	warning	no-example	n2v-v1795674518121	1795674518121	Bài 10 - Tiền tố, Hậu tố & Đa nghĩa 当たる (10章)	手間賃	

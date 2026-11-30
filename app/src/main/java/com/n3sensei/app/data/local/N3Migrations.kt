@@ -353,7 +353,74 @@ object N3Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18)
+    /**
+     * Session continuity (contract `learning-session-sync/1`): additive only. Existing sessions keep
+     * all their values and become LEGACY / LOCAL_ONLY (no queue: never resumed or uploaded as a
+     * session). No row of progress, history or any other table is changed.
+     */
+    val MIGRATION_18_19 = object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `scope_key` TEXT")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `status` TEXT NOT NULL DEFAULT 'LEGACY'")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `ladder` TEXT")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `time_zone` TEXT")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `revision` INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `sync_state` TEXT NOT NULL DEFAULT 'LOCAL_ONLY'")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `sync_server` TEXT")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `remote_status` TEXT")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `sync_error` TEXT")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `manifest_hash` TEXT")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_review_sessions_status` ON `review_sessions` (`status`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `review_session_slots` (`session_id` TEXT NOT NULL, `position` INTEGER NOT NULL, `slot_id` TEXT NOT NULL, `request_id` TEXT NOT NULL, `item_type` TEXT NOT NULL, `item_id` TEXT NOT NULL, `source_pack_id` TEXT NOT NULL, `content_hash` TEXT NOT NULL, `reason` TEXT NOT NULL, `outcome` TEXT NOT NULL DEFAULT 'PENDING', `answer_origin` TEXT, `answered_at` INTEGER, `manifest_status` TEXT, `server_status` TEXT, `server_reason` TEXT, `answer_sync` TEXT, `conflict` INTEGER NOT NULL DEFAULT 0, `server_rating` TEXT, `server_answered_at` INTEGER, `server_due_at` INTEGER, `server_interval_minutes` INTEGER, `srs_divergent` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`session_id`, `position`))")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_review_session_slots_slot_id` ON `review_session_slots` (`slot_id`)")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_review_session_slots_request_id` ON `review_session_slots` (`request_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_review_session_slots_item_type_item_id` ON `review_session_slots` (`item_type`, `item_id`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `session_sync_outbox` (`operation_id` TEXT NOT NULL, `session_id` TEXT NOT NULL, `kind` TEXT NOT NULL, `position` INTEGER, `payload_json` TEXT NOT NULL, `created_at` INTEGER NOT NULL, `state` TEXT NOT NULL DEFAULT 'PENDING', `attempt_count` INTEGER NOT NULL DEFAULT 0, `last_attempt_at` INTEGER, `error_code` TEXT, `last_error` TEXT, `acked_at` INTEGER, PRIMARY KEY(`operation_id`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_session_sync_outbox_session_id` ON `session_sync_outbox` (`session_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_session_sync_outbox_state` ON `session_sync_outbox` (`state`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `session_sync_cursor` (`server` TEXT NOT NULL, `cursor` INTEGER NOT NULL, `pulled_at` INTEGER NOT NULL, PRIMARY KEY(`server`))")
+        }
+    }
+
+    /**
+     * Several JLPT levels in one database (N3 and N2 now, N1/N4/N5 later). Additive only:
+     * - `content_packs.jlpt_level` (NOT NULL, default N3), filled from the pack's own lessons (the
+     *   level most of them carry); a pack without lessons keeps N3, the level of all content before N2;
+     * - lesson levels written in another case or with spaces ("n2", " N3") become the code ("N2",
+     *   "N3"); an empty level becomes N3. Any other text is left as it is (never guessed);
+     * - indices on `content_packs.jlpt_level` and `lessons.jlpt_level` for level queries;
+     * - `review_sessions.jlpt_level` (null: every level, as every existing session).
+     * No row is added or removed, no id changes: progress, history, sessions and sync keep their keys.
+     */
+    val MIGRATION_19_20 = object : Migration(19, 20) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `content_packs` ADD COLUMN `jlpt_level` TEXT NOT NULL DEFAULT 'N3'")
+            db.execSQL(
+                "UPDATE `lessons` SET `jlpt_level` = UPPER(TRIM(`jlpt_level`)) " +
+                    "WHERE UPPER(TRIM(`jlpt_level`)) IN ('N1', 'N2', 'N3', 'N4', 'N5') AND `jlpt_level` != UPPER(TRIM(`jlpt_level`))",
+            )
+            db.execSQL("UPDATE `lessons` SET `jlpt_level` = 'N3' WHERE TRIM(`jlpt_level`) = ''")
+            db.execSQL(
+                "UPDATE `content_packs` SET `jlpt_level` = COALESCE((SELECT l.`jlpt_level` FROM `lessons` l " +
+                    "WHERE l.`pack_id` = `content_packs`.`id` GROUP BY l.`jlpt_level` ORDER BY COUNT(*) DESC, l.`jlpt_level` DESC LIMIT 1), 'N3')",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_content_packs_jlpt_level` ON `content_packs` (`jlpt_level`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_lessons_jlpt_level` ON `lessons` (`jlpt_level`)")
+            db.execSQL("ALTER TABLE `review_sessions` ADD COLUMN `jlpt_level` TEXT")
+        }
+    }
+
+    /**
+     * Checksum of each installed pack file (`content_packs.content_sha256`, null until the next
+     * start fills it for bundled packs). Additive; no other table or row changes.
+     */
+    val MIGRATION_20_21 = object : Migration(20, 21) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `content_packs` ADD COLUMN `content_sha256` TEXT")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
 
     private fun String.toReadings(): String = StringListCodec.decode(this).joinToString(" ")
 

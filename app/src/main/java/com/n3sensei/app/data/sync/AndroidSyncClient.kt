@@ -1,5 +1,6 @@
 package com.n3sensei.app.data.sync
 
+import kotlinx.coroutines.flow.combine
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -36,10 +37,16 @@ import kotlinx.coroutines.sync.withLock
 import com.n3sensei.app.domain.repository.ProgressSyncStatus
 import com.n3sensei.app.domain.repository.ReviewEventSyncStatus
 import com.n3sensei.app.domain.repository.ConflictSummary
+import com.n3sensei.app.domain.repository.SessionSyncStatus
 import com.n3sensei.app.data.local.entity.SyncEventConflictEntity
 import java.security.MessageDigest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import com.n3sensei.app.domain.repository.SyncRun
+import com.n3sensei.app.domain.repository.SyncStep
+import com.n3sensei.app.domain.repository.SyncStepState
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -67,11 +74,15 @@ class HttpsSyncTransport : SyncTransport {
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             if (code !in 200..299) {
-                val detail = runCatching {
-                    val json = JSONObject(text)
-                    (json.opt("detail") as? String) ?: json.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
-                }.getOrNull()?.take(200)
-                throw SyncHttpException(code, detail, connection.getHeaderField("Retry-After")?.toLongOrNull())
+                val json = runCatching { JSONObject(text) }.getOrNull()
+                val error = json?.optJSONObject("error")
+                val detail = ((json?.opt("detail") as? String) ?: error?.optString("message")?.takeIf { it.isNotBlank() })?.take(200)
+                val details = error?.optJSONObject("details")
+                throw SyncHttpException(
+                    code, detail, connection.getHeaderField("Retry-After")?.toLongOrNull(),
+                    errorCode = error?.optString("code")?.takeIf { it.isNotBlank() }?.take(80),
+                    currentRevision = details?.takeIf { it.has("current_revision") && !it.isNull("current_revision") }?.optInt("current_revision"),
+                )
             }
             text
         } finally { connection.disconnect() }
@@ -92,6 +103,9 @@ class AndroidSyncClient(
     private val snapshots = ProgressSnapshotUploader(database, clock)
     private val conflictDao = database.syncEventConflictDao()
     private val events = ReviewEventUploader(database, clock)
+    private val sessions = SessionSyncer(database, clock)
+    private val _syncRun = MutableStateFlow<SyncRun?>(null)
+    private val sessionDao = database.sessionContinuityDao()
     /** One sync at a time (Settings button and WorkManager share this instance): one snapshot writer per device. */
     private val syncMutex = Mutex()
     private val preferences = context.applicationContext.getSharedPreferences("android_sync", Context.MODE_PRIVATE)
@@ -104,7 +118,8 @@ class AndroidSyncClient(
         val response = request("$base/api/v1/sync/pair", "POST", pairingKey = pairingKey,
             body = JSONObject().put("device_name", deviceName).toString())
         val data = JSONObject(response).getJSONObject("data")
-        storeDeviceCredential(base, data.getString("access_token"), data.optString("device_id").takeIf { it.isNotBlank() })
+        storeDeviceCredential(base, data.getString("access_token"), data.optString("device_id").takeIf { it.isNotBlank() },
+            data.optString("device_name").ifBlank { deviceName })
         "Đã ghép nối thiết bị ${data.getString("device_name")}. Hãy đồng bộ để tải nội dung."
     }
 
@@ -141,7 +156,9 @@ class AndroidSyncClient(
         val data = try {
             JSONObject(request("${pending.serverUrl}/api/v1/sync/qr-sessions/${pending.sessionId}", "GET", claimTicket = ticket)).getJSONObject("data")
         } catch (error: SyncHttpException) {
-            if (error.code == 401 || error.code == 404) clearPendingQr()
+            // A 401/404 may come from a proxy or tunnel hiccup. The pending session (with the
+            // credential Web will bind on confirmation) is kept until it expires, never dropped on one answer.
+            if (clock().toEpochMilli() > pending.expiresAtMillis + QR_EXPIRY_GRACE_MILLIS) clearPendingQr()
             throw error
         }
         handleSessionStatus(pending, data.getString("status"), data)
@@ -157,7 +174,7 @@ class AndroidSyncClient(
         when {
             status == QrPairingStatus.PAIRED -> {
                 require(!data.isNull("device_id")) { "Máy chủ báo PAIRED nhưng không có thiết bị." }
-                storeDeviceCredential(pending.serverUrl, pending.credential, data.optString("device_id").takeIf { it.isNotBlank() })
+                storeDeviceCredential(pending.serverUrl, pending.credential, data.optString("device_id").takeIf { it.isNotBlank() }, pending.deviceName)
                 clearPendingQr()
             }
             status.terminal -> clearPendingQr()
@@ -166,7 +183,7 @@ class AndroidSyncClient(
     }
 
     /** Stores the bearer credential; a different server than the one Room mirrors starts a clean pull and re-upload. */
-    private suspend fun storeDeviceCredential(base: String, credential: String, deviceId: String?) {
+    private suspend fun storeDeviceCredential(base: String, credential: String, deviceId: String?, deviceName: String) {
         val dataServer = preferences.getString(KEY_DATA_SERVER, null) ?: preferences.getString(KEY_SERVER, null)
         if (dataServer != base) {
             database.withTransaction {
@@ -175,14 +192,19 @@ class AndroidSyncClient(
             }
             preferences.edit { putLong(KEY_LAST_REVIEW_ID, 0L).putInt(KEY_SKIPPED_HISTORY, 0).putInt(KEY_SAME_ON_SERVER, 0) }
         }
-        preferences.edit { putString(KEY_SERVER, base).putString(KEY_DATA_SERVER, base)
-            .putString(KEY_TOKEN, encrypt(credential)).putString(KEY_DEVICE_ID, deviceId) }
-        backgroundSync.schedule()
+        // commit = true: the credential is on disk before the UI reports "Đã kết nối".
+        preferences.edit(commit = true) { putString(KEY_SERVER, base).putString(KEY_DATA_SERVER, base)
+            .putString(KEY_TOKEN, encrypt(credential)).putString(KEY_DEVICE_ID, deviceId)
+            .putString(KEY_DEVICE_NAME, deviceName.take(120)).remove(KEY_CREDENTIAL_REJECTED) }
+        // Pairing is complete once the credential is stored; background scheduling is best effort
+        // (a failure here used to abort the QR status check and leave Settings "not paired").
+        runCatching { backgroundSync.schedule() }
     }
 
     /**
      * 1. device credential, 2. content pull (also the server's copies of review events),
-     * 3. review events + history (409s isolated and parked), 4. progress snapshot.
+     * 3. review events + history (409s isolated and parked), 4. progress snapshot,
+     * 5. review sessions (pull Web answers, manifests, answers, pause/resume; [SessionSyncer]).
      * Each step is reported on its own; a revoked credential (401/403) stops everything.
      * Local data is never deleted after a successful push.
      */
@@ -192,22 +214,58 @@ class AndroidSyncClient(
             val token = readToken() ?: error("Khóa thiết bị không còn dùng được. Hãy ghép nối lại.")
             val failures = mutableListOf<Pair<String, Exception>>()
             val parts = mutableListOf<String>()
+            _syncRun.value = SyncRun(STEP_NAMES.map { SyncStep(it) }, running = true)
+            fun mark(name: String, change: (SyncStep) -> SyncStep) {
+                _syncRun.value = _syncRun.value?.let { run -> run.copy(steps = run.steps.map { if (it.name == name) change(it) else it }) }
+            }
             suspend fun step(name: String, block: suspend () -> String) {
-                try { parts += block() } catch (error: Exception) {
-                    if (ProgressSnapshotUploader.isRevoked(error)) { recordSyncError(error.message); throw error }
+                mark(name) { it.copy(state = SyncStepState.RUNNING) }
+                try {
+                    val result = block()
+                    parts += result
+                    mark(name) { it.copy(state = SyncStepState.DONE, detail = result) }
+                } catch (error: Exception) {
+                    val http = error as? SyncHttpException
+                    mark(name) {
+                        it.copy(state = SyncStepState.FAILED, detail = error.message?.take(300), httpCode = http?.code, errorCode = http?.errorCode,
+                            retryable = error is IOException && (http == null || http.temporary))
+                    }
+                    if (ProgressSnapshotUploader.isRevoked(error)) {
+                        preferences.edit { putBoolean(KEY_CREDENTIAL_REJECTED, true) }
+                        _syncRun.value = _syncRun.value?.let { run ->
+                            run.copy(running = false, steps = run.steps.map { s -> if (s.state == SyncStepState.PENDING) s.copy(state = SyncStepState.SKIPPED) else s })
+                        }
+                        recordSyncError(error.message); throw error
+                    }
                     failures += name to error
                 }
             }
             // Pull first: it brings the server's copies of review events, used to explain any 409.
-            step("Tải nội dung") { indexServerReviewEvents(server, token); "tải ${pullChanges(server, token)} thay đổi" }
-            step("Lịch sử ôn") { uploadReviewEvents(server, token, retryAll = false) }
-            step("Tiến độ học") {
-                when (val outcome = snapshots.upload { body -> requestWithRetry("$server/api/v1/sync/learning-progress/snapshots", "POST", token, body) }) {
+            step(STEP_PULL) { indexServerReviewEvents(server, token); "tải ${pullChanges(server, token)} thay đổi" }
+            step(STEP_HISTORY) { uploadReviewEvents(server, token, retryAll = false) }
+            var snapshotReady = false
+            step(STEP_PROGRESS) {
+                val post: (String) -> String = { body -> requestWithRetry("$server/api/v1/sync/learning-progress/snapshots", "POST", token, body) }
+                var outcome = snapshots.upload(post)
+                // A new pairing is a new server device with no snapshot yet: send the current one again.
+                if (outcome == ProgressSnapshotUploader.Outcome.Unchanged && preferences.getString(KEY_SNAPSHOT_PAIRING, null) != credentialTag(token)) {
+                    progressSyncDao.forgetAcknowledgement()
+                    outcome = snapshots.upload(post)
+                }
+                if (outcome is ProgressSnapshotUploader.Outcome.Acknowledged) preferences.edit { putString(KEY_SNAPSHOT_PAIRING, credentialTag(token)) }
+                snapshotReady = preferences.getString(KEY_SNAPSHOT_PAIRING, null) == credentialTag(token) && progressSyncDao.pendingCount() == 0
+                when (outcome) {
                     ProgressSnapshotUploader.Outcome.Unchanged -> "tiến độ không đổi"
                     is ProgressSnapshotUploader.Outcome.Acknowledged -> "snapshot tiến độ #${outcome.sequence}: ${outcome.status}"
                 }
             }
+            step(STEP_SESSIONS) {
+                val gates = SessionSyncer.Gates(snapshotReady, preferences.getLong(KEY_LAST_REVIEW_ID, 0L))
+                "phiên học: " + sessions.sync(server, sessionHttp(server, token), gates).describe()
+            }
+            _syncRun.value = _syncRun.value?.copy(running = false)
             if (failures.isEmpty()) {
+                preferences.edit { remove(KEY_CREDENTIAL_REJECTED) }
                 val checkpoint = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID)?.copy(
                     lastSuccessAtEpochMillis = System.currentTimeMillis(), lastError = null,
                 ) ?: SyncCheckpointEntity(lastSuccessAtEpochMillis = System.currentTimeMillis())
@@ -233,6 +291,46 @@ class AndroidSyncClient(
         }
     }
 
+    override suspend fun refreshSessions() = withContext(Dispatchers.IO) {
+        val server = preferences.getString(KEY_SERVER, null) ?: return@withContext
+        val token = readToken() ?: return@withContext
+        if (!syncMutex.tryLock()) return@withContext // a full sync is running; it pulls too
+        try {
+            runCatching { sessions.pullOnly(server, sessionHttp(server, token)) }
+        } finally { syncMutex.unlock() }
+        Unit
+    }
+
+    override fun deviceName(): String = preferences.getString(KEY_DEVICE_NAME, "").orEmpty()
+
+    override fun observeSyncRun(): Flow<SyncRun?> = _syncRun.asStateFlow()
+
+    override suspend fun changeServerUrl(newUrl: String): String = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            val old = preferences.getString(KEY_SERVER, null) ?: error("Hãy ghép nối máy chủ trước.")
+            val token = readToken() ?: error("Khóa thiết bị không còn dùng được. Hãy ghép nối lại.")
+            val base = normalizeBaseUrl(newUrl)
+            if (base == old) return@withLock "Địa chỉ máy chủ không đổi."
+            // Read-only, device-authenticated: 2xx proves the same server knows this credential.
+            val cursor = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID)?.cursor ?: 0L
+            request("$base/api/v1/sync/changes?cursor=$cursor&limit=1", "GET", bearer = token)
+            database.withTransaction { sessionDao.moveServer(old, base) }
+            preferences.edit(commit = true) {
+                putString(KEY_SERVER, base)
+                if (preferences.getString(KEY_DATA_SERVER, null) == old) putString(KEY_DATA_SERVER, base)
+                if (preferences.getString(KEY_EVENT_INDEX_SERVER, null) == old) putString(KEY_EVENT_INDEX_SERVER, base)
+                remove(KEY_CREDENTIAL_REJECTED)
+            }
+            "Đã chuyển sang $base. Khóa thiết bị, lịch sử và hàng chờ đồng bộ được giữ nguyên."
+        }
+    }
+
+    override suspend fun acknowledgeSessionConflicts(): Int = withContext(Dispatchers.IO) { sessionDao.acknowledgeSlotConflicts() }
+
+    private fun sessionHttp(server: String, token: String) = SessionSyncer.Http { method, path, body ->
+        requestWithRetry("$server/api/v1/sync/learning-sessions$path", method, token, body)
+    }
+
     private suspend fun recordSyncError(message: String?) {
         runCatching {
             val current = syncDao.checkpoint(SyncCheckpointEntity.CHECKPOINT_ID) ?: SyncCheckpointEntity()
@@ -249,8 +347,8 @@ class AndroidSyncClient(
         try {
             if (server != null && token != null) request("$server/api/v1/sync/disconnect", "POST", bearer = token)
         } finally {
-            preferences.edit { remove(KEY_TOKEN).remove(KEY_SERVER) }
-            backgroundSync.cancel()
+            preferences.edit(commit = true) { remove(KEY_TOKEN).remove(KEY_SERVER).remove(KEY_CREDENTIAL_REJECTED).remove(KEY_DEVICE_NAME) }
+            runCatching { backgroundSync.cancel() }
         }
     }
 
@@ -275,17 +373,44 @@ class AndroidSyncClient(
                     ConflictSummary(ReviewEventUploader.mask(it.requestId), it.itemType, it.reviewedAt,
                         it.resolution == SyncEventConflictEntity.CONFIRMED_DIFFERENT, it.serverMessage)
                 },
-            ))
+            ),
+            sessions = SessionSyncStatus(
+                pendingOperations = sessionDao.pendingOperationCount(),
+                waitingUpload = sessionDao.sessionCount("PENDING_UPLOAD"),
+                synced = sessionDao.sessionCount("SYNCED"),
+                localOnly = sessionDao.sessionCount("LOCAL_ONLY") + sessionDao.sessionCount("CONFLICT") + sessionDao.sessionCount("REJECTED") +
+                    sessionDao.offlineOnlySessionCount(),
+                slotConflicts = sessionDao.openSlotConflicts(),
+                webAnswers = sessionDao.webAnswers(),
+                srsDivergent = sessionDao.divergentSlots(),
+                lastPullAtMillis = serverUrl().takeIf { it.isNotBlank() }?.let { sessionDao.cursor(it)?.pulledAt },
+                problems = sessionDao.latestProblems(5).map { "${it.kind.lowercase()} · ${it.errorCode ?: it.state}: ${it.lastError.orEmpty().take(120)}" },
+            ),
+            credentialRejected = preferences.getBoolean(KEY_CREDENTIAL_REJECTED, false))
     }
 
     override fun observeKnowledge(): Flow<List<JlptKnowledge>> = syncDao.observeKnowledgeItems().map { rows ->
         rows.map { row ->
             val links = JSONArray(row.linkedQuestionIdsJson).strings().map(::namespaceServerId)
-            JlptKnowledge(row.id, row.knowledgeType, row.title, row.content, links)
+            JlptKnowledge(row.id, row.knowledgeType, row.title, row.content, links, levelCode(row.jlptLevel))
         }
     }
-    override fun observeMistakes(): Flow<List<JlptQuestion>> = syncDao.observeMistakes().map { rows -> rows.map { JlptQuestion(it.id, it.questionNumber, it.content, it.options, it.answerIndex) } }
-    override fun observeReviewItems(): Flow<List<JlptReviewItem>> = syncDao.observeReviewItems().map { rows -> rows.map { JlptReviewItem(it.id, it.serverId, it.reviewType, it.sourceQuestionId, it.knowledgeId, it.localIntervalMinutes, it.localStepIndex) } }
+
+    /** Question id → level code of its exam ("N2"); questions of an exam with an unknown level are absent. */
+    private val questionLevels: Flow<Map<String, String>> = syncDao.observeQuestionLevels().map { rows ->
+        rows.mapNotNull { row -> levelCode(row.level)?.let { row.id to it } }.toMap()
+    }
+
+    override fun observeMistakes(): Flow<List<JlptQuestion>> = combine(syncDao.observeMistakes(), questionLevels) { rows, levels ->
+        rows.map { JlptQuestion(it.id, it.questionNumber, it.content, it.options, it.answerIndex, levels[it.id]) }
+    }
+    override fun observeReviewItems(): Flow<List<JlptReviewItem>> = combine(syncDao.observeReviewItems(), questionLevels, syncDao.observeKnowledgeItems()) { rows, levels, knowledge ->
+        val knowledgeLevels = knowledge.associate { it.id to levelCode(it.jlptLevel) }
+        rows.map {
+            val level = it.sourceQuestionId?.let(levels::get) ?: it.knowledgeId?.let(knowledgeLevels::get)
+            JlptReviewItem(it.id, it.serverId, it.reviewType, it.sourceQuestionId, it.knowledgeId, it.localIntervalMinutes, it.localStepIndex, level)
+        }
+    }
     override fun observePendingEventCount(): Flow<Int> = syncDao.observePendingCount()
     override suspend fun mistakeDetail(question: JlptQuestion): JlptMistakeDetail {
         val explanation = syncDao.explanation(question.id)
@@ -575,9 +700,24 @@ class AndroidSyncClient(
         /** Server whose whole change feed was scanned for review-event copies. */
         const val KEY_EVENT_INDEX_SERVER = "event_index_server"
         const val KEY_QR_PENDING = "qr_pending"
+        /** Credential tag of the pairing whose progress snapshot the server acknowledged (session manifests wait for it). */
+        const val KEY_SNAPSHOT_PAIRING = "snapshot_pairing_tag"
+        /** Name shown on Web for this pairing (not a secret). */
+        const val KEY_DEVICE_NAME = "device_name"
+        /** Last sync got 401/403 for this credential; cleared by a successful sync or a new pairing. */
+        const val KEY_CREDENTIAL_REJECTED = "credential_rejected"
+        const val STEP_PULL = "Tải nội dung"
+        const val STEP_HISTORY = "Lịch sử ôn"
+        const val STEP_PROGRESS = "Tiến độ học"
+        const val STEP_SESSIONS = "Phiên học"
+        val STEP_NAMES = listOf(STEP_PULL, STEP_HISTORY, STEP_PROGRESS, STEP_SESSIONS)
         const val HISTORY_PAGE = 100
+        const val QR_EXPIRY_GRACE_MILLIS = 60_000L
         const val MAX_INTERVAL = 100_000_000L
         val TICKET = Regex("^[a-f0-9]{64}$")
         val CODE = Regex("^[0-9]{6}$")
     }
 }
+
+/** Web's level text as Android's code ("n2", "JLPT N2" → "N2"); null when it is no JLPT level. */
+private fun levelCode(text: String?): String? = com.n3sensei.app.domain.model.JlptLevel.fromCode(text)?.code

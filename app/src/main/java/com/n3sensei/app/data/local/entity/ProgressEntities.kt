@@ -67,8 +67,14 @@ data class ItemMarkEntity(
     @ColumnInfo(name = "marked_at") val markedAt: Long,
 )
 
-/** One scheduled review session: how many cards were planned and how many were answered. */
-@Entity(tableName = "review_sessions", indices = [Index("started_at")])
+/**
+ * One scheduled review session: how many cards were planned and how many were answered.
+ *
+ * Since v19 a session also has a frozen queue in `review_session_slots`. Rows written before v19
+ * keep [status] LEGACY and [syncState] LOCAL_ONLY: they have no queue and are never resumed or
+ * uploaded as a session (their counters alone cannot rebuild one).
+ */
+@Entity(tableName = "review_sessions", indices = [Index("started_at"), Index("status")])
 data class ReviewSessionEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "started_at") val startedAt: Long,
@@ -76,4 +82,27 @@ data class ReviewSessionEntity(
     val planned: Int,
     val answered: Int,
     val finished: Boolean,
-)
+    /** [com.n3sensei.app.domain.session.key] of the scope; null for LEGACY rows. */
+    @ColumnInfo(name = "scope_key") val scopeKey: String? = null,
+    /** LEGACY, ACTIVE, PAUSED or COMPLETED. */
+    @ColumnInfo(defaultValue = "LEGACY") val status: String = STATUS_LEGACY,
+    /** Ladder and zone frozen at the start (null for LEGACY rows). */
+    val ladder: String? = null,
+    @ColumnInfo(name = "time_zone") val timeZone: String? = null,
+    /** Last server revision seen; 0 before the manifest is accepted. */
+    @ColumnInfo(defaultValue = "0") val revision: Int = 0,
+    /** [com.n3sensei.app.domain.session.SessionSyncState] name. */
+    @ColumnInfo(name = "sync_state", defaultValue = "LOCAL_ONLY") val syncState: String = "LOCAL_ONLY",
+    /** Server base URL the manifest was sent to (null before the first upload). */
+    @ColumnInfo(name = "sync_server") val syncServer: String? = null,
+    @ColumnInfo(name = "remote_status") val remoteStatus: String? = null,
+    @ColumnInfo(name = "sync_error") val syncError: String? = null,
+    /** SHA-256 of the manifest body as uploaded (diagnostics; the server computes its own queue hash). */
+    @ColumnInfo(name = "manifest_hash") val manifestHash: String? = null,
+    /** JLPT level the queue was limited to (v20); null: every level, as all sessions before v20. */
+    @ColumnInfo(name = "jlpt_level") val jlptLevel: String? = null,
+) {
+    companion object {
+        const val STATUS_LEGACY = "LEGACY"
+    }
+}

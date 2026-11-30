@@ -158,6 +158,8 @@ private fun IssueCode.labelRes(): Int = when (this) {
     IssueCode.NO_LESSONS -> R.string.import_issue_NO_LESSONS
     IssueCode.OLDER_VERSION -> R.string.import_issue_OLDER_VERSION
     IssueCode.DATABASE_ERROR -> R.string.import_issue_DATABASE_ERROR
+    IssueCode.ID_OF_ANOTHER_PACK -> R.string.import_issue_ID_OF_ANOTHER_PACK
+    IssueCode.PROGRESS_REATTACHED -> R.string.import_issue_PROGRESS_REATTACHED
 }
 
 private fun ImportRecordType.labelRes(): Int = when (this) {

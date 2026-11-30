@@ -2,6 +2,8 @@ package com.n3sensei.app.core.ui.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.n3sensei.app.domain.model.JlptLevel
+import com.n3sensei.app.domain.level.StudyLevels
 import com.n3sensei.app.domain.analytics.DueCounts
 import com.n3sensei.app.domain.analytics.LearningAnalytics
 import com.n3sensei.app.domain.analytics.PriorityItem
@@ -78,7 +80,12 @@ class DashboardViewModel(
         _trendUnit.value = unit
     }
 
-    val state: StateFlow<UiState<DashboardUiState>> =
+    /** The level shown (Trang chủ selector): due, status, priority and forecasts count that level only. */
+    val level: StateFlow<JlptLevel> = StudyLevels.selected(preferences)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), JlptLevel.DEFAULT)
+
+    val state: StateFlow<UiState<DashboardUiState>> = StudyLevels.selected(preferences).flatMapLatest { level ->
+        val analytics = this.analytics.atLevel(level)
         combine(clock.ticks(), _trendUnit, preferences.preferences) { now, unit, prefs -> Triple(now, unit, prefs.reviewSettings) }
             .flatMapLatest { (now, unit, settings) ->
                 val zone = clock.zone
@@ -89,7 +96,8 @@ class DashboardViewModel(
                 val bucketsFrom = minOf(paceFrom, TrendAggregator.firstDay(unit, today)).atStartOfDay(zone).toInstant()
 
                 val real = combine(
-                    analytics.observeActivity(todayFrom, todayTo),
+                    // Answered today stays over every level: the daily limits are shared by the levels.
+                    this.analytics.observeActivity(todayFrom, todayTo),
                     analytics.observeDue(now, ReviewTime.startOfDay(now, zone)),
                     analytics.observeStatusByType(),
                     analytics.observeAnswersByType(weekFrom, todayTo),
@@ -97,7 +105,7 @@ class DashboardViewModel(
                 ) { activity, due, status, byType, priority -> Real(activity.newItems, activity.reviewAnswers, due, status, byType, priority) }
 
                 val newKanjiForReview = progress
-                    ?.observeReviewOverview(now, ReviewTime.startOfDay(now, zone), ReviewTime.startOfNextDay(now, zone))
+                    ?.observeReviewOverview(now, ReviewTime.startOfDay(now, zone), ReviewTime.startOfNextDay(now, zone), level)
                     ?.map<ReviewOverview, Int?> { it.newByType[ItemType.KANJI] ?: 0 }
                     ?: flowOf(null)
 
@@ -105,7 +113,7 @@ class DashboardViewModel(
                     real,
                     analytics.observeTimeBuckets(bucketsFrom, todayTo),
                     analytics.observeSchedule(),
-                    sessions.observeRecent(SESSION_LIMIT),
+                    sessions.observeRecent(SESSION_LIMIT).map { all -> all.filter { (JlptLevel.fromCode(it.jlptLevel) ?: JlptLevel.DEFAULT) == level } },
                     newKanjiForReview,
                 ) { r, buckets, schedule, recent, newKanji ->
                     // New items review can still introduce: kanji only from the lessons chosen for review.
@@ -134,7 +142,9 @@ class DashboardViewModel(
                     )
                 }
             }
+            // Another level: Loading first, never the numbers of the level before.
             .onStart<UiState<DashboardUiState>> { emit(UiState.Loading) }
+    }
             .catch { emit(UiState.Error(it)) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), UiState.Loading)
 

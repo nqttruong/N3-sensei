@@ -23,4 +23,5 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setWidgetSettings(settings: WidgetSettings) = preferences.update { it.copy(widgetSettings = settings) }
     override suspend fun setDailyStudyMinutes(minutes: Int) = preferences.update { it.copy(dailyStudyMinutes = minutes) }
     override suspend fun setQuickTranslateSettings(settings: QuickTranslateSettings) = preferences.update { it.copy(quickTranslate = settings) }
+    override suspend fun setStudyLevel(level: com.n3sensei.app.domain.model.JlptLevel) = preferences.update { it.copy(studyLevel = level) }
 }

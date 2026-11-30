@@ -1,5 +1,6 @@
 package com.n3sensei.app.feature.kanji
 
+import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.core.ui.state.ItemBrowserViewModel
 import com.n3sensei.app.domain.model.ItemQuery
 import com.n3sensei.app.domain.model.ItemType
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 class KanjiListViewModel(
     private val contentRepository: ContentRepository,
     initialStatus: LearningStatus? = null,
-) : ItemBrowserViewModel<Kanji>(contentRepository, ItemType.KANJI, initialStatus) {
+    studyLevel: Flow<JlptLevel>? = null,
+) : ItemBrowserViewModel<Kanji>(contentRepository, ItemType.KANJI, initialStatus, studyLevel = studyLevel) {
     override fun observe(query: ItemQuery): Flow<List<TrackedItem<Kanji>>> = contentRepository.observeKanjiItems(query)
 }

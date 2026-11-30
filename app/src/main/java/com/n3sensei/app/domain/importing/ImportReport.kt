@@ -36,6 +36,12 @@ enum class IssueCode {
     NO_LESSONS,
     OLDER_VERSION,
     DATABASE_ERROR,
+
+    /** An item ID of the pack is already used by another installed pack (fatal: progress is keyed by ID). */
+    ID_OF_ANOTHER_PACK,
+
+    /** Items whose ID has learner progress left by removed content: that progress applies to them again. */
+    PROGRESS_REATTACHED,
 }
 
 /**

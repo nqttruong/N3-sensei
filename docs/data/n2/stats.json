@@ -1,0 +1,43 @@
+{
+ "before": {
+  "format": "anki21b",
+  "notes": 3646,
+  "cards": 3646,
+  "decks": 48,
+  "byCategory": {
+   "grammar": 139,
+   "kanji": 2278,
+   "other": 0,
+   "vocabulary": 1229
+  },
+  "mediaFiles": 642,
+  "reviewLogEntries": 6175
+ },
+ "after": {
+  "n2-vocab": {
+   "lessons": 10,
+   "items": 1228,
+   "examples": 1509
+  },
+  "n2-grammar": {
+   "lessons": 20,
+   "items": 138,
+   "examples": 122
+  },
+  "excluded": {
+   "vocabulary": 1,
+   "grammar": 1
+  },
+  "toCheck": {
+   "vocabulary": 42,
+   "grammar": 12
+  },
+  "kanji": {
+   "lessons": 18,
+   "kanji": 448,
+   "examples": 1808,
+   "skippedNotes": 1
+  },
+  "mediaInPacks": 0
+ }
+}

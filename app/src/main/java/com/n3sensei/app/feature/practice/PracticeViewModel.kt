@@ -63,6 +63,10 @@ class PracticeViewModel(
     private val courseLesson: Int? = null,
     /** A vocabulary group of "Học → Từ vựng" ([VocabularyGroup.key][com.n3sensei.app.domain.course.VocabularyGroup.key]). */
     private val vocabularyGroup: String? = null,
+    /** Level of the course [courseLesson] belongs to. */
+    private val courseLevel: String = CourseBuilder.COURSE_LEVEL,
+    /** Marked items (no lesson) of this JLPT level only; null: every level. */
+    private val level: String? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<UiState<PracticeUiState>>(UiState.Loading)
@@ -113,7 +117,11 @@ class PracticeViewModel(
         val lesson = lessonId?.let { contentRepository.observeLesson(it).first() }
         if (lessonId != null && lesson == null) return UiState.NotFound
         // "Từ của tôi" practises the learner's own words only, as its list shows them.
-        val query = ItemQuery(lessonId = lessonId, markedOnly = markedOnly, userWordsOnly = lessonId == UserWords.LESSON_ID)
+        val query = ItemQuery(
+            lessonId = lessonId, markedOnly = markedOnly, userWordsOnly = lessonId == UserWords.LESSON_ID,
+            // A lesson has one level already; "Từ của tôi" belongs to no level the learner chose.
+            jlptLevel = level.takeIf { lessonId == null },
+        )
         val items = contentRepository.observeVocabularyItems(query).first().map { PracticeItem.VocabularyItem(it.item) } +
             contentRepository.observeKanjiItems(query).first().map { kanjiItem(it.item) } +
             contentRepository.observeGrammarItems(query).first().map { PracticeItem.GrammarItem(it.item) }
@@ -122,7 +130,7 @@ class PracticeViewModel(
 
     /** Kanji, then vocabulary, then grammar of the lesson, as on its screen. */
     private suspend fun loadCourseLesson(number: Int): UiState<PracticeUiState> {
-        val lesson = CourseBuilder(contentRepository).observe().first().getOrNull(number - 1) ?: return UiState.NotFound
+        val lesson = CourseBuilder(contentRepository).observe(courseLevel).first().getOrNull(number - 1) ?: return UiState.NotFound
         val items = lesson.kanji.map { kanjiItem(it.item) } +
             lesson.words.map { PracticeItem.VocabularyItem(it.item) } +
             lesson.grammar.map { PracticeItem.GrammarItem(it.item) }

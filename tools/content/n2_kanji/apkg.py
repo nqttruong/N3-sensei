@@ -3,6 +3,7 @@
 Handles the current format (collection.anki21b and media compressed with zstd, media index as
 protobuf) and the older ones (collection.anki21 / collection.anki2, media index as JSON). The
 collection is copied to a temporary file and opened read-only; the package is never changed.
+[path] may be the .apkg file or a folder holding its extracted members (same names).
 """
 import html
 import json
@@ -61,23 +62,30 @@ def _media_names_protobuf(b: bytes) -> list[str]:
 class Apkg:
     def __init__(self, path: str):
         self.path = path
-        self._zip = zipfile.ZipFile(path)
-        members = set(self._zip.namelist())
+        if Path(path).is_dir():
+            self._zip = None
+            folder = Path(path)
+            members = {p.name for p in folder.iterdir() if p.is_file()}
+            self._read = lambda name: (folder / name).read_bytes()
+        else:
+            self._zip = zipfile.ZipFile(path)
+            members = set(self._zip.namelist())
+            self._read = self._zip.read
         self._tmp = tempfile.TemporaryDirectory()
         db = Path(self._tmp.name) / "collection.db"
         if "collection.anki21b" in members:
-            db.write_bytes(_zstd(self._zip.read("collection.anki21b")))
+            db.write_bytes(_zstd(self._read("collection.anki21b")))
             self.format = "anki21b"
         elif "collection.anki21" in members:
-            db.write_bytes(self._zip.read("collection.anki21"))
+            db.write_bytes(self._read("collection.anki21"))
             self.format = "anki21"
         else:
-            db.write_bytes(self._zip.read("collection.anki2"))
+            db.write_bytes(self._read("collection.anki2"))
             self.format = "anki2"
         self.db = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         # Anki's own collation; only needed for queries that sort on it.
         self.db.create_collation("unicase", lambda a, b: (a.casefold() > b.casefold()) - (a.casefold() < b.casefold()))
-        raw = self._zip.read("media") if "media" in members else b""
+        raw = self._read("media") if "media" in members else b""
         if self.format == "anki21b":
             self.media_names = _media_names_protobuf(_zstd(raw))
         else:
@@ -87,7 +95,8 @@ class Apkg:
 
     def close(self):
         self.db.close()
-        self._zip.close()
+        if self._zip is not None:
+            self._zip.close()
         self._tmp.cleanup()
 
     # ---- collection ------------------------------------------------------------------
@@ -109,31 +118,55 @@ class Apkg:
         return {int(i): [f["name"] for f in m["flds"]] for i, m in models.items()}
 
     def cards(self) -> list[dict]:
-        """Every card with its note, in deck order (deck name, then the deck's own order: due)."""
+        """Every card with its note, in deck order: deck name, then the card's position in the deck.
+
+        The position is `due` for a new card. Once a card has been studied, `due` becomes a day
+        number; Anki keeps the original new-card position as `pos` in the card's `data` JSON, which
+        is used then. A studied card without it keeps `due` and is marked `position_from_due`."""
         decks = self.decks()
         fields = self.field_names()
+        has_data = any(r[1] == "data" for r in self.db.execute("pragma table_info(cards)"))
         rows = self.db.execute(
-            "select c.id, c.did, c.ord, c.due, c.type, n.id, n.guid, n.mid, n.tags, n.flds "
+            f"select c.id, c.did, c.ord, c.due, c.type, {'c.data' if has_data else 'NULL'}, n.id, n.guid, n.mid, n.tags, n.flds "
             "from cards c join notes n on n.id = c.nid"
         ).fetchall()
         out = []
-        for cid, did, ord_, due, ctype, nid, guid, mid, tags, flds in rows:
+        for cid, did, ord_, due, ctype, data, nid, guid, mid, tags, flds in rows:
             values = flds.split("\x1f")
             names = fields.get(mid, [f"field{i}" for i in range(len(values))])
+            position, from_due = due, False
+            if ctype != 0:
+                try:
+                    pos = json.loads(data or "{}").get("pos")
+                except (ValueError, AttributeError):
+                    pos = None
+                if isinstance(pos, int):
+                    position = pos
+                else:
+                    from_due = True
             out.append({
                 "card_id": cid, "deck": decks.get(did, str(did)), "ord": ord_, "due": due, "type": ctype,
+                "position": position, "position_from_due": from_due,
                 "note_id": nid, "guid": guid, "note_type": mid, "tags": tags.split(),
                 "fields": dict(zip(names, values)), "values": values,
             })
-        out.sort(key=lambda c: (c["deck"], c["due"], c["card_id"]))
+        out.sort(key=lambda c: (c["deck"], c["position"], c["card_id"]))
         return out
 
     # ---- media -----------------------------------------------------------------------
     def has_media(self, name: str) -> bool:
         return name in self._media_member
 
+    def media_member(self, name: str) -> str:
+        """Member (file) name holding media [name]: its index in the media list."""
+        return self._media_member[name]
+
+    def raw_member(self, member: str) -> bytes:
+        """Bytes of a package member as stored (media still zstd-compressed in anki21b)."""
+        return self._read(member)
+
     def media_bytes(self, name: str) -> bytes:
-        data = self._zip.read(self._media_member[name])
+        data = self._read(self._media_member[name])
         return _zstd(data) if self.format == "anki21b" else data
 
 

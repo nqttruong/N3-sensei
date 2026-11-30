@@ -38,9 +38,11 @@ sealed interface Expansion<out T> {
 class LessonDetailViewModel(
     val number: Int,
     private val contentRepository: ContentRepository,
+    /** Level of the course the lesson belongs to, fixed by the route (switching the level elsewhere keeps this lesson). */
+    val level: String = CourseBuilder.COURSE_LEVEL,
 ) : ViewModel() {
 
-    val state: StateFlow<UiState<CourseLesson>> = CourseBuilder(contentRepository).observe()
+    val state: StateFlow<UiState<CourseLesson>> = CourseBuilder(contentRepository).observe(level)
         .map<List<CourseLesson>, UiState<CourseLesson>> { all -> all.getOrNull(number - 1)?.let { UiState.Success(it) } ?: UiState.NotFound }
         .onStart { emit(UiState.Loading) }
         .catch { emit(UiState.Error(it)) }

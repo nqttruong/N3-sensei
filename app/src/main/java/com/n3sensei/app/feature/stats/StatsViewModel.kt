@@ -1,5 +1,8 @@
 package com.n3sensei.app.feature.stats
 
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
+import com.n3sensei.app.domain.model.JlptLevel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.core.ui.state.STOP_TIMEOUT_MILLIS
@@ -40,6 +43,8 @@ data class TypeStats(
 
 data class StatsUiState(
     val period: StatsPeriod,
+    /** Level the numbers are for (Trang chủ selector); the streak counts study days of every level. */
+    val level: JlptLevel = JlptLevel.DEFAULT,
     val activity: ActivityTotals,
     /** Null when there were no review answers in the period. */
     val recallRate: Double?,
@@ -66,6 +71,8 @@ data class StatsUiState(
 class StatsViewModel(
     private val analytics: AnalyticsRepository,
     private val clock: Clock,
+    /** Level chosen on Trang chủ; null: every level. */
+    studyLevel: Flow<JlptLevel>? = null,
 ) : ViewModel() {
 
     private val _period = MutableStateFlow(StatsPeriod.LAST_7_DAYS)
@@ -75,14 +82,19 @@ class StatsViewModel(
         _period.value = period
     }
 
-    val state: StateFlow<UiState<StatsUiState>> =
-        combine(_period, clock.ticks()) { period, now -> period to now }
-            .flatMapLatest { (period, now) -> statsFor(period, now) }
-            .onStart<UiState<StatsUiState>> { emit(UiState.Loading) }
+    val state: StateFlow<UiState<StatsUiState>> = (studyLevel ?: flowOf(null))
+        .flatMapLatest { level ->
+            // Another level: Loading first, never the numbers of the level before.
+            combine(_period, clock.ticks()) { period, now -> period to now }
+                .flatMapLatest { (period, now) -> statsFor(period, now, level) }
+                .onStart<UiState<StatsUiState>> { emit(UiState.Loading) }
+        }
             .catch { emit(UiState.Error(it)) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), UiState.Loading)
 
-    private fun statsFor(period: StatsPeriod, now: Instant) = run {
+    private fun statsFor(period: StatsPeriod, now: Instant, level: JlptLevel?) = run {
+        val all = this.analytics
+        val analytics = all.atLevel(level)
         val zone = clock.zone
         val today = now.atZone(zone).toLocalDate()
         val (from, to) = period.range(now, zone)
@@ -93,7 +105,7 @@ class StatsViewModel(
         val history = combine(
             analytics.observeActivity(from, to),
             analytics.observeTimeBuckets(chartFrom, to),
-            analytics.observeStudyBuckets(),
+            all.observeStudyBuckets(),
         ) { activity, buckets, studyBuckets ->
             Triple(
                 activity,
@@ -127,6 +139,7 @@ class StatsViewModel(
             UiState.Success(
                 StatsUiState(
                     period = period,
+                    level = level ?: JlptLevel.DEFAULT,
                     activity = activity,
                     recallRate = LearningAnalytics.recallRate(activity.reviewRatings),
                     daily = daily,
