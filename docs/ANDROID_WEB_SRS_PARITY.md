@@ -1,5 +1,7 @@
 # Đặc tả SRS dùng chung: Android ladder-v1 ↔ Web `app/reviews/srs.py`
 
+> **Lưu ý (2026-12-10):** Đồng bộ JLPT AI Review và mục JLPT AI Review đã được gỡ khỏi app Android (giai đoạn 1.2). Tài liệu này chỉ còn giá trị lịch sử. Xem `docs/APP_AUDIT.md` §5.4–5.5 và `docs/LISTENING_ROADMAP.md` M2.
+
 Ngày: 2026-11-20. Nguồn thẩm quyền: code Android.
 - `A/domain/srs/SpacedRepetitionScheduler.kt`
 - `ReviewLadder.kt`, `ReviewInterval.kt`, `ReviewTime.kt`

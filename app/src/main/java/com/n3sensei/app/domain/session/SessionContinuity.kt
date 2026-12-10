@@ -9,8 +9,8 @@ import java.time.Instant
 
 /**
  * A review session whose queue is frozen when it starts (Room v19, `review_session_slots`), so it
- * can be resumed after the app is closed and continued on JLPT AI Review Web
- * (contract `learning-session-sync/1`, `docs/ANDROID_WEB_SESSION_CONTINUITY.md`).
+ * can be resumed on this device after the app is closed. (Sessions of older versions could also
+ * be continued on JLPT AI Review Web; that sync was removed on 2026-12-10, their data is kept.)
  *
  * Positions, items and request IDs never change after the start. Only each slot's outcome moves
  * from [SlotOutcome.PENDING] to a final value; an answered slot always has its review record.

@@ -28,32 +28,25 @@ import com.n3sensei.app.data.preferences.DataStoreUserPreferencesRepository
 import com.n3sensei.app.data.proverb.AssetProverbRepository
 import com.n3sensei.app.data.repository.OfflineAnalyticsRepository
 import com.n3sensei.app.data.repository.OfflineContentRepository
-import com.n3sensei.app.data.repository.OfflineErrorRepository
-import com.n3sensei.app.data.repository.OfflineExamRepository
 import com.n3sensei.app.data.repository.OfflineProgressRepository
 import com.n3sensei.app.data.repository.ContentPinResolver
 import com.n3sensei.app.data.repository.OfflineReviewSessionRepository
 import com.n3sensei.app.data.sync.ContentPins
 import com.n3sensei.app.data.repository.OfflineUserContentRepository
 import com.n3sensei.app.data.repository.RoomReminderHistory
-import com.n3sensei.app.data.sync.AndroidSyncClient
 import com.n3sensei.app.domain.backup.BackupRepository
 import com.n3sensei.app.domain.forecast.ReviewSessionRepository
 import com.n3sensei.app.domain.integrity.DatabaseRecoveryRepository
 import com.n3sensei.app.domain.proverb.ProverbRepository
-import com.n3sensei.app.domain.reminder.ErrorReviewReminder
 import com.n3sensei.app.domain.reminder.ReminderNotifier
 import com.n3sensei.app.domain.reminder.ReminderRunner
 import com.n3sensei.app.domain.reminder.ReminderScheduler
 import com.n3sensei.app.domain.repository.AnalyticsRepository
 import com.n3sensei.app.domain.repository.ContentImportRepository
 import com.n3sensei.app.domain.repository.ContentRepository
-import com.n3sensei.app.domain.repository.ErrorRepository
-import com.n3sensei.app.domain.repository.ExamRepository
 import com.n3sensei.app.domain.repository.ProgressRepository
 import com.n3sensei.app.domain.repository.UserContentRepository
 import com.n3sensei.app.domain.repository.UserPreferencesRepository
-import com.n3sensei.app.domain.repository.SyncRepository
 import com.n3sensei.app.domain.widget.WidgetContentPicker
 import com.n3sensei.app.domain.widget.WidgetUpdater
 import java.io.File
@@ -88,15 +81,11 @@ interface AppContainer {
     val reminderScheduler: ReminderScheduler
     val reminderNotifier: ReminderNotifier
     val reminderRunner: ReminderRunner
-    val errorReviewReminder: ErrorReviewReminder
     val widgetContentPicker: WidgetContentPicker
     val proverbRepository: ProverbRepository
-    val examRepository: ExamRepository
-    val errorRepository: ErrorRepository
     val widgetUpdater: WidgetUpdater
     val languageDetector: LanguageDetector
     val translationRepository: TranslationRepository
-    val syncRepository: SyncRepository
     val contrastContentRepository: ContrastContentRepository
     val contrastSourceResolver: ContrastSourceResolver
     val contrastPracticeRepository: ContrastPracticeRepository
@@ -128,14 +117,14 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val analyticsRepository: AnalyticsRepository by lazy { OfflineAnalyticsRepository(database.analyticsDao()) }
 
-    /** Content identity/hash of bundled pack items, as Web imports them (session manifests). */
+    /** Content identity/hash of bundled pack items, pinned in each session slot and checked on resume. */
     private val contentPins by lazy {
         ContentPins({ path -> appContext.assets.open(path).use { it.readBytes().toString(Charsets.UTF_8) } }, AndroidContentImportRepository.BUNDLED_PACK_ASSETS)
     }
 
     override val reviewSessionRepository: ReviewSessionRepository by lazy {
         OfflineReviewSessionRepository(
-            database.reviewSessionDao(), database.sessionContinuityDao(), database,
+            database.reviewSessionDao(), database.sessionContinuityDao(),
             ContentPinResolver { type, id -> contentPins.pin(type, id).let { it.packId to it.contentHash } },
         )
     }
@@ -166,12 +155,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val proverbRepository: ProverbRepository by lazy { AssetProverbRepository(appContext) }
 
-    override val examRepository: ExamRepository by lazy { OfflineExamRepository(database, clock) }
-
-    override val errorRepository: ErrorRepository by lazy { OfflineErrorRepository(database, clock) }
-
-    override val syncRepository: SyncRepository by lazy { AndroidSyncClient(appContext, database) }
-
     // Contrast Lab (Room v16). Content is installed by contentImportRepository (bundled packs only).
     override val contrastContentRepository: ContrastContentRepository by lazy { OfflineContrastContentRepository(database.contrastDao()) }
 
@@ -195,10 +178,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val widgetUpdater: WidgetUpdater by lazy { GlanceWidgetUpdater(appContext) { block -> widgetScope.launch { block() } } }
-
-    override val errorReviewReminder: ErrorReviewReminder by lazy {
-        ErrorReviewReminder(userPreferencesRepository, errorRepository, AndroidReminderNotifier(appContext), reminderStateStore, clock)
-    }
 
     override val reminderRunner: ReminderRunner by lazy {
         ReminderRunner(

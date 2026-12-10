@@ -1,5 +1,7 @@
 # Audit tính năng học tập Android N3 Sensei ↔ JLPT AI Review Web
 
+> **Lưu ý (2026-12-10):** Đồng bộ JLPT AI Review và mục JLPT AI Review đã được gỡ khỏi app Android (giai đoạn 1.2). Tài liệu này chỉ còn giá trị lịch sử. Xem `docs/APP_AUDIT.md` §5.4–5.5 và `docs/LISTENING_ROADMAP.md` M2.
+
 Ngày: 2026-11-20. Android ở commit `7cbb4d5`, Room v18.
 Web ở `fastapi/` commit `128f422`, kèm thay đổi chưa commit của migration 0015. Repo Web chỉ được đọc, không sửa.
 

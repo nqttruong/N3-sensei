@@ -57,8 +57,6 @@ data class ReminderSettings(
     val content: Set<ReminderContent> = setOf(ReminderContent.VOCABULARY),
     /** Only items that need review (due, or marked as needing attention); no new items. */
     val reviewOnly: Boolean = false,
-    /** One notification a day when exam errors are due for review (see ErrorReviewReminder). */
-    val errorReviews: Boolean = false,
     /** Lessons each kind of content is taken from; every lesson by default. */
     val lessons: ReminderLessons = ReminderLessons(),
 ) {
@@ -77,5 +75,5 @@ data class ReminderSettings(
      * The part of the settings that background work depends on. The window and content are
      * read on every run, so changing them needs no rescheduling.
      */
-    fun scheduleKey(): Pair<Boolean, ReminderFrequency> = (enabled || errorReviews) to frequency
+    fun scheduleKey(): Pair<Boolean, ReminderFrequency> = enabled to frequency
 }

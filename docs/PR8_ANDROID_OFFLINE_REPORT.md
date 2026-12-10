@@ -1,5 +1,7 @@
 # PR 8: N2 chỉ học offline trên Android
 
+> **Lưu ý (2026-12-10):** Đồng bộ JLPT AI Review và mục JLPT AI Review đã được gỡ khỏi app Android (giai đoạn 1.2). Tài liệu này chỉ còn giá trị lịch sử. Xem `docs/APP_AUDIT.md` §5.4–5.5 và `docs/LISTENING_ROADMAP.md` M2.
+
 Yêu cầu PR 8 đã đổi: **không** tích hợp N2 với Web Backend. N2 chạy hoàn toàn offline trên Android. N3 vẫn đồng bộ như trước. Báo cáo ngày 2026-11-27.
 
 ## 1. Trạng thái trước khi sửa

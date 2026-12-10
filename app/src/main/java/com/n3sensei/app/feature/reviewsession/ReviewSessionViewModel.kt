@@ -141,8 +141,6 @@ class ReviewSessionViewModel(
     val scope: ReviewScope = ReviewScope.ALL,
     /** Continue this stored session instead of the scope's latest one. */
     private val resumeSessionId: String? = null,
-    /** Best-effort pull of Web answers before a synced session is shown (no-op offline). */
-    private val refreshRemote: suspend (sessionId: String) -> Unit = {},
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<UiState<ReviewSessionUiState>>(UiState.Loading)
@@ -261,7 +259,6 @@ class ReviewSessionViewModel(
 
     /** Cards of the stored session's pending slots, in their frozen order, with their own request IDs. */
     private suspend fun restore(stored: SessionManifest, now: Instant): UiState<ReviewSessionUiState> {
-        recordSafely { refreshRemote(stored.id) }
         var session = recordSafelyOrNull { sessions.manifest(stored.id) } ?: stored
         sessionId = session.id
         startedAt = now

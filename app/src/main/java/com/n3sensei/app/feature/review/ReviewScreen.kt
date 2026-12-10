@@ -1,5 +1,6 @@
 package com.n3sensei.app.feature.review
 
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -31,7 +31,6 @@ import com.n3sensei.app.core.ui.state.UiStateContent
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.session.InProgressSession
 import com.n3sensei.app.domain.session.SessionStatus
-import com.n3sensei.app.domain.session.SessionSyncState
 import com.n3sensei.app.domain.session.reviewScopeOf
 import com.n3sensei.app.domain.srs.ReviewMode
 import com.n3sensei.app.domain.srs.ReviewScope
@@ -54,14 +53,12 @@ fun ReviewScreen(
     onOpenLessons: () -> Unit,
     onPracticeMarked: () -> Unit,
     modifier: Modifier = Modifier,
-    onStartErrorReview: () -> Unit = {},
     /** Opens a stored session (its id and scope) at its first pending card. */
     onContinueSession: (InProgressSession) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val inProgress by viewModel.inProgress.collectAsStateWithLifecycle()
     val markedCount by viewModel.markedCount.collectAsStateWithLifecycle()
-    val errorsDue by viewModel.errorsDue.collectAsStateWithLifecycle()
     UiStateContent(state = state, modifier = modifier) { ui ->
         val overview = ui.overview
         Column(
@@ -75,14 +72,6 @@ fun ReviewScreen(
                 SectionCard(stringResource(R.string.review_in_progress_title), modifier = Modifier.testTag(ReviewTags.IN_PROGRESS)) {
                     inProgress.forEach { session ->
                         InProgressRow(session, onContinue = { onContinueSession(session) }, onPause = { viewModel.pauseSession(session.id) })
-                    }
-                }
-            }
-            if (errorsDue > 0) {
-                SectionCard(stringResource(R.string.review_error_card_title)) {
-                    Text(stringResource(R.string.review_error_card_body, errorsDue), style = MaterialTheme.typography.bodyMedium)
-                    FilledTonalButton(onClick = onStartErrorReview, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.review_error_card_action))
                     }
                 }
             }
@@ -202,7 +191,7 @@ private fun TypeCard(review: TypeReview, onStart: () -> Unit) {
     }
 }
 
-/** One stored session: scope, N / M, where it stands (paused, answered on Web, conflicts, local only). */
+/** One stored session: scope, N / M, where it stands (paused; answers from Web and conflicts of older synced sessions). */
 @Composable
 private fun InProgressRow(session: InProgressSession, onContinue: () -> Unit, onPause: () -> Unit) {
     val scope = session.scopeKey?.let(::reviewScopeOf)
@@ -216,7 +205,6 @@ private fun InProgressRow(session: InProgressSession, onContinue: () -> Unit, on
         if (session.status == SessionStatus.PAUSED) add(stringResource(R.string.review_in_progress_paused))
         if (session.answeredOnWeb > 0) add(stringResource(R.string.review_in_progress_web, session.answeredOnWeb))
         if (session.conflicts > 0) add(stringResource(R.string.review_in_progress_conflict, session.conflicts))
-        if (session.syncState != SessionSyncState.SYNCED && session.syncState != SessionSyncState.PENDING_UPLOAD) add(stringResource(R.string.review_in_progress_local))
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.review_in_progress_line, scopeLabel, session.answered, session.total), style = MaterialTheme.typography.bodyLarge)

@@ -63,6 +63,8 @@ data class ReviewSessionSlotEntity(
  * request and kept after the answer (ACKED, CONFLICT or REJECTED), never deleted. [payloadJson] is
  * fixed: retries send the same operation ID and payload; only `expected_revision`, a concurrency
  * token outside the server's payload hash, is filled in at send time.
+ *
+ * Retained table (2026-12-10): sync was removed; nothing writes this table any more, its rows stay.
  */
 @Entity(
     tableName = "session_sync_outbox",
@@ -97,7 +99,7 @@ data class SessionSyncOutboxEntity(
     }
 }
 
-/** Cursor of `GET /sync/learning-sessions/changes`, per server; moved only with an applied page. */
+/** Cursor of `GET /sync/learning-sessions/changes`, per server. Retained table (2026-12-10), unused since sync was removed. */
 @Entity(tableName = "session_sync_cursor")
 data class SessionSyncCursorEntity(
     @PrimaryKey val server: String,

@@ -12,6 +12,11 @@ import com.n3sensei.app.domain.model.ItemType
 //   as a whole when an exam set is saved again, with foreign keys inside the group;
 // - learner data (attempts, answers, error records, review items): keyed by ids only, no
 //   foreign key to the content, so deleting or updating an exam set never removes history.
+//
+// Retained tables (2026-12-10): "Thi thử JLPT", "Sổ lỗi sai" and "Phân tích JLPT" were removed
+// from the app, and no code reads or writes these tables any more. The entities stay declared in
+// N3Database so the schema (v21), every migration and the learner's existing rows are unchanged;
+// no table is dropped (docs/APP_AUDIT.md §9, docs/LISTENING_ARCHITECTURE.md §14).
 
 /** An exam: a full mock test, one skill, or a generated practice set. */
 @Entity(tableName = "exam_sets", indices = [Index("jlpt_level")])

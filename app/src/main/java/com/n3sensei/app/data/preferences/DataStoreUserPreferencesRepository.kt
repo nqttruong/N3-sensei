@@ -53,6 +53,7 @@ class DataStoreUserPreferencesRepository(
         val REMINDER_MAX_PER_DAY = intPreferencesKey("reminder_max_per_day")
         val REMINDER_CONTENT = stringPreferencesKey("reminder_content")
         val REMINDER_REVIEW_ONLY = booleanPreferencesKey("reminder_review_only")
+        /** Switch of the removed error-review reminder; no longer read, cleared on the next save. */
         val REMINDER_ERROR_REVIEWS = booleanPreferencesKey("reminder_error_reviews")
 
         /** Lesson keys per kind; absent = every lesson (LessonSelection.All), present (maybe empty) = only these. */
@@ -156,7 +157,6 @@ class DataStoreUserPreferencesRepository(
                 ?.mapNotNull { name -> ReminderContent.entries.firstOrNull { it.name == name } }
                 ?.toSet()?.ifEmpty { null } ?: d.content,
             reviewOnly = prefs[Keys.REMINDER_REVIEW_ONLY] ?: d.reviewOnly,
-            errorReviews = prefs[Keys.REMINDER_ERROR_REVIEWS] ?: d.errorReviews,
             lessons = ReminderLessons(
                 vocabulary = selection(prefs[Keys.REMINDER_LESSONS_VOCABULARY]),
                 kanji = selection(prefs[Keys.REMINDER_LESSONS_KANJI]),
@@ -189,7 +189,7 @@ class DataStoreUserPreferencesRepository(
             it[Keys.REMINDER_MAX_PER_DAY] = settings.maxPerDay
             it[Keys.REMINDER_CONTENT] = settings.content.sortedBy { c -> c.ordinal }.joinToString(",") { c -> c.name }
             it[Keys.REMINDER_REVIEW_ONLY] = settings.reviewOnly
-            it[Keys.REMINDER_ERROR_REVIEWS] = settings.errorReviews
+            it.remove(Keys.REMINDER_ERROR_REVIEWS)
             write(it, Keys.REMINDER_LESSONS_VOCABULARY, settings.lessons.vocabulary)
             write(it, Keys.REMINDER_LESSONS_KANJI, settings.lessons.kanji)
             write(it, Keys.REMINDER_LESSONS_GRAMMAR, settings.lessons.grammar)

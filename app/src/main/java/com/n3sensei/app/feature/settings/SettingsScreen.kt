@@ -51,8 +51,6 @@ object SettingsTags {
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     backupViewModel: BackupViewModel,
-    syncViewModel: AndroidSyncViewModel,
-    jlptAiReviewViewModel: JlptAiReviewViewModel,
     onOpenReviewSettings: () -> Unit,
     onOpenReminderSettings: () -> Unit,
     onOpenWidgetSettings: () -> Unit,
@@ -139,10 +137,6 @@ fun SettingsScreen(
                 },
                 modifier = Modifier.clickable(role = Role.Button, onClick = onOpenReviewSettings),
             )
-            HorizontalDivider()
-
-            JlptWebSyncSection(syncViewModel)
-            JlptAiReviewSection(jlptAiReviewViewModel)
             HorizontalDivider()
 
             val reminders = prefs.reminderSettings

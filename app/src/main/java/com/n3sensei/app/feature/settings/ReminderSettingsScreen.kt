@@ -1,5 +1,7 @@
 package com.n3sensei.app.feature.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -36,10 +38,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -86,10 +86,6 @@ fun ReminderSettingsScreen(
         viewModel.refreshPermission()
         if (granted) viewModel.setEnabled(true)
     }
-    val requestForErrorReviews = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.refreshPermission()
-        if (granted) viewModel.setErrorReviews(true)
-    }
     val openSystemSettings = {
         context.startActivity(
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
@@ -120,20 +116,6 @@ fun ReminderSettingsScreen(
                 OutlinedButton(onClick = openSystemSettings) { Text(stringResource(R.string.reminder_open_system_settings)) }
             }
         }
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.reminder_error_reviews)) },
-            supportingContent = { Text(stringResource(R.string.reminder_error_reviews_description)) },
-            trailingContent = { Switch(checked = current.errorReviews, onCheckedChange = null) },
-            modifier = Modifier.toggleable(value = current.errorReviews, role = Role.Switch) { on ->
-                when {
-                    !on -> viewModel.setErrorReviews(false)
-                    allowed -> viewModel.setErrorReviews(true)
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                        requestForErrorReviews.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    else -> openSystemSettings()
-                }
-            },
-        )
         HorizontalDivider(Modifier.padding(top = 8.dp))
 
         SectionHeader(stringResource(R.string.reminder_window), Modifier.padding(horizontal = 16.dp))

@@ -21,8 +21,9 @@ class WorkManagerReminderScheduler(private val context: Context) : ReminderSched
 
     override fun apply(settings: ReminderSettings) {
         val workManager = WorkManager.getInstance(context)
-        // One periodic run serves the study reminders and the error review reminder.
-        if (!settings.enabled && !settings.errorReviews) {
+        // Applied at every start: also clears the notification of the removed error-review reminder.
+        AndroidReminderNotifier.cancelLegacyErrorReviews(context)
+        if (!settings.enabled) {
             workManager.cancelUniqueWork(WORK_NAME)
             return
         }

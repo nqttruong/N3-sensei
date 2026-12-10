@@ -179,6 +179,40 @@ class ReminderInstrumentedTest {
         }
     }
 
+    /** "Sổ lỗi sai" was removed: a notification posted before the update still carries its link. */
+    @Test
+    fun removedErrorReviewDeepLink_opensTheAppAtTheStart_withoutCrashing() {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("n3sensei://error-review"), context, MainActivity::class.java)
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+            composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(context.getString(R.string.nav_home))).fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED, scenario.state)
+        }
+    }
+
+    @Test
+    fun applyingTheSchedule_clearsTheFormerErrorReviewNotification() {
+        AndroidReminderNotifier.ensureChannel(context)
+        val legacy = androidx.core.app.NotificationCompat.Builder(context, AndroidReminderNotifier.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_reminder).setContentTitle("Có lỗi sai đến hạn ôn").build()
+        // Posted through the application context, as the app (and its scheduler) uses it: Android's
+        // client-side rate limit sheds a cancel it considers a duplicate of the one in setUp().
+        context.applicationContext.getSystemService(NotificationManager::class.java)
+            .notify(AndroidReminderNotifier.LEGACY_ERROR_REVIEW_NOTIFICATION_ID, legacy)
+        val shown = System.currentTimeMillis() + 5_000
+        while (notificationManager.activeNotifications.none { it.id == AndroidReminderNotifier.LEGACY_ERROR_REVIEW_NOTIFICATION_ID } && System.currentTimeMillis() < shown) {
+            Thread.sleep(50)
+        }
+        assertTrue(notificationManager.activeNotifications.any { it.id == AndroidReminderNotifier.LEGACY_ERROR_REVIEW_NOTIFICATION_ID })
+
+        container.reminderScheduler.apply(ReminderSettings())
+
+        val deadline = System.currentTimeMillis() + 5_000
+        while (notificationManager.activeNotifications.any { it.id == AndroidReminderNotifier.LEGACY_ERROR_REVIEW_NOTIFICATION_ID } && System.currentTimeMillis() < deadline) {
+            Thread.sleep(50)
+        }
+        assertTrue(notificationManager.activeNotifications.none { it.id == AndroidReminderNotifier.LEGACY_ERROR_REVIEW_NOTIFICATION_ID })
+    }
+
     @Test
     fun markAction_marksTheWord_withoutTouchingTheSchedule() {
         val intent = Intent(context, ReminderActionReceiver::class.java)

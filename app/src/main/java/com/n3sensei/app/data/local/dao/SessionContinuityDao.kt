@@ -6,13 +6,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import androidx.room.Update
-import androidx.room.Upsert
-import com.n3sensei.app.data.local.entity.ReviewRecordEntity
 import com.n3sensei.app.data.local.entity.ReviewSessionEntity
 import com.n3sensei.app.data.local.entity.ReviewSessionSlotEntity
-import com.n3sensei.app.data.local.entity.SessionSyncCursorEntity
-import com.n3sensei.app.data.local.entity.SessionSyncOutboxEntity
 import kotlinx.coroutines.flow.Flow
 
 /** A session that can be continued, with its counts (Review screen, Sync section). */
@@ -30,7 +25,7 @@ data class InProgressSessionRow(
     @ColumnInfo(name = "remote_status") val remoteStatus: String?,
 )
 
-/** Frozen review-session queues (v19) and their sync outbox. */
+/** Frozen review-session queues (v19): create, resume, settle. The sync outbox/cursor tables stay in the schema, unused. */
 // Lesson of a slot's item (null when the item no longer exists, so a missing item is never matched here).
 private const val SLOT_LESSON_ID = """
     CASE review_session_slots.item_type
@@ -67,15 +62,6 @@ abstract class SessionContinuityDao {
 
     @Query("SELECT * FROM review_session_slots WHERE session_id = :sessionId ORDER BY position")
     abstract suspend fun slots(sessionId: String): List<ReviewSessionSlotEntity>
-
-    @Query("SELECT * FROM review_session_slots WHERE slot_id = :slotId")
-    abstract suspend fun slotById(slotId: String): ReviewSessionSlotEntity?
-
-    @Update
-    abstract suspend fun updateSlot(slot: ReviewSessionSlotEntity)
-
-    @Update
-    abstract suspend fun updateSession(session: ReviewSessionEntity)
 
     /** Latest ACTIVE session of [scopeKey] that still has a pending slot. */
     @Query(
@@ -165,114 +151,4 @@ abstract class SessionContinuityDao {
 
     @Query("UPDATE review_sessions SET status = :status, last_activity_at = MAX(last_activity_at, :at) WHERE id = :id AND status IN ('ACTIVE', 'PAUSED')")
     abstract suspend fun setStatus(id: String, status: String, at: Long): Int
-
-    // ---- Sync ----
-
-    @Query("SELECT * FROM review_records WHERE request_id = :requestId")
-    abstract suspend fun record(requestId: String): ReviewRecordEntity?
-
-    /** Sessions still waiting for a manifest to be built. */
-    @Query(
-        """
-        SELECT * FROM review_sessions s WHERE s.status != 'LEGACY' AND s.sync_state = 'PENDING_UPLOAD' AND $SESSION_MAY_SYNC
-            AND NOT EXISTS (SELECT 1 FROM session_sync_outbox o WHERE o.session_id = s.id AND o.kind = 'MANIFEST')
-        ORDER BY s.started_at
-        """,
-    )
-    abstract suspend fun sessionsWithoutManifest(): List<ReviewSessionEntity>
-
-    @Query("SELECT * FROM review_sessions s WHERE s.sync_server = :server AND s.sync_state = 'SYNCED' AND $SESSION_MAY_SYNC ORDER BY s.started_at")
-    abstract suspend fun syncedSessions(server: String): List<ReviewSessionEntity>
-
-    /** True when a session needs upload or may receive changes from [server]: otherwise the session step is skipped. */
-    @Query(
-        """
-        SELECT EXISTS (SELECT 1 FROM review_sessions s WHERE s.status != 'LEGACY' AND $SESSION_MAY_SYNC
-            AND (s.sync_state = 'PENDING_UPLOAD' OR (s.sync_state = 'SYNCED' AND s.sync_server = :server)))
-        """,
-    )
-    abstract suspend fun hasSessionWork(server: String): Boolean
-
-    /** Android answers given after the manifest was built, not yet queued for upload. */
-    @Query(
-        """
-        SELECT * FROM review_session_slots WHERE session_id = :sessionId AND manifest_status = 'pending'
-            AND answer_sync IS NULL AND (outcome = 'SKIPPED_LIMIT' OR (outcome = 'ANSWERED' AND answer_origin = 'ANDROID'))
-        ORDER BY position
-        """,
-    )
-    abstract suspend fun slotsToQueue(sessionId: String): List<ReviewSessionSlotEntity>
-
-    /** Answered slots whose (Android) record the history upload has not passed yet. */
-    @Query(
-        """
-        SELECT COUNT(*) FROM review_session_slots s JOIN review_records r ON r.request_id = s.request_id
-        WHERE s.session_id = :sessionId AND s.outcome = 'ANSWERED' AND s.answer_origin = 'ANDROID' AND r.id > :historyCursor
-        """,
-    )
-    abstract suspend fun answersNotYetUploaded(sessionId: String, historyCursor: Long): Int
-
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    abstract suspend fun insertOperation(operation: SessionSyncOutboxEntity)
-
-    @Update
-    abstract suspend fun updateOperation(operation: SessionSyncOutboxEntity)
-
-    @Query("SELECT * FROM session_sync_outbox WHERE state = 'PENDING' ORDER BY created_at, rowid")
-    abstract suspend fun pendingOperations(): List<SessionSyncOutboxEntity>
-
-    @Query("SELECT * FROM session_sync_outbox WHERE session_id = :sessionId AND kind = 'ANSWER' AND position = :position AND state = 'PENDING'")
-    abstract suspend fun pendingAnswer(sessionId: String, position: Int): SessionSyncOutboxEntity?
-
-    @Query("SELECT * FROM session_sync_cursor WHERE server = :server")
-    abstract suspend fun cursor(server: String): SessionSyncCursorEntity?
-
-    @Upsert
-    abstract suspend fun putCursor(cursor: SessionSyncCursorEntity)
-
-    @Query("UPDATE review_sessions SET sync_server = :newServer WHERE sync_server = :oldServer")
-    abstract suspend fun moveSessions(oldServer: String, newServer: String)
-
-    @Query("INSERT OR REPLACE INTO session_sync_cursor (server, cursor, pulled_at) SELECT :newServer, cursor, pulled_at FROM session_sync_cursor WHERE server = :oldServer")
-    abstract suspend fun copyCursor(oldServer: String, newServer: String)
-
-    @Query("DELETE FROM session_sync_cursor WHERE server = :oldServer")
-    abstract suspend fun deleteCursor(oldServer: String)
-
-    /** Same server under a new address: sessions and the feed cursor follow it (nothing re-uploaded). */
-    @Transaction
-    open suspend fun moveServer(oldServer: String, newServer: String) {
-        moveSessions(oldServer, newServer)
-        copyCursor(oldServer, newServer)
-        deleteCursor(oldServer)
-    }
-
-    // ---- Status ----
-
-    @Query("SELECT COUNT(*) FROM session_sync_outbox WHERE state = 'PENDING'")
-    abstract suspend fun pendingOperationCount(): Int
-
-    /** Sessions in [state] among those that may sync (offline-only N2 sessions are not counted as waiting). */
-    @Query("SELECT COUNT(*) FROM review_sessions s WHERE s.status != 'LEGACY' AND s.sync_state = :state AND $SESSION_MAY_SYNC")
-    abstract suspend fun sessionCount(state: String): Int
-
-    /** Sessions built for an offline-only level (N2): they stay on this device, whatever their sync state. */
-    @Query("SELECT COUNT(*) FROM review_sessions s WHERE s.status != 'LEGACY' AND NOT $SESSION_MAY_SYNC")
-    abstract suspend fun offlineOnlySessionCount(): Int
-
-    @Query("SELECT COUNT(*) FROM review_session_slots WHERE conflict = 1 AND answer_sync = 'CONFLICT'")
-    abstract suspend fun openSlotConflicts(): Int
-
-    @Query("SELECT COUNT(*) FROM review_session_slots WHERE srs_divergent = 1")
-    abstract suspend fun divergentSlots(): Int
-
-    @Query("SELECT COUNT(*) FROM review_session_slots WHERE answer_origin = 'WEB'")
-    abstract suspend fun webAnswers(): Int
-
-    @Query("SELECT * FROM session_sync_outbox WHERE state IN ('CONFLICT', 'REJECTED') OR (state = 'PENDING' AND last_error IS NOT NULL) ORDER BY COALESCE(last_attempt_at, created_at) DESC LIMIT :limit")
-    abstract suspend fun latestProblems(limit: Int): List<SessionSyncOutboxEntity>
-
-    /** Learner acknowledged the slot conflicts: the local answers stay, the server's stay. */
-    @Query("UPDATE review_session_slots SET answer_sync = 'RESOLVED' WHERE conflict = 1 AND answer_sync = 'CONFLICT'")
-    abstract suspend fun acknowledgeSlotConflicts(): Int
 }

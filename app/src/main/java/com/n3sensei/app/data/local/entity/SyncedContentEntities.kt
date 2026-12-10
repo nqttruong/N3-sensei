@@ -5,6 +5,10 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+// Retained tables (2026-12-10): sync with JLPT AI Review was removed from the app. These entities
+// stay declared in N3Database so the tables and their rows are kept (no table is dropped, no
+// migration); no DAO reads or writes them any more.
+
 /** JLPT AI Review mirror rows live in a separate namespace/table family from bundled Room content. */
 @Entity(tableName = "synced_exams", indices = [Index("updated_cursor")])
 data class SyncedExamEntity(

@@ -12,7 +12,6 @@ import com.n3sensei.app.domain.forecast.ReviewSessionRepository
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.session.InProgressSession
 import com.n3sensei.app.domain.model.ReviewOverview
-import com.n3sensei.app.domain.repository.ErrorRepository
 import com.n3sensei.app.domain.repository.ProgressRepository
 import com.n3sensei.app.domain.repository.UserPreferencesRepository
 import com.n3sensei.app.domain.srs.DailyLimits
@@ -103,8 +102,6 @@ class ReviewViewModel(
     progressRepository: ProgressRepository,
     preferencesRepository: UserPreferencesRepository,
     private val clock: Clock,
-    /** Exam errors due for review, shown as their own card; null leaves the card out. */
-    errors: ErrorRepository? = null,
     /** Stored review sessions that can be continued; null leaves the card out. */
     private val sessions: ReviewSessionRepository? = null,
 ) : ViewModel() {
@@ -147,10 +144,6 @@ class ReviewViewModel(
 
     /** Items marked as needing attention whose content still exists. */
     val markedCount: StateFlow<Int> = studyLevel.flatMapLatest { progressRepository.observeMarkedCount(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
-
-    /** Exam errors due now, recounted every minute (errors fall due with time, not with app use). */
-    val errorsDue: StateFlow<Int> = (errors?.let { repo -> studyLevel.flatMapLatest { level -> clock.ticks().flatMapLatest { repo.observeDueCount(it.toEpochMilli(), level.code) } } } ?: flowOf(0))
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
 }
 

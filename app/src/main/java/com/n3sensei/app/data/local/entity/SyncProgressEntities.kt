@@ -5,6 +5,10 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+// Retained tables (2026-12-10): sync with JLPT AI Review was removed from the app. These entities
+// stay declared in N3Database so the tables and their rows are kept (no table is dropped, no
+// migration); no DAO reads or writes them any more.
+
 /**
  * One learning-progress snapshot waiting for `POST /api/v1/sync/learning-progress/snapshots`
  * (JLPT AI Review `docs/android-learning-progress-sync.md`).

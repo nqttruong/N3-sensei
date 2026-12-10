@@ -1,5 +1,7 @@
 # Android ↔ Web review-session continuity (Room v19)
 
+> **Lưu ý (2026-12-10):** Đồng bộ JLPT AI Review và mục JLPT AI Review đã được gỡ khỏi app Android (giai đoạn 1.2). Tài liệu này chỉ còn giá trị lịch sử. Xem `docs/APP_AUDIT.md` §5.4–5.5 và `docs/LISTENING_ROADMAP.md` M2.
+
 Status: **Android client implemented and tested against a backend-faithful fake. Not yet tested against the real server with a real phone.**
 Contract: Web `docs/CROSS_DEVICE_SYNC_API_CONTRACT.md` (`learning-session-sync/1`), as implemented in Web Alembic 0016.
 Source of truth: `backend/app/sync/learning_sessions.py` and `session_schemas.py`.

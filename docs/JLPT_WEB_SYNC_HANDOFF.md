@@ -1,5 +1,7 @@
 # Bàn giao: đồng bộ QR giữa N3 Sensei (Android) và JLPT AI Review (Web/Desktop)
 
+> **Lưu ý (2026-12-10):** Đồng bộ JLPT AI Review và mục JLPT AI Review đã được gỡ khỏi app Android (giai đoạn 1.2). Tài liệu này chỉ còn giá trị lịch sử. Xem `docs/APP_AUDIT.md` §5.4–5.5 và `docs/LISTENING_ROADMAP.md` M2.
+
 Ngày: 2026-11-19. Người nhận: AI/nhóm phụ trách repository Web (`fastapi/`).
 Phía Android không sửa repository Web. Mọi thay đổi cần làm trên Web hoặc Docker được ghi ở đây.
 

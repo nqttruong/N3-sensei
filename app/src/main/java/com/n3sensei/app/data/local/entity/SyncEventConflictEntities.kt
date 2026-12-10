@@ -5,6 +5,10 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+// Retained tables (2026-12-10): sync with JLPT AI Review was removed from the app. These entities
+// stay declared in N3Database so the tables and their rows are kept (no table is dropped, no
+// migration); no DAO reads or writes them any more.
+
 /**
  * A review event `POST /sync/push` refused with HTTP 409 ("request_id đã được dùng cho sự kiện khác").
  * The local event (review_records row or JLPT outbox row) is never changed, re-identified or deleted;

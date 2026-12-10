@@ -45,11 +45,6 @@ private const val PROGRESS_AT_LEVEL = """
             WHERE lg.id = p.item_id AND ll.jlpt_level = :level)))
 """
 
-// A review record that is not a Web answer applied from a synced session.
-private const val NOT_WEB_ANSWER = """
-    request_id NOT IN (SELECT w.request_id FROM review_session_slots w WHERE w.answer_origin = 'WEB')
-"""
-
 /** A lesson and its JLPT level code. */
 data class LessonLevelRow(@ColumnInfo(name = "lesson_id") val lessonId: String, val level: String)
 
@@ -89,19 +84,6 @@ abstract class ProgressDao {
 
     @Insert
     abstract suspend fun insertRecord(record: ReviewRecordEntity): Long
-
-    /**
-     * Android sync reads learner events only. Answers given on Web and applied here (session slots
-     * with answer_origin WEB) are the server's own events: they are never sent back as Android events.
-     * Answers of offline-only levels (N2) stay on this device ([RECORD_STAYS_LOCAL]); the cursor
-     * simply passes them.
-     */
-    @Query("SELECT * FROM review_records WHERE id > :afterId AND request_id IS NOT NULL AND $NOT_WEB_ANSWER AND NOT $RECORD_STAYS_LOCAL ORDER BY id LIMIT :limit")
-    abstract suspend fun syncEventsAfter(afterId: Long, limit: Int): List<ReviewRecordEntity>
-
-    /** Learner history not yet sent to JLPT AI Review (the upload queue is this cursor over review_records). */
-    @Query("SELECT COUNT(*) FROM review_records WHERE id > :afterId AND request_id IS NOT NULL AND $NOT_WEB_ANSWER AND NOT $RECORD_STAYS_LOCAL")
-    abstract suspend fun countSyncEventsAfter(afterId: Long): Int
 
     /** Progress update and its history record succeed or fail together. */
     @Transaction

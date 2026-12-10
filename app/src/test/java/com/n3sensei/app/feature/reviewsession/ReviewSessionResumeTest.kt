@@ -93,12 +93,10 @@ class ReviewSessionResumeTest {
     private val prefs = FakeUserPreferencesRepository(UserPreferences(onboardingCompleted = true))
     private val sessions = QueueingSessions(progress)
     private var nextId = 0
-    private var refreshed = mutableListOf<String>()
 
     private fun viewModel(resume: String? = null) = ReviewSessionViewModel(
         content, progress, prefs, SubmitReviewUseCase(progress), sessions, clock,
         newRequestId = { "id-${nextId++}" }, scope = ReviewScope.ALL, resumeSessionId = resume,
-        refreshRemote = { refreshed += it },
     )
 
     private fun ReviewSessionViewModel.ui() = (state.value as UiState.Success).data
@@ -135,6 +133,7 @@ class ReviewSessionResumeTest {
     }
 
     @Test
+    // Answers applied from Web before sync was removed stay in the session and are not asked again.
     fun aSlotAnsweredOnWeb_isNotAskedAgain_andNumberingFollowsTheWholeSession() {
         val first = viewModel()
         first.answer()
@@ -142,7 +141,6 @@ class ReviewSessionResumeTest {
         sessions.webAnswers(id, 1)
 
         val ui = viewModel(resume = id).ui()
-        assertEquals(listOf(id), refreshed)
         assertEquals("v3", ui.cards.first().ref.id)
         assertEquals(1, ui.answeredOnWeb)
         assertEquals(3, ui.displayNumber)

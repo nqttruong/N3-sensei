@@ -8,6 +8,8 @@ import com.n3sensei.app.app.reminder.AndroidReminderNotifier
 import com.n3sensei.app.app.di.DefaultAppContainer
 import com.n3sensei.app.app.translate.QuickTranslateMenu
 import com.n3sensei.app.app.translate.QuickTranslateOverlay
+import com.n3sensei.app.app.upgrade.LegacySyncCleanup
+import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +30,8 @@ class N3SenseiApplication : Application() {
         AndroidReminderNotifier.ensureChannel(this)
         // Settings → Dịch nhanh on/off, applied to the text selection menu entry.
         appScope.launch { QuickTranslateMenu.follow(this@N3SenseiApplication, container.userPreferencesRepository) }
+        // Upgrade from a version with JLPT AI Review sync: its periodic work must not stay scheduled.
+        appScope.launch { runCatching { LegacySyncCleanup.cancelScheduledSync(WorkManager.getInstance(this@N3SenseiApplication)) } }
     }
 
     /** Work that lives as long as the process (off the main thread). */

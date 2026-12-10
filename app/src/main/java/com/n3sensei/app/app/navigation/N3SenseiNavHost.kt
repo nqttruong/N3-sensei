@@ -36,16 +36,7 @@ import com.n3sensei.app.domain.level.StudyLevels
 import com.n3sensei.app.domain.session.reviewScopeOf
 import com.n3sensei.app.domain.srs.ReviewScope
 import com.n3sensei.app.domain.contrast.ContrastSourceIds
-import com.n3sensei.app.domain.dashboard.ExamDashboardManager
-import com.n3sensei.app.domain.dashboard.PlanTask
 import com.n3sensei.app.domain.edit.UserWords
-import com.n3sensei.app.domain.exam.AnswerManager
-import com.n3sensei.app.domain.exam.ExamResultManager
-import com.n3sensei.app.domain.exam.ExamSessionManager
-import com.n3sensei.app.domain.exam.ExamSkill
-import com.n3sensei.app.domain.exam.ExamSubmissionManager
-import com.n3sensei.app.domain.mistakes.ErrorReviewSessionManager
-import com.n3sensei.app.domain.mistakes.MistakeAnalysisManager
 import com.n3sensei.app.domain.model.ItemRef
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.model.LearningStatus
@@ -75,32 +66,6 @@ import com.n3sensei.app.feature.contrast.SourceLinks
 import com.n3sensei.app.feature.edit.ContentEditScreen
 import com.n3sensei.app.feature.edit.ContentEditViewModel
 import com.n3sensei.app.feature.edit.EditTarget
-import com.n3sensei.app.feature.exam.ErrorDetailScreen
-import com.n3sensei.app.feature.exam.ErrorDetailViewModel
-import com.n3sensei.app.feature.exam.ErrorNotebookScreen
-import com.n3sensei.app.feature.exam.ErrorNotebookViewModel
-import com.n3sensei.app.feature.exam.ErrorReviewSessionScreen
-import com.n3sensei.app.feature.exam.ErrorReviewSessionViewModel
-import com.n3sensei.app.feature.exam.ExamDashboardScreen
-import com.n3sensei.app.feature.exam.ExamDashboardViewModel
-import com.n3sensei.app.feature.exam.ExamIntroScreen
-import com.n3sensei.app.feature.exam.ExamIntroViewModel
-import com.n3sensei.app.feature.exam.ExamListScreen
-import com.n3sensei.app.feature.exam.ExamListViewModel
-import com.n3sensei.app.feature.exam.ExamResultScreen
-import com.n3sensei.app.feature.exam.ExamResultViewModel
-import com.n3sensei.app.feature.exam.ExamReviewScreen
-import com.n3sensei.app.feature.exam.ExamReviewViewModel
-import com.n3sensei.app.feature.exam.ExamSessionScreen
-import com.n3sensei.app.feature.exam.ExamSessionViewModel
-import com.n3sensei.app.feature.exam.MistakeActions
-import com.n3sensei.app.feature.exam.MistakeAnalysisScreen
-import com.n3sensei.app.feature.exam.MistakeAnalysisViewModel
-import com.n3sensei.app.feature.exam.ReviewFilter
-import com.n3sensei.app.feature.exam.SkillDetailScreen
-import com.n3sensei.app.feature.exam.SkillDetailViewModel
-import com.n3sensei.app.feature.exam.WeaknessScreen
-import com.n3sensei.app.feature.exam.WeaknessViewModel
 import com.n3sensei.app.feature.grammar.GrammarDetailScreen
 import com.n3sensei.app.feature.grammar.GrammarDetailViewModel
 import com.n3sensei.app.feature.grammar.GrammarListScreen
@@ -123,9 +88,7 @@ import com.n3sensei.app.feature.review.ReviewScreen
 import com.n3sensei.app.feature.review.ReviewViewModel
 import com.n3sensei.app.feature.reviewsession.ReviewSessionScreen
 import com.n3sensei.app.feature.reviewsession.ReviewSessionViewModel
-import com.n3sensei.app.feature.settings.AndroidSyncViewModel
 import com.n3sensei.app.feature.settings.BackupViewModel
-import com.n3sensei.app.feature.settings.JlptAiReviewViewModel
 import com.n3sensei.app.feature.settings.KanjiReviewLessonsScreen
 import com.n3sensei.app.feature.settings.KanjiReviewLessonsViewModel
 import com.n3sensei.app.feature.settings.ReminderLessonsScreen
@@ -211,11 +174,8 @@ fun N3SenseiNavHost(
                     onOpenKanji = { navController.navigate(KanjiRoute()) },
                     onOpenGrammar = { navController.navigate(GrammarRoute()) },
                     onOpenMyWords = { navController.navigate(MyWordsRoute) },
-                    onOpenExams = { navController.navigate(ExamListRoute) },
-                    onOpenErrors = { navController.navigate(ErrorNotebookRoute()) },
-                    onOpenJlpt = { navController.navigate(ExamDashboardRoute) },
                     onOpenContrast = { navController.navigate(ContrastHomeRoute) },
-                    studyLevelViewModel = appViewModel { StudyLevelViewModel(userPreferencesRepository, contentRepository, examRepository) },
+                    studyLevelViewModel = appViewModel { StudyLevelViewModel(userPreferencesRepository, contentRepository) },
                 )
             }
             composable<ContrastHomeRoute>(enterTransition = contrastEnter, exitTransition = contrastExit, popEnterTransition = contrastPopEnter, popExitTransition = contrastPopExit) {
@@ -325,107 +285,6 @@ fun N3SenseiNavHost(
                         modifier = m,
                     )
                 }
-            }
-            composable<ExamListRoute> {
-                ExamListScreen(
-                    viewModel = appViewModel { ExamListViewModel(examRepository, ExamSubmissionManager(examRepository, clock), StudyLevels.selected(userPreferencesRepository)) },
-                    onOpenExam = { navController.navigate(ExamIntroRoute(it)) },
-                )
-            }
-            composable<ExamIntroRoute> { entry ->
-                val id = entry.toRoute<ExamIntroRoute>().examSetId
-                ExamIntroScreen(
-                    viewModel = appViewModel {
-                        ExamIntroViewModel(id, examRepository, ExamSessionManager(examRepository, ExamSubmissionManager(examRepository, clock)), clock)
-                    },
-                    onStart = { navController.navigate(ExamSessionRoute(id)) },
-                    onResume = { navController.navigate(ExamSessionRoute(id, attemptId = it)) },
-                    onOpenResult = { navController.navigate(ExamResultRoute(it)) },
-                )
-            }
-            composable<ExamSessionRoute> { entry ->
-                val route = entry.toRoute<ExamSessionRoute>()
-                ExamSessionScreen(
-                    viewModel = appSavedStateViewModel { saved ->
-                        val submission = ExamSubmissionManager(examRepository, clock)
-                        ExamSessionViewModel(
-                            route.examSetId, saved, ExamSessionManager(examRepository, submission), AnswerManager(examRepository, clock),
-                            submission, clock, resumeAttemptId = route.attemptId, autoStart = route.attemptId == null,
-                        )
-                    },
-                    onDone = { navController.popBackStack() },
-                    onSubmitted = { attemptId ->
-                        navController.navigate(ExamResultRoute(attemptId)) { popUpTo<ExamSessionRoute> { inclusive = true } }
-                    },
-                )
-            }
-            composable<ExamResultRoute> { entry ->
-                val attemptId = entry.toRoute<ExamResultRoute>().attemptId
-                ExamResultScreen(
-                    viewModel = appViewModel { ExamResultViewModel(attemptId, ExamResultManager(examRepository)) },
-                    onReview = { filter, position -> navController.navigate(ExamReviewRoute(attemptId, filter.name, position)) },
-                    onOpenNotebook = { navController.navigate(ErrorNotebookRoute()) },
-                    onNewExam = { navController.navigate(ExamListRoute) { popUpTo<ExamListRoute> { inclusive = true } } },
-                    onRetake = { setId -> navController.navigate(ExamIntroRoute(setId)) { popUpTo<ExamIntroRoute> { inclusive = true } } },
-                    onOpenAttempt = { navController.navigate(ExamResultRoute(it)) },
-                    onAnalyze = { navController.navigate(MistakeAnalysisRoute(attemptId)) },
-                )
-            }
-            composable<ExamReviewRoute> { entry ->
-                val route = entry.toRoute<ExamReviewRoute>()
-                val filter = ReviewFilter.entries.firstOrNull { it.name == route.filter } ?: ReviewFilter.ALL
-                ExamReviewScreen(
-                    viewModel = appViewModel { ExamReviewViewModel(route.attemptId, filter, ExamResultManager(examRepository), errorRepository) },
-                    startPosition = route.position,
-                    onOpenError = { navController.navigate(ErrorDetailRoute(it)) },
-                )
-            }
-            composable<MistakeAnalysisRoute> { entry ->
-                val attemptId = entry.toRoute<MistakeAnalysisRoute>().attemptId
-                val viewModel = appViewModel {
-                    MistakeAnalysisViewModel(attemptId, MistakeAnalysisManager(examRepository, contentRepository, progressRepository))
-                }
-                MistakeAnalysisScreen(viewModel, navController.mistakeActions { refs, then -> viewModel.practiceWords(refs, then) })
-            }
-            composable<ErrorNotebookRoute> {
-                ErrorNotebookScreen(
-                    viewModel = appSavedStateViewModel { saved -> ErrorNotebookViewModel(errorRepository, saved, clock, StudyLevels.selected(userPreferencesRepository)) },
-                    onOpenError = { navController.navigate(ErrorDetailRoute(it)) },
-                    onOpenWeakness = { navController.navigate(WeaknessRoute) },
-                    onReviewDue = { navController.navigate(ErrorReviewRoute()) },
-                )
-            }
-            composable<ErrorDetailRoute> { entry ->
-                val errorId = entry.toRoute<ErrorDetailRoute>().errorId
-                val viewModel = appViewModel {
-                    ErrorDetailViewModel(errorId, errorRepository, MistakeAnalysisManager(examRepository, contentRepository, progressRepository))
-                }
-                ErrorDetailScreen(
-                    viewModel = viewModel,
-                    actions = navController.mistakeActions { refs, then -> viewModel.practiceWords(refs, then) },
-                    onReviewNow = { navController.navigate(ErrorReviewRoute(errorId)) },
-                )
-            }
-            composable<ErrorReviewRoute>(
-                deepLinks = listOf(navDeepLink<ErrorReviewRoute>(basePath = ReminderDeepLinks.ERROR_REVIEW)),
-            ) { entry ->
-                val route = entry.toRoute<ErrorReviewRoute>()
-                ErrorReviewSessionScreen(
-                    viewModel = appViewModel {
-                        ErrorReviewSessionViewModel(
-                            route.errorId, ErrorReviewSessionManager(errorRepository, examRepository, clock),
-                            ExamSkill.entries.firstOrNull { it.name == route.skill }, route.limit, route.level,
-                        )
-                    },
-                    onDone = { navController.popBackStack() },
-                )
-            }
-            composable<WeaknessRoute> {
-                val viewModel = appViewModel { WeaknessViewModel(
-                        MistakeAnalysisManager(examRepository, contentRepository, progressRepository, level = { userPreferencesRepository.preferences.first().studyLevel.code }),
-                    )
-                }
-                WeaknessScreen(viewModel, navController.mistakeActions { refs, then -> viewModel.practiceWords(refs, then) })
             }
             composable<LessonListRoute> {
                 val viewModel = appViewModel { LessonListViewModel(contentRepository, StudyLevels.selected(userPreferencesRepository)) }
@@ -614,48 +473,15 @@ fun N3SenseiNavHost(
                     backLabelRes = if (route.markedOnly) R.string.common_navigate_up else R.string.practice_result_back,
                 )
             }
-            composable<ExamDashboardRoute> {
-                val viewModel = appViewModel {
-                    ExamDashboardViewModel(
-                        ExamDashboardManager(examRepository, errorRepository, progressRepository, contentRepository, userPreferencesRepository, clock),
-                    )
-                }
-                ExamDashboardScreen(
-                    viewModel = viewModel,
-                    onTask = { task ->
-                        when (task) {
-                            is PlanTask.ReviewErrors -> navController.navigate(ErrorReviewRoute(skill = task.skill?.name, limit = task.count))
-                            is PlanTask.StudyWeakItems -> viewModel.practice(task.refs) { navController.navigate(PracticeRoute(markedOnly = true)) }
-                            is PlanTask.TakeSectionExam -> navController.navigate(ExamIntroRoute(task.examSetId))
-                            is PlanTask.ReviewFlashcards -> navController.navigate(ReviewSessionRoute())
-                        }
-                    },
-                    onOpenSkill = { navController.navigate(SkillDetailRoute(it.name)) },
-                )
-            }
-            composable<SkillDetailRoute> { entry ->
-                val skill = ExamSkill.entries.firstOrNull { it.name == entry.toRoute<SkillDetailRoute>().skill } ?: ExamSkill.VOCABULARY
-                SkillDetailScreen(
-                    viewModel = appViewModel {
-                        SkillDetailViewModel(
-                            skill,
-                            ExamDashboardManager(examRepository, errorRepository, progressRepository, contentRepository, userPreferencesRepository, clock),
-                        )
-                    },
-                    onOpenItem = { navController.navigateToItem(it) },
-                    onOpenErrors = { navController.navigate(ErrorNotebookRoute(it.name)) },
-                )
-            }
         }
         composable<ReviewRoute> {
-            val reviewViewModel = appViewModel { ReviewViewModel(progressRepository, userPreferencesRepository, clock, errorRepository, reviewSessionRepository) }
+            val reviewViewModel = appViewModel { ReviewViewModel(progressRepository, userPreferencesRepository, clock, reviewSessionRepository) }
             ReviewScreen(
                 viewModel = reviewViewModel,
                 onContinueSession = { session ->
                     val scope = session.scopeKey?.let(::reviewScopeOf) ?: ReviewScope.ALL
                     navController.navigate(ReviewSessionRoute(scope.type?.name, scope.mode.name, sessionId = session.id, level = scope.level?.code))
                 },
-                onStartErrorReview = { navController.navigate(ErrorReviewRoute(level = reviewViewModel.level.value.code)) },
                 onStartSession = { navController.navigate(ReviewSessionRoute(it)) },
                 onOpenLessons = { navController.navigateToLessons() },
                 onPracticeMarked = { navController.navigate(PracticeRoute(markedOnly = true, level = reviewViewModel.level.value.code)) },
@@ -670,8 +496,6 @@ fun N3SenseiNavHost(
                         SubmitReviewUseCase(progressRepository), reviewSessionRepository, clock,
                         scope = route.scope,
                         resumeSessionId = route.sessionId,
-                        // Web answers first, so a slot answered there is not asked again; offline → no wait.
-                        refreshRemote = { kotlinx.coroutines.withTimeoutOrNull(SESSION_REFRESH_TIMEOUT_MILLIS) { syncRepository.refreshSessions() } },
                     )
                 },
                 onFinished = { result ->
@@ -701,15 +525,12 @@ fun N3SenseiNavHost(
                 onOpenReview = { navController.navigateToTopLevel(TopLevelDestination.REVIEW) },
                 onOpenList = { type, status -> navController.navigateToItemList(type, status) },
                 onOpenItem = { ref -> navController.navigateToItem(ref) },
-                onOpenJlpt = { navController.navigateToExamDashboard() },
             )
         }
         composable<SettingsRoute> {
             SettingsScreen(
                 viewModel = appViewModel { SettingsViewModel(userPreferencesRepository, contentRepository, contentImportRepository) },
                 backupViewModel = appViewModel { BackupViewModel(backupRepository, clock) },
-                syncViewModel = appViewModel { AndroidSyncViewModel(syncRepository) },
-                jlptAiReviewViewModel = appViewModel { JlptAiReviewViewModel(syncRepository, StudyLevels.selected(userPreferencesRepository)) },
                 onOpenReviewSettings = { navController.navigate(ReviewSettingsRoute) },
                 onOpenReminderSettings = { navController.navigate(ReminderSettingsRoute) },
                 onOpenWidgetSettings = { navController.navigate(WidgetSettingsRoute) },
@@ -785,25 +606,9 @@ private fun NavHostController.navigateToItem(ref: ItemRef) {
     }
 }
 
-/** Where the mistake analysis links to: the existing detail, lesson and practice screens. */
-private fun NavHostController.mistakeActions(mark: (List<ItemRef>, () -> Unit) -> Unit) = MistakeActions(
-    onOpenItem = { ref ->
-        when (ref.type) {
-            ItemType.VOCABULARY -> navigate(VocabularyDetailRoute(ref.id))
-            ItemType.KANJI -> navigate(KanjiDetailRoute(ref.id))
-            ItemType.GRAMMAR -> navigate(GrammarDetailRoute(ref.id))
-        }
-    },
-    onOpenLesson = { navigate(LessonDetailRoute(it)) },
-    onPracticeWords = { refs -> mark(refs) { navigate(PracticeRoute(markedOnly = true)) } },
-)
-
 /** "Nhóm đã ngừng sử dụng (id)": the title of a group whose history remains after it left the pack. */
 @androidx.compose.runtime.Composable
 private fun retiredGroupLabel(): (String) -> String {
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
     return { id -> resources.getString(com.n3sensei.app.R.string.contrast_group_retired_title, id) }
 }
-
-/** Longest wait for Web answers before a synced review session is shown. */
-private const val SESSION_REFRESH_TIMEOUT_MILLIS = 4_000L

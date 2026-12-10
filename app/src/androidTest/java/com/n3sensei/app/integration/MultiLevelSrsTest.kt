@@ -80,7 +80,7 @@ class MultiLevelSrsTest {
         submit = SubmitReviewUseCase(progress)
     }
 
-    private fun sessions() = OfflineReviewSessionRepository(db.reviewSessionDao(), db.sessionContinuityDao(), db, pins)
+    private fun sessions() = OfflineReviewSessionRepository(db.reviewSessionDao(), db.sessionContinuityDao(), pins)
 
     private fun stats() = LevelStudyStatsUseCase(OfflineAnalyticsRepository(db.analyticsDao()))
 

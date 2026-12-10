@@ -10,8 +10,6 @@ import com.n3sensei.app.data.local.dao.AnalyticsDao
 import com.n3sensei.app.data.local.dao.BackupDao
 import com.n3sensei.app.data.local.dao.ContentDao
 import com.n3sensei.app.data.local.dao.ContrastDao
-import com.n3sensei.app.data.local.dao.SyncProgressDao
-import com.n3sensei.app.data.local.dao.SyncEventConflictDao
 import com.n3sensei.app.data.local.dao.SessionContinuityDao
 import com.n3sensei.app.data.local.entity.SyncEventConflictEntity
 import com.n3sensei.app.data.local.entity.ServerReviewEventEntity
@@ -21,13 +19,10 @@ import com.n3sensei.app.data.local.entity.SessionSyncOutboxEntity
 import com.n3sensei.app.data.local.entity.SyncProgressOutboxEntity
 import com.n3sensei.app.data.local.entity.SyncProgressStateEntity
 import com.n3sensei.app.data.local.dao.ContentPackDao
-import com.n3sensei.app.data.local.dao.ErrorDao
-import com.n3sensei.app.data.local.dao.ExamDao
 import com.n3sensei.app.data.local.dao.ProgressDao
 import com.n3sensei.app.data.local.dao.ReminderHistoryDao
 import com.n3sensei.app.data.local.dao.ReviewSessionDao
 import com.n3sensei.app.data.local.dao.UserContentDao
-import com.n3sensei.app.data.local.dao.SyncDao
 import com.n3sensei.app.data.local.entity.ContentPackEntity
 import com.n3sensei.app.data.local.entity.ContentSourceEntity
 import com.n3sensei.app.data.local.entity.ErrorRecordEntity
@@ -168,12 +163,7 @@ abstract class N3Database : RoomDatabase() {
     abstract fun backupDao(): BackupDao
     abstract fun userContentDao(): UserContentDao
     abstract fun reminderHistoryDao(): ReminderHistoryDao
-    abstract fun examDao(): ExamDao
-    abstract fun errorDao(): ErrorDao
-    abstract fun syncDao(): SyncDao
     abstract fun contrastDao(): ContrastDao
-    abstract fun syncProgressDao(): SyncProgressDao
-    abstract fun syncEventConflictDao(): SyncEventConflictDao
     abstract fun sessionContinuityDao(): SessionContinuityDao
 
     companion object {

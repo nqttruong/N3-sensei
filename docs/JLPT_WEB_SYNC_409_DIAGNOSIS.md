@@ -1,5 +1,7 @@
 # HTTP 409 "request_id đã được dùng cho sự kiện khác" — chẩn đoán và yêu cầu hỗ trợ backend
 
+> **Lưu ý (2026-12-10):** Đồng bộ JLPT AI Review và mục JLPT AI Review đã được gỡ khỏi app Android (giai đoạn 1.2). Tài liệu này chỉ còn giá trị lịch sử. Xem `docs/APP_AUDIT.md` §5.4–5.5 và `docs/LISTENING_ROADMAP.md` M2.
+
 Ngày: 2026-11-20. Gửi tới AI/nhóm phụ trách JLPT AI Review FastAPI.
 
 Repository Web chỉ được đọc, không sửa. Tài liệu này không chứa credential, token hay dữ liệu học tập.
