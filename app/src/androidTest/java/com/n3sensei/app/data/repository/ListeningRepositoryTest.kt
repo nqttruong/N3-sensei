@@ -385,6 +385,27 @@ class ListeningRepositoryTest {
     }
 
     @Test
+    fun diagnosis_isStoredAsACache_withTheSelfReports_andReplacedWhole() = runTest {
+        importer.import(sample, source)
+        assertNull(progress.storedDiagnoses())
+        repeat(3) { progress.recordAttempt(answer("dg$it", correct = false)) }
+        progress.saveSelfReport("dg0", setOf(ListeningDifficultyReason.UNKNOWN_WORD))
+        progress.saveSelfReport("dg1", setOf(ListeningDifficultyReason.UNKNOWN_WORD, ListeningDifficultyReason.MEMORY))
+        assertEquals(setOf("dg0", "dg1"), progress.allSelfReports().map { it.requestId }.toSet())
+        val service = com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisService(content, progress, progress)
+        val first = service.report()
+        assertEquals(first, progress.storedDiagnoses())
+        assertEquals(com.n3sensei.app.domain.listening.diagnosis.ListeningHypothesis.entries.size, first.diagnoses.size)
+        assertEquals(2, first.of(com.n3sensei.app.domain.listening.diagnosis.ListeningHypothesis.VOCABULARY_GAP).observations)
+        clock.advance(60_000)
+        progress.recordAttempt(answer("dg3", correct = true))
+        val second = service.report()
+        assertTrue(second.sourceKey != first.sourceKey)
+        assertEquals(second, progress.storedDiagnoses())
+        assertEquals(4, progress.attemptsBetween(null, null).size)
+    }
+
+    @Test
     fun aQuickResponseSession_keepsTheOpenExamSession_andTheOtherWayRound() = runTest {
         val t0 = clock.instant()
         fun session(id: String, mode: ListeningMode) =

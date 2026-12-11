@@ -26,6 +26,7 @@ import com.n3sensei.app.domain.listening.ListeningSlotState
 import com.n3sensei.app.domain.listening.ListeningTestData
 import com.n3sensei.app.domain.listening.PackStorage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -146,6 +147,22 @@ class ListeningMappersTest {
         )
         // A name unknown to this app is skipped.
         assertEquals(lesson, back)
+    }
+
+    @Test
+    fun diagnoses_surviveTheRoundTrip_andAnUnreadableRowMeansRecompute() {
+        val sim = com.n3sensei.app.domain.listening.diagnosis.LearnerSim()
+        (1..4).forEach { sim.lesson("n$it", ListeningQuestionType.POINT_COMPREHENSION); sim.exam("n$it", right = false) }
+        (1..4).forEach { sim.lesson("s$it", ListeningQuestionType.POINT_COMPREHENSION, dictations = 1); sim.exam("s$it", right = true, speed = 0.85f) }
+        val report = com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisEngine.diagnose(sim.input(), "a=8")
+        assertTrue(report.diagnoses.any { it.comparison != null && it.exercises.isNotEmpty() })
+        val rows = ListeningMappers.diagnosisRows(report, now)
+        assertEquals(report, ListeningMappers.diagnosisReport(rows))
+        // Rows come back in the table's order (alphabetical): the report keeps the engine's order.
+        assertEquals(report, ListeningMappers.diagnosisReport(rows.sortedBy { it.hypothesis }))
+        assertEquals(null, ListeningMappers.diagnosisReport(emptyList()))
+        assertEquals(null, ListeningMappers.diagnosisReport(rows.map { it.copy(status = "SOMETHING_NEW") }))
+        assertEquals(null, ListeningMappers.diagnosisReport(rows.map { it.copy(supportingJson = "{") }))
     }
 
     @Test

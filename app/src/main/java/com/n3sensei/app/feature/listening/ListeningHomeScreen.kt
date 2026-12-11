@@ -238,6 +238,7 @@ fun ListeningHomeScreen(
     onOpenChunk: () -> Unit = {},
     onOpenDictation: () -> Unit = {},
     onOpenQuick: () -> Unit = {},
+    onOpenDiagnosis: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val fixture by viewModel.fixture.collectAsStateWithLifecycle()
@@ -256,6 +257,7 @@ fun ListeningHomeScreen(
         onOpenChunk = onOpenChunk,
         onOpenDictation = onOpenDictation,
         onOpenQuick = onOpenQuick,
+        onOpenDiagnosis = onOpenDiagnosis,
         packs = if (viewModel.canImport) {
             PackActions(
                 import = import,
@@ -296,12 +298,13 @@ fun ListeningHomeContent(
     onOpenChunk: () -> Unit = {},
     onOpenDictation: () -> Unit = {},
     onOpenQuick: () -> Unit = {},
+    onOpenDiagnosis: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.HOME)) {
         if (state is UiState.Error) {
             ErrorContent(onRetry = onRetry, message = stringResource(R.string.listening_error))
         } else {
-            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick) }
+            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis) }
         }
     }
 }
@@ -317,6 +320,7 @@ private fun HomeSections(
     onOpenChunk: () -> Unit,
     onOpenDictation: () -> Unit,
     onOpenQuick: () -> Unit,
+    onOpenDiagnosis: (() -> Unit)?,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
@@ -370,6 +374,7 @@ private fun HomeSections(
         SectionHeader(stringResource(R.string.listening_section_progress))
         N3Card(modifier = Modifier.testTag(ListeningTags.PROGRESS)) { ProgressLines(data.attemptCount, data.results) }
         data.skills?.let { SkillProfileCard(it) }
+        onOpenDiagnosis?.let { DiagnosisEntryCard(it) }
 
         if (packs != null && data.totalLessons > 0) PackSection(packs)
     }

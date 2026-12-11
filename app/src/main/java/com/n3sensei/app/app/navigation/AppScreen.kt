@@ -44,6 +44,7 @@ enum class AppScreen(
     DICTATION(DictationRoute::class, R.string.dictation_drill_title, TopLevelDestination.LEARN, isTabRoot = false),
     QUICK_RESPONSE(QuickResponseRoute::class, R.string.quick_title, TopLevelDestination.LEARN, isTabRoot = false),
     QUICK_RESPONSE_SESSION(QuickResponseSessionRoute::class, R.string.quick_session_title, TopLevelDestination.LEARN, isTabRoot = false),
+    LISTENING_DIAGNOSIS(ListeningDiagnosisRoute::class, R.string.diag_title, TopLevelDestination.LEARN, isTabRoot = false),
     LISTENING_SUMMARY(ListeningSessionSummaryRoute::class, R.string.listening_summary_title, TopLevelDestination.LEARN, isTabRoot = false),
     LISTENING_REVIEW(ListeningAnswerReviewRoute::class, R.string.listening_review_title, TopLevelDestination.LEARN, isTabRoot = false),
     VOCABULARY_DETAIL(VocabularyDetailRoute::class, R.string.vocabulary_detail_title, TopLevelDestination.LEARN, isTabRoot = false),

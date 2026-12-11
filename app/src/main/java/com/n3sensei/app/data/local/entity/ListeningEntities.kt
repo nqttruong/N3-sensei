@@ -129,6 +129,28 @@ data class ListeningSkillHistoryEntity(
     @ColumnInfo(name = "model_version") val modelVersion: String,
 )
 
+/**
+ * Error diagnosis (giai đoạn 7.2): the assessment of one hypothesis, with its evidence and exercises
+ * (JSON). A cache of the attempts and self-reports, replaced as a whole when recomputed.
+ */
+@Entity(tableName = "listening_diagnoses")
+data class ListeningDiagnosisEntity(
+    @PrimaryKey val hypothesis: String,
+    @ColumnInfo(name = "engine_version") val engineVersion: String,
+    @ColumnInfo(name = "source_key") val sourceKey: String,
+    val status: String,
+    val confidence: String?,
+    val observations: Int,
+    @ColumnInfo(name = "support_weight") val supportWeight: Double,
+    @ColumnInfo(name = "contradict_weight") val contradictWeight: Double,
+    @ColumnInfo(name = "support_lessons") val supportLessons: Int,
+    @ColumnInfo(name = "supporting_json") val supportingJson: String,
+    @ColumnInfo(name = "contradicting_json") val contradictingJson: String,
+    @ColumnInfo(name = "comparison_json") val comparisonJson: String?,
+    @ColumnInfo(name = "exercises_json") val exercisesJson: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
 /** Metadata of one audio file of a lesson; [path] is relative to the pack's root. */
 @Entity(
     tableName = "listening_audio",

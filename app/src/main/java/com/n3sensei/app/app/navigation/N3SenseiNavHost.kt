@@ -6,7 +6,11 @@ import com.n3sensei.app.feature.listening.QuickResponseHomeViewModel
 import com.n3sensei.app.feature.listening.QuickResponseScreen
 import com.n3sensei.app.feature.listening.QuickResponseViewModel
 import com.n3sensei.app.domain.listening.quick.QuickResponseMode
+import com.n3sensei.app.domain.listening.diagnosis.ExerciseKind
+import com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisService
 import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
+import com.n3sensei.app.feature.listening.ListeningDiagnosisScreen
+import com.n3sensei.app.feature.listening.ListeningDiagnosisViewModel
 import com.n3sensei.app.domain.listening.quick.QuickResponseSetup
 import com.n3sensei.app.feature.listening.DictationScreen
 import com.n3sensei.app.feature.listening.DictationListViewModel
@@ -216,6 +220,23 @@ fun N3SenseiNavHost(
                     onOpenChunk = { navController.navigate(ChunkListeningRoute) },
                     onOpenDictation = { navController.navigate(DictationListRoute) },
                     onOpenQuick = { navController.navigate(QuickResponseRoute) },
+                    onOpenDiagnosis = { navController.navigate(ListeningDiagnosisRoute) },
+                )
+            }
+            composable<ListeningDiagnosisRoute> {
+                ListeningDiagnosisScreen(
+                    viewModel = appViewModel {
+                        val service = ListeningDiagnosisService(listeningContentRepository, listeningProgressRepository, listeningSelfReportRepository)
+                        ListeningDiagnosisViewModel(service::report, listeningContentRepository)
+                    },
+                    onExercise = { e ->
+                        when (e.kind) {
+                            ExerciseKind.CHUNK_DRILL -> navController.navigate(ChunkDrillRoute(e.lessonId!!, e.itemId!!))
+                            ExerciseKind.DICTATION -> navController.navigate(DictationRoute(e.lessonId!!, e.itemId!!))
+                            ExerciseKind.EXAM_LESSON -> navController.navigate(ListeningSessionRoute(lessonId = e.lessonId, conditions = SessionConditions.EXAM.name))
+                            ExerciseKind.QUICK_CHALLENGE -> navController.navigate(QuickResponseSessionRoute(QuickResponseMode.CHALLENGE.name, 5))
+                        }
+                    },
                 )
             }
             composable<QuickResponseRoute> {

@@ -20,6 +20,23 @@ Ngày 2026-12-10. Thiết kế ở [LISTENING_ARCHITECTURE.md](LISTENING_ARCHITE
 | P1 (một phần, giai đoạn 3.1) | Knowledge Base `tools/listening_ai/`: trích xuất, chuẩn hóa, gộp trùng, kiểm tra; mục biên soạn cho nghe; quyền theo nguồn; cơ chế import nguồn bổ sung; 41 unit test. Chưa có bước sinh bài, chưa gọi Claude API |
 | M0, M5–M8, P2–P3 | Chưa bắt đầu |
 
+### 0.16. Kết quả giai đoạn 7.2: Listening Error Diagnosis Engine (2026-12-11)
+
+- Phân tích nguyên nhân có khả năng gây lỗi nghe, theo 9 giả thuyết, từ:
+  - câu trả lời, Chunk, Dictation, Phản xạ tức thời và lý do tự chọn;
+  - việc xem lời thoại, tốc độ phát, thời gian đáp, độ khó và skill tag.
+- Luật và ngưỡng có tên, giải thích được (kiến trúc §13). Mỗi giả thuyết lưu: trạng thái, bằng chứng ủng hộ và ngược lại, mức tin cậy, số quan sát, bài kiểm tra gợi ý.
+- Không nêu giả thuyết từ một câu sai; thiếu dữ liệu thì hiện "Chưa đủ dữ liệu" kèm điều cần thêm.
+- Bài kiểm tra giả thuyết là bài mới, tương đương, từ bài khác với bài làm bằng chứng.
+- Room v27: thêm 1 bảng cache. Màn "Phân tích nguyên nhân lỗi nghe" mở từ màn Nghe.
+- **Kiểm thử:**
+  - JVM: `ListeningDiagnosisEngineTest` (23), gồm người học giả lập yếu từ vựng, âm thanh, tốc độ, câu dài, ý chính, ghi nhớ, phản xạ, rút gọn; người học cân bằng; người mới; một câu sai; làm lại; ranh giới trạng thái; bằng chứng cũ; chọn bài kiểm tra. Thêm `ListeningDiagnosisServiceTest` (2) và mapper;
+  - instrumented trên emulator: migration 26→27, cache qua Room thật, màn phân tích.
+- **Giới hạn:**
+  - Ngưỡng và trọng số là giá trị khởi đầu, chưa hiệu chỉnh bằng dữ liệu thật.
+  - Gói nội dung chưa có cặp "câu rút gọn – câu chuẩn tương đương", nên phép so sánh rút gọn dùng câu gắn tag và câu không gắn tag.
+  - Làm lại cùng câu ở tốc độ chậm không được dùng làm bằng chứng tốc độ, vì người học đã xem đáp án.
+
 ### 0.15. Kết quả giai đoạn 7.1: Listening Skill Tracking Engine (2026-12-11)
 
 - Ước lượng 8 kỹ năng nghe từ lịch sử luyện, hoàn toàn offline.
@@ -398,7 +415,7 @@ M0 Spike & quyết định ──┬─► M1 Gỡ Thi thử/Sổ lỗi/Phân t�
   - timer;
   - UI mỗi chế độ.
 
-### M6: Adaptive Engine, lịch ôn, Insights — 🟡 Skill Tracking Engine xong (giai đoạn 7.1, 2026-12-11)
+### M6: Adaptive Engine, lịch ôn, Insights — 🟡 Skill Tracking (7.1) và Error Diagnosis (7.2) xong (2026-12-11)
 - `AdaptiveEngine`, `ListeningScheduler` (ladder riêng), `ListeningSessionPlanner`, `ListeningAnalytics`, chuỗi khắc phục EXAM → CHUNK → DICTATION.
 - Chế độ "Luyện thông minh" ở `ListeningHomeScreen`; `ListeningInsightsScreen`; cài đặt số bài mới mỗi ngày và tốc độ mặc định.
 - Thêm phần `listening` tùy chọn vào sao lưu (`BackupData`, `BackupCodec`).

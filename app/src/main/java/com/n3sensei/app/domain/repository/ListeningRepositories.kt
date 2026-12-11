@@ -17,6 +17,7 @@ import com.n3sensei.app.domain.listening.ListeningResultSummary
 import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
 import com.n3sensei.app.domain.listening.PackStorage
@@ -139,6 +140,9 @@ interface ListeningSelfReportRepository {
     suspend fun selfReport(requestId: String): ListeningSelfReport?
 
     suspend fun selfReportsOfSession(sessionId: String): List<ListeningSelfReport>
+
+    /** Every stored report (error diagnosis reads them as the learner's view). */
+    suspend fun allSelfReports(): List<ListeningSelfReport> = emptyList()
 }
 
 interface ListeningProgressRepository {
@@ -209,4 +213,10 @@ interface ListeningProgressRepository {
 
     /** Replaces the stored profile and evolution. */
     suspend fun saveTrackedSkills(profile: SkillProfile) = Unit
+
+    // ---- Error diagnosis (giai đoạn 7.2): a cache, recomputed by ListeningDiagnosisService ----
+
+    suspend fun storedDiagnoses(): DiagnosisReport? = null
+
+    suspend fun saveDiagnoses(report: DiagnosisReport) = Unit
 }

@@ -98,6 +98,9 @@ import kotlinx.serialization.Serializable
 /** One quick-response session: a new one with this setup, or the open one ([resume]). */
 @Serializable data class QuickResponseSessionRoute(val mode: String = "", val count: Int = 5, val function: String? = null, val resume: Boolean = false)
 
+/** Phân tích nguyên nhân lỗi nghe: hypotheses with their evidence and exercises to check them. */
+@Serializable data object ListeningDiagnosisRoute
+
 /** Summary of one listening session (accuracy, completed questions, help, time, self-reports). */
 @Serializable data class ListeningSessionSummaryRoute(val sessionId: String)
 

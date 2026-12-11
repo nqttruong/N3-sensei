@@ -22,6 +22,7 @@ import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSlotState
 import com.n3sensei.app.domain.listening.ListeningTally
@@ -100,6 +101,12 @@ class OfflineListeningProgressRepository(
     override suspend fun selfReport(requestId: String): ListeningSelfReport? = selfReports(dao.selfReportRows(requestId)).firstOrNull()
 
     override suspend fun selfReportsOfSession(sessionId: String): List<ListeningSelfReport> = selfReports(dao.selfReportRowsOfSession(sessionId))
+
+    override suspend fun allSelfReports(): List<ListeningSelfReport> = selfReports(dao.allSelfReportRows())
+
+    override suspend fun storedDiagnoses(): DiagnosisReport? = ListeningMappers.diagnosisReport(dao.diagnoses())
+
+    override suspend fun saveDiagnoses(report: DiagnosisReport) = dao.replaceDiagnoses(ListeningMappers.diagnosisRows(report, clock.instant()))
 
     private fun selfReports(rows: List<ListeningSelfReportEntity>) = rows.groupBy { it.requestId }.map { (id, list) ->
         ListeningSelfReport(id, list.first().lessonId, list.first().sessionId, list.map { it.reason }.toSet(), Instant.ofEpochMilli(list.maxOf { it.reportedAt }))

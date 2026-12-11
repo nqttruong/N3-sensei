@@ -266,6 +266,23 @@ class ListeningMigrationTest {
     }
 
     @Test
+    fun v26ToV27_addsTheDiagnosisCache_andEveryV26RowIsUnchanged() {
+        val v26 = schema(26)
+        val before = helper.createDatabase(name, 26).use { db ->
+            db.execSQL("PRAGMA foreign_keys = ON")
+            fill(db, v26)
+            digests(db, v26)
+        }
+        helper.runMigrationsAndValidate(name, 27, true, N3Migrations.MIGRATION_26_27).use { db ->
+            assertEquals(before, digests(db, v26))
+            assertEquals(setOf("listening_diagnoses"), (schema(27).map { it.name } - v26.map { it.name }.toSet()).toSet())
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM listening_diagnoses"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+            db.query("PRAGMA integrity_check").use { c -> c.moveToFirst(); assertEquals("ok", c.getString(0)) }
+        }
+    }
+
+    @Test
     fun v16ToV22_theWholeChainRuns_andKeepsTheV16Rows() {
         val v16 = schema(16)
         val before = helper.createDatabase(name, 16).use { db ->

@@ -547,6 +547,30 @@ Toàn bộ nằm trong `domain/listening`, thuần Kotlin và tất định: `Ra
   - Bảng `listening_skill_states` cũ (logit, chưa dùng) được giữ nguyên.
 - **Giới hạn:** chưa hiệu chỉnh bằng dữ liệu thật. Bài đã bị gỡ khỏi máy thì bỏ qua (không biết kỹ năng và độ khó).
 
+**Đã làm — Error Diagnosis Engine (giai đoạn 7.2, `domain/listening/diagnosis`).** Tìm nguyên nhân *có khả năng* gây lỗi nghe. Kết quả chỉ là giả thuyết, không phải kết luận. Trên giao diện gọi là "Phân tích nguyên nhân lỗi nghe" và tránh từ ngữ kiểu y khoa.
+- **9 giả thuyết (`ListeningHypothesis`):** thiếu từ vựng, thiếu ngữ pháp, khó nhận diện âm thanh, tốc độ xử lý, câu dài, ghi nhớ, ý chính, phản xạ hội thoại, cách nói rút gọn.
+- **Luật (`DiagnosisRules`):** chỉ đọc lần làm đầu tiên của mỗi mục (làm lại sau khi xem giải thích là trí nhớ); bỏ qua bài đã gỡ khỏi máy. Mỗi luật sinh `DiagnosisSignal` (giả thuyết, loại, ủng hộ hay ngược lại, trọng số 0..1):
+  - xem lời thoại mà vẫn sai hoặc chưa hiểu → từ vựng/ngữ pháp (chia 0,5/0,5; nghiêng 0,8/0,2 khi câu chỉ gắn một trong hai tag); xem lời thoại và còn cần nghĩa tiếng Việt → như trên;
+  - xem lời thoại thì đúng → ủng hộ âm thanh, ngược lại từ vựng/ngữ pháp; nghe rõ cụm ngắn ở 1.0x không trợ giúp → ngược lại âm thanh (0,5) và từ vựng/ngữ pháp (0,3);
+  - Dictation lần đầu: lỗi nghe (sót, thêm, trợ từ, âm) → âm thanh (0,4 mỗi lỗi, tối đa 1); nghe ≥ 90 % không lỗi nghe → ngược lại; lỗi chia → ngữ pháp 0,5; lỗi rút gọn → rút gọn 1;
+  - Chunk: mọi cụm hiểu, cả câu không (không trợ giúp) → câu dài; cả câu hiểu → ngược lại; cụm cũng không hiểu → không kết luận gì về câu dài;
+  - **So sánh giữa các bài khác nhau** (tốc độ: tự nhiên vs chậm, trong cùng loại bài; ghi nhớ: 課題理解 vs dạng khác; ý chính: 概要理解 vs ポイント・課題理解; rút gọn: câu gắn tag vs câu chuẩn). Chỉ so khi mỗi nhóm ≥ 3 câu, nhóm so sánh đúng ≥ 60 % và không dễ hơn quá 1 bậc. Chênh ≥ 15 điểm: câu sai ở nhóm xét ủng hộ, câu đúng ngược lại; chênh ít hơn: mỗi câu là "tương đương" (ngược lại, 0,5);
+  - Phản xạ: chỉ khi trả lời không giờ phần lớn đúng (≥ 3 câu, ≥ 60 %). Có giờ: sai hoặc hết giờ ủng hộ, đúng ≤ 3 giây ngược lại; đúng chậm hơn 6 giây ủng hộ 0,5;
+  - Self-report (lý do tự chọn): 0,7 khi câu sai, 0,35 khi đúng; "bị đánh lừa" không gắn với giả thuyết nào.
+- **Trạng thái (`ListeningDiagnosisEngine.assess`):** bằng chứng cũ hơn 60 ngày (so với câu trả lời mới nhất) chỉ tính một nửa.
+  - Dưới 4 câu liên quan → chưa đủ dữ liệu.
+  - r = ủng hộ / (ủng hộ + ngược lại): r < 0,35 → chưa thấy dấu hiệu; r < 0,55 → chưa rõ.
+  - Ủng hộ từ < 2 câu, < 2 bài hoặc tổng < 1,5 → chưa đủ dữ liệu (không bao giờ từ một câu sai).
+  - Còn lại là giả thuyết với mức tin cậy: cao (ủng hộ ≥ 5, ≥ 4 bài, r ≥ 0,7, ≥ 2 loại bằng chứng); vừa (≥ 3, ≥ 3 bài, r ≥ 0,6); còn lại thấp. Nếu chỉ có lý do tự chọn thì luôn ở mức thấp.
+- **Bài kiểm tra giả thuyết (`DiagnosticExercisePlanner`):** tối đa 3 mục cùng loại với bằng chứng, chưa làm ở chế độ đó, không thuộc các bài đã dùng làm bằng chứng, mỗi bài một mục, ưu tiên chủ đề khác nhau và độ khó gần với bằng chứng.
+  - Từ vựng, ngữ pháp, câu dài → Chunk drill; âm thanh, rút gọn → Dictation (rút gọn thêm bài gắn tag ở chế độ thi);
+  - tốc độ, ghi nhớ, ý chính → một bài ở điều kiện thi; phản xạ → Phản xạ tức thời chế độ Thử thách.
+  - Kết quả của các bài này là câu trả lời bình thường, nên tự đưa vào lần phân tích sau.
+- **Lưu:** `listening_diagnoses` (Room v27; mỗi giả thuyết một dòng: trạng thái, mức tin cậy, số quan sát, bằng chứng hai chiều, so sánh, bài kiểm tra) là cache.
+  - Tính lại khi số câu trả lời, self-report, bài đã cài hoặc phiên bản engine (`rules-1`) đổi.
+  - Dòng không đọc được (enum lạ, JSON hỏng) thì tính lại.
+- **Màn hình** `ListeningDiagnosisScreen` (mở từ màn Nghe): giả thuyết có bằng chứng lên trước; mỗi thẻ có trạng thái, số câu, so sánh, dấu hiệu hai chiều, cần thêm gì khi thiếu dữ liệu, nút mở bài kiểm tra. Không hiện phần trăm.
+
 1. **Năng lực theo kỹ năng** (kế hoạch ban đầu, Elo / Rasch 1 tham số):
    - kỹ năng gồm 5 dạng đề và các skill tag;
    - mỗi kỹ năng có `θ` (bắt đầu 0) trong `listening_skill_states`;
@@ -618,6 +642,7 @@ Chi tiết file ở APP_AUDIT §5. Thứ tự và cách làm ở LISTENING_ROADM
 - ✅ **`MIGRATION_23_24`** (giai đoạn 6.1, 2026-12-11): `ALTER TABLE listening_lessons ADD COLUMN chunk_drills_json TEXT NOT NULL DEFAULT '[]'`. Không đổi hay xóa dòng nào; schema `24.json`. Test: `ListeningMigrationTest.v23ToV24_…` (mọi bảng v23 giữ nguyên, bài cũ có `'[]'`).
 - ✅ **`MIGRATION_24_25`** (giai đoạn 6.2, 2026-12-11): `ALTER TABLE listening_lessons ADD COLUMN dictations_json TEXT NOT NULL DEFAULT '[]'` và `CREATE TABLE listening_dictation_results` (khóa `request_id`, chỉ mục `lesson_id`). Không đổi hay xóa dòng nào; schema `25.json`. Test: `ListeningMigrationTest.v24ToV25_…`.
 - ✅ **`MIGRATION_25_26`** (giai đoạn 7.1, 2026-12-11): `CREATE TABLE listening_skill_profiles`, `CREATE TABLE listening_skill_history` (khóa `skill, request_id`, chỉ mục `skill, at`). Không đổi dòng nào có sẵn; schema `26.json`. Test: `ListeningMigrationTest.v25ToV26_…`.
+- ✅ **`MIGRATION_26_27`** (giai đoạn 7.2, 2026-12-11): `CREATE TABLE listening_diagnoses` (khóa `hypothesis`). Không đổi dòng nào có sẵn; schema `27.json`. Test: `ListeningMigrationTest.v26ToV27_…`.
 - **Không** dùng `fallbackToDestructiveMigration`. Room mở DB v22 bằng app v21 (hạ cấp) sẽ lỗi, xem §17.
 - ✅ **Test migration** (`ListeningMigrationTest`, dùng `MigrationTestHelper`, đạt trên `emulator-5554`):
   - dựng DB v21 từ chính `21.json`: hai dòng có liên kết cho **mọi** bảng trong 65 bảng (tiến độ, lịch sử, phiên, slot, exam/error/sync giữ lại, Contrast), bật khóa ngoại, rồi migrate lên 22;

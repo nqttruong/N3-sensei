@@ -23,6 +23,17 @@ import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
+import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisComparison
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisConfidence
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisStatus
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosticExercise
+import com.n3sensei.app.domain.listening.diagnosis.EvidenceSummary
+import com.n3sensei.app.domain.listening.diagnosis.ExerciseKind
+import com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosis
+import com.n3sensei.app.domain.listening.diagnosis.ListeningHypothesis
+import com.n3sensei.app.domain.listening.diagnosis.SignalKind
 import com.n3sensei.app.domain.listening.skill.SkillPoint
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.skill.SkillState
@@ -342,6 +353,52 @@ internal object ListeningMappers {
     fun skillStateEntity(s: ListeningSkillEstimate, now: Instant) = ListeningSkillStateEntity(
         s.skill, s.rating, s.attempts, s.correct, (s.updatedAt ?: now).toEpochMilli(),
     )
+
+    // ---- Error diagnosis ----
+
+    @Serializable private data class EvidenceJson(val kind: String, val count: Int, val weight: Double)
+    @Serializable private data class ComparisonJson(val targetRight: Int, val targetTotal: Int, val referenceRight: Int, val referenceTotal: Int)
+    @Serializable private data class ExerciseJson(val kind: String, val lessonId: String? = null, val itemId: String? = null)
+
+    private val evidenceList = ListSerializer(EvidenceJson.serializer())
+    private val exerciseList = ListSerializer(ExerciseJson.serializer())
+
+    fun diagnosisRows(r: DiagnosisReport, now: Instant): List<ListeningDiagnosisEntity> = r.diagnoses.map { d ->
+        fun ev(list: List<EvidenceSummary>) = json.encodeToString(evidenceList, list.map { EvidenceJson(it.kind.name, it.count, it.weight) })
+        ListeningDiagnosisEntity(
+            hypothesis = d.hypothesis.name, engineVersion = r.engineVersion, sourceKey = r.sourceKey, status = d.status.name, confidence = d.confidence?.name,
+            observations = d.observations, supportWeight = d.supportWeight, contradictWeight = d.contradictWeight, supportLessons = d.supportLessons,
+            supportingJson = ev(d.supporting), contradictingJson = ev(d.contradicting),
+            comparisonJson = d.comparison?.let { json.encodeToString(ComparisonJson.serializer(), ComparisonJson(it.targetRight, it.targetTotal, it.referenceRight, it.referenceTotal)) },
+            exercisesJson = json.encodeToString(exerciseList, d.exercises.map { ExerciseJson(it.kind.name, it.lessonId, it.itemId) }),
+            updatedAt = now.toEpochMilli(),
+        )
+    }
+
+    /**
+     * Null when nothing is stored, or when a row cannot be read back (an unknown enum or damaged JSON
+     * from another version): the cache is then simply recomputed.
+     */
+    fun diagnosisReport(rows: List<ListeningDiagnosisEntity>): DiagnosisReport? {
+        if (rows.isEmpty()) return null
+        return runCatching {
+            fun ev(s: String) = json.decodeFromString(evidenceList, s).map { EvidenceSummary(SignalKind.valueOf(it.kind), it.count, it.weight) }
+            val diagnoses = rows.map { r ->
+                ListeningDiagnosis(
+                    hypothesis = ListeningHypothesis.valueOf(r.hypothesis), status = DiagnosisStatus.valueOf(r.status),
+                    confidence = r.confidence?.let(DiagnosisConfidence::valueOf), observations = r.observations,
+                    supporting = ev(r.supportingJson), contradicting = ev(r.contradictingJson),
+                    supportWeight = r.supportWeight, contradictWeight = r.contradictWeight, supportLessons = r.supportLessons,
+                    comparison = r.comparisonJson?.let { json.decodeFromString(ComparisonJson.serializer(), it) }
+                        ?.let { DiagnosisComparison(it.targetRight, it.targetTotal, it.referenceRight, it.referenceTotal) },
+                    exercises = json.decodeFromString(exerciseList, r.exercisesJson).map { DiagnosticExercise(ExerciseKind.valueOf(it.kind), it.lessonId, it.itemId) },
+                )
+            }.sortedBy { it.hypothesis.ordinal } // the engine's order, not the table's
+            val first = rows.first()
+            val consistent = rows.all { it.engineVersion == first.engineVersion && it.sourceKey == first.sourceKey }
+            DiagnosisReport(first.engineVersion, if (consistent) first.sourceKey else "", diagnoses)
+        }.getOrNull()
+    }
 
     // ---- Skill tracking ----
 

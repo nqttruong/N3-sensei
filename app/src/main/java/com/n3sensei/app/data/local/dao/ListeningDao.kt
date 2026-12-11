@@ -20,6 +20,7 @@ import com.n3sensei.app.data.local.entity.ListeningPackEntity
 import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
@@ -278,6 +279,9 @@ abstract class ListeningDao {
     @Query("SELECT * FROM listening_self_reports WHERE session_id = :sessionId ORDER BY request_id, reason")
     abstract suspend fun selfReportRowsOfSession(sessionId: String): List<ListeningSelfReportEntity>
 
+    @Query("SELECT * FROM listening_self_reports ORDER BY request_id, reason")
+    abstract suspend fun allSelfReportRows(): List<ListeningSelfReportEntity>
+
     @Query("DELETE FROM listening_self_reports WHERE request_id = :requestId")
     protected abstract suspend fun deleteSelfReport(requestId: String)
 
@@ -400,6 +404,21 @@ abstract class ListeningDao {
     @Insert protected abstract suspend fun insertSkillProfiles(rows: List<ListeningSkillProfileEntity>)
 
     @Insert protected abstract suspend fun insertSkillHistory(rows: List<ListeningSkillHistoryEntity>)
+
+    @Query("SELECT * FROM listening_diagnoses ORDER BY hypothesis")
+    abstract suspend fun diagnoses(): List<ListeningDiagnosisEntity>
+
+    @Query("DELETE FROM listening_diagnoses")
+    protected abstract suspend fun clearDiagnoses()
+
+    @Insert protected abstract suspend fun insertDiagnoses(rows: List<ListeningDiagnosisEntity>)
+
+    /** Replaces the stored diagnosis in one transaction. */
+    @Transaction
+    open suspend fun replaceDiagnoses(rows: List<ListeningDiagnosisEntity>) {
+        clearDiagnoses()
+        insertDiagnoses(rows)
+    }
 
     /** Replaces the whole cache in one transaction (a reader sees the old or the new profile, never a mix). */
     @Transaction
