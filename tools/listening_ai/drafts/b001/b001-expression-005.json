@@ -1,0 +1,163 @@
+{
+ "lesson": {
+  "id": "n3l-expression-b001-005",
+  "revision": 1,
+  "questionType": "EXPRESSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "work",
+  "title": "Xin xem chung tài liệu họp",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 23,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "会議が始まりましたが、自分の資料がありません。となりの人の資料を見せてもらいたいです。",
+    "translationVi": "Cuộc họp đã bắt đầu nhưng bạn không có tài liệu. Bạn muốn người bên cạnh cho xem tài liệu.",
+    "chunks": [
+     {
+      "text": "自分の資料がありません",
+      "meaningVi": "không có tài liệu của mình"
+     },
+     {
+      "text": "見せてもらいたいです",
+      "meaningVi": "muốn được cho xem"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "何と言いますか。",
+    "translationVi": "Bạn nói gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-expression-b001-005-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "すみません、資料を一緒に見てさしあげましょうか。",
+      "translationVi": "Xin lỗi, để tôi xem tài liệu giúp anh nhé?",
+      "feedbackVi": "Sai chiều: đề nghị mình làm cho người kia."
+     },
+     {
+      "id": "2",
+      "text": "すみません、資料を一緒に見せていただけませんか。",
+      "translationVi": "Xin lỗi, anh cho tôi xem chung tài liệu được không ạ?",
+      "feedbackVi": "Đúng: nhờ người khác cho mình xem, lịch sự."
+     },
+     {
+      "id": "3",
+      "text": "すみません、資料、ありがとうございました。",
+      "translationVi": "Xin lỗi, cảm ơn anh về tài liệu.",
+      "feedbackVi": "Sai chức năng: lời cảm ơn sau khi đã được giúp, chưa phải lời nhờ."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Muốn được người khác cho xem thì dùng 見せていただけませんか. Câu 2 ngược chiều, câu 3 là lời cảm ơn.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "GRAMMAR_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "何と言いますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜ていただけませんか",
+    "〜てさしあげる"
+   ],
+   "vocabulary": [
+    "会議",
+    "資料"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "GRAMMAR_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  },
+  "situationVi": "Cuộc họp đã bắt đầu nhưng bạn không có tài liệu. Bạn muốn xin người ngồi bên cạnh cho xem chung."
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "会議",
+   "reading": "かいぎ",
+   "meaningVi": "cuộc họp"
+  },
+  {
+   "text": "資料",
+   "reading": "しりょう",
+   "meaningVi": "tài liệu"
+  },
+  {
+   "text": "見せる",
+   "reading": "みせる",
+   "meaningVi": "cho xem"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜てもらいたい",
+   "meaningVi": "muốn được (ai) làm cho",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "見せてもらいたいです",
+   "role": "answer"
+  }
+ ],
+ "visualScene": {
+  "descriptionVi": "Phòng họp, mọi người ngồi quanh bàn dài, mỗi người có tập tài liệu trừ một người đàn ông. Ông quay sang người ngồi bên cạnh. Mũi tên chỉ người đàn ông không có tài liệu.",
+  "elements": [
+   "bàn họp",
+   "tài liệu trước mặt mọi người",
+   "người đàn ông không có tài liệu"
+  ],
+  "speakerHint": "Mũi tên chỉ người đàn ông không có tài liệu."
+ }
+}

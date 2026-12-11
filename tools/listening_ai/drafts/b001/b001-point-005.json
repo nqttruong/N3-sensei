@@ -1,0 +1,280 @@
+{
+ "lesson": {
+  "id": "n3l-point-b001-005",
+  "revision": 1,
+  "questionType": "POINT_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Vì sao không đi siêu thị trước ga",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 60,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   },
+   {
+    "id": "f",
+    "label": "女の人",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "男の人と女の人が話しています。女の人はどうして駅前のスーパーで買い物をしないのですか。",
+    "translationVi": "Một người đàn ông và một người phụ nữ đang nói chuyện. Vì sao người phụ nữ không mua đồ ở siêu thị trước ga?"
+   },
+   {
+    "speakerId": "m",
+    "text": "いつもその角の八百屋で野菜を買ってるよね。駅前のスーパーのほうが安くない？",
+    "translationVi": "Cậu lúc nào cũng mua rau ở hàng rau góc phố nhỉ. Siêu thị trước ga không rẻ hơn à?"
+   },
+   {
+    "speakerId": "f",
+    "text": "値段は日によって違うけど、たしかにスーパーのほうが安いことが多いね。",
+    "translationVi": "Giá thì tùy ngày, nhưng đúng là siêu thị thường rẻ hơn.",
+    "chunks": [
+     {
+      "text": "値段は日によって違う",
+      "meaningVi": "giá khác nhau tùy ngày"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "じゃあ、どうして？遠いから？",
+    "translationVi": "Thế sao vậy? Vì xa à?"
+   },
+   {
+    "speakerId": "f",
+    "text": "ううん、歩いて十分ぐらいだから、遠くはないよ。",
+    "translationVi": "Không, đi bộ chừng mười phút nên không xa đâu.",
+    "chunks": [
+     {
+      "text": "遠くはないよ",
+      "meaningVi": "không xa đâu"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "じゃあ、八百屋の野菜のほうがおいしいとか？",
+    "translationVi": "Vậy là rau ở hàng rau ngon hơn à?"
+   },
+   {
+    "speakerId": "f",
+    "text": "おいしいからといって、毎日高いのを買うわけじゃないよ。実はね、スーパーに行く途中の大きい道に横断歩道がないの。歩道橋を上らなきゃいけなくて、重い荷物を持って上るのがつらいんだ。",
+    "translationVi": "Ngon thì ngon nhưng đâu phải vì thế mà ngày nào cũng mua đồ đắt. Thật ra là con đường lớn trên đường đến siêu thị không có vạch qua đường. Phải leo cầu vượt, mà xách đồ nặng leo lên thì khổ lắm.",
+    "chunks": [
+     {
+      "text": "おいしいからといって",
+      "meaningVi": "dù ngon nhưng không phải vì thế mà"
+     },
+     {
+      "text": "横断歩道がないの",
+      "meaningVi": "không có vạch sang đường"
+     },
+     {
+      "text": "重い荷物を持って上るのがつらい",
+      "meaningVi": "xách đồ nặng leo lên thì khổ"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "ああ、あの歩道橋か。あれは大変だね。",
+    "translationVi": "À, cái cầu vượt đó à. Cái đó thì vất vả thật."
+   },
+   {
+    "speakerId": "n",
+    "text": "女の人はどうして駅前のスーパーで買い物をしないのですか。",
+    "translationVi": "Vì sao người phụ nữ không mua đồ ở siêu thị trước ga?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-point-b001-005-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "荷物を持って歩道橋を上るのが大変だから",
+      "translationVi": "Vì xách đồ leo cầu vượt vất vả",
+      "feedbackVi": "Đúng: 「実はね」 sau đó cô nói không có vạch sang đường, phải leo cầu vượt với đồ nặng."
+     },
+     {
+      "id": "2",
+      "text": "スーパーのほうが値段が高いから",
+      "translationVi": "Vì siêu thị đắt hơn",
+      "feedbackVi": "Sai: cô nói siêu thị thường rẻ hơn."
+     },
+     {
+      "id": "3",
+      "text": "スーパーまで遠いから",
+      "translationVi": "Vì siêu thị xa",
+      "feedbackVi": "Sai: lý do anh đoán, bị cô phủ nhận (「遠くはないよ」)."
+     },
+     {
+      "id": "4",
+      "text": "八百屋の野菜のほうがおいしいから",
+      "translationVi": "Vì rau ở hàng rau ngon hơn",
+      "feedbackVi": "Sai: cô nói không phải vì ngon mà mua đồ đắt mỗi ngày."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Anh đoán lần lượt là do xa, do rau ngon hơn, nhưng cô đều phủ nhận. Lý do thật (sau 「実はね」) là phải xách đồ nặng leo cầu vượt.",
+    "evidenceUtterances": [
+     6
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "VOCABULARY_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "女の人はどうして駅前のスーパーで買い物をしないのですか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜によって",
+    "〜からといって",
+    "〜わけじゃない",
+    "〜なきゃいけない"
+   ],
+   "vocabulary": [
+    "値段",
+    "横断歩道",
+    "歩道橋",
+    "八百屋"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "VOCABULARY_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "横断歩道",
+   "reading": "おうだんほどう",
+   "meaningVi": "vạch sang đường"
+  },
+  {
+   "text": "歩道橋",
+   "reading": "ほどうきょう",
+   "meaningVi": "cầu vượt cho người đi bộ"
+  },
+  {
+   "text": "八百屋",
+   "reading": "やおや",
+   "meaningVi": "hàng rau quả"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜によって",
+   "meaningVi": "tùy theo",
+   "utteranceIndex": 2
+  },
+  {
+   "pattern": "〜からといって",
+   "meaningVi": "dù … nhưng không phải vì thế mà",
+   "utteranceIndex": 6
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "重い荷物を持って上るのがつらい",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "遠くはないよ",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 6,
+   "quote": "おいしいからといって、毎日高いのを買うわけじゃない",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "スーパーのほうが安いことが多い",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

@@ -1,0 +1,168 @@
+{
+ "lesson": {
+  "id": "n3l-expression-b001-004",
+  "revision": 1,
+  "questionType": "EXPRESSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Xin mặc thử áo",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 23,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "女の人",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "店で、値段もちょうどいいシャツを見つけました。買う前に着てみたいです。",
+    "translationVi": "Ở cửa hàng, bạn tìm thấy chiếc áo sơ mi giá cũng vừa phải. Bạn muốn mặc thử trước khi mua.",
+    "chunks": [
+     {
+      "text": "値段もちょうどいい",
+      "meaningVi": "giá cũng vừa phải"
+     },
+     {
+      "text": "買う前に着てみたいです",
+      "meaningVi": "muốn mặc thử trước khi mua"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "何と言いますか。",
+    "translationVi": "Bạn nói gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-expression-b001-004-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "すみません、これ、試着してもらえますか。",
+      "translationVi": "Xin lỗi, anh mặc thử cái này giúp tôi được không?",
+      "feedbackVi": "Sai chiều: nhờ nhân viên mặc thử, không phải xin cho mình mặc."
+     },
+     {
+      "id": "2",
+      "text": "すみません、これ、もう試着しましたか。",
+      "translationVi": "Xin lỗi, cái này anh đã mặc thử chưa?",
+      "feedbackVi": "Sai chức năng: câu hỏi xem đã mặc chưa, không phải xin phép."
+     },
+     {
+      "id": "3",
+      "text": "すみません、これ、試着させてもらえますか。",
+      "translationVi": "Xin lỗi, cho tôi mặc thử cái này được không?",
+      "feedbackVi": "Đúng: xin phép được làm (thể sai khiến + もらえますか)."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Xin phép được tự làm việc gì dùng thể sai khiến 〜させてもらえますか. Bỏ させ thì thành nhờ người khác làm.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "GRAMMAR_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "何と言いますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "使役形（〜させてもらえますか）",
+    "〜てみたい"
+   ],
+   "vocabulary": [
+    "値段",
+    "試着"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "GRAMMAR_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  },
+  "situationVi": "Ở cửa hàng, bạn thấy chiếc áo sơ mi có giá vừa phải và muốn mặc thử trước khi mua."
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "試着",
+   "reading": "しちゃく",
+   "meaningVi": "mặc thử"
+  },
+  {
+   "text": "見つける",
+   "reading": "みつける",
+   "meaningVi": "tìm thấy"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜させてもらえますか",
+   "meaningVi": "cho tôi được … không",
+   "utteranceIndex": 0
+  },
+  {
+   "pattern": "〜てみたい",
+   "meaningVi": "muốn thử",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "買う前に着てみたいです",
+   "role": "answer"
+  }
+ ],
+ "visualScene": {
+  "descriptionVi": "Cửa hàng quần áo, gần phòng thử đồ. Một phụ nữ cầm chiếc áo sơ mi trên móc, nói với nhân viên nam đứng cạnh. Mũi tên chỉ người phụ nữ.",
+  "elements": [
+   "người phụ nữ cầm áo sơ mi",
+   "nhân viên",
+   "phòng thử đồ"
+  ],
+  "speakerHint": "Mũi tên chỉ khách hàng nữ cầm áo."
+ }
+}

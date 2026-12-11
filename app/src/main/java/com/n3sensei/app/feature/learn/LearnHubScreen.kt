@@ -35,6 +35,7 @@ fun LearnHubScreen(
     onOpenMyWords: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenContrast: () -> Unit = {},
+    onOpenListening: () -> Unit = {},
     /** "Cấp độ đang học" (same choice as Trang chủ); null leaves the selector out and every section open. */
     studyLevelViewModel: StudyLevelViewModel? = null,
 ) {
@@ -56,6 +57,10 @@ fun LearnHubScreen(
         HorizontalDivider()
         // Contrast Lab content is N3 only.
         LearnSectionItem("比", R.string.learn_contrast_title, R.string.learn_contrast_description, onOpenContrast,
+            unavailableLevel = level?.takeIf { it != JlptLevel.N3 })
+        HorizontalDivider()
+        // Listening is N3 only (D5).
+        LearnSectionItem("聴", R.string.learn_listening_title, R.string.learn_listening_description, onOpenListening,
             unavailableLevel = level?.takeIf { it != JlptLevel.N3 })
     }
 }

@@ -1,0 +1,293 @@
+{
+ "lesson": {
+  "id": "n3l-point-b001-004",
+  "revision": 1,
+  "questionType": "POINT_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Lo lắng trước cuộc thi hùng biện",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 60,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "女の先生",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の学生",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学で女の先生と男の学生が話しています。男の学生は何が一番心配だと言っていますか。",
+    "translationVi": "Ở trường, cô giáo và một nam sinh đang nói chuyện. Nam sinh nói lo nhất điều gì?"
+   },
+   {
+    "speakerId": "f",
+    "text": "来月の日本語スピーチ大会、出ることにしたんですね。",
+    "translationVi": "Em quyết định tham gia cuộc thi hùng biện tiếng Nhật tháng sau rồi nhỉ."
+   },
+   {
+    "speakerId": "m",
+    "text": "はい。でも、今から心配でしかたがないんです。",
+    "translationVi": "Vâng ạ. Nhưng từ giờ em đã lo không chịu được.",
+    "chunks": [
+     {
+      "text": "今から",
+      "meaningVi": "ngay từ giờ"
+     },
+     {
+      "text": "心配でしかたがないんです",
+      "meaningVi": "lo không chịu nổi"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "原稿はもう書けましたか。",
+    "translationVi": "Bài viết em viết xong chưa?"
+   },
+   {
+    "speakerId": "m",
+    "text": "はい、原稿は授業のあとで先生に見ていただいたので、大丈夫だと思います。締め切りにも間に合いました。",
+    "translationVi": "Dạ, bài viết em đã nhờ cô xem sau giờ học rồi, nên chắc ổn ạ. Cũng kịp hạn nộp nữa."
+   },
+   {
+    "speakerId": "f",
+    "text": "じゃあ、何が心配なんですか。発音ですか。",
+    "translationVi": "Vậy em lo gì? Phát âm à?"
+   },
+   {
+    "speakerId": "m",
+    "text": "発音は毎日練習しているので、少しずつよくなってきました。一番心配なのは、最後の質問の時間なんです。審査員に何を聞かれるかわからないので、答えられなかったらどうしようと思って。",
+    "translationVi": "Phát âm thì em luyện hằng ngày nên đang khá dần. Điều em lo nhất là phần đặt câu hỏi cuối cùng. Em không biết giám khảo sẽ hỏi gì nên cứ nghĩ nếu không trả lời được thì làm sao.",
+    "chunks": [
+     {
+      "text": "一番心配なのは",
+      "meaningVi": "điều lo nhất là"
+     },
+     {
+      "text": "最後の質問の時間なんです",
+      "meaningVi": "phần câu hỏi cuối cùng"
+     },
+     {
+      "text": "答えられなかったらどうしよう",
+      "meaningVi": "nếu không trả lời được thì làm sao"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "なるほど。でも、去年優勝した先輩も、最初は同じことを言っていましたよ。",
+    "translationVi": "Ra vậy. Nhưng đàn anh vô địch năm ngoái lúc đầu cũng nói y như vậy đấy."
+   },
+   {
+    "speakerId": "m",
+    "text": "そうなんですか。じゃあ、僕も負けるものかという気持ちで頑張ります。",
+    "translationVi": "Vậy ạ. Thế em cũng sẽ cố gắng với tinh thần quyết không chịu thua.",
+    "chunks": [
+     {
+      "text": "負けるものか",
+      "meaningVi": "quyết không thua"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "男の学生は何が一番心配だと言っていますか。",
+    "translationVi": "Nam sinh nói lo nhất điều gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-point-b001-004-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "原稿が締め切りに間に合わないこと",
+      "translationVi": "Bài viết không kịp hạn",
+      "feedbackVi": "Sai: cậu nói bài viết đã kịp hạn và đã được cô xem."
+     },
+     {
+      "id": "2",
+      "text": "審査員の質問に答えられないこと",
+      "translationVi": "Không trả lời được câu hỏi của giám khảo",
+      "feedbackVi": "Đúng: 「一番心配なのは、最後の質問の時間」 vì không biết sẽ bị hỏi gì."
+     },
+     {
+      "id": "3",
+      "text": "発音がなかなかよくならないこと",
+      "translationVi": "Phát âm mãi không khá lên",
+      "feedbackVi": "Sai: cậu nói phát âm đang khá dần nhờ luyện mỗi ngày."
+     },
+     {
+      "id": "4",
+      "text": "去年の優勝者に負けること",
+      "translationVi": "Thua người vô địch năm ngoái",
+      "feedbackVi": "Sai: 「負ける」 chỉ xuất hiện trong câu quyết tâm, đàn anh không thi cùng cậu."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Bài viết đã xong và kịp hạn, phát âm đang tiến bộ. Điều cậu lo nhất là phần hỏi đáp cuối cùng, vì không biết giám khảo sẽ hỏi gì.",
+    "evidenceUtterances": [
+     6
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "VOCABULARY_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "男の学生は何が一番心配だと言っていますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜てしかたがない",
+    "〜ものか",
+    "〜ていただく"
+   ],
+   "vocabulary": [
+    "授業",
+    "締め切り",
+    "原稿",
+    "審査員"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "VOCABULARY_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "授業",
+   "reading": "じゅぎょう",
+   "meaningVi": "giờ học"
+  },
+  {
+   "text": "締め切り",
+   "reading": "しめきり",
+   "meaningVi": "hạn chót"
+  },
+  {
+   "text": "原稿",
+   "reading": "げんこう",
+   "meaningVi": "bản thảo"
+  },
+  {
+   "text": "審査員",
+   "reading": "しんさいん",
+   "meaningVi": "giám khảo"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜てしかたがない",
+   "meaningVi": "… không chịu nổi",
+   "utteranceIndex": 2
+  },
+  {
+   "pattern": "〜ものか",
+   "meaningVi": "quyết không … (phủ định mạnh)",
+   "utteranceIndex": 8
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "一番心配なのは、最後の質問の時間なんです",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "締め切りにも間に合いました",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 6,
+   "quote": "少しずつよくなってきました",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 8,
+   "quote": "負けるものか",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

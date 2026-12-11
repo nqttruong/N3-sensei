@@ -1,0 +1,281 @@
+{
+ "lesson": {
+  "id": "n3l-task-b001-002",
+  "revision": 1,
+  "questionType": "TASK_BASED",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "daily-life",
+  "title": "Chuẩn bị lễ hội khu phố",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 55,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "ホストファミリーのお母さん",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "留学生",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "家で、ホストファミリーのお母さんと留学生が話しています。留学生はこれからどうしますか。",
+    "translationVi": "Ở nhà, người mẹ trong gia đình bản xứ và du học sinh đang nói chuyện. Từ giờ du học sinh sẽ làm gì?"
+   },
+   {
+    "speakerId": "f",
+    "text": "マイクさん、明日の近所のお祭り、手伝ってくれるんだったよね。",
+    "translationVi": "Mike này, mai cháu giúp lễ hội khu phố đúng không nhỉ."
+   },
+   {
+    "speakerId": "m",
+    "text": "はい。何か準備しておくことはありますか。",
+    "translationVi": "Vâng. Có gì cháu cần chuẩn bị trước không ạ?"
+   },
+   {
+    "speakerId": "f",
+    "text": "朝九時に公民館に集まるんだけど、エプロンを持ってきてって言われてるの。",
+    "translationVi": "Chín giờ sáng tập trung ở nhà văn hóa, người ta bảo mang theo tạp dề."
+   },
+   {
+    "speakerId": "m",
+    "text": "エプロンは持っていないんです。今から駅前の店で買ってきましょうか。",
+    "translationVi": "Cháu không có tạp dề. Hay bây giờ cháu ra cửa hàng trước ga mua nhé?"
+   },
+   {
+    "speakerId": "f",
+    "text": "買わなくていいよ。私のを貸してあげる。明日の朝、出しておくから。",
+    "translationVi": "Không cần mua đâu. Cô cho cháu mượn của cô. Sáng mai cô lấy ra sẵn cho."
+   },
+   {
+    "speakerId": "m",
+    "text": "ありがとうございます。あ、浴衣も着たほうがいいですか。",
+    "translationVi": "Cháu cảm ơn ạ. À, cháu có nên mặc yukata không ạ?"
+   },
+   {
+    "speakerId": "f",
+    "text": "浴衣は夜の踊りのときに着るの。でも、着方を習ってからでないと一人じゃ着られないから、今から一緒に練習しよう。",
+    "translationVi": "Yukata thì mặc lúc múa buổi tối. Nhưng phải học cách mặc trước thì mới tự mặc được, nên bây giờ cô cháu mình tập luôn nhé.",
+    "chunks": [
+     {
+      "text": "着方を習ってからでないと",
+      "meaningVi": "nếu chưa học cách mặc thì"
+     },
+     {
+      "text": "一人じゃ着られないから",
+      "meaningVi": "không tự mặc được nên"
+     },
+     {
+      "text": "今から一緒に練習しよう",
+      "meaningVi": "bây giờ cùng tập nhé"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "はい、お願いします。危なかった。浴衣を着ないで行くところでした。",
+    "translationVi": "Vâng, cô giúp cháu với. Suýt nữa thì cháu đã đi mà không mặc yukata.",
+    "chunks": [
+     {
+      "text": "危なかった",
+      "meaningVi": "suýt nữa thì nguy"
+     },
+     {
+      "text": "浴衣を着ないで行くところでした",
+      "meaningVi": "suýt đã đi mà không mặc yukata"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "留学生はこれからどうしますか。",
+    "translationVi": "Từ giờ du học sinh sẽ làm gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-task-b001-002-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "駅前の店でエプロンを買う",
+      "translationVi": "Mua tạp dề ở cửa hàng trước ga",
+      "feedbackVi": "Sai: đề xuất này bị gạt đi (「買わなくていいよ」), cô cho mượn."
+     },
+     {
+      "id": "2",
+      "text": "お母さんのエプロンを出しておく",
+      "translationVi": "Lấy sẵn tạp dề của cô ra",
+      "feedbackVi": "Sai: đó là việc cô sẽ làm vào sáng mai (「明日の朝、出しておくから」)."
+     },
+     {
+      "id": "3",
+      "text": "公民館に行って準備をする",
+      "translationVi": "Đến nhà văn hóa chuẩn bị",
+      "feedbackVi": "Sai: tập trung ở nhà văn hóa là 9 giờ sáng mai, không phải bây giờ."
+     },
+     {
+      "id": "4",
+      "text": "浴衣の着方を練習する",
+      "translationVi": "Tập cách mặc yukata",
+      "feedbackVi": "Đúng: cô nói 「今から一緒に練習しよう」 và cậu đồng ý."
+     }
+    ],
+    "correctOptionId": "4",
+    "explanationVi": "Muốn tự mặc yukata thì phải học cách mặc trước (〜てからでないと), nên cô rủ tập ngay và du học sinh đồng ý. Mua tạp dề bị gạt đi, còn lấy tạp dề ra là việc của cô.",
+    "evidenceUtterances": [
+     7,
+     8
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "PROCESSING_SPEED"
+    ],
+    "prompt": "留学生はこれからどうしますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜てからでないと",
+    "〜ところだった",
+    "〜てあげる"
+   ],
+   "vocabulary": [
+    "準備",
+    "近所",
+    "公民館",
+    "浴衣"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "PROCESSING_SPEED"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "準備",
+   "reading": "じゅんび",
+   "meaningVi": "chuẩn bị"
+  },
+  {
+   "text": "近所",
+   "reading": "きんじょ",
+   "meaningVi": "hàng xóm, khu phố"
+  },
+  {
+   "text": "公民館",
+   "reading": "こうみんかん",
+   "meaningVi": "nhà văn hóa"
+  },
+  {
+   "text": "浴衣",
+   "reading": "ゆかた",
+   "meaningVi": "yukata"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜てからでないと",
+   "meaningVi": "nếu chưa … thì không thể",
+   "utteranceIndex": 7
+  },
+  {
+   "pattern": "〜ところだった",
+   "meaningVi": "suýt nữa thì",
+   "utteranceIndex": 8
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 7,
+   "quote": "今から一緒に練習しよう",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "駅前の店で買ってきましょうか",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 5,
+   "quote": "明日の朝、出しておくから",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "朝九時に公民館に集まる",
+   "role": "context"
+  }
+ ],
+ "visualScene": null
+}

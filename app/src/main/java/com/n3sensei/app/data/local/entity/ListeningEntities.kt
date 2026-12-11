@@ -1,0 +1,272 @@
+package com.n3sensei.app.data.local.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.n3sensei.app.domain.listening.AudioRole
+import com.n3sensei.app.domain.listening.ContentReviewStatus
+import com.n3sensei.app.domain.listening.ListeningDifficultyReason
+import com.n3sensei.app.domain.listening.ListeningMode
+import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.ListeningSessionStatus
+import com.n3sensei.app.domain.listening.ListeningSkill
+import com.n3sensei.app.domain.listening.ListeningSlotState
+import com.n3sensei.app.domain.listening.OptionPresentation
+import com.n3sensei.app.domain.listening.PackStorage
+
+// Listening (schema v22, docs/LISTENING_ARCHITECTURE.md §6). Two groups of tables, as Contrast Lab:
+//
+// - CONTENT, rooted at listening_packs and replaced when a pack is installed again (ON DELETE
+//   CASCADE only inside the content tables).
+// - LEARNER data (attempts, sessions, slots, lesson states, skill states): no foreign key at all,
+//   keyed by stable lesson / question ids, so installing, updating or deleting a pack never deletes
+//   history. Rows whose lesson left the bank stay and are skipped by content queries.
+//
+// Enums are stored by name; never rename an entry. JSON columns are display-only and never queried.
+
+// ---- Content -------------------------------------------------------------------------------------
+
+@Entity(tableName = "listening_packs")
+data class ListeningPackEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    @ColumnInfo(name = "jlpt_level") val jlptLevel: String,
+    @ColumnInfo(name = "content_version") val contentVersion: Int,
+    @ColumnInfo(name = "format_version") val formatVersion: Int,
+    val storage: PackStorage,
+    @ColumnInfo(name = "root_path") val rootPath: String,
+    @ColumnInfo(name = "content_sha256") val contentSha256: String,
+    @ColumnInfo(name = "license_text") val licenseText: String,
+    @ColumnInfo(name = "license_verified") val licenseVerified: Boolean,
+    @ColumnInfo(name = "ai_generated") val aiGenerated: Boolean,
+    @ColumnInfo(name = "generator_json") val generatorJson: String,
+    @ColumnInfo(name = "installed_at") val installedAt: Long,
+)
+
+@Entity(
+    tableName = "listening_lessons",
+    foreignKeys = [ForeignKey(entity = ListeningPackEntity::class, parentColumns = ["id"], childColumns = ["pack_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("pack_id"), Index(value = ["question_type", "difficulty"])],
+)
+data class ListeningLessonEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "pack_id") val packId: String,
+    val revision: Int,
+    @ColumnInfo(name = "question_type") val questionType: ListeningQuestionType,
+    @ColumnInfo(name = "jlpt_level") val jlptLevel: String,
+    val difficulty: Int,
+    val topic: String,
+    val title: String,
+    @ColumnInfo(name = "situation_vi") val situationVi: String?,
+    @ColumnInfo(name = "option_presentation") val optionPresentation: OptionPresentation,
+    @ColumnInfo(name = "duration_ms") val durationMs: Long,
+    @ColumnInfo(name = "speakers_json") val speakersJson: String,
+    @ColumnInfo(name = "images_json") val imagesJson: String,
+    @ColumnInfo(name = "review_status") val reviewStatus: ContentReviewStatus,
+    @ColumnInfo(name = "reviewed_by") val reviewedBy: String?,
+    @ColumnInfo(name = "approved_at") val approvedAt: String?,
+    @ColumnInfo(name = "content_hash") val contentHash: String,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+)
+
+/** Metadata of one audio file of a lesson; [path] is relative to the pack's root. */
+@Entity(
+    tableName = "listening_audio",
+    primaryKeys = ["lesson_id", "audio_id"],
+    foreignKeys = [ForeignKey(entity = ListeningLessonEntity::class, parentColumns = ["id"], childColumns = ["lesson_id"], onDelete = ForeignKey.CASCADE)],
+)
+data class ListeningAudioEntity(
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    @ColumnInfo(name = "audio_id") val audioId: String,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+    val role: AudioRole,
+    val path: String,
+    @ColumnInfo(name = "duration_ms") val durationMs: Long,
+    val bytes: Long,
+    val sha256: String,
+)
+
+@Entity(
+    tableName = "listening_utterances",
+    primaryKeys = ["lesson_id", "idx"],
+    foreignKeys = [ForeignKey(entity = ListeningLessonEntity::class, parentColumns = ["id"], childColumns = ["lesson_id"], onDelete = ForeignKey.CASCADE)],
+)
+data class ListeningUtteranceEntity(
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    val idx: Int,
+    @ColumnInfo(name = "speaker_id") val speakerId: String?,
+    val text: String,
+    val furigana: String?,
+    val reading: String?,
+    @ColumnInfo(name = "translation_vi") val translationVi: String?,
+    @ColumnInfo(name = "audio_id") val audioId: String?,
+    @ColumnInfo(name = "start_ms") val startMs: Long?,
+    @ColumnInfo(name = "end_ms") val endMs: Long?,
+    /** The utterance's ListeningChunks. */
+    @ColumnInfo(name = "chunks_json") val chunksJson: String,
+)
+
+@Entity(
+    tableName = "listening_questions",
+    foreignKeys = [ForeignKey(entity = ListeningLessonEntity::class, parentColumns = ["id"], childColumns = ["lesson_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["lesson_id", "sort_order"], unique = true)],
+)
+data class ListeningQuestionEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+    val prompt: String?,
+    @ColumnInfo(name = "prompt_translation_vi") val promptTranslationVi: String?,
+    @ColumnInfo(name = "prompt_audio_id") val promptAudioId: String?,
+    @ColumnInfo(name = "prompt_start_ms") val promptStartMs: Long?,
+    @ColumnInfo(name = "prompt_end_ms") val promptEndMs: Long?,
+    @ColumnInfo(name = "correct_option_id") val correctOptionId: String,
+    @ColumnInfo(name = "explanation_vi") val explanationVi: String,
+    /** Utterance indexes, comma-separated. */
+    @ColumnInfo(name = "evidence") val evidence: String,
+    /** ListeningSkill names, comma-separated. */
+    @ColumnInfo(name = "skill_tags") val skillTags: String,
+)
+
+@Entity(
+    tableName = "listening_options",
+    primaryKeys = ["question_id", "option_id"],
+    foreignKeys = [ForeignKey(entity = ListeningQuestionEntity::class, parentColumns = ["id"], childColumns = ["question_id"], onDelete = ForeignKey.CASCADE)],
+)
+data class ListeningOptionEntity(
+    @ColumnInfo(name = "question_id") val questionId: String,
+    @ColumnInfo(name = "option_id") val optionId: String,
+    @ColumnInfo(name = "sort_order") val sortOrder: Int,
+    val text: String,
+    @ColumnInfo(name = "translation_vi") val translationVi: String?,
+    @ColumnInfo(name = "audio_id") val audioId: String?,
+    @ColumnInfo(name = "start_ms") val startMs: Long?,
+    @ColumnInfo(name = "end_ms") val endMs: Long?,
+    @ColumnInfo(name = "image_id") val imageId: String?,
+    @ColumnInfo(name = "feedback_vi") val feedbackVi: String?,
+)
+
+/** Kinds of listening_lesson_tags rows. Stored; never rename. */
+enum class ListeningTagKind { GRAMMAR, VOCABULARY, SKILL }
+
+/** Grammar, vocabulary and skill tags of a lesson, one row each, for filtering. */
+@Entity(
+    tableName = "listening_lesson_tags",
+    primaryKeys = ["lesson_id", "kind", "tag"],
+    foreignKeys = [ForeignKey(entity = ListeningLessonEntity::class, parentColumns = ["id"], childColumns = ["lesson_id"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["kind", "tag"])],
+)
+data class ListeningLessonTagEntity(
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    val kind: ListeningTagKind,
+    val tag: String,
+)
+
+// ---- Learner data (no foreign keys) ---------------------------------------------------------------
+
+/**
+ * One answer, immutable. PRIMARY KEY request_id (idempotency). [attemptNumber] counts attempts at
+ * the same (lesson, question, utterance, mode), so first tries stay distinguishable from retries.
+ * Revision and content hash snapshot the lesson as answered.
+ */
+@Entity(
+    tableName = "listening_attempts",
+    indices = [
+        Index(value = ["lesson_id", "completed_at"]),
+        Index("session_id"),
+        Index("completed_at"),
+    ],
+)
+data class ListeningAttemptEntity(
+    @PrimaryKey @ColumnInfo(name = "request_id") val requestId: String,
+    @ColumnInfo(name = "session_id") val sessionId: String?,
+    @ColumnInfo(name = "slot_position") val slotPosition: Int?,
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    @ColumnInfo(name = "question_id") val questionId: String?,
+    @ColumnInfo(name = "utterance_index") val utteranceIndex: Int?,
+    @ColumnInfo(name = "lesson_revision") val lessonRevision: Int,
+    @ColumnInfo(name = "content_hash") val contentHash: String,
+    @ColumnInfo(name = "question_type") val questionType: ListeningQuestionType,
+    val mode: ListeningMode,
+    @ColumnInfo(name = "attempt_number") val attemptNumber: Int,
+    @ColumnInfo(name = "selected_option_id") val selectedOptionId: String?,
+    @ColumnInfo(name = "typed_text") val typedText: String?,
+    val correct: Boolean?,
+    val score: Double,
+    @ColumnInfo(name = "listen_count") val listenCount: Int,
+    @ColumnInfo(name = "playback_speed") val playbackSpeed: Float,
+    @ColumnInfo(name = "response_time_ms") val responseTimeMs: Long?,
+    @ColumnInfo(name = "transcript_shown") val transcriptShown: Boolean,
+    @ColumnInfo(name = "hints_used") val hintsUsed: Int,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "completed_at") val completedAt: Long,
+    /** v23: foreground time on the question (listening + answering), ms. */
+    @ColumnInfo(name = "active_ms") val activeMs: Long? = null,
+)
+
+/**
+ * v23: the difficulty reasons the learner picked for an attempt (self-report evidence, one row per
+ * reason). Replaced as a whole when the learner changes the choice.
+ */
+@Entity(tableName = "listening_self_reports", primaryKeys = ["request_id", "reason"], indices = [Index("session_id"), Index("lesson_id")])
+data class ListeningSelfReportEntity(
+    @ColumnInfo(name = "request_id") val requestId: String,
+    val reason: ListeningDifficultyReason,
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    @ColumnInfo(name = "session_id") val sessionId: String?,
+    @ColumnInfo(name = "reported_at") val reportedAt: Long,
+)
+
+@Entity(tableName = "listening_sessions", indices = [Index("status")])
+data class ListeningSessionEntity(
+    @PrimaryKey val id: String,
+    val mode: ListeningMode,
+    @ColumnInfo(name = "question_type") val questionType: ListeningQuestionType?,
+    val status: ListeningSessionStatus,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "last_activity_at") val lastActivityAt: Long,
+    @ColumnInfo(name = "completed_at") val completedAt: Long?,
+    @ColumnInfo(name = "options_json") val optionsJson: String,
+)
+
+/** The frozen queue of a session (as review_session_slots). request_id is fixed at planning time. */
+@Entity(
+    tableName = "listening_session_slots",
+    primaryKeys = ["session_id", "position"],
+    indices = [Index(value = ["request_id"], unique = true)],
+)
+data class ListeningSessionSlotEntity(
+    @ColumnInfo(name = "session_id") val sessionId: String,
+    val position: Int,
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    @ColumnInfo(name = "question_id") val questionId: String?,
+    @ColumnInfo(name = "utterance_index") val utteranceIndex: Int?,
+    @ColumnInfo(name = "request_id") val requestId: String,
+    @ColumnInfo(name = "content_hash") val contentHash: String,
+    val state: ListeningSlotState,
+)
+
+/** Review schedule of a lesson in one mode. */
+@Entity(tableName = "listening_lesson_states", primaryKeys = ["lesson_id", "mode"], indices = [Index("due_at")])
+data class ListeningLessonStateEntity(
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    val mode: ListeningMode,
+    @ColumnInfo(name = "step_index") val stepIndex: Int,
+    @ColumnInfo(name = "due_at") val dueAt: Long?,
+    @ColumnInfo(name = "last_score") val lastScore: Double,
+    val attempts: Int,
+    val lapses: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+/** Skill estimates: a cache, recomputable from listening_attempts when the formula changes. */
+@Entity(tableName = "listening_skill_states")
+data class ListeningSkillStateEntity(
+    @PrimaryKey val skill: ListeningSkill,
+    val rating: Double,
+    val attempts: Int,
+    val correct: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)

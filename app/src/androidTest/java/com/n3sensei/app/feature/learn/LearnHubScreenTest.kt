@@ -16,8 +16,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The Học hub after "Thi thử JLPT", "Sổ lỗi sai" and "Phân tích JLPT" were removed: every study
- * section is still there and opens its own destination, and the removed sections are gone.
+ * The Học hub after "Thi thử JLPT", "Sổ lỗi sai" and "Phân tích JLPT" were removed and "Nghe" was
+ * added: every study section opens its own destination, and the removed sections are gone.
  */
 @RunWith(AndroidJUnit4::class)
 class LearnHubScreenTest {
@@ -39,6 +39,7 @@ class LearnHubScreenTest {
                     onOpenGrammar = { opened += "grammar" },
                     onOpenMyWords = { opened += "myWords" },
                     onOpenContrast = { opened += "contrast" },
+                    onOpenListening = { opened += "listening" },
                 )
             }
         }
@@ -50,6 +51,7 @@ class LearnHubScreenTest {
             R.string.grammar_title to "grammar",
             R.string.learn_my_words to "myWords",
             R.string.learn_contrast_title to "contrast",
+            R.string.learn_listening_title to "listening",
         )
         for ((title, _) in sections) {
             composeRule.onNodeWithText(context.getString(title)).performScrollTo().performClick()

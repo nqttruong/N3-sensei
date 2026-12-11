@@ -1,0 +1,155 @@
+{
+  "$schema": "./listening-pack.schema.json",
+  "format": "n3sensei-listening-pack",
+  "formatVersion": 1,
+  "pack": {
+    "id": "n3-listening-sample",
+    "title": "Mẫu gói nghe N3 (tài liệu)",
+    "description": "Ví dụ định dạng; không phát hành. Checksum audio là giá trị giả.",
+    "jlptLevel": "N3",
+    "contentVersion": 1,
+    "license": { "text": "Sample content for documentation and tests only.", "verified": false },
+    "aiGenerated": true,
+    "generator": { "llm": "claude-opus-5-5", "promptVersion": "sample", "tts": { "provider": "none", "voices": [] } }
+  },
+  "lessons": [
+    {
+      "id": "n3l-sample-task-0001",
+      "revision": 1,
+      "questionType": "TASK_BASED",
+      "jlptLevel": "N3",
+      "difficulty": 2,
+      "topic": "office",
+      "title": "Chuẩn bị tài liệu họp",
+      "optionPresentation": "PRINTED",
+      "durationMs": 32000,
+      "speakers": [
+        { "id": "n", "label": "ナレーター", "voice": "sample-narrator" },
+        { "id": "f", "label": "女の人", "gender": "FEMALE", "voice": "sample-f1" },
+        { "id": "m", "label": "男の人", "gender": "MALE", "voice": "sample-m1" }
+      ],
+      "audio": [
+        { "id": "main", "role": "MAIN", "path": "audio/n3l-sample-task-0001.opus", "durationMs": 32000, "bytes": 128000, "sha256": "0000000000000000000000000000000000000000000000000000000000000001" }
+      ],
+      "utterances": [
+        {
+          "speakerId": "n",
+          "text": "会社で男の人と女の人が話しています。男の人はこのあとまず何をしなければなりませんか。",
+          "furigana": "{会社|かいしゃ}で{男|おとこ}の{人|ひと}と{女|おんな}の{人|ひと}が{話|はな}しています。{男|おとこ}の{人|ひと}はこのあとまず{何|なに}をしなければなりませんか。",
+          "translationVi": "Ở công ty, một người đàn ông và một người phụ nữ đang nói chuyện. Sau đây, trước tiên người đàn ông phải làm gì?",
+          "audio": { "audioId": "main", "startMs": 0, "endMs": 6500 }
+        },
+        {
+          "speakerId": "f",
+          "text": "田中さん、明日の会議の資料、もうコピーした？",
+          "reading": "たなかさん、あしたのかいぎのしりょう、もうこぴーした？",
+          "translationVi": "Anh Tanaka, tài liệu cho cuộc họp ngày mai, anh photo chưa?",
+          "audio": { "audioId": "main", "startMs": 7000, "endMs": 10200 },
+          "chunks": [
+            { "text": "明日の会議の資料", "reading": "あしたのかいぎのしりょう", "meaningVi": "tài liệu cuộc họp ngày mai", "audio": { "audioId": "main", "startMs": 7900, "endMs": 9200 } },
+            { "text": "もうコピーした？", "reading": "もうこぴーした？", "meaningVi": "đã photo chưa?", "audio": { "audioId": "main", "startMs": 9200, "endMs": 10200 } }
+          ]
+        },
+        {
+          "speakerId": "m",
+          "text": "いえ、まだです。今からコピーしようと思っていました。",
+          "translationVi": "Chưa ạ. Tôi định bây giờ đi photo.",
+          "audio": { "audioId": "main", "startMs": 10600, "endMs": 14000 }
+        },
+        {
+          "speakerId": "f",
+          "text": "あ、その前に、部長に資料の内容を確認してもらってくれる？数字が少し変わったみたいなの。",
+          "translationVi": "À, trước đó, anh nhờ trưởng phòng kiểm tra nội dung tài liệu giúp nhé? Hình như số liệu thay đổi một chút.",
+          "audio": { "audioId": "main", "startMs": 14400, "endMs": 20500 },
+          "chunks": [
+            { "text": "その前に", "meaningVi": "trước việc đó", "audio": { "audioId": "main", "startMs": 14700, "endMs": 15500 } },
+            { "text": "確認してもらってくれる？", "meaningVi": "nhờ (trưởng phòng) kiểm tra giúp nhé?", "audio": { "audioId": "main", "startMs": 16800, "endMs": 18300 } }
+          ]
+        },
+        {
+          "speakerId": "m",
+          "text": "わかりました。じゃあ、確認してもらってから、コピーします。",
+          "translationVi": "Tôi hiểu rồi. Vậy nhờ kiểm tra xong tôi sẽ photo.",
+          "audio": { "audioId": "main", "startMs": 20900, "endMs": 24600 }
+        },
+        {
+          "speakerId": "n",
+          "text": "男の人はこのあとまず何をしなければなりませんか。",
+          "translationVi": "Sau đây, trước tiên người đàn ông phải làm gì?",
+          "audio": { "audioId": "main", "startMs": 25200, "endMs": 28800 }
+        }
+      ],
+      "questions": [
+        {
+          "id": "n3l-sample-task-0001-q1",
+          "prompt": "男の人はこのあとまず何をしなければなりませんか。",
+          "promptTranslationVi": "Sau đây, trước tiên người đàn ông phải làm gì?",
+          "promptAudio": { "audioId": "main", "startMs": 25200, "endMs": 28800 },
+          "options": [
+            { "id": "1", "text": "資料をコピーする", "translationVi": "Photo tài liệu", "feedbackVi": "Photo là việc làm SAU khi trưởng phòng kiểm tra." },
+            { "id": "2", "text": "部長に資料を見せる", "translationVi": "Đưa tài liệu cho trưởng phòng xem" },
+            { "id": "3", "text": "会議室を予約する", "translationVi": "Đặt phòng họp", "feedbackVi": "Không ai nhắc đến phòng họp." },
+            { "id": "4", "text": "数字を計算しなおす", "translationVi": "Tính lại số liệu", "feedbackVi": "Số liệu đã thay đổi, nhưng người đàn ông không được yêu cầu tính lại." }
+          ],
+          "correctOptionId": "2",
+          "explanationVi": "「その前に、部長に…確認してもらってくれる？」: trước khi photo phải nhờ trưởng phòng kiểm tra, và người đàn ông đồng ý 「確認してもらってから、コピーします」.",
+          "evidenceUtterances": [3, 4],
+          "skillTags": ["INFORMATION_RETENTION", "GRAMMAR_RECOGNITION"]
+        }
+      ],
+      "tags": {
+        "grammar": ["〜てもらう", "〜てから"],
+        "vocabulary": ["資料", "確認", "部長"],
+        "skills": ["INFORMATION_RETENTION", "GRAMMAR_RECOGNITION", "REDUCED_SPEECH_RECOGNITION"]
+      },
+      "review": { "status": "APPROVED", "reviewedBy": "sample-reviewer", "approvedAt": "2026-12-10" }
+    },
+    {
+      "id": "n3l-sample-response-0001",
+      "revision": 1,
+      "questionType": "QUICK_RESPONSE",
+      "jlptLevel": "N3",
+      "difficulty": 1,
+      "topic": "daily-life",
+      "title": "Hỏi chỗ ngồi",
+      "optionPresentation": "SPOKEN",
+      "durationMs": 9000,
+      "speakers": [
+        { "id": "f", "label": "女の人", "gender": "FEMALE", "voice": "sample-f2" },
+        { "id": "m", "label": "男の人", "gender": "MALE", "voice": "sample-m2" }
+      ],
+      "audio": [
+        { "id": "main", "role": "MAIN", "path": "audio/n3l-sample-response-0001.opus", "durationMs": 9000, "bytes": 36000, "sha256": "0000000000000000000000000000000000000000000000000000000000000002" }
+      ],
+      "utterances": [
+        {
+          "speakerId": "f",
+          "text": "すみません、この席、空いていますか。",
+          "furigana": "すみません、この{席|せき}、{空|あ}いていますか。",
+          "translationVi": "Xin lỗi, chỗ này còn trống không ạ?",
+          "audio": { "audioId": "main", "startMs": 0, "endMs": 2600 }
+        }
+      ],
+      "questions": [
+        {
+          "id": "n3l-sample-response-0001-q1",
+          "options": [
+            { "id": "1", "text": "ええ、どうぞ。", "translationVi": "Vâng, mời chị.", "audio": { "audioId": "main", "startMs": 3400, "endMs": 4600 } },
+            { "id": "2", "text": "はい、空きました。", "translationVi": "Vâng, vừa trống.", "audio": { "audioId": "main", "startMs": 5400, "endMs": 6700 }, "feedbackVi": "「空きました」 nói về sự thay đổi vừa xảy ra, không trả lời câu hỏi chỗ còn trống không." },
+            { "id": "3", "text": "いいえ、どういたしまして。", "translationVi": "Không, không có gì.", "audio": { "audioId": "main", "startMs": 7400, "endMs": 8900 }, "feedbackVi": "Đây là câu đáp lại lời cảm ơn." }
+          ],
+          "correctOptionId": "1",
+          "explanationVi": "Hỏi 「空いていますか」 thì chỗ trống được đáp 「ええ、どうぞ」 (mời ngồi).",
+          "evidenceUtterances": [0],
+          "skillTags": ["CONVERSATIONAL_RESPONSE", "PROCESSING_SPEED"]
+        }
+      ],
+      "tags": {
+        "grammar": ["〜ている"],
+        "vocabulary": ["席", "空く"],
+        "skills": ["CONVERSATIONAL_RESPONSE", "PROCESSING_SPEED"]
+      },
+      "review": { "status": "APPROVED", "reviewedBy": "sample-reviewer", "approvedAt": "2026-12-10" }
+    }
+  ]
+}

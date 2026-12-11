@@ -1,0 +1,769 @@
+{
+  "format": "n3sensei-listening-pack",
+  "formatVersion": 1,
+  "pack": {
+    "id": "listening-dev-fixture",
+    "title": "Bộ bài nghe mẫu (chỉ để phát triển và kiểm thử)",
+    "description": "DEBUG BUILD ONLY. Bài viết tay để thử database và giao diện; chưa kiểm duyệt, không có file audio, checksum là giá trị giả. Không bao giờ phát hành.",
+    "jlptLevel": "N3",
+    "contentVersion": 1,
+    "license": {
+      "text": "Development fixture, not for distribution.",
+      "verified": false
+    },
+    "aiGenerated": false,
+    "generator": {
+      "kind": "hand-written-fixture"
+    }
+  },
+  "lessons": [
+    {
+      "id": "dev-task-0001",
+      "revision": 1,
+      "questionType": "TASK_BASED",
+      "jlptLevel": "N3",
+      "difficulty": 2,
+      "topic": "office",
+      "title": "Chuẩn bị tài liệu họp",
+      "optionPresentation": "PRINTED",
+      "durationMs": 32000,
+      "speakers": [
+        {
+          "id": "n",
+          "label": "ナレーター",
+          "voice": "sample-narrator"
+        },
+        {
+          "id": "f",
+          "label": "女の人",
+          "gender": "FEMALE",
+          "voice": "sample-f1"
+        },
+        {
+          "id": "m",
+          "label": "男の人",
+          "gender": "MALE",
+          "voice": "sample-m1"
+        }
+      ],
+      "audio": [
+        {
+          "id": "main",
+          "role": "MAIN",
+          "path": "audio/dev-task-0001.opus",
+          "durationMs": 32000,
+          "bytes": 128000,
+          "sha256": "00000000000000000000000000000000000000000000000000000000000000a1"
+        }
+      ],
+      "utterances": [
+        {
+          "speakerId": "n",
+          "text": "会社で男の人と女の人が話しています。男の人はこのあとまず何をしなければなりませんか。",
+          "furigana": "{会社|かいしゃ}で{男|おとこ}の{人|ひと}と{女|おんな}の{人|ひと}が{話|はな}しています。{男|おとこ}の{人|ひと}はこのあとまず{何|なに}をしなければなりませんか。",
+          "translationVi": "Ở công ty, một người đàn ông và một người phụ nữ đang nói chuyện. Sau đây, trước tiên người đàn ông phải làm gì?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 0,
+            "endMs": 6500
+          }
+        },
+        {
+          "speakerId": "f",
+          "text": "田中さん、明日の会議の資料、もうコピーした？",
+          "reading": "たなかさん、あしたのかいぎのしりょう、もうこぴーした？",
+          "translationVi": "Anh Tanaka, tài liệu cho cuộc họp ngày mai, anh photo chưa?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 7000,
+            "endMs": 10200
+          },
+          "chunks": [
+            {
+              "text": "明日の会議の資料",
+              "reading": "あしたのかいぎのしりょう",
+              "meaningVi": "tài liệu cuộc họp ngày mai",
+              "audio": {
+                "audioId": "main",
+                "startMs": 7900,
+                "endMs": 9200
+              }
+            },
+            {
+              "text": "もうコピーした？",
+              "reading": "もうこぴーした？",
+              "meaningVi": "đã photo chưa?",
+              "audio": {
+                "audioId": "main",
+                "startMs": 9200,
+                "endMs": 10200
+              }
+            }
+          ]
+        },
+        {
+          "speakerId": "m",
+          "text": "いえ、まだです。今からコピーしようと思っていました。",
+          "translationVi": "Chưa ạ. Tôi định bây giờ đi photo.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 10600,
+            "endMs": 14000
+          }
+        },
+        {
+          "speakerId": "f",
+          "text": "あ、その前に、部長に資料の内容を確認してもらってくれる？数字が少し変わったみたいなの。",
+          "translationVi": "À, trước đó, anh nhờ trưởng phòng kiểm tra nội dung tài liệu giúp nhé? Hình như số liệu thay đổi một chút.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 14400,
+            "endMs": 20500
+          },
+          "chunks": [
+            {
+              "text": "その前に",
+              "meaningVi": "trước việc đó",
+              "audio": {
+                "audioId": "main",
+                "startMs": 14700,
+                "endMs": 15500
+              }
+            },
+            {
+              "text": "確認してもらってくれる？",
+              "meaningVi": "nhờ (trưởng phòng) kiểm tra giúp nhé?",
+              "audio": {
+                "audioId": "main",
+                "startMs": 16800,
+                "endMs": 18300
+              }
+            }
+          ]
+        },
+        {
+          "speakerId": "m",
+          "text": "わかりました。じゃあ、確認してもらってから、コピーします。",
+          "translationVi": "Tôi hiểu rồi. Vậy nhờ kiểm tra xong tôi sẽ photo.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 20900,
+            "endMs": 24600
+          }
+        },
+        {
+          "speakerId": "n",
+          "text": "男の人はこのあとまず何をしなければなりませんか。",
+          "translationVi": "Sau đây, trước tiên người đàn ông phải làm gì?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 25200,
+            "endMs": 28800
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "dev-task-0001-q1",
+          "prompt": "男の人はこのあとまず何をしなければなりませんか。",
+          "promptTranslationVi": "Sau đây, trước tiên người đàn ông phải làm gì?",
+          "promptAudio": {
+            "audioId": "main",
+            "startMs": 25200,
+            "endMs": 28800
+          },
+          "options": [
+            {
+              "id": "1",
+              "text": "資料をコピーする",
+              "translationVi": "Photo tài liệu",
+              "feedbackVi": "Photo là việc làm SAU khi trưởng phòng kiểm tra."
+            },
+            {
+              "id": "2",
+              "text": "部長に資料を見せる",
+              "translationVi": "Đưa tài liệu cho trưởng phòng xem"
+            },
+            {
+              "id": "3",
+              "text": "会議室を予約する",
+              "translationVi": "Đặt phòng họp",
+              "feedbackVi": "Không ai nhắc đến phòng họp."
+            },
+            {
+              "id": "4",
+              "text": "数字を計算しなおす",
+              "translationVi": "Tính lại số liệu",
+              "feedbackVi": "Số liệu đã thay đổi, nhưng người đàn ông không được yêu cầu tính lại."
+            }
+          ],
+          "correctOptionId": "2",
+          "explanationVi": "「その前に、部長に…確認してもらってくれる？」: trước khi photo phải nhờ trưởng phòng kiểm tra, và người đàn ông đồng ý 「確認してもらってから、コピーします」.",
+          "evidenceUtterances": [
+            3,
+            4
+          ],
+          "skillTags": [
+            "INFORMATION_RETENTION",
+            "GRAMMAR_RECOGNITION"
+          ]
+        }
+      ],
+      "tags": {
+        "grammar": [
+          "〜てもらう",
+          "〜てから"
+        ],
+        "vocabulary": [
+          "資料",
+          "確認",
+          "部長"
+        ],
+        "skills": [
+          "INFORMATION_RETENTION",
+          "GRAMMAR_RECOGNITION",
+          "REDUCED_SPEECH_RECOGNITION"
+        ]
+      },
+      "review": {
+        "status": "DRAFT"
+      }
+    },
+    {
+      "id": "dev-point-0001",
+      "revision": 1,
+      "questionType": "POINT_COMPREHENSION",
+      "jlptLevel": "N3",
+      "difficulty": 3,
+      "topic": "housing",
+      "title": "Lý do chuyển nhà",
+      "optionPresentation": "PRINTED",
+      "durationMs": 30000,
+      "speakers": [
+        {
+          "id": "n",
+          "label": "ナレーター"
+        },
+        {
+          "id": "m",
+          "label": "男の人",
+          "gender": "MALE"
+        },
+        {
+          "id": "f",
+          "label": "女の人",
+          "gender": "FEMALE"
+        }
+      ],
+      "audio": [
+        {
+          "id": "main",
+          "role": "MAIN",
+          "path": "audio/dev-point-0001.opus",
+          "durationMs": 30000,
+          "bytes": 120000,
+          "sha256": "00000000000000000000000000000000000000000000000000000000000000a2"
+        }
+      ],
+      "utterances": [
+        {
+          "speakerId": "n",
+          "text": "男の人と女の人が話しています。女の人はどうして引っ越しますか。",
+          "translationVi": "Người đàn ông và người phụ nữ đang nói chuyện. Vì sao người phụ nữ chuyển nhà?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 0,
+            "endMs": 5000
+          }
+        },
+        {
+          "speakerId": "m",
+          "text": "引っ越すんだって？今の部屋、駅から近くて便利だったのに。",
+          "translationVi": "Nghe nói chị chuyển nhà à? Phòng bây giờ gần ga, tiện thế mà.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 5500,
+            "endMs": 9500
+          }
+        },
+        {
+          "speakerId": "f",
+          "text": "うん、便利なんだけど、隣の工事がうるさくて、夜よく眠れないの。",
+          "translationVi": "Ừ, tiện thì tiện, nhưng công trình bên cạnh ồn quá, tối tôi ngủ không ngon.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 10000,
+            "endMs": 15000
+          },
+          "chunks": [
+            {
+              "text": "隣の工事がうるさくて",
+              "meaningVi": "công trình bên cạnh ồn ào",
+              "audio": {
+                "audioId": "main",
+                "startMs": 11800,
+                "endMs": 13600
+              }
+            },
+            {
+              "text": "夜よく眠れない",
+              "meaningVi": "tối không ngủ ngon được",
+              "audio": {
+                "audioId": "main",
+                "startMs": 13600,
+                "endMs": 15000
+              }
+            }
+          ]
+        },
+        {
+          "speakerId": "m",
+          "text": "家賃は？",
+          "translationVi": "Còn tiền thuê?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 15500,
+            "endMs": 16500
+          }
+        },
+        {
+          "speakerId": "f",
+          "text": "家賃は今と同じぐらい。会社からは少し遠くなるけどね。",
+          "translationVi": "Tiền thuê thì cũng như bây giờ. Có điều sẽ xa công ty hơn một chút.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 17000,
+            "endMs": 21500
+          }
+        },
+        {
+          "speakerId": "n",
+          "text": "女の人はどうして引っ越しますか。",
+          "translationVi": "Vì sao người phụ nữ chuyển nhà?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 22000,
+            "endMs": 25000
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "dev-point-0001-q1",
+          "prompt": "女の人はどうして引っ越しますか。",
+          "promptAudio": {
+            "audioId": "main",
+            "startMs": 22000,
+            "endMs": 25000
+          },
+          "options": [
+            {
+              "id": "1",
+              "text": "駅から遠いから",
+              "translationVi": "Vì xa ga"
+            },
+            {
+              "id": "2",
+              "text": "家賃が高いから",
+              "translationVi": "Vì tiền thuê đắt"
+            },
+            {
+              "id": "3",
+              "text": "近くがうるさいから",
+              "translationVi": "Vì gần đó ồn"
+            },
+            {
+              "id": "4",
+              "text": "会社に近くなるから",
+              "translationVi": "Vì gần công ty hơn"
+            }
+          ],
+          "correctOptionId": "3",
+          "explanationVi": "「隣の工事がうるさくて、夜よく眠れない」: lý do là tiếng ồn công trình.",
+          "evidenceUtterances": [
+            2
+          ],
+          "skillTags": [
+            "INFORMATION_RETENTION"
+          ]
+        }
+      ],
+      "tags": {
+        "grammar": [
+          "〜のに",
+          "〜て（理由）"
+        ],
+        "vocabulary": [
+          "引っ越す",
+          "工事",
+          "家賃"
+        ],
+        "skills": [
+          "INFORMATION_RETENTION",
+          "VOCABULARY_RECOGNITION"
+        ]
+      },
+      "review": {
+        "status": "DRAFT"
+      }
+    },
+    {
+      "id": "dev-summary-0001",
+      "revision": 1,
+      "questionType": "SUMMARY_COMPREHENSION",
+      "jlptLevel": "N3",
+      "difficulty": 4,
+      "topic": "community",
+      "title": "Thư viện mới",
+      "optionPresentation": "SPOKEN",
+      "durationMs": 40000,
+      "speakers": [
+        {
+          "id": "n",
+          "label": "ナレーター"
+        },
+        {
+          "id": "f",
+          "label": "アナウンサー",
+          "gender": "FEMALE"
+        }
+      ],
+      "audio": [
+        {
+          "id": "main",
+          "role": "MAIN",
+          "path": "audio/dev-summary-0001.opus",
+          "durationMs": 40000,
+          "bytes": 160000,
+          "sha256": "00000000000000000000000000000000000000000000000000000000000000a3"
+        }
+      ],
+      "utterances": [
+        {
+          "speakerId": "n",
+          "text": "ラジオでアナウンサーが話しています。",
+          "translationVi": "Phát thanh viên đang nói trên radio.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 0,
+            "endMs": 2500
+          }
+        },
+        {
+          "speakerId": "f",
+          "text": "来月、駅前に新しい図書館がオープンします。本を借りるだけでなく、カフェで飲み物を飲みながら勉強することもできます。また、夜十時まで開いているので、仕事の帰りにも利用できます。",
+          "translationVi": "Tháng sau, một thư viện mới sẽ mở trước ga. Không chỉ mượn sách, bạn còn có thể vừa uống nước ở quán cà phê vừa học. Ngoài ra thư viện mở đến 10 giờ tối nên có thể ghé sau giờ làm.",
+          "audio": {
+            "audioId": "main",
+            "startMs": 3000,
+            "endMs": 20000
+          }
+        },
+        {
+          "speakerId": "n",
+          "text": "アナウンサーは何について話していますか。",
+          "translationVi": "Phát thanh viên đang nói về điều gì?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 20500,
+            "endMs": 23500
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "dev-summary-0001-q1",
+          "options": [
+            {
+              "id": "1",
+              "text": "新しい図書館の特徴",
+              "translationVi": "Đặc điểm của thư viện mới",
+              "audio": {
+                "audioId": "main",
+                "startMs": 24500,
+                "endMs": 27000
+              }
+            },
+            {
+              "id": "2",
+              "text": "駅前のカフェの紹介",
+              "translationVi": "Giới thiệu quán cà phê trước ga",
+              "audio": {
+                "audioId": "main",
+                "startMs": 28000,
+                "endMs": 30500
+              }
+            },
+            {
+              "id": "3",
+              "text": "図書館の本の借り方",
+              "translationVi": "Cách mượn sách ở thư viện",
+              "audio": {
+                "audioId": "main",
+                "startMs": 31500,
+                "endMs": 34000
+              }
+            },
+            {
+              "id": "4",
+              "text": "仕事の帰りの過ごし方",
+              "translationVi": "Cách dùng thời gian sau giờ làm",
+              "audio": {
+                "audioId": "main",
+                "startMs": 35000,
+                "endMs": 37500
+              }
+            }
+          ],
+          "correctOptionId": "1",
+          "explanationVi": "Cả đoạn nói về những điểm của thư viện mới (cà phê, mở đến 10 giờ).",
+          "evidenceUtterances": [
+            1
+          ],
+          "skillTags": [
+            "MAIN_IDEA_COMPREHENSION",
+            "LONG_SENTENCE_COMPREHENSION"
+          ]
+        }
+      ],
+      "tags": {
+        "grammar": [
+          "〜だけでなく",
+          "〜ながら"
+        ],
+        "vocabulary": [
+          "図書館",
+          "利用"
+        ],
+        "skills": [
+          "MAIN_IDEA_COMPREHENSION",
+          "LONG_SENTENCE_COMPREHENSION"
+        ]
+      },
+      "review": {
+        "status": "DRAFT"
+      }
+    },
+    {
+      "id": "dev-expression-0001",
+      "revision": 1,
+      "questionType": "EXPRESSION",
+      "jlptLevel": "N3",
+      "difficulty": 2,
+      "topic": "school",
+      "title": "Mượn sách của bạn",
+      "situationVi": "Bạn muốn mượn quyển sách của bạn mình.",
+      "optionPresentation": "SPOKEN",
+      "durationMs": 15000,
+      "speakers": [
+        {
+          "id": "n",
+          "label": "ナレーター"
+        },
+        {
+          "id": "m",
+          "label": "男の人",
+          "gender": "MALE"
+        }
+      ],
+      "audio": [
+        {
+          "id": "main",
+          "role": "MAIN",
+          "path": "audio/dev-expression-0001.opus",
+          "durationMs": 15000,
+          "bytes": 60000,
+          "sha256": "00000000000000000000000000000000000000000000000000000000000000a4"
+        }
+      ],
+      "utterances": [
+        {
+          "speakerId": "n",
+          "text": "友達の本を借りたいです。何と言いますか。",
+          "translationVi": "Bạn muốn mượn sách của bạn mình. Bạn nói gì?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 0,
+            "endMs": 4000
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "dev-expression-0001-q1",
+          "options": [
+            {
+              "id": "1",
+              "text": "この本、貸してくれない？",
+              "translationVi": "Cho tớ mượn quyển này được không?",
+              "audio": {
+                "audioId": "main",
+                "startMs": 5000,
+                "endMs": 7500
+              }
+            },
+            {
+              "id": "2",
+              "text": "この本、借りてくれない？",
+              "translationVi": "Cậu mượn quyển này giúp tớ được không?",
+              "audio": {
+                "audioId": "main",
+                "startMs": 8500,
+                "endMs": 11000
+              },
+              "feedbackVi": "借りてくれる = người kia đi mượn cho mình."
+            },
+            {
+              "id": "3",
+              "text": "この本、貸してあげようか。",
+              "translationVi": "Để tớ cho cậu mượn quyển này nhé.",
+              "audio": {
+                "audioId": "main",
+                "startMs": 12000,
+                "endMs": 14500
+              },
+              "feedbackVi": "Đây là đề nghị cho người khác mượn."
+            }
+          ],
+          "correctOptionId": "1",
+          "explanationVi": "Muốn người khác cho mình mượn: 貸してくれない？",
+          "evidenceUtterances": [
+            0
+          ],
+          "skillTags": [
+            "GRAMMAR_RECOGNITION",
+            "CONVERSATIONAL_RESPONSE"
+          ]
+        }
+      ],
+      "tags": {
+        "grammar": [
+          "〜てくれない？"
+        ],
+        "vocabulary": [
+          "貸す",
+          "借りる"
+        ],
+        "skills": [
+          "GRAMMAR_RECOGNITION",
+          "CONVERSATIONAL_RESPONSE"
+        ]
+      },
+      "review": {
+        "status": "DRAFT"
+      }
+    },
+    {
+      "id": "dev-response-0001",
+      "revision": 1,
+      "questionType": "QUICK_RESPONSE",
+      "jlptLevel": "N3",
+      "difficulty": 1,
+      "topic": "daily-life",
+      "title": "Hỏi chỗ ngồi",
+      "optionPresentation": "SPOKEN",
+      "durationMs": 9000,
+      "speakers": [
+        {
+          "id": "f",
+          "label": "女の人",
+          "gender": "FEMALE",
+          "voice": "sample-f2"
+        },
+        {
+          "id": "m",
+          "label": "男の人",
+          "gender": "MALE",
+          "voice": "sample-m2"
+        }
+      ],
+      "audio": [
+        {
+          "id": "main",
+          "role": "MAIN",
+          "path": "audio/dev-response-0001.opus",
+          "durationMs": 9000,
+          "bytes": 36000,
+          "sha256": "00000000000000000000000000000000000000000000000000000000000000a5"
+        }
+      ],
+      "utterances": [
+        {
+          "speakerId": "f",
+          "text": "すみません、この席、空いていますか。",
+          "furigana": "すみません、この{席|せき}、{空|あ}いていますか。",
+          "translationVi": "Xin lỗi, chỗ này còn trống không ạ?",
+          "audio": {
+            "audioId": "main",
+            "startMs": 0,
+            "endMs": 2600
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "dev-response-0001-q1",
+          "options": [
+            {
+              "id": "1",
+              "text": "ええ、どうぞ。",
+              "translationVi": "Vâng, mời chị.",
+              "audio": {
+                "audioId": "main",
+                "startMs": 3400,
+                "endMs": 4600
+              }
+            },
+            {
+              "id": "2",
+              "text": "はい、空きました。",
+              "translationVi": "Vâng, vừa trống.",
+              "audio": {
+                "audioId": "main",
+                "startMs": 5400,
+                "endMs": 6700
+              },
+              "feedbackVi": "「空きました」 nói về sự thay đổi vừa xảy ra, không trả lời câu hỏi chỗ còn trống không."
+            },
+            {
+              "id": "3",
+              "text": "いいえ、どういたしまして。",
+              "translationVi": "Không, không có gì.",
+              "audio": {
+                "audioId": "main",
+                "startMs": 7400,
+                "endMs": 8900
+              },
+              "feedbackVi": "Đây là câu đáp lại lời cảm ơn."
+            }
+          ],
+          "correctOptionId": "1",
+          "explanationVi": "Hỏi 「空いていますか」 thì chỗ trống được đáp 「ええ、どうぞ」 (mời ngồi).",
+          "evidenceUtterances": [
+            0
+          ],
+          "skillTags": [
+            "CONVERSATIONAL_RESPONSE",
+            "PROCESSING_SPEED"
+          ]
+        }
+      ],
+      "tags": {
+        "grammar": [
+          "〜ている"
+        ],
+        "vocabulary": [
+          "席",
+          "空く"
+        ],
+        "skills": [
+          "CONVERSATIONAL_RESPONSE",
+          "PROCESSING_SPEED"
+        ]
+      },
+      "review": {
+        "status": "DRAFT"
+      }
+    }
+  ]
+}

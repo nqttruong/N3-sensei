@@ -1,0 +1,348 @@
+package com.n3sensei.app.feature.listening
+
+import com.n3sensei.app.domain.listening.player.PauseReason
+import com.n3sensei.app.domain.listening.player.PlaybackSpeed
+import com.n3sensei.app.domain.listening.player.PlaybackState
+import com.n3sensei.app.domain.listening.player.PlaybackStatus
+import com.n3sensei.app.domain.listening.session.ListeningSessionState
+import com.n3sensei.app.domain.listening.session.DifficultyBand
+import com.n3sensei.app.domain.listening.session.SessionConditions
+import com.n3sensei.app.domain.listening.session.SessionSetup
+import com.n3sensei.app.domain.listening.session.SessionPhase
+import com.n3sensei.app.domain.listening.session.SlotProgress
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.n3sensei.app.R
+import com.n3sensei.app.core.designsystem.theme.N3SenseiTheme
+import com.n3sensei.app.core.ui.state.UiState
+import com.n3sensei.app.domain.listening.ContentReviewStatus
+import com.n3sensei.app.domain.listening.ListeningLessonSummary
+import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.ListeningResultSummary
+import com.n3sensei.app.domain.listening.ListeningTally
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The Listening home and lesson list, rendered from fixed states (light and dark). */
+@RunWith(AndroidJUnit4::class)
+class ListeningScreensTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private fun s(id: Int, vararg args: Any) = context.getString(id, *args)
+
+    private val noResults = ListeningResultSummary(ListeningTally.EMPTY, ListeningTally.EMPTY, ListeningTally.EMPTY, ListeningTally.EMPTY)
+
+    private fun data(
+        counts: Map<ListeningQuestionType, Int> = ListeningQuestionType.entries.associateWith { 0 },
+        unreviewed: Boolean = false,
+        attempts: Int = 0,
+        results: ListeningResultSummary = noResults,
+    ) = ListeningHomeUiState(counts, unreviewed, attempts, results)
+
+    private fun home(state: UiState<ListeningHomeUiState>, dark: Boolean = false, onLoadFixture: (() -> Unit)? = null, fixture: FixtureLoadState = FixtureLoadState.IDLE, onRetry: () -> Unit = {}, onOpen: (ListeningQuestionType) -> Unit = {}, packs: PackActions? = null) =
+        compose.setContent { N3SenseiTheme(darkTheme = dark) { ListeningHomeContent(state, onOpen, onRetry, fixture = fixture, onLoadFixture = onLoadFixture, packs = packs) } }
+
+    private fun packs(import: PackImportState = PackImportState.Idle, bundled: List<String> = emptyList(), onPick: () -> Unit = {}, onBundled: (String) -> Unit = {}, onDismiss: () -> Unit = {}) =
+        PackActions(import, bundled, onPick, onBundled, onDismiss)
+
+    @Test
+    fun packs_emptyHome_offersFileImport_andBundledPacks() {
+        var picks = 0
+        val bundled = mutableListOf<String>()
+        home(UiState.Success(data()), packs = packs(bundled = listOf("sample-v1.n3lpack"), onPick = { picks++ }, onBundled = { bundled += it }))
+        compose.onNodeWithTag(ListeningTags.IMPORT_FILE).assertHasClickAction().performClick()
+        compose.onNodeWithTag(ListeningTags.bundled("sample-v1.n3lpack")).assertTextContains("sample-v1", substring = true).performClick()
+        assertEquals(1, picks)
+        assertEquals(listOf("sample-v1.n3lpack"), bundled)
+    }
+
+    @Test
+    fun packs_progress_disablesActions() {
+        val running = PackImportState.Running(com.n3sensei.app.domain.repository.ListeningImportProgress(com.n3sensei.app.domain.repository.ListeningImportProgress.Stage.READING, 50, 100))
+        home(UiState.Success(data()), packs = packs(import = running))
+        compose.onNodeWithTag(ListeningTags.IMPORT_PROGRESS).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_import_reading_percent, 50)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.IMPORT_FILE).assertIsNotEnabled()
+    }
+
+    @Test
+    fun packs_failure_explainsTheProblem_andNothingChanged() {
+        var dismissed = 0
+        val report = com.n3sensei.app.domain.repository.ListeningImportReport(
+            com.n3sensei.app.domain.repository.ListeningImportReport.Outcome.FAILED, "p", 2, 1,
+            listOf(
+                com.n3sensei.app.domain.listening.validation.ListeningIssue(
+                    com.n3sensei.app.domain.listening.validation.ListeningIssueCode.CHECKSUM_MISMATCH,
+                    com.n3sensei.app.domain.listening.validation.ListeningSeverity.ERROR, "audio/a.opus",
+                ),
+            ),
+        )
+        home(UiState.Success(data(counts = ListeningQuestionType.entries.associateWith { 1 })), packs = packs(import = PackImportState.Finished(report), onDismiss = { dismissed++ }))
+        compose.onNodeWithTag(ListeningTags.IMPORT_RESULT).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_import_failed)).assertIsDisplayed()
+        compose.onNodeWithText("• " + s(R.string.listening_issue_checksum) + " (audio/a.opus)").assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_import_dismiss)).performScrollTo().performClick()
+        assertEquals(1, dismissed)
+    }
+
+    @Test
+    fun packs_success_andUpToDate_messages() {
+        val ok = com.n3sensei.app.domain.repository.ListeningImportReport(com.n3sensei.app.domain.repository.ListeningImportReport.Outcome.UP_TO_DATE, "pack-a", 3, 3, emptyList())
+        home(UiState.Success(data()), packs = packs(import = PackImportState.Finished(ok)))
+        compose.onNodeWithText(s(R.string.listening_import_up_to_date, "pack-a", 3)).assertIsDisplayed()
+    }
+
+    @Test
+    fun home_listsTheFiveJlptTypes_theFourModes_andProgress() {
+        val opened = mutableListOf<ListeningQuestionType>()
+        home(UiState.Success(data(counts = ListeningQuestionType.entries.associateWith { if (it == ListeningQuestionType.EXPRESSION) 0 else 1 })), onOpen = { opened += it })
+
+        listOf("課題理解", "ポイント理解", "概要理解", "発話表現", "即時応答").forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+        compose.onNodeWithText(s(R.string.listening_section_types)).assertIsDisplayed()
+
+        // A type with lessons opens its list; a type without lessons is disabled and says so.
+        compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.EXPRESSION)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.EXPRESSION)).performClick()
+        assertEquals(listOf(ListeningQuestionType.TASK_BASED), opened)
+        compose.onNodeWithText(s(R.string.listening_type_no_lessons)).assertIsDisplayed()
+
+        // The practice modes are visible, marked "Chưa có", and are not buttons.
+        ListeningPracticeMode.entries.forEach { mode ->
+            compose.onNodeWithTag(ListeningTags.mode(mode)).performScrollTo().assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText(s(mode.titleRes)).assertIsDisplayed()
+        }
+        compose.onAllNodesWithText(s(R.string.listening_not_available)).assertCountEquals(4)
+        compose.onNodeWithText(s(R.string.listening_modes_not_available_note)).performScrollTo().assertIsDisplayed()
+
+        // Progress: no answer yet, so no figure.
+        compose.onNodeWithTag(ListeningTags.PROGRESS).performScrollTo()
+        compose.onNodeWithText(s(R.string.listening_progress_none)).assertIsDisplayed()
+        compose.onAllNodes(hasText(s(R.string.listening_progress_attempts, 0))).assertCountEquals(0)
+        compose.onAllNodes(hasText(s(R.string.listening_empty_title))).assertCountEquals(0)
+    }
+
+    @Test
+    fun home_progressShowsOnlyRealTallies() {
+        home(UiState.Success(data(attempts = 5, results = noResults.copy(firstTry = ListeningTally(3, 2), afterHelp = ListeningTally(2, 2)))))
+        compose.onNodeWithTag(ListeningTags.PROGRESS).performScrollTo()
+        compose.onNodeWithText(s(R.string.listening_progress_attempts, 5)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_progress_first_try, 2, 3)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_progress_after_help, 2, 2)).assertIsDisplayed()
+        // No retry was made: no retry line.
+        compose.onAllNodes(hasText(s(R.string.listening_progress_retry, 0, 0))).assertCountEquals(0)
+    }
+
+    @Test
+    fun home_withoutLessons_showsTheEmptyState_andNoFixtureActionInRelease() {
+        home(UiState.Success(data()))
+        compose.onNodeWithTag(ListeningTags.EMPTY).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_empty_title)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_empty_message)).assertIsDisplayed()
+        compose.onAllNodes(hasText(s(R.string.listening_fixture_load))).assertCountEquals(0)
+        ListeningQuestionType.entries.forEach { compose.onNodeWithTag(ListeningTags.type(it)).assertIsNotEnabled() }
+    }
+
+    @Test
+    fun home_debugFixtureAction_isLabelled_andReportsFailure() {
+        var loads = 0
+        home(UiState.Success(data()), onLoadFixture = { loads++ }, fixture = FixtureLoadState.FAILED)
+        compose.onNodeWithTag(ListeningTags.FIXTURE_LOAD).assertHasClickAction().assertTextContains(s(R.string.listening_fixture_load)).performClick()
+        assertEquals(1, loads)
+        compose.onNodeWithText(s(R.string.listening_fixture_failed)).assertIsDisplayed()
+    }
+
+    @Test
+    fun home_flagsUnreviewedContent() {
+        home(UiState.Success(data(counts = mapOf(ListeningQuestionType.TASK_BASED to 1), unreviewed = true)))
+        compose.onNodeWithTag(ListeningTags.UNREVIEWED).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_unreviewed_banner)).assertIsDisplayed()
+    }
+
+    @Test
+    fun home_error_saysSo_andRetries() {
+        var retries = 0
+        home(UiState.Error(IllegalStateException()), onRetry = { retries++ })
+        compose.onNodeWithText(s(R.string.listening_error)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.common_retry)).performClick()
+        assertEquals(1, retries)
+        compose.onAllNodes(hasText("課題理解")).assertCountEquals(0)
+    }
+
+    @Test
+    fun home_rendersInDarkMode() {
+        home(UiState.Success(data(counts = mapOf(ListeningQuestionType.QUICK_RESPONSE to 2), unreviewed = true)), dark = true)
+        compose.onNodeWithText("即時応答").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_type_lessons, 2)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun home_neverMentionsTheRemovedFeatures() {
+        home(UiState.Success(data(counts = ListeningQuestionType.entries.associateWith { 1 }, attempts = 1)))
+        listOf("Thi thử JLPT", "Sổ lỗi sai", "Phân tích JLPT").forEach { compose.onAllNodesWithText(it, substring = true).assertCountEquals(0) }
+    }
+
+    // ---- Lesson list ----
+
+    private val lessons = listOf(
+        ListeningLessonSummary("a", "p", 1, ListeningQuestionType.TASK_BASED, 2, "office", "Chuẩn bị tài liệu họp", 32_000, 1, ContentReviewStatus.DRAFT, "h1"),
+        ListeningLessonSummary("b", "p", 1, ListeningQuestionType.TASK_BASED, 4, "shop", "Mua quà", 65_000, 2, ContentReviewStatus.APPROVED, "h2"),
+    )
+
+    @Test
+    fun lessonList_setup_filtersByDifficultyTopicAndCount_andStartsSessions() {
+        val started = mutableListOf<Pair<String?, SessionSetup>>()
+        var setup by mutableStateOf(SessionSetup())
+        compose.setContent {
+            N3SenseiTheme {
+                ListeningLessonListContent(ListeningQuestionType.TASK_BASED, UiState.Success(lessons), {}, setup = setup, onSetup = { setup = it }, onStart = { id, st -> started += id to st })
+            }
+        }
+        compose.onNodeWithText("課題理解").assertIsDisplayed()
+        compose.onNodeWithText("Chuẩn bị tài liệu họp").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_lesson_meta, 2, "0:32", 1), substring = true).assertExists()
+        // Only the draft carries the "not reviewed" tag.
+        compose.onAllNodesWithText(s(R.string.listening_lesson_unreviewed)).assertCountEquals(1)
+        compose.onNodeWithText(s(R.string.listening_setup_start, 2)).assertExists()
+
+        compose.onNodeWithTag(ListeningTags.difficulty(DifficultyBand.HARD)).performScrollTo().performClick()
+        compose.onNodeWithText("Chuẩn bị tài liệu họp").assertDoesNotExist()
+        compose.onNodeWithText(s(R.string.listening_setup_start, 1)).assertExists()
+        compose.onNodeWithTag(ListeningTags.topic("office")).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.START).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag(ListeningTags.topic("shop")).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.conditions(SessionConditions.EXAM)).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.count(5)).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.START).performScrollTo().performClick()
+        compose.onNode(hasText(s(R.string.listening_start_practice)) and hasAnyAncestor(hasTestTag(ListeningTags.lesson("b")))).performScrollTo().performClick()
+
+        val chosen = SessionSetup(DifficultyBand.HARD, "shop", 5, SessionConditions.EXAM)
+        assertEquals(listOf<Pair<String?, SessionSetup>>(null to chosen, "b" to chosen.copy(conditions = SessionConditions.PRACTICE)), started)
+    }
+
+    // ---- Session ----
+
+    private val lesson = SessionTestLesson.lesson("a", ListeningQuestionType.TASK_BASED)
+
+    private fun active(machine: ListeningSessionState, playback: PlaybackState = PlaybackState(status = PlaybackStatus.READY, itemId = "main", durationMs = 20_000), segment: String? = null) =
+        ListeningSessionUi.Active(lesson, machine, playback, segment)
+
+    @Test
+    fun session_practice_offersSpeedsSeekTranscriptAndAnswerNow() {
+        val calls = mutableListOf<String>()
+        val m = ListeningSessionState(SessionConditions.PRACTICE, 0, 3, SessionPhase.PLAYING, SlotProgress(listenCount = 1))
+        compose.setContent {
+            N3SenseiTheme {
+                ListeningSessionContent(
+                    active(m),
+                    SessionActions(setSpeed = { calls += "speed:${it.factor}" }, answerNow = { calls += "now" }, showTranscript = { calls += "transcript" }, play = { calls += "play" }),
+                )
+            }
+        }
+        compose.onNodeWithText(s(R.string.listening_session_position, 1, 3)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.SEEK).assertIsEnabled()
+        compose.onNodeWithTag(ListeningTags.REPLAY).assertIsEnabled()
+        compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).performClick()
+        compose.onNodeWithTag(ListeningTags.ANSWER_NOW).performClick()
+        compose.onNodeWithTag(ListeningTags.TRANSCRIPT).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.PLAY).performClick()
+        assertEquals(listOf("speed:0.75", "now", "transcript", "play"), calls)
+    }
+
+    @Test
+    fun session_exam_hidesHelpUntilTheAnswerIsStored() {
+        val m = ListeningSessionState(SessionConditions.EXAM, 0, 1, SessionPhase.ANSWERING, SlotProgress(listenCount = 1, selectedOptionId = "2"))
+        var ui by mutableStateOf<ListeningSessionUi>(active(m))
+        compose.setContent { N3SenseiTheme { ListeningSessionContent(ui, SessionActions()) } }
+        compose.onNodeWithText(s(R.string.listening_exam_rules)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.SEEK).assertIsNotEnabled()
+        compose.onNodeWithTag(ListeningTags.REPLAY).assertIsNotEnabled()
+        compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertDoesNotExist()
+        compose.onNodeWithTag(ListeningTags.TRANSCRIPT).assertDoesNotExist()
+        compose.onNodeWithTag(ListeningTags.option("2")).assertIsSelected()
+        compose.onNodeWithTag(ListeningTags.SUBMIT).performScrollTo().assertIsEnabled()
+
+        // Review: result, explanation, transcript with line playback, speeds back.
+        ui = active(m.copy(phase = SessionPhase.REVIEW, progress = m.progress.copy(correct = false)))
+        compose.onNodeWithTag(ListeningTags.RESULT).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_result_wrong)).assertIsDisplayed()
+        compose.onNodeWithText(lesson.questions.first().explanationVi).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.REPLAY_ALL).performScrollTo().assertIsEnabled()
+        compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).performScrollTo().assertIsEnabled()
+        compose.onNodeWithTag(ListeningTags.segment("u1")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_finish)).assertExists()
+    }
+
+    @Test
+    fun session_showsInterruptionsErrorsSavingFailuresAndCompletion() {
+        val m = ListeningSessionState(SessionConditions.PRACTICE, 0, 1, SessionPhase.PLAYING, SlotProgress(listenCount = 1))
+        var ui by mutableStateOf<ListeningSessionUi>(active(m, PlaybackState(status = PlaybackStatus.READY, itemId = "main", interruption = PauseReason.AUDIO_BECOMING_NOISY)))
+        val calls = mutableListOf<String>()
+        compose.setContent { N3SenseiTheme { ListeningSessionContent(ui, SessionActions(retryAudio = { calls += "audio" }, retrySave = { calls += "save" }, exit = { calls += "exit" })) } }
+        compose.onNodeWithText(s(R.string.listening_paused_noisy)).assertIsDisplayed()
+
+        ui = active(m, PlaybackState(status = PlaybackStatus.ERROR, itemId = "main", error = "ERROR_CODE_IO_FILE_NOT_FOUND"))
+        compose.onNodeWithText(s(R.string.listening_audio_error)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.PLAY).assertIsNotEnabled()
+        compose.onNodeWithText(s(R.string.listening_retry)).performClick()
+
+        ui = active(m.copy(phase = SessionPhase.SUBMITTED, progress = m.progress.copy(selectedOptionId = "1", correct = true, saveFailed = true)))
+        compose.onNodeWithText(s(R.string.listening_save_failed)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_retry)).performScrollTo().performClick()
+
+        ui = ListeningSessionUi.Loading
+        compose.onNodeWithTag(ListeningTags.SESSION).assertIsDisplayed()
+        ui = ListeningSessionUi.Failed(ListeningSessionUi.Failed.Reason.NO_LESSONS)
+        compose.onNodeWithText(s(R.string.listening_session_no_lessons)).assertIsDisplayed()
+        ui = ListeningSessionUi.Completed(answered = 3, correct = 2, conditions = SessionConditions.EXAM)
+        compose.onNodeWithText(s(R.string.listening_session_score, 2, 3)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_session_back)).performClick()
+        assertEquals(listOf("audio", "save", "exit"), calls)
+    }
+
+    @Test
+    fun lessonList_emptyUnknownAndError() {
+        var state: UiState<List<ListeningLessonSummary>> by mutableStateOf(UiState.Empty)
+        var retries = 0
+        compose.setContent { N3SenseiTheme(darkTheme = true) { ListeningLessonListContent(ListeningQuestionType.EXPRESSION, state, { retries++ }) } }
+        compose.onNodeWithText(s(R.string.listening_type_empty)).assertIsDisplayed()
+        state = UiState.NotFound
+        compose.onNodeWithText(s(R.string.listening_type_unknown)).assertIsDisplayed()
+        state = UiState.Error(IllegalStateException())
+        compose.onNodeWithText(s(R.string.listening_error)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.common_retry)).performClick()
+        assertEquals(1, retries)
+    }
+}

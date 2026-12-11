@@ -1,0 +1,301 @@
+{
+ "lesson": {
+  "id": "n3l-point-b001-001",
+  "revision": 1,
+  "questionType": "POINT_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Hạn nộp hồ sơ du học bị đổi",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 60,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "職員",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の学生",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学の留学センターで、職員と男の学生が話しています。留学の申し込みの締め切りはいつになりましたか。",
+    "translationVi": "Ở trung tâm du học của trường, nhân viên và một nam sinh viên đang nói chuyện. Hạn nộp đơn du học rốt cuộc là ngày nào?"
+   },
+   {
+    "speakerId": "m",
+    "text": "すみません、来年のアメリカ留学の申し込みについて聞きたいんですが。締め切りは十月十日でしたよね。",
+    "translationVi": "Xin lỗi, em muốn hỏi về việc đăng ký du học Mỹ năm sau. Hạn chót là ngày 10 tháng 10 phải không ạ?",
+    "reading": "すみません、らいねんのあめりかりゅうがくのもうしこみについてききたいんですが。しめきりはじゅうがつとおかでしたよね。"
+   },
+   {
+    "speakerId": "f",
+    "text": "はい、最初はそうだったんですが、実は変更になりまして。",
+    "translationVi": "Vâng, ban đầu là như vậy, nhưng thật ra đã thay đổi rồi."
+   },
+   {
+    "speakerId": "m",
+    "text": "えっ、延びたんですか。",
+    "translationVi": "Ơ, được lùi lại ạ?"
+   },
+   {
+    "speakerId": "f",
+    "text": "いいえ、逆なんです。向こうの大学の都合で、一週間早くなりました。",
+    "translationVi": "Không, ngược lại cơ. Vì lý do bên trường bên kia, hạn sớm lên một tuần.",
+    "chunks": [
+     {
+      "text": "いいえ、逆なんです",
+      "meaningVi": "không, ngược lại"
+     },
+     {
+      "text": "一週間早くなりました",
+      "meaningVi": "đã sớm lên một tuần"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "一週間早く……じゃあ、十月三日ですか。",
+    "translationVi": "Sớm một tuần... vậy là ngày 3 tháng 10 ạ?",
+    "reading": "いっしゅうかんはやく……じゃあ、じゅうがつみっかですか。",
+    "chunks": [
+     {
+      "text": "一週間早く",
+      "meaningVi": "sớm một tuần"
+     },
+     {
+      "text": "十月三日ですか",
+      "meaningVi": "là ngày 3 tháng 10 ạ"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "はい、そうです。それから、書類は郵送ではなく、窓口に直接持ってくるようにしてください。",
+    "translationVi": "Vâng, đúng vậy. Ngoài ra, hồ sơ không gửi bưu điện mà em hãy mang trực tiếp đến quầy nhé."
+   },
+   {
+    "speakerId": "m",
+    "text": "わかりました。こういう変更は、よくあるんですか。",
+    "translationVi": "Em hiểu rồi. Việc thay đổi như thế này có hay xảy ra không ạ?"
+   },
+   {
+    "speakerId": "f",
+    "text": "いいえ、めったにないんですけどね。ですから、皆さんにはメールでもお知らせするようにしています。",
+    "translationVi": "Không, hiếm khi lắm. Vì vậy chúng tôi cố gắng báo cho mọi người cả qua email nữa.",
+    "chunks": [
+     {
+      "text": "めったにないんですけどね",
+      "meaningVi": "hiếm khi có"
+     },
+     {
+      "text": "お知らせするようにしています",
+      "meaningVi": "cố gắng thông báo"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "留学の申し込みの締め切りはいつになりましたか。",
+    "translationVi": "Hạn nộp đơn du học rốt cuộc là ngày nào?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-point-b001-001-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "十月七日",
+      "translationVi": "Ngày 7 tháng 10",
+      "feedbackVi": "Sai: nhầm 'một tuần (7 ngày)' thành ngày 7."
+     },
+     {
+      "id": "2",
+      "text": "十月十日",
+      "translationVi": "Ngày 10 tháng 10",
+      "feedbackVi": "Sai: đó là hạn cũ trước khi thay đổi."
+     },
+     {
+      "id": "3",
+      "text": "十月十七日",
+      "translationVi": "Ngày 17 tháng 10",
+      "feedbackVi": "Sai: đó sẽ là hạn nếu được lùi một tuần, nhưng nhân viên nói 「逆なんです」."
+     },
+     {
+      "id": "4",
+      "text": "十月三日",
+      "translationVi": "Ngày 3 tháng 10",
+      "feedbackVi": "Đúng: hạn sớm lên một tuần, anh hỏi 「十月三日ですか」 và nhân viên xác nhận 「はい、そうです」."
+     }
+    ],
+    "correctOptionId": "4",
+    "explanationVi": "Hạn ban đầu là ngày 10/10 nhưng đã sớm lên một tuần (không phải lùi lại), nên là ngày 3/10. Nhân viên xác nhận bằng 「はい、そうです」.",
+    "evidenceUtterances": [
+     4,
+     5,
+     6
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "VOCABULARY_RECOGNITION",
+     "PROCESSING_SPEED"
+    ],
+    "prompt": "留学の申し込みの締め切りはいつになりましたか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜ようにする",
+    "めったに〜ない"
+   ],
+   "vocabulary": [
+    "締め切り",
+    "留学",
+    "変更",
+    "窓口"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "VOCABULARY_RECOGNITION",
+    "PROCESSING_SPEED"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "締め切り",
+   "reading": "しめきり",
+   "meaningVi": "hạn chót"
+  },
+  {
+   "text": "留学",
+   "reading": "りゅうがく",
+   "meaningVi": "du học"
+  },
+  {
+   "text": "変更",
+   "reading": "へんこう",
+   "meaningVi": "thay đổi"
+  },
+  {
+   "text": "窓口",
+   "reading": "まどぐち",
+   "meaningVi": "quầy giao dịch"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜ようにする",
+   "meaningVi": "cố gắng làm, làm sao cho",
+   "utteranceIndex": 6
+  },
+  {
+   "pattern": "めったに〜ない",
+   "meaningVi": "hiếm khi",
+   "utteranceIndex": 8
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 5,
+   "quote": "十月三日ですか",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 6,
+   "quote": "はい、そうです",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 1,
+   "quote": "十月十日でしたよね",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "一週間早くなりました",
+   "role": "change"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "延びたんですか",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

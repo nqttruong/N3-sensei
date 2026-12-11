@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n3sensei.local/schemas/listening-archive/1",
+  "title": "N3 Sensei listening content pack archive: manifest.json, archiveVersion 1",
+  "description": "Gói nghe là một file zip (đuôi .n3lpack) gồm manifest.json (entry đầu tiên), pack.json (docs/listening/listening-pack.schema.json), audio/* và images/*. Manifest liệt kê MỌI file khác trong zip với kích thước và sha256; app từ chối zip có file không được liệt kê, thiếu file, sai kích thước hay checksum. Python: tools/listening_ai/listening_pack/archive.py; Android: data/importing/ListeningArchiveInstaller.kt. Đổi nghĩa một field hay thêm field bắt buộc thì phải tăng archiveVersion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "archiveVersion", "packFormatVersion", "packId", "contentVersion", "production", "files"],
+  "properties": {
+    "format": { "const": "n3sensei-listening-archive" },
+    "archiveVersion": { "const": 1 },
+    "packFormatVersion": { "description": "formatVersion của pack.json bên trong; app hiện chỉ đọc 1.", "const": 1 },
+    "packId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$" },
+    "contentVersion": { "type": "integer", "minimum": 1 },
+    "production": {
+      "description": "true: mọi bài đã APPROVED bởi người duyệt và audio là giọng thật (pipeline kiểm trước khi đóng gói). false: gói thử nghiệm (audio mock, bài chưa duyệt): bản release từ chối.",
+      "type": "boolean"
+    },
+    "createdBy": { "type": "string" },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "bytes", "sha256"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(pack\\.json|audio/[a-z0-9][a-z0-9._-]{0,119}\\.(opus|ogg|m4a|mp3)|images/[a-z0-9][a-z0-9._-]{0,119}\\.(webp|png|jpg))$"
+          },
+          "bytes": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

@@ -39,6 +39,7 @@ class AppScreenTest {
             ReminderLessonsRoute::class,
             ContrastHomeRoute::class, ContrastLibraryRoute::class, ContrastGroupRoute::class, ContrastPracticeRoute::class, ContrastSummaryRoute::class,
             ContrastErrorsRoute::class, ContrastReviewRoute::class, ContrastProgressRoute::class,
+            ListeningHomeRoute::class, ListeningLessonsRoute::class, ListeningSessionRoute::class, ListeningSessionSummaryRoute::class, ListeningAnswerReviewRoute::class,
             KanjiEditRoute::class, VocabularyEditRoute::class, AddWordRoute::class,
             GrammarRoute::class, GrammarDetailRoute::class, GrammarEditRoute::class, PracticeRoute::class, PracticeResultRoute::class,
             ReviewRoute::class, ReviewSessionRoute::class, ReviewResultRoute::class,

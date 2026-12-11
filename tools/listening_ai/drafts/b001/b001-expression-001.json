@@ -1,0 +1,165 @@
+{
+ "lesson": {
+  "id": "n3l-expression-b001-001",
+  "revision": 1,
+  "questionType": "EXPRESSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "work",
+  "title": "Nhờ trưởng phòng kiểm tra tài liệu",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 23,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "会社で、課長に書類を確認してもらいたいです。",
+    "translationVi": "Ở công ty, bạn muốn nhờ trưởng phòng kiểm tra tài liệu.",
+    "chunks": [
+     {
+      "text": "課長に",
+      "meaningVi": "trưởng phòng (làm cho mình)"
+     },
+     {
+      "text": "確認してもらいたいです",
+      "meaningVi": "muốn được kiểm tra giúp"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "何と言いますか。",
+    "translationVi": "Bạn nói gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-expression-b001-001-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "課長、この書類を確認してさしあげましょうか。",
+      "translationVi": "Trưởng phòng ơi, để em kiểm tra tài liệu này cho anh nhé?",
+      "feedbackVi": "Sai chiều: 〜てさしあげる là mình làm cho người khác, ngược ý muốn nhờ."
+     },
+     {
+      "id": "2",
+      "text": "課長、この書類を確認していただけませんか。",
+      "translationVi": "Trưởng phòng ơi, anh kiểm tra giúp em tài liệu này được không ạ?",
+      "feedbackVi": "Đúng: nhờ người trên làm cho mình, dùng 〜ていただけませんか lịch sự."
+     },
+     {
+      "id": "3",
+      "text": "課長、この書類はもう確認しておきました。",
+      "translationVi": "Trưởng phòng ơi, tài liệu này em đã kiểm tra sẵn rồi ạ.",
+      "feedbackVi": "Sai chức năng: đây là báo cáo đã làm xong, không phải lời nhờ."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Muốn người trên làm việc gì cho mình thì dùng 〜ていただけませんか. 〜てさしあげる là ngược chiều, còn 〜ておきました là báo cáo.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "GRAMMAR_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "何と言いますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜ていただけませんか",
+    "〜てさしあげる",
+    "〜ておく"
+   ],
+   "vocabulary": [
+    "確認",
+    "書類",
+    "課長"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "GRAMMAR_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  },
+  "situationVi": "Ở công ty, bạn muốn nhờ trưởng phòng kiểm tra tài liệu mình vừa làm."
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "確認",
+   "reading": "かくにん",
+   "meaningVi": "kiểm tra, xác nhận"
+  },
+  {
+   "text": "書類",
+   "reading": "しょるい",
+   "meaningVi": "giấy tờ, tài liệu"
+  },
+  {
+   "text": "課長",
+   "reading": "かちょう",
+   "meaningVi": "trưởng phòng"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜てもらいたい",
+   "meaningVi": "muốn được (ai) làm cho",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "確認してもらいたい",
+   "role": "answer"
+  }
+ ],
+ "visualScene": {
+  "descriptionVi": "Văn phòng. Một nhân viên nam trẻ cầm tập tài liệu đứng cạnh bàn của trưởng phòng (nam, lớn tuổi hơn) đang ngồi. Mũi tên chỉ vào nhân viên trẻ.",
+  "elements": [
+   "nhân viên nam trẻ cầm tài liệu",
+   "trưởng phòng ngồi ở bàn",
+   "máy tính trên bàn"
+  ],
+  "speakerHint": "Mũi tên chỉ nhân viên trẻ đang cầm tài liệu."
+ }
+}

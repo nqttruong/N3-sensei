@@ -1,0 +1,169 @@
+{
+ "lesson": {
+  "id": "n3l-expression-b001-003",
+  "revision": 1,
+  "questionType": "EXPRESSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Rủ bạn xem cửa hàng khác",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 23,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "友達と服を買いに来ました。値段が高いのに加えて、サイズも合いません。ほかの店も見たいです。",
+    "translationVi": "Bạn đi mua quần áo với bạn. Không chỉ đắt mà cỡ cũng không vừa. Bạn muốn xem cả cửa hàng khác.",
+    "chunks": [
+     {
+      "text": "値段が高いのに加えて",
+      "meaningVi": "không chỉ giá đắt mà còn"
+     },
+     {
+      "text": "ほかの店も見たいです",
+      "meaningVi": "muốn xem cả cửa hàng khác"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "何と言いますか。",
+    "translationVi": "Bạn nói gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-expression-b001-003-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "ちょっと高いし、ほかの店も見てみない？",
+      "translationVi": "Hơi đắt nữa, mình xem thử cửa hàng khác không?",
+      "feedbackVi": "Đúng: rủ bạn thân bằng thể thường 〜てみない？, đúng chức năng và mức thân mật."
+     },
+     {
+      "id": "2",
+      "text": "ちょっと高いし、ほかの店も見てあげようか。",
+      "translationVi": "Hơi đắt nữa, để tớ xem cửa hàng khác giúp cậu nhé?",
+      "feedbackVi": "Sai: 〜てあげようか là đề nghị làm giúp bạn, không phải rủ cùng đi xem."
+     },
+     {
+      "id": "3",
+      "text": "少々お高いようですので、ほかの店もご覧になりますか。",
+      "translationVi": "Có vẻ hơi đắt nên quý khách có xem cửa hàng khác không ạ?",
+      "feedbackVi": "Sai mức lịch sự: kính ngữ của nhân viên với khách, không hợp nói với bạn thân."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Nói với bạn thân thì dùng thể thường, rủ bằng 〜てみない？. Câu 2 sai chức năng (làm giúp), câu 3 quá trang trọng.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "GRAMMAR_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "何と言いますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜に加えて",
+    "〜てみない？",
+    "〜し"
+   ],
+   "vocabulary": [
+    "値段",
+    "サイズ"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "GRAMMAR_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  },
+  "situationVi": "Bạn đi mua quần áo với bạn thân. Chiếc áo vừa đắt vừa không vừa cỡ, bạn muốn rủ bạn xem cửa hàng khác."
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "サイズ",
+   "reading": "さいず",
+   "meaningVi": "cỡ, size"
+  },
+  {
+   "text": "合う",
+   "reading": "あう",
+   "meaningVi": "vừa, hợp"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜に加えて",
+   "meaningVi": "thêm vào, không chỉ … mà còn",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "ほかの店も見たいです",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 0,
+   "quote": "値段が高いのに加えて",
+   "role": "context"
+  }
+ ],
+ "visualScene": {
+  "descriptionVi": "Cửa hàng quần áo. Hai bạn trẻ đứng trước gương; một người cầm chiếc áo nhìn nhãn giá, vẻ ngần ngại. Mũi tên chỉ người cầm áo.",
+  "elements": [
+   "hai người bạn",
+   "chiếc áo có nhãn giá",
+   "gương thử đồ"
+  ],
+  "speakerHint": "Mũi tên chỉ người con trai cầm áo."
+ }
+}

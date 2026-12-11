@@ -1,0 +1,29 @@
+{
+  "description": "Giọng đọc cho audio bài nghe. Mỗi giọng có id ổn định (lưu trong manifest audio) và tham số theo từng engine. Gán giọng: người dẫn (id 'n') luôn là giọng narrator; người nói khác lấy từ nhóm cùng giới tính, chọn ổn định theo hash(lessonId, speakerId), không trùng giọng trong một bài. voicevoxSpeaker là style id của VOICEVOX: id khác nhau giữa các phiên bản engine, PHẢI kiểm lại bằng GET /speakers (audio.py voices --check) trước khi dùng; credit là dòng phải ghi trong app theo điều khoản thư viện giọng.",
+  "voices": [
+    {"id": "narrator-1", "gender": "NEUTRAL", "role": "narrator", "params": {"mockHz": 150, "voicevoxSpeaker": 29, "credit": "VOICEVOX:No.7"}},
+    {"id": "f-adult-1", "gender": "FEMALE", "role": "speaker", "params": {"mockHz": 230, "voicevoxSpeaker": 14, "credit": "VOICEVOX:冥鳴ひまり"}},
+    {"id": "f-adult-2", "gender": "FEMALE", "role": "speaker", "params": {"mockHz": 260, "voicevoxSpeaker": 8, "credit": "VOICEVOX:春日部つむぎ"}},
+    {"id": "m-adult-1", "gender": "MALE", "role": "speaker", "params": {"mockHz": 120, "voicevoxSpeaker": 11, "credit": "VOICEVOX:玄野武宏"}},
+    {"id": "m-adult-2", "gender": "MALE", "role": "speaker", "params": {"mockHz": 105, "voicevoxSpeaker": 13, "credit": "VOICEVOX:青山龍星"}}
+  ],
+  "styles": {
+    "description": "Hệ số theo speech style của spec (nhân với hệ số độ khó). intonation: độ biểu cảm; pitch: lệch cao độ.",
+    "casual":  {"speed": 1.05, "intonation": 1.15, "pitch": 0.0},
+    "polite":  {"speed": 1.00, "intonation": 1.00, "pitch": 0.0},
+    "mixed":   {"speed": 1.02, "intonation": 1.05, "pitch": 0.0},
+    "formal":  {"speed": 0.96, "intonation": 0.90, "pitch": 0.0},
+    "narrator": {"speed": 0.95, "intonation": 0.90, "pitch": 0.0}
+  },
+  "difficultySpeed": {"1": 0.90, "2": 0.95, "3": 1.00, "4": 1.05, "5": 1.10},
+  "timing": {
+    "description": "Khoảng nghỉ (ms) do bộ ghép chèn vào; im lặng ở đầu/cuối mỗi đoạn TTS được cắt trước.",
+    "leadInMs": 400, "tailMs": 600,
+    "afterInstructionMs": 900, "beforeQuestionMs": 800, "afterQuestionMs": 900,
+    "turnGapMs": 450, "sameSpeakerGapMs": 300,
+    "optionNumberGapMs": 250, "betweenOptionsMs": 1200,
+    "answerPauseMs": 5000, "readingPauseMs": 4000
+  },
+  "levels": {"segmentRmsDbfs": -20.0, "peakCeilingDbfs": -1.0},
+  "optionNumbers": ["いち", "に", "さん", "よん"]
+}

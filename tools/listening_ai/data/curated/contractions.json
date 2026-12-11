@@ -1,0 +1,30 @@
+{
+  "kind": "contraction",
+  "description": "Mẫu nói rút gọn trong hội thoại thân mật. text = dạng rút gọn, metadata.full = dạng đầy đủ, metadata.example = câu ví dụ. Dùng cho kỹ năng REDUCED_SPEECH_RECOGNITION. N3 Sensei tự soạn, chưa kiểm duyệt; cấp độ là ước lượng.",
+  "records": [
+    {"id": "ctr-teru", "text": "〜てる", "reading": "てる", "meaningVi": "đang… (〜ている)", "level": "N4", "metadata": {"full": "〜ている", "example": {"ja": "今、何してるの？", "vi": "Giờ đang làm gì đấy?"}}},
+    {"id": "ctr-teta", "text": "〜てた", "reading": "てた", "meaningVi": "đã đang… (〜ていた)", "level": "N4", "metadata": {"full": "〜ていた", "example": {"ja": "さっきまで寝てた。", "vi": "Tới nãy vẫn còn ngủ."}}},
+    {"id": "ctr-toku", "text": "〜とく", "reading": "とく", "meaningVi": "làm sẵn (〜ておく)", "level": "N3", "metadata": {"full": "〜ておく", "example": {"ja": "飲み物、買っとくね。", "vi": "Đồ uống để tớ mua sẵn nhé."}}},
+    {"id": "ctr-chau", "text": "〜ちゃう／〜じゃう", "reading": "ちゃう／じゃう", "meaningVi": "lỡ…, … mất (〜てしまう／〜でしまう)", "level": "N3", "metadata": {"full": "〜てしまう／〜でしまう", "example": {"ja": "ケーキ、全部食べちゃった。", "vi": "Lỡ ăn hết bánh rồi."}}},
+    {"id": "ctr-chatta", "text": "〜ちゃった／〜じゃった", "reading": "ちゃった／じゃった", "meaningVi": "đã lỡ… (〜てしまった)", "level": "N3", "metadata": {"full": "〜てしまった", "example": {"ja": "傘、電車に忘れちゃった。", "vi": "Lỡ để quên ô trên tàu rồi."}}},
+    {"id": "ctr-nakya", "text": "〜なきゃ", "reading": "なきゃ", "meaningVi": "phải… (〜なければならない)", "level": "N3", "metadata": {"full": "〜なければ（ならない）", "example": {"ja": "もう帰らなきゃ。", "vi": "Phải về thôi."}}},
+    {"id": "ctr-nakucha", "text": "〜なくちゃ", "reading": "なくちゃ", "meaningVi": "phải… (〜なくては)", "level": "N3", "metadata": {"full": "〜なくては（いけない）", "example": {"ja": "明日までに出さなくちゃ。", "vi": "Phải nộp trước mai."}}},
+    {"id": "ctr-cha-dame", "text": "〜ちゃだめ／〜じゃだめ", "reading": "ちゃだめ／じゃだめ", "meaningVi": "không được… (〜てはだめ)", "level": "N3", "metadata": {"full": "〜てはだめ／〜ではだめ", "example": {"ja": "ここで写真を撮っちゃだめだよ。", "vi": "Không được chụp ảnh ở đây đâu."}}},
+    {"id": "ctr-temo-ii", "text": "〜てもいい？→〜ていい？", "reading": "ていい", "meaningVi": "… được không? (xin phép)", "level": "N4", "metadata": {"full": "〜てもいいですか", "example": {"ja": "これ、使っていい？", "vi": "Dùng cái này được không?"}}},
+    {"id": "ctr-ja", "text": "じゃ／じゃない", "reading": "じゃ", "meaningVi": "では／ではない", "level": "N5", "metadata": {"full": "では／ではない", "example": {"ja": "それ、私のじゃないよ。", "vi": "Cái đó không phải của tôi đâu."}}},
+    {"id": "ctr-n-desu", "text": "〜んです／〜んだ", "reading": "んです／んだ", "meaningVi": "giải thích, nêu lý do (〜のです)", "level": "N4", "metadata": {"full": "〜のです／〜のだ", "example": {"ja": "頭が痛いんです。", "vi": "Tôi bị đau đầu (nên…)."}}},
+    {"id": "ctr-tte-koto", "text": "〜ってこと", "reading": "ってこと", "meaningVi": "nghĩa là… (〜ということ)", "level": "N3", "metadata": {"full": "〜ということ", "example": {"ja": "つまり、明日は休みってこと？", "vi": "Tức là mai nghỉ hả?"}}},
+    {"id": "ctr-tte-itta", "text": "〜って（言ってた）", "reading": "って", "meaningVi": "(ai đó) nói là… (〜と言っていた)", "level": "N3", "metadata": {"full": "〜と言っていた", "example": {"ja": "部長、今日は遅れるって。", "vi": "Trưởng phòng bảo hôm nay đến muộn."}}},
+    {"id": "ctr-nnai", "text": "わかんない／つまんない", "reading": "わかんない", "meaningVi": "ら行 thành ん trước な (わからない、つまらない)", "level": "N3", "metadata": {"full": "わからない／つまらない", "example": {"ja": "この問題、全然わかんない。", "vi": "Bài này chẳng hiểu gì."}}},
+    {"id": "ctr-tokoro", "text": "とこ", "reading": "とこ", "meaningVi": "ところ (chỗ, lúc)", "level": "N3", "metadata": {"full": "ところ", "example": {"ja": "今、出かけるとこ。", "vi": "Giờ đang chuẩn bị ra ngoài."}}},
+    {"id": "ctr-mon", "text": "もん", "reading": "もん", "meaningVi": "もの (vì…, biện minh)", "level": "N3", "metadata": {"full": "もの", "example": {"ja": "だって、知らなかったんだもん。", "vi": "Thì tại không biết mà."}}},
+    {"id": "ctr-teku", "text": "〜てく", "reading": "てく", "meaningVi": "〜ていく", "level": "N3", "metadata": {"full": "〜ていく", "example": {"ja": "駅まで送ってくよ。", "vi": "Tớ đưa cậu ra ga nhé."}}},
+    {"id": "ctr-ryaa", "text": "〜りゃ／〜きゃ", "reading": "りゃ", "meaningVi": "nếu… (〜れば／〜ければ)", "level": "N2", "metadata": {"full": "〜れば／〜ければ", "example": {"ja": "早く言ってくれりゃよかったのに。", "vi": "Nói sớm thì có phải tốt không."}}},
+    {"id": "ctr-sumimasen", "text": "すいません", "reading": "すいません", "meaningVi": "すみません (xin lỗi, làm phiền)", "level": "N5", "metadata": {"full": "すみません", "example": {"ja": "すいません、ちょっといいですか。", "vi": "Xin lỗi, cho hỏi chút."}}},
+    {"id": "ctr-yappa", "text": "やっぱ", "reading": "やっぱ", "meaningVi": "やっぱり (quả nhiên, rốt cuộc)", "level": "N3", "metadata": {"full": "やっぱり", "example": {"ja": "やっぱ、やめとく。", "vi": "Thôi, tớ không làm nữa."}}},
+    {"id": "ctr-terannai", "text": "〜てらんない", "reading": "てらんない", "meaningVi": "không thể cứ… (〜ていられない)", "level": "N2", "metadata": {"full": "〜ていられない", "example": {"ja": "もう待ってらんない。", "vi": "Không chờ thêm được nữa."}}},
+    {"id": "ctr-ttara", "text": "〜ったら", "reading": "ったら", "meaningVi": "nói đến… thì (trách nhẹ); nếu (〜たら)", "level": "N3", "metadata": {"full": "〜といったら／〜たら", "example": {"ja": "もう、お兄ちゃんったら。", "vi": "Anh này thật là."}}},
+    {"id": "ctr-dokka", "text": "どっか／なんか", "reading": "どっか", "meaningVi": "どこか (đâu đó); なにか (cái gì đó)", "level": "N3", "metadata": {"full": "どこか／なにか", "example": {"ja": "どっか行きたいな。", "vi": "Muốn đi đâu đó quá."}}},
+    {"id": "ctr-kocchi", "text": "こっち／そっち／あっち／どっち", "reading": "こっち", "meaningVi": "こちら／そちら／あちら／どちら", "level": "N5", "metadata": {"full": "こちら／そちら／あちら／どちら", "example": {"ja": "どっちがいい？", "vi": "Cái nào được hơn?"}}}
+  ]
+}

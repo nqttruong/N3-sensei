@@ -1,0 +1,145 @@
+{
+ "lesson": {
+  "id": "n3l-response-b001-003",
+  "revision": 1,
+  "questionType": "QUICK_RESPONSE",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Áo nhăn nhúm",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 18,
+  "speakers": [
+   {
+    "id": "f",
+    "label": "客",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "店員",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "f",
+    "text": "すみません、このシャツ、セールの値段なのはうれしいんですけど、しわだらけで……。",
+    "translationVi": "Xin lỗi, chiếc áo này giá khuyến mãi thì tôi mừng, nhưng nó nhăn nhúm cả...",
+    "chunks": [
+     {
+      "text": "セールの値段なのはうれしいんですけど",
+      "meaningVi": "giá khuyến mãi thì mừng nhưng"
+     },
+     {
+      "text": "しわだらけで",
+      "meaningVi": "đầy nếp nhăn"
+     }
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-response-b001-003-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "では、新しいものを持ってきていただけますか。",
+      "translationVi": "Vậy quý khách mang chiếc mới đến giúp được không ạ?",
+      "feedbackVi": "Sai chiều: nhờ khách đi lấy, trong khi đó là việc của nhân viên."
+     },
+     {
+      "id": "2",
+      "text": "申し訳ございません。すぐに新しいものをお持ちします。",
+      "translationVi": "Thành thật xin lỗi quý khách. Tôi mang chiếc mới ra ngay ạ.",
+      "feedbackVi": "Đúng: nhân viên xin lỗi và đề nghị đổi chiếc mới."
+     },
+     {
+      "id": "3",
+      "text": "セールの値段で、よかったですね。",
+      "translationVi": "Được giá khuyến mãi, may quá nhỉ.",
+      "feedbackVi": "Sai: chỉ lặp lại phần 'giá khuyến mãi', bỏ qua lời phàn nàn."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Khách phàn nàn áo bị nhăn (〜だらけ). Nhân viên cần xin lỗi và mang chiếc mới.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "PROCESSING_SPEED",
+     "VOCABULARY_RECOGNITION"
+    ]
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜だらけ",
+    "〜けど",
+    "お〜する"
+   ],
+   "vocabulary": [
+    "値段",
+    "しわ"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "PROCESSING_SPEED",
+    "VOCABULARY_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "しわ",
+   "reading": "しわ",
+   "meaningVi": "nếp nhăn"
+  },
+  {
+   "text": "新しい",
+   "reading": "あたらしい",
+   "meaningVi": "mới"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜だらけ",
+   "meaningVi": "đầy, toàn là (thứ không tốt)",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "しわだらけで",
+   "role": "answer"
+  }
+ ],
+ "visualScene": null
+}

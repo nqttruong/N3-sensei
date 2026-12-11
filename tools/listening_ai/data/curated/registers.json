@@ -1,0 +1,77 @@
+{
+  "kind": "register",
+  "description": "Cách nói lịch sự và thân mật. Hai loại: 'verb-forms' (một động từ ở các mức: thân mật, lịch sự, tôn kính, khiêm nhường) và 'function' (một chức năng giao tiếp như nhờ vả, xin phép ở nhiều mức lịch sự). Dùng cho 発話表現, 即時応答 và để AI giữ đúng quan hệ giữa người nói. N3 Sensei tự soạn, chưa kiểm duyệt; cấp độ là ước lượng.",
+  "records": [
+    {"id": "reg-iku", "text": "行く", "reading": "いく", "meaningVi": "đi", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "行く", "polite": "行きます", "honorific": "いらっしゃる", "humble": "参る／伺う（訪問）", "listening": "いらっしゃる cũng là tôn kính của 来る và いる: đoán theo ngữ cảnh."}},
+    {"id": "reg-kuru", "text": "来る", "reading": "くる", "meaningVi": "đến", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "来る", "polite": "来ます", "honorific": "いらっしゃる／お見えになる／おいでになる", "humble": "参る"}},
+    {"id": "reg-iru", "text": "いる", "reading": "いる", "meaningVi": "ở, có (người)", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "いる", "polite": "います", "honorific": "いらっしゃる", "humble": "おる（おります）"}},
+    {"id": "reg-iu", "text": "言う", "reading": "いう", "meaningVi": "nói", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "言う", "polite": "言います", "honorific": "おっしゃる", "humble": "申す／申し上げる"}},
+    {"id": "reg-miru", "text": "見る", "reading": "みる", "meaningVi": "xem", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "見る", "polite": "見ます", "honorific": "ご覧になる", "humble": "拝見する"}},
+    {"id": "reg-taberu", "text": "食べる／飲む", "reading": "たべる／のむ", "meaningVi": "ăn / uống", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "食べる／飲む", "polite": "食べます／飲みます", "honorific": "召し上がる", "humble": "いただく"}},
+    {"id": "reg-suru", "text": "する", "reading": "する", "meaningVi": "làm", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "する", "polite": "します", "honorific": "なさる", "humble": "いたす"}},
+    {"id": "reg-shitteiru", "text": "知っている", "reading": "しっている", "meaningVi": "biết", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "知ってる", "polite": "知っています", "honorific": "ご存じだ", "humble": "存じている（存じております）"}},
+    {"id": "reg-au", "text": "会う", "reading": "あう", "meaningVi": "gặp", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "会う", "polite": "会います", "honorific": "お会いになる", "humble": "お目にかかる"}},
+    {"id": "reg-kiku", "text": "聞く／訪ねる", "reading": "きく／たずねる", "meaningVi": "hỏi / thăm", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "聞く／訪ねる", "polite": "聞きます／訪ねます", "honorific": "お聞きになる／お訪ねになる", "humble": "伺う"}},
+    {"id": "reg-giving", "text": "あげる／くれる／もらう", "reading": "あげる／くれる／もらう", "meaningVi": "cho / cho (mình) / nhận", "level": "N4", "tags": ["register:verb-forms"],
+     "metadata": {"type": "verb-forms", "casual": "あげる／くれる／もらう", "polite": "あげます／くれます／もらいます", "honorific": "くださる（くれる）", "humble": "さしあげる（あげる）／いただく（もらう）", "listening": "〜てくれる / 〜てあげる / 〜てもらう: ai làm cho ai là câu hỏi hay gặp; nghe nhầm chiều là distractor kinh điển."}},
+    {"id": "reg-request", "text": "nhờ người khác làm", "meaningVi": "các mức nhờ vả", "level": "N4", "tags": ["register:function"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "〜て。／〜てくれる？", "register": "casual", "use": "bạn bè, gia đình"},
+       {"form": "〜てくれない？／〜てもらえる？", "register": "casual-soft", "use": "bạn bè, mềm hơn"},
+       {"form": "〜てください", "register": "polite", "use": "chỉ dẫn, yêu cầu thẳng"},
+       {"form": "〜てもらえませんか／〜ていただけませんか", "register": "polite-soft", "use": "nhờ người trên, người lạ"},
+       {"form": "〜ていただけないでしょうか", "register": "very-polite", "use": "nhờ việc lớn, khách hàng"}
+     ], "listening": "発話表現 thường hỏi câu nhờ vả phù hợp quan hệ (bạn / cấp trên / người lạ)."}},
+    {"id": "reg-permission", "text": "xin phép", "meaningVi": "các mức xin phép", "level": "N4", "tags": ["register:function"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "〜ていい？", "register": "casual", "use": "bạn bè"},
+       {"form": "〜てもいいですか", "register": "polite", "use": "thông thường"},
+       {"form": "〜てもよろしいですか", "register": "very-polite", "use": "cấp trên, khách"},
+       {"form": "〜させていただけませんか", "register": "very-polite", "use": "xin được làm việc gì"}
+     ], "listening": "Phân biệt người nói xin phép cho mình (〜てもいい) và nhờ người kia (〜てもらえる)."}},
+    {"id": "reg-offer", "text": "đề nghị giúp", "meaningVi": "các mức đề nghị", "level": "N4", "tags": ["register:function"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "〜（よ）うか？", "register": "casual", "use": "bạn bè"},
+       {"form": "〜ましょうか", "register": "polite", "use": "thông thường"},
+       {"form": "お〜しましょうか", "register": "humble", "use": "nhân viên với khách"}
+     ], "listening": "即時応答: đáp lại lời đề nghị bằng 'お願いします' / 'いえ、大丈夫です'."}},
+    {"id": "reg-invite", "text": "rủ, mời", "meaningVi": "các mức rủ rê", "level": "N4", "tags": ["register:function"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "〜（よ）う／〜ない？", "register": "casual", "use": "bạn bè"},
+       {"form": "〜ませんか／〜ましょう", "register": "polite", "use": "thông thường"}
+     ], "listening": "Từ chối gián tiếp: 'ちょっと…', '〜はちょっと用事が…' = không đi."}},
+    {"id": "reg-refusal", "text": "từ chối khéo", "meaningVi": "các cách từ chối gián tiếp", "level": "N3", "tags": ["register:function"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "ちょっと…", "register": "casual/polite", "use": "bỏ lửng = từ chối"},
+       {"form": "〜はちょっと都合が悪くて…", "register": "polite", "use": "bận"},
+       {"form": "せっかくですが…", "register": "polite", "use": "cảm ơn lời mời nhưng từ chối"},
+       {"form": "考えておきます", "register": "polite", "use": "thường là từ chối lịch sự"}
+     ], "listening": "Câu trả lời không có いいえ vẫn có thể là từ chối: AI phải giữ đúng sắc thái này."}},
+    {"id": "reg-business-phrases", "text": "câu cố định ở công sở / cửa hàng", "meaningVi": "set phrase lịch sự", "level": "N3", "tags": ["register:function", "topic:work", "topic:shopping"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "お疲れさまです", "register": "polite", "use": "chào đồng nghiệp"},
+       {"form": "お先に失礼します", "register": "polite", "use": "về trước"},
+       {"form": "少々お待ちください", "register": "very-polite", "use": "nhân viên với khách"},
+       {"form": "かしこまりました", "register": "humble", "use": "nhân viên nhận yêu cầu"},
+       {"form": "恐れ入りますが", "register": "very-polite", "use": "mở đầu nhờ vả"},
+       {"form": "いらっしゃいませ", "register": "very-polite", "use": "chào khách"}
+     ]}},
+    {"id": "reg-speech-cues", "text": "dấu hiệu người nói", "meaningVi": "đặc điểm lời nói theo giới, tuổi, quan hệ", "level": "N3", "tags": ["register:function"],
+     "metadata": {"type": "function", "forms": [
+       {"form": "〜わ／〜わよ／〜のよ", "register": "casual", "use": "nữ (kiểu cũ/kịch bản); hiện ít dùng"},
+       {"form": "〜ぞ／〜ぜ／おれ", "register": "casual", "use": "nam, rất thân mật"},
+       {"form": "〜だよね／〜じゃん", "register": "casual", "use": "giới trẻ"},
+       {"form": "〜です／〜ます", "register": "polite", "use": "người lạ, cấp trên, đề thi mặc định"}
+     ], "listening": "Đề nghe N3 dùng giọng chuẩn; thân mật vừa phải giữa bạn bè, gia đình. Tránh tiếng địa phương (ngoài phạm vi)."}}
+  ]
+}

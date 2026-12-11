@@ -420,7 +420,54 @@ object N3Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
+    /**
+     * 21 → 22: Listening tables only (CREATE TABLE / CREATE INDEX, copied from schemas/22.json;
+     * docs/LISTENING_ARCHITECTURE.md §6, §16). Content tables cascade inside themselves; learner
+     * tables (attempts, sessions, slots, lesson states, skill states) have no foreign key. No existing
+     * table is altered, no row is touched.
+     */
+    val MIGRATION_21_22 = object : Migration(21, 22) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_packs` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `jlpt_level` TEXT NOT NULL, `content_version` INTEGER NOT NULL, `format_version` INTEGER NOT NULL, `storage` TEXT NOT NULL, `root_path` TEXT NOT NULL, `content_sha256` TEXT NOT NULL, `license_text` TEXT NOT NULL, `license_verified` INTEGER NOT NULL, `ai_generated` INTEGER NOT NULL, `generator_json` TEXT NOT NULL, `installed_at` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_lessons` (`id` TEXT NOT NULL, `pack_id` TEXT NOT NULL, `revision` INTEGER NOT NULL, `question_type` TEXT NOT NULL, `jlpt_level` TEXT NOT NULL, `difficulty` INTEGER NOT NULL, `topic` TEXT NOT NULL, `title` TEXT NOT NULL, `situation_vi` TEXT, `option_presentation` TEXT NOT NULL, `duration_ms` INTEGER NOT NULL, `speakers_json` TEXT NOT NULL, `images_json` TEXT NOT NULL, `review_status` TEXT NOT NULL, `reviewed_by` TEXT, `approved_at` TEXT, `content_hash` TEXT NOT NULL, `sort_order` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`pack_id`) REFERENCES `listening_packs`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_lessons_pack_id` ON `listening_lessons` (`pack_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_lessons_question_type_difficulty` ON `listening_lessons` (`question_type`, `difficulty`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_audio` (`lesson_id` TEXT NOT NULL, `audio_id` TEXT NOT NULL, `sort_order` INTEGER NOT NULL, `role` TEXT NOT NULL, `path` TEXT NOT NULL, `duration_ms` INTEGER NOT NULL, `bytes` INTEGER NOT NULL, `sha256` TEXT NOT NULL, PRIMARY KEY(`lesson_id`, `audio_id`), FOREIGN KEY(`lesson_id`) REFERENCES `listening_lessons`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_utterances` (`lesson_id` TEXT NOT NULL, `idx` INTEGER NOT NULL, `speaker_id` TEXT, `text` TEXT NOT NULL, `furigana` TEXT, `reading` TEXT, `translation_vi` TEXT, `audio_id` TEXT, `start_ms` INTEGER, `end_ms` INTEGER, `chunks_json` TEXT NOT NULL, PRIMARY KEY(`lesson_id`, `idx`), FOREIGN KEY(`lesson_id`) REFERENCES `listening_lessons`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_questions` (`id` TEXT NOT NULL, `lesson_id` TEXT NOT NULL, `sort_order` INTEGER NOT NULL, `prompt` TEXT, `prompt_translation_vi` TEXT, `prompt_audio_id` TEXT, `prompt_start_ms` INTEGER, `prompt_end_ms` INTEGER, `correct_option_id` TEXT NOT NULL, `explanation_vi` TEXT NOT NULL, `evidence` TEXT NOT NULL, `skill_tags` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`lesson_id`) REFERENCES `listening_lessons`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_listening_questions_lesson_id_sort_order` ON `listening_questions` (`lesson_id`, `sort_order`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_options` (`question_id` TEXT NOT NULL, `option_id` TEXT NOT NULL, `sort_order` INTEGER NOT NULL, `text` TEXT NOT NULL, `translation_vi` TEXT, `audio_id` TEXT, `start_ms` INTEGER, `end_ms` INTEGER, `image_id` TEXT, `feedback_vi` TEXT, PRIMARY KEY(`question_id`, `option_id`), FOREIGN KEY(`question_id`) REFERENCES `listening_questions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_lesson_tags` (`lesson_id` TEXT NOT NULL, `kind` TEXT NOT NULL, `tag` TEXT NOT NULL, PRIMARY KEY(`lesson_id`, `kind`, `tag`), FOREIGN KEY(`lesson_id`) REFERENCES `listening_lessons`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_lesson_tags_kind_tag` ON `listening_lesson_tags` (`kind`, `tag`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_attempts` (`request_id` TEXT NOT NULL, `session_id` TEXT, `slot_position` INTEGER, `lesson_id` TEXT NOT NULL, `question_id` TEXT, `utterance_index` INTEGER, `lesson_revision` INTEGER NOT NULL, `content_hash` TEXT NOT NULL, `question_type` TEXT NOT NULL, `mode` TEXT NOT NULL, `attempt_number` INTEGER NOT NULL, `selected_option_id` TEXT, `typed_text` TEXT, `correct` INTEGER, `score` REAL NOT NULL, `listen_count` INTEGER NOT NULL, `playback_speed` REAL NOT NULL, `response_time_ms` INTEGER, `transcript_shown` INTEGER NOT NULL, `hints_used` INTEGER NOT NULL, `started_at` INTEGER NOT NULL, `completed_at` INTEGER NOT NULL, PRIMARY KEY(`request_id`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_attempts_lesson_id_completed_at` ON `listening_attempts` (`lesson_id`, `completed_at`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_attempts_session_id` ON `listening_attempts` (`session_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_attempts_completed_at` ON `listening_attempts` (`completed_at`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_sessions` (`id` TEXT NOT NULL, `mode` TEXT NOT NULL, `question_type` TEXT, `status` TEXT NOT NULL, `started_at` INTEGER NOT NULL, `last_activity_at` INTEGER NOT NULL, `completed_at` INTEGER, `options_json` TEXT NOT NULL, PRIMARY KEY(`id`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_sessions_status` ON `listening_sessions` (`status`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_session_slots` (`session_id` TEXT NOT NULL, `position` INTEGER NOT NULL, `lesson_id` TEXT NOT NULL, `question_id` TEXT, `utterance_index` INTEGER, `request_id` TEXT NOT NULL, `content_hash` TEXT NOT NULL, `state` TEXT NOT NULL, PRIMARY KEY(`session_id`, `position`))")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_listening_session_slots_request_id` ON `listening_session_slots` (`request_id`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_lesson_states` (`lesson_id` TEXT NOT NULL, `mode` TEXT NOT NULL, `step_index` INTEGER NOT NULL, `due_at` INTEGER, `last_score` REAL NOT NULL, `attempts` INTEGER NOT NULL, `lapses` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`lesson_id`, `mode`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_lesson_states_due_at` ON `listening_lesson_states` (`due_at`)")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_skill_states` (`skill` TEXT NOT NULL, `rating` REAL NOT NULL, `attempts` INTEGER NOT NULL, `correct` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`skill`))")
+        }
+    }
+
+    /**
+     * 22 → 23 (Listening review): only additive. The foreground time of an attempt
+     * (`listening_attempts.active_ms`, NULL for older rows) and the learner's self-reported
+     * difficulty reasons (`listening_self_reports`). No existing row changes.
+     */
+    val MIGRATION_22_23 = object : Migration(22, 23) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `listening_attempts` ADD COLUMN `active_ms` INTEGER")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `listening_self_reports` (`request_id` TEXT NOT NULL, `reason` TEXT NOT NULL, `lesson_id` TEXT NOT NULL, `session_id` TEXT, `reported_at` INTEGER NOT NULL, PRIMARY KEY(`request_id`, `reason`))")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_self_reports_session_id` ON `listening_self_reports` (`session_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_listening_self_reports_lesson_id` ON `listening_self_reports` (`lesson_id`)")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23)
 
     private fun String.toReadings(): String = StringListCodec.decode(this).joinToString(" ")
 

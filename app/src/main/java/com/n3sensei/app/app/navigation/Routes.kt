@@ -59,6 +59,33 @@ import kotlinx.serialization.Serializable
 /** Contrast Lab progress (M7, not the app's Statistics tab). */
 @Serializable data object ContrastProgressRoute
 
+/** Nghe (Listening, N3 only): home of the listening practice, in the Learn tab. */
+@Serializable data object ListeningHomeRoute
+
+/** Installed listening lessons of one question type ([type]: a ListeningQuestionType name). */
+@Serializable data class ListeningLessonsRoute(val type: String)
+
+/**
+ * A listening session: one lesson ([lessonId]) or the installed lessons of [type] (a
+ * ListeningQuestionType name) chosen by [difficulty] (a DifficultyBand name), [topic] and [count], in
+ * [conditions] (a SessionConditions name). [resume]: reopen the session left open instead.
+ */
+@Serializable data class ListeningSessionRoute(
+    val type: String? = null,
+    val lessonId: String? = null,
+    val conditions: String = "PRACTICE",
+    val resume: Boolean = false,
+    val difficulty: String = "ALL",
+    val topic: String? = null,
+    val count: Int? = null,
+)
+
+/** Summary of one listening session (accuracy, completed questions, help, time, self-reports). */
+@Serializable data class ListeningSessionSummaryRoute(val sessionId: String)
+
+/** Review of one stored listening answer (the attempt with [requestId]). */
+@Serializable data class ListeningAnswerReviewRoute(val requestId: String)
+
 /** "Từ của tôi": only the words the learner added. */
 @Serializable data object MyWordsRoute
 

@@ -1,0 +1,281 @@
+{
+ "lesson": {
+  "id": "n3l-summary-b001-005",
+  "revision": 1,
+  "questionType": "SUMMARY_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Cách làm mới của thầy hướng dẫn",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 62,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の学生",
+    "gender": "MALE"
+   },
+   {
+    "id": "f",
+    "label": "女の学生",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学で男の学生と女の学生が話しています。",
+    "translationVi": "Ở trường, một nam sinh và một nữ sinh đang nói chuyện."
+   },
+   {
+    "speakerId": "m",
+    "text": "ゼミの先生、今年からレポートのやり方を変えたんだって？",
+    "translationVi": "Nghe nói thầy seminar năm nay đổi cách làm báo cáo à?"
+   },
+   {
+    "speakerId": "f",
+    "text": "うん。前は学期の終わりに長いレポートを一回出すだけだったけど、今年は毎週、短いレポートを出すことになったの。",
+    "translationVi": "Ừ. Trước chỉ nộp một bài dài vào cuối kỳ, năm nay thì tuần nào cũng nộp một bài ngắn."
+   },
+   {
+    "speakerId": "m",
+    "text": "毎週？締め切りがそんなに多いと、ほかの授業の準備ができなくなりそう。",
+    "translationVi": "Tuần nào cũng nộp? Hạn nhiều thế thì chắc không chuẩn bị được cho môn khác."
+   },
+   {
+    "speakerId": "f",
+    "text": "最初は私もそう思った。でも、一回の量は少ないし、資料もそんなに集めなくてもいいの。それに、先生が毎週コメントをくれるから、自分のどこがだめなのか、すぐわかるんだ。",
+    "translationVi": "Lúc đầu tớ cũng nghĩ thế. Nhưng mỗi lần viết ít, tài liệu cũng không cần thu thập nhiều. Hơn nữa tuần nào thầy cũng nhận xét nên biết ngay mình yếu chỗ nào.",
+    "chunks": [
+     {
+      "text": "最初は私もそう思った",
+      "meaningVi": "lúc đầu tớ cũng nghĩ thế"
+     },
+     {
+      "text": "集めなくてもいいの",
+      "meaningVi": "không cần thu thập"
+     },
+     {
+      "text": "毎週コメントをくれるから",
+      "meaningVi": "vì tuần nào cũng nhận xét"
+     },
+     {
+      "text": "すぐわかるんだ",
+      "meaningVi": "biết ngay"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "へえ。",
+    "translationVi": "Ồ."
+   },
+   {
+    "speakerId": "f",
+    "text": "今も、先週のコメントを見ながら直しているところなんだけど、前よりずっと書きやすくなったよ。このやり方、私は合ってると思う。",
+    "translationVi": "Bây giờ tớ cũng đang vừa xem nhận xét tuần trước vừa sửa bài, thấy dễ viết hơn trước nhiều. Tớ thấy cách này hợp với mình.",
+    "chunks": [
+     {
+      "text": "直しているところなんだけど",
+      "meaningVi": "đang sửa"
+     },
+     {
+      "text": "前よりずっと書きやすくなった",
+      "meaningVi": "dễ viết hơn trước nhiều"
+     },
+     {
+      "text": "私は合ってると思う",
+      "meaningVi": "tớ thấy hợp"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "女の学生は先生の新しいやり方についてどう思っていますか。",
+    "translationVi": "Nữ sinh nghĩ thế nào về cách làm mới của thầy?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-summary-b001-005-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "締め切りが多すぎて困っている",
+      "translationVi": "Hạn nộp nhiều quá nên khổ",
+      "feedbackVi": "Sai: đó là lo ngại của bạn nam; cô chỉ nghĩ vậy lúc đầu."
+     },
+     {
+      "id": "2",
+      "text": "量は少ないが、資料集めが大変だ",
+      "translationVi": "Viết ít nhưng thu thập tài liệu vất vả",
+      "feedbackVi": "Sai một nửa: cô nói không cần thu thập nhiều tài liệu."
+     },
+     {
+      "id": "3",
+      "text": "コメントがもらえるので、いいと思っている",
+      "translationVi": "Được nhận xét nên thấy tốt",
+      "feedbackVi": "Đúng: nhờ nhận xét hằng tuần cô thấy dễ viết hơn và nói 「合ってると思う」."
+     },
+     {
+      "id": "4",
+      "text": "前のやり方のほうが書きやすかった",
+      "translationVi": "Cách cũ dễ viết hơn",
+      "feedbackVi": "Sai: cô nói bây giờ dễ viết hơn trước nhiều."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Cô thừa nhận lúc đầu cũng lo, nhưng nhờ viết ít và có nhận xét hằng tuần nên thấy dễ viết hơn, và kết luận cách làm này hợp với mình.",
+    "evidenceUtterances": [
+     4,
+     6
+    ],
+    "skillTags": [
+     "MAIN_IDEA_COMPREHENSION",
+     "LONG_SENTENCE_COMPREHENSION",
+     "VOCABULARY_RECOGNITION"
+    ],
+    "prompt": "女の学生は先生の新しいやり方についてどう思っていますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜なくてもいい",
+    "〜ているところだ",
+    "〜ことになる"
+   ],
+   "vocabulary": [
+    "締め切り",
+    "資料",
+    "学期",
+    "授業"
+   ],
+   "skills": [
+    "MAIN_IDEA_COMPREHENSION",
+    "LONG_SENTENCE_COMPREHENSION",
+    "VOCABULARY_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "締め切り",
+   "reading": "しめきり",
+   "meaningVi": "hạn chót"
+  },
+  {
+   "text": "資料",
+   "reading": "しりょう",
+   "meaningVi": "tài liệu"
+  },
+  {
+   "text": "学期",
+   "reading": "がっき",
+   "meaningVi": "học kỳ"
+  },
+  {
+   "text": "授業",
+   "reading": "じゅぎょう",
+   "meaningVi": "giờ học, môn học"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜なくてもいい",
+   "meaningVi": "không cần",
+   "utteranceIndex": 4
+  },
+  {
+   "pattern": "〜ているところだ",
+   "meaningVi": "đang làm",
+   "utteranceIndex": 6
+  },
+  {
+   "pattern": "〜ことになる",
+   "meaningVi": "được quyết định là",
+   "utteranceIndex": 2
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "私は合ってると思う",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "先生が毎週コメントをくれるから",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "締め切りがそんなに多いと",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "最初は私もそう思った",
+   "role": "change"
+  }
+ ],
+ "visualScene": null
+}

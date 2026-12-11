@@ -1,0 +1,21 @@
+# Copy to local-content/listening-gen.toml (git-ignored) and adjust. Never put an API key here:
+# use the ANTHROPIC_API_KEY environment variable or local-content/secrets/anthropic_api_key (chmod 600).
+
+[generation]
+provider = "mock"              # mock | manual | anthropic
+model = "claude-opus-5-5"      # anthropic only
+effort = "high"                # low | medium | high | xhigh | max
+max_tokens = 16000
+timeout_sec = 300
+max_retries = 3                # transient errors (network, timeout, 429, 5xx), per attempt
+backoff_base_sec = 2.0
+backoff_max_sec = 60.0
+max_regenerations = 2          # extra attempts when the content fails validation
+concurrency = 1                # parallel items in a batch (1–8)
+allow_paid_calls = false       # must be true (or --allow-paid) before the anthropic provider runs
+api_key_env = "ANTHROPIC_API_KEY"
+# api_key_file = "local-content/secrets/anthropic_api_key"
+# manual_dir = "tools/listening_ai/drafts/batch-001"
+output_dir = "local-content/listening-drafts"
+# kb_path = "local-content/listening-kb/knowledge_base.json"
+log_level = "INFO"

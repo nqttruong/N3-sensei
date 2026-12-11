@@ -18,3 +18,7 @@ keystore.properties
 # Intermediate content data and source documents (see docs/MIMIKARA_N3.md); not committed.
 /local-content/
 /*.pdf
+
+# Python bytecode caches (tools/)
+__pycache__/
+*.pyc

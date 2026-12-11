@@ -1,0 +1,300 @@
+{
+ "lesson": {
+  "id": "n3l-point-b001-003",
+  "revision": 1,
+  "questionType": "POINT_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Bài báo cáo nộp muộn",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 60,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "t",
+    "label": "先生",
+    "gender": "MALE"
+   },
+   {
+    "id": "s",
+    "label": "女の学生",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学で先生と女の学生が話しています。女の学生は何を一番後悔していますか。",
+    "translationVi": "Ở trường, thầy giáo và một nữ sinh đang nói chuyện. Nữ sinh hối hận nhất về điều gì?"
+   },
+   {
+    "speakerId": "t",
+    "text": "中村さん、レポートが締め切りに間に合わなかったね。中村さんが締め切りを忘れるはずがないと思っていたから、驚いたよ。",
+    "translationVi": "Nakamura, bài báo cáo không kịp hạn nhỉ. Thầy nghĩ em không thể nào quên hạn được nên thấy bất ngờ.",
+    "chunks": [
+     {
+      "text": "締め切りを忘れるはずがない",
+      "meaningVi": "không thể nào quên hạn chót"
+     }
+    ]
+   },
+   {
+    "speakerId": "s",
+    "text": "すみません。実は先週、風邪をひいてしまって、三日間寝ていたんです。",
+    "translationVi": "Em xin lỗi. Thật ra tuần trước em bị cảm, nằm suốt ba ngày."
+   },
+   {
+    "speakerId": "t",
+    "text": "それは大変だったね。でも、締め切りは一か月前から知らせていたよね。",
+    "translationVi": "Vất vả cho em quá. Nhưng hạn chót thầy đã thông báo từ một tháng trước rồi mà."
+   },
+   {
+    "speakerId": "s",
+    "text": "はい……。まだ時間があるから大丈夫だと思って、アルバイトばかりしていたんです。もっと早く始めればよかったです。",
+    "translationVi": "Vâng... Em nghĩ còn thời gian nên cứ đi làm thêm suốt. Giá mà em bắt đầu sớm hơn.",
+    "chunks": [
+     {
+      "text": "アルバイトばかりしていた",
+      "meaningVi": "toàn đi làm thêm"
+     },
+     {
+      "text": "もっと早く始めればよかったです",
+      "meaningVi": "giá mà bắt đầu sớm hơn"
+     }
+    ]
+   },
+   {
+    "speakerId": "t",
+    "text": "なるほど。",
+    "translationVi": "Ra vậy."
+   },
+   {
+    "speakerId": "s",
+    "text": "最初は、風邪さえひかなければ間に合ったのにと思っていました。でも、早く始めなかったのが一番いけなかったと思います。",
+    "translationVi": "Lúc đầu em nghĩ giá mà không bị cảm thì đã kịp. Nhưng em nghĩ không bắt đầu sớm mới là điều tệ nhất.",
+    "chunks": [
+     {
+      "text": "風邪さえひかなければ",
+      "meaningVi": "chỉ cần không bị cảm"
+     },
+     {
+      "text": "間に合ったのに",
+      "meaningVi": "thì đã kịp rồi"
+     },
+     {
+      "text": "早く始めなかったのが一番いけなかった",
+      "meaningVi": "không bắt đầu sớm là điều tệ nhất"
+     }
+    ]
+   },
+   {
+    "speakerId": "t",
+    "text": "そうだね。授業を休んだのは仕方がないけど、いつ始めるかは自分で決められるからね。",
+    "translationVi": "Đúng vậy. Nghỉ học thì đành chịu, nhưng bắt đầu lúc nào là em tự quyết được mà."
+   },
+   {
+    "speakerId": "s",
+    "text": "はい。次はこうならないようにします。",
+    "translationVi": "Vâng. Lần sau em sẽ cố để không như vậy nữa."
+   },
+   {
+    "speakerId": "n",
+    "text": "女の学生は何を一番後悔していますか。",
+    "translationVi": "Nữ sinh hối hận nhất về điều gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-point-b001-003-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "風邪をひいたこと",
+      "translationVi": "Việc bị cảm",
+      "feedbackVi": "Sai: lúc đầu cô nghĩ vậy, nhưng sau đó nói đó không phải điều tệ nhất."
+     },
+     {
+      "id": "2",
+      "text": "授業を休んだこと",
+      "translationVi": "Việc nghỉ học",
+      "feedbackVi": "Sai: thầy nói nghỉ học là đành chịu; từ 「授業」 chỉ được nhắc lại."
+     },
+     {
+      "id": "3",
+      "text": "レポートを始めるのが遅かったこと",
+      "translationVi": "Việc bắt đầu làm báo cáo muộn",
+      "feedbackVi": "Đúng: 「早く始めなかったのが一番いけなかった」."
+     },
+     {
+      "id": "4",
+      "text": "アルバイトをやめたこと",
+      "translationVi": "Việc nghỉ làm thêm",
+      "feedbackVi": "Sai: cô không nghỉ làm thêm, ngược lại cô toàn đi làm thêm."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Cô từng nghĩ do bị cảm, nhưng cuối cùng nói điều tệ nhất là không bắt đầu sớm vì mải đi làm thêm.",
+    "evidenceUtterances": [
+     4,
+     6
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "VOCABULARY_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "女の学生は何を一番後悔していますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜はずがない",
+    "〜ばよかった",
+    "〜のに",
+    "〜さえ〜ば"
+   ],
+   "vocabulary": [
+    "締め切り",
+    "授業",
+    "間に合う",
+    "後悔"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "VOCABULARY_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "締め切り",
+   "reading": "しめきり",
+   "meaningVi": "hạn chót"
+  },
+  {
+   "text": "授業",
+   "reading": "じゅぎょう",
+   "meaningVi": "giờ học"
+  },
+  {
+   "text": "間に合う",
+   "reading": "まにあう",
+   "meaningVi": "kịp"
+  },
+  {
+   "text": "後悔",
+   "reading": "こうかい",
+   "meaningVi": "hối hận"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜はずがない",
+   "meaningVi": "không thể nào",
+   "utteranceIndex": 1
+  },
+  {
+   "pattern": "〜ばよかった",
+   "meaningVi": "giá mà đã…",
+   "utteranceIndex": 4
+  },
+  {
+   "pattern": "〜のに",
+   "meaningVi": "vậy mà, giá mà (tiếc nuối)",
+   "utteranceIndex": 6
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "早く始めなかったのが一番いけなかった",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "もっと早く始めればよかったです",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 6,
+   "quote": "風邪さえひかなければ間に合ったのに",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 7,
+   "quote": "授業を休んだのは仕方がない",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

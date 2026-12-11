@@ -1,0 +1,145 @@
+{
+ "lesson": {
+  "id": "n3l-response-b001-001",
+  "revision": 1,
+  "questionType": "QUICK_RESPONSE",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "work",
+  "title": "Mai được nghỉ à?",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 18,
+  "speakers": [
+   {
+    "id": "f",
+    "label": "女の人",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "f",
+    "text": "明日、休みなんだって？いいなあ。",
+    "translationVi": "Nghe nói mai cậu được nghỉ à? Thích thế.",
+    "chunks": [
+     {
+      "text": "休みなんだって？",
+      "meaningVi": "nghe nói được nghỉ à?"
+     },
+     {
+      "text": "いいなあ",
+      "meaningVi": "sướng thế, thích thế"
+     }
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-response-b001-001-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "うん、いいよ。ゆっくり休んでね。",
+      "translationVi": "Ừ, được thôi. Nghỉ ngơi thoải mái nhé.",
+      "feedbackVi": "Sai: hiểu 「いいなあ」 như lời xin nghỉ rồi đồng ý; người được nghỉ là chính mình."
+     },
+     {
+      "id": "2",
+      "text": "じゃあ、明日の朝、連絡してくれる？",
+      "translationVi": "Vậy sáng mai cậu liên lạc với tớ nhé?",
+      "feedbackVi": "Sai chức năng: không đáp lại lời nói, như thể vừa có một cuộc hẹn."
+     },
+     {
+      "id": "3",
+      "text": "休みといっても、午後は会議なんだ。",
+      "translationVi": "Nói là nghỉ chứ chiều vẫn có họp.",
+      "feedbackVi": "Đúng: đáp lại lời ghen tị bằng cách giải thích 'nghỉ nhưng không hẳn' (〜といっても)."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "「いいなあ」 là lời ghen tị nhẹ. Câu đáp tự nhiên là giải thích mình cũng không được nghỉ trọn: 休みといっても….",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "PROCESSING_SPEED",
+     "REDUCED_SPEECH_RECOGNITION"
+    ]
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜といっても",
+    "〜って（伝聞）",
+    "〜なきゃいけない"
+   ],
+   "vocabulary": [
+    "連絡",
+    "会議"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "PROCESSING_SPEED",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "連絡",
+   "reading": "れんらく",
+   "meaningVi": "liên lạc"
+  },
+  {
+   "text": "会議",
+   "reading": "かいぎ",
+   "meaningVi": "cuộc họp"
+  },
+  {
+   "text": "休み",
+   "reading": "やすみ",
+   "meaningVi": "ngày nghỉ"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜って",
+   "meaningVi": "nghe nói (thân mật)",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "休みなんだって？いいなあ",
+   "role": "answer"
+  }
+ ],
+ "visualScene": null
+}

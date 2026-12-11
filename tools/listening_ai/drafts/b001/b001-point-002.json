@@ -1,0 +1,291 @@
+{
+ "lesson": {
+  "id": "n3l-point-b001-002",
+  "revision": 1,
+  "questionType": "POINT_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Điều vất vả nhất của môn kinh tế",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 60,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の学生",
+    "gender": "MALE"
+   },
+   {
+    "id": "f",
+    "label": "女の学生",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学で男の学生と女の学生が話しています。女の学生は、この授業で何が一番大変だと言っていますか。",
+    "translationVi": "Ở trường, một nam sinh và một nữ sinh đang nói chuyện. Nữ sinh nói điều gì vất vả nhất trong môn học này?"
+   },
+   {
+    "speakerId": "m",
+    "text": "経済の授業、どう？難しいってみんな言ってるけど。",
+    "translationVi": "Môn kinh tế thế nào? Ai cũng bảo khó."
+   },
+   {
+    "speakerId": "f",
+    "text": "うん、先生の話は速いし、資料も英語だし、最初は大変だった。",
+    "translationVi": "Ừ, thầy nói nhanh, tài liệu lại bằng tiếng Anh, lúc đầu vất vả lắm."
+   },
+   {
+    "speakerId": "m",
+    "text": "英語の資料か。それはきついね。",
+    "translationVi": "Tài liệu tiếng Anh à. Thế thì mệt nhỉ."
+   },
+   {
+    "speakerId": "f",
+    "text": "でも資料は辞書を使えば読めるから、だんだん慣れてきたよ。",
+    "translationVi": "Nhưng tài liệu thì dùng từ điển là đọc được, nên dần quen rồi.",
+    "chunks": [
+     {
+      "text": "辞書を使えば読めるから",
+      "meaningVi": "dùng từ điển là đọc được nên"
+     },
+     {
+      "text": "だんだん慣れてきた",
+      "meaningVi": "dần dần đã quen"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "じゃあ、今は何が一番大変なの？",
+    "translationVi": "Vậy giờ cái gì vất vả nhất?"
+   },
+   {
+    "speakerId": "f",
+    "text": "授業のたびに、グループで話し合って発表しなきゃいけないこと。私にとっては、人の前で話すのが一番つらいんだよね。",
+    "translationVi": "Là mỗi buổi học đều phải thảo luận nhóm rồi thuyết trình. Với tớ, nói trước mọi người là khổ nhất.",
+    "chunks": [
+     {
+      "text": "授業のたびに",
+      "meaningVi": "mỗi lần có giờ học"
+     },
+     {
+      "text": "発表しなきゃいけない",
+      "meaningVi": "phải thuyết trình"
+     },
+     {
+      "text": "私にとっては",
+      "meaningVi": "đối với tớ"
+     },
+     {
+      "text": "人の前で話すのが一番つらい",
+      "meaningVi": "nói trước người khác là khổ nhất"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "そっか。発表は毎回なんだ。",
+    "translationVi": "Ra vậy. Buổi nào cũng thuyết trình à."
+   },
+   {
+    "speakerId": "f",
+    "text": "うん。宿題が少ないのは楽なんだけどね。",
+    "translationVi": "Ừ. Bài tập về nhà ít thì cũng nhẹ nhàng."
+   },
+   {
+    "speakerId": "n",
+    "text": "女の学生は、この授業で何が一番大変だと言っていますか。",
+    "translationVi": "Nữ sinh nói điều gì vất vả nhất trong môn học này?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-point-b001-002-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "人の前で発表すること",
+      "translationVi": "Thuyết trình trước mọi người",
+      "feedbackVi": "Đúng: 「人の前で話すのが一番つらい」."
+     },
+     {
+      "id": "2",
+      "text": "先生の話が速いこと",
+      "translationVi": "Thầy nói nhanh",
+      "feedbackVi": "Sai: đó là cái khó lúc đầu, không phải cái khó nhất bây giờ."
+     },
+     {
+      "id": "3",
+      "text": "英語の資料を読むこと",
+      "translationVi": "Đọc tài liệu tiếng Anh",
+      "feedbackVi": "Sai: cô nói dùng từ điển là đọc được và đã quen dần."
+     },
+     {
+      "id": "4",
+      "text": "宿題が多いこと",
+      "translationVi": "Bài tập về nhà nhiều",
+      "feedbackVi": "Sai: cô nói bài tập ít nên nhẹ nhàng, ngược lại."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Tốc độ nói của thầy và tài liệu tiếng Anh là khó khăn lúc đầu, giờ cô đã quen. Điều khổ nhất với cô là mỗi buổi đều phải thuyết trình trước mọi người.",
+    "evidenceUtterances": [
+     6
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "VOCABULARY_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "女の学生は、この授業で何が一番大変だと言っていますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜たびに",
+    "〜にとって",
+    "〜し、〜し"
+   ],
+   "vocabulary": [
+    "授業",
+    "資料",
+    "発表",
+    "慣れる"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "VOCABULARY_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "授業",
+   "reading": "じゅぎょう",
+   "meaningVi": "giờ học, môn học"
+  },
+  {
+   "text": "資料",
+   "reading": "しりょう",
+   "meaningVi": "tài liệu"
+  },
+  {
+   "text": "発表",
+   "reading": "はっぴょう",
+   "meaningVi": "thuyết trình"
+  },
+  {
+   "text": "慣れる",
+   "reading": "なれる",
+   "meaningVi": "quen"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜たびに",
+   "meaningVi": "mỗi lần",
+   "utteranceIndex": 6
+  },
+  {
+   "pattern": "〜にとって",
+   "meaningVi": "đối với",
+   "utteranceIndex": 6
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "人の前で話すのが一番つらい",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "先生の話は速いし",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "だんだん慣れてきた",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 8,
+   "quote": "宿題が少ない",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

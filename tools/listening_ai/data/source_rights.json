@@ -1,0 +1,27 @@
+{
+  "description": "Quyền dùng nội dung của từng nguồn cho Knowledge Base nghe. Quyết định của người, không suy từ dữ liệu. 'usableForGeneration' = được đưa vào prompt/làm căn cứ khi AI sinh bài. Nguồn không có trong file này được coi là unverified-third-party và không dùng để sinh bài. Sửa file này khi chủ dự án xác minh thêm giấy phép.",
+  "rules": [
+    { "match": "n3pdf-", "kind": "prefix", "rights": "owner-verified", "usableForGeneration": true,
+      "note": "N3.pdf: tài liệu chủ dự án tự tổng hợp, đã xác nhận có quyền dùng (licenseVerified=true trong gói). Phần trích KANJIDIC2/JMdict theo CC BY-SA 4.0 (EDRDG): phải ghi nguồn." },
+    { "match": "n3sensei-grammar", "kind": "exact", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Giải thích, cấu trúc, ví dụ do N3 Sensei tự soạn; chỉ tên mẫu và thứ tự lấy từ danh mục công khai VNJPCLUB. Chưa kiểm duyệt chuyên môn." },
+    { "match": "vnjp-np-", "kind": "prefix", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Như n3sensei-grammar (từng mục đối chiếu danh mục VNJPCLUB)." },
+    { "match": "mimikara-n3-vocab-examples", "kind": "exact", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Câu ví dụ N3 Sensei tự soạn." },
+    { "match": "n3-grammar-examples", "kind": "exact", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Câu ví dụ N3 Sensei tự soạn." },
+    { "match": "n3-kanji-examples", "kind": "exact", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Câu ví dụ N3 Sensei tự soạn." },
+    { "match": "n3sensei-illustration-source", "kind": "exact", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Dữ liệu minh họa tự soạn." },
+    { "match": "n3sensei-listening-kb", "kind": "exact", "rights": "project-authored", "usableForGeneration": true,
+      "note": "Các mục biên soạn riêng cho Knowledge Base nghe (tools/listening_ai/data/curated). Chưa kiểm duyệt chuyên môn." },
+    { "match": "kanjidic2", "kind": "exact", "rights": "open-license", "usableForGeneration": true,
+      "note": "KANJIDIC2, CC BY-SA 4.0, EDRDG. Phải ghi nguồn; tác phẩm phái sinh chia sẻ cùng giấy phép." },
+    { "match": "mimikara-n3-sheet", "kind": "exact", "rights": "unverified-third-party", "usableForGeneration": false,
+      "note": "Danh sách theo giáo trình thương mại Mimikara Oboeru N3; chưa có giấy phép. Chỉ dùng tham khảo cấp độ khi bật --include-unverified." },
+    { "match": "n2apkg-", "kind": "prefix", "rights": "unverified-third-party", "usableForGeneration": false,
+      "note": "Bộ thẻ Anki N2 chủ dự án cung cấp; quyền dùng lại chưa xác minh." }
+  ]
+}

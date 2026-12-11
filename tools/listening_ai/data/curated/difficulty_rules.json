@@ -1,0 +1,31 @@
+{
+  "kind": "difficulty_rule",
+  "description": "Thang độ khó NỘI BỘ 1–5 của N3 Sensei cho bài nghe (trường 'difficulty' của gói nghe). Không phải thang của JLPT, không dự đoán điểm thi. Mỗi bản ghi là một mức; metadata.criteria cho từng chiều một ngưỡng trên (max, tính cả bằng) hoặc danh sách giá trị cho chiều phân loại. listening_kb/difficulty.py đọc trực tiếp file này: mỗi chiều được xếp mức thấp nhất mà ngưỡng còn chứa giá trị; mức tổng = max(trung vị, mức cao nhất − 1). Ngưỡng là ước lượng ban đầu, cần hiệu chỉnh bằng dữ liệu người học (M6).",
+  "dimensions": {
+    "speechRate": "Tốc độ nói, mora/giây (không tính khoảng lặng giữa lượt).",
+    "durationSec": "Độ dài phần nghe của bài, giây.",
+    "turns": "Số lời thoại của nhân vật (không tính lời dẫn).",
+    "aboveLevelVocabRatio": "Tỷ lệ từ nội dung có cấp ước lượng cao hơn N3 (hoặc không có trong KB).",
+    "contractions": "Số mẫu nói rút gọn (bản ghi contraction) xuất hiện.",
+    "mentionedDistractors": "Số phương án sai được nhắc tới trong bài.",
+    "infoChanges": "Số lần thông tin bị đổi/sửa (kế hoạch, thứ tự, số liệu).",
+    "inference": "Mức suy luận cần: none, low, medium, high, pragmatic (hiểu nghĩa ẩn)."
+  },
+  "records": [
+    {"id": "diff-1", "text": "Độ khó 1", "meaningVi": "Rất dễ: câu ngắn, rõ, đáp án nói thẳng.", "level": null, "tags": ["difficulty:1"],
+     "metadata": {"difficulty": 1, "criteria": {"speechRate": {"max": 6.0}, "durationSec": {"max": 20}, "turns": {"max": 2}, "aboveLevelVocabRatio": {"max": 0.0}, "contractions": {"max": 0}, "mentionedDistractors": {"max": 0}, "infoChanges": {"max": 0}, "inference": {"values": ["none"]}},
+       "guidance": "Từ vựng N5–N4, không rút gọn, không đổi ý; hợp với 即時応答 cơ bản."}},
+    {"id": "diff-2", "text": "Độ khó 2", "meaningVi": "Dễ: có một chi tiết nhiễu nhỏ.", "level": null, "tags": ["difficulty:2"],
+     "metadata": {"difficulty": 2, "criteria": {"speechRate": {"max": 6.5}, "durationSec": {"max": 35}, "turns": {"max": 4}, "aboveLevelVocabRatio": {"max": 0.01}, "contractions": {"max": 1}, "mentionedDistractors": {"max": 1}, "infoChanges": {"max": 0}, "inference": {"values": ["none", "low"]}},
+       "guidance": "Một phương án sai được nhắc tới; ngữ pháp N4 là chính."}},
+    {"id": "diff-3", "text": "Độ khó 3", "meaningVi": "Trung bình N3: hai phương án nhiễu, có thể đổi ý một lần.", "level": null, "tags": ["difficulty:3"],
+     "metadata": {"difficulty": 3, "criteria": {"speechRate": {"max": 7.0}, "durationSec": {"max": 50}, "turns": {"max": 8}, "aboveLevelVocabRatio": {"max": 0.03}, "contractions": {"max": 3}, "mentionedDistractors": {"max": 2}, "infoChanges": {"max": 1}, "inference": {"values": ["none", "low", "medium"]}},
+       "guidance": "Mức mục tiêu của đề N3; ngữ pháp N3, rút gọn vừa phải."}},
+    {"id": "diff-4", "text": "Độ khó 4", "meaningVi": "Khó: mọi phương án đều được nhắc tới, thông tin đổi hai lần.", "level": null, "tags": ["difficulty:4"],
+     "metadata": {"difficulty": 4, "criteria": {"speechRate": {"max": 7.5}, "durationSec": {"max": 70}, "turns": {"max": 12}, "aboveLevelVocabRatio": {"max": 0.06}, "contractions": {"max": 5}, "mentionedDistractors": {"max": 3}, "infoChanges": {"max": 2}, "inference": {"values": ["none", "low", "medium", "high"]}},
+       "guidance": "Khó hơn trung bình đề N3; dùng cho luyện tập nâng cao."}},
+    {"id": "diff-5", "text": "Độ khó 5", "meaningVi": "Rất khó: nhanh, dài, nhiều đổi ý hoặc cần hiểu nghĩa ẩn.", "level": null, "tags": ["difficulty:5"],
+     "metadata": {"difficulty": 5, "criteria": {"speechRate": {"max": null}, "durationSec": {"max": null}, "turns": {"max": null}, "aboveLevelVocabRatio": {"max": null}, "contractions": {"max": null}, "mentionedDistractors": {"max": null}, "infoChanges": {"max": null}, "inference": {"values": ["none", "low", "medium", "high", "pragmatic"]}},
+       "guidance": "Vượt mức đề N3 thông thường; dùng hạn chế, cần duyệt kỹ."}}
+  ]
+}

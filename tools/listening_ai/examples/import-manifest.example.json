@@ -1,0 +1,12 @@
+{
+  "format": "n3sensei-listening-kb-import",
+  "formatVersion": 1,
+  "source": {
+    "id": "example-n4-list",
+    "name": "VÍ DỤ — thay bằng tên nguồn thật (vd. danh sách từ N4 mà dự án có quyền dùng)",
+    "license": "VÍ DỤ — ghi rõ giấy phép hoặc văn bản cho phép sử dụng",
+    "licenseVerified": false,
+    "url": null
+  },
+  "csv": "import-records.example.csv"
+}

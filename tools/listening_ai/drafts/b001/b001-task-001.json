@@ -1,0 +1,312 @@
+{
+ "lesson": {
+  "id": "n3l-task-b001-001",
+  "revision": 1,
+  "questionType": "TASK_BASED",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "daily-life",
+  "title": "Ngày sửa đường ống nước",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 55,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "管理人",
+    "gender": "MALE"
+   },
+   {
+    "id": "f",
+    "label": "女の人",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "マンションで管理人と女の人が話しています。女の人はこれからどうしますか。",
+    "translationVi": "Ở chung cư, người quản lý và một người phụ nữ đang nói chuyện. Từ giờ người phụ nữ sẽ làm gì?"
+   },
+   {
+    "speakerId": "m",
+    "text": "あ、田中さん、ちょうどよかった。来週の水曜日に、水道管の工事があるんです。",
+    "translationVi": "À, chị Tanaka, may quá. Thứ Tư tuần sau có thi công đường ống nước."
+   },
+   {
+    "speakerId": "f",
+    "text": "そうなんですか。工事は何時からでしたっけ。",
+    "translationVi": "Vậy ạ. Thi công từ mấy giờ ấy nhỉ?",
+    "chunks": [
+     {
+      "text": "工事は何時から",
+      "meaningVi": "thi công từ mấy giờ"
+     },
+     {
+      "text": "でしたっけ",
+      "meaningVi": "ấy nhỉ (hỏi lại điều đã quên)"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "朝九時から昼までです。その間は水が使えませんので、気をつけてください。",
+    "translationVi": "Từ 9 giờ sáng đến trưa. Trong thời gian đó không dùng được nước, chị chú ý nhé."
+   },
+   {
+    "speakerId": "f",
+    "text": "わかりました。あ、その日、友達と家でお昼を食べる約束をしていたんですけど……。",
+    "translationVi": "Tôi hiểu rồi. À, hôm đó tôi đã hẹn ăn trưa ở nhà với bạn..."
+   },
+   {
+    "speakerId": "m",
+    "text": "うーん、お昼までは水が出ないおそれがありますね。工事が延びることもありますし。",
+    "translationVi": "Ừm, có khả năng đến trưa vẫn chưa có nước đâu. Thi công cũng có khi bị kéo dài.",
+    "chunks": [
+     {
+      "text": "お昼までは水が出ない",
+      "meaningVi": "đến trưa vẫn không có nước"
+     },
+     {
+      "text": "おそれがありますね",
+      "meaningVi": "có nguy cơ, có khả năng (điều xấu)"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "じゃあ、友達と会う場所を、駅前のレストランに変えます。",
+    "translationVi": "Vậy tôi sẽ đổi chỗ gặp bạn sang nhà hàng trước ga.",
+    "chunks": [
+     {
+      "text": "友達と会う場所を",
+      "meaningVi": "chỗ gặp bạn"
+     },
+     {
+      "text": "駅前のレストランに変えます",
+      "meaningVi": "đổi sang nhà hàng trước ga"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "それがいいと思います。あと、今月の家賃の振り込みがまだのようなんですが。",
+    "translationVi": "Tôi nghĩ vậy là tốt. Còn nữa, hình như tiền thuê nhà tháng này chưa được chuyển khoản."
+   },
+   {
+    "speakerId": "f",
+    "text": "あ、それは昨日、夫が払ってくれたはずです。",
+    "translationVi": "À, cái đó chắc chắn hôm qua chồng tôi đã trả rồi.",
+    "chunks": [
+     {
+      "text": "それは昨日",
+      "meaningVi": "cái đó, hôm qua"
+     },
+     {
+      "text": "夫が払ってくれたはずです",
+      "meaningVi": "chắc chắn chồng tôi đã trả"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "そうですか。では、こちらで確認しておきます。",
+    "translationVi": "Vậy à. Thế thì bên tôi sẽ kiểm tra."
+   },
+   {
+    "speakerId": "n",
+    "text": "女の人はこれからどうしますか。",
+    "translationVi": "Từ giờ người phụ nữ sẽ làm gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-task-b001-001-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "工事の時間を管理人に聞く",
+      "translationVi": "Hỏi người quản lý giờ thi công",
+      "feedbackVi": "Sai: chị đã hỏi (「何時からでしたっけ」) và được trả lời ngay trong hội thoại."
+     },
+     {
+      "id": "2",
+      "text": "友達と会う場所を変える",
+      "translationVi": "Đổi chỗ gặp bạn",
+      "feedbackVi": "Đúng: vì sợ đến trưa chưa có nước, chị nói 「会う場所を駅前のレストランに変えます」."
+     },
+     {
+      "id": "3",
+      "text": "今月の家賃を振り込む",
+      "translationVi": "Chuyển khoản tiền nhà tháng này",
+      "feedbackVi": "Sai: chồng chị đã trả (「夫が払ってくれたはずです」), người quản lý sẽ kiểm tra."
+     },
+     {
+      "id": "4",
+      "text": "家で友達とお昼を食べる",
+      "translationVi": "Ăn trưa ở nhà với bạn",
+      "feedbackVi": "Sai: đó là kế hoạch ban đầu, đã bị đổi vì có thể không có nước."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Người quản lý nói đến trưa có thể vẫn chưa có nước (〜おそれがある), nên người phụ nữ quyết định đổi chỗ gặp bạn sang nhà hàng. Tiền nhà do chồng đã trả và người quản lý sẽ kiểm tra, không phải việc của chị.",
+    "evidenceUtterances": [
+     5,
+     6
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "GRAMMAR_RECOGNITION"
+    ],
+    "prompt": "女の人はこれからどうしますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜おそれがある",
+    "〜っけ",
+    "〜はずだ"
+   ],
+   "vocabulary": [
+    "家賃",
+    "約束",
+    "工事",
+    "振り込み"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "GRAMMAR_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 10,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "家賃",
+   "reading": "やちん",
+   "meaningVi": "tiền thuê nhà"
+  },
+  {
+   "text": "約束",
+   "reading": "やくそく",
+   "meaningVi": "lời hẹn"
+  },
+  {
+   "text": "工事",
+   "reading": "こうじ",
+   "meaningVi": "thi công"
+  },
+  {
+   "text": "振り込み",
+   "reading": "ふりこみ",
+   "meaningVi": "chuyển khoản"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜おそれがある",
+   "meaningVi": "có nguy cơ, e là (điều không tốt)",
+   "utteranceIndex": 5
+  },
+  {
+   "pattern": "〜っけ",
+   "meaningVi": "…nhỉ (hỏi lại điều đã quên)",
+   "utteranceIndex": 2
+  },
+  {
+   "pattern": "〜はずだ",
+   "meaningVi": "chắc chắn là",
+   "utteranceIndex": 8
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "駅前のレストランに変えます",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 5,
+   "quote": "水が出ないおそれがあります",
+   "role": "change"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "家でお昼を食べる約束",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 8,
+   "quote": "夫が払ってくれたはずです",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

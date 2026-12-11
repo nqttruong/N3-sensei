@@ -42,6 +42,20 @@ import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.model.LearningStatus
 import com.n3sensei.app.domain.practice.PracticeResult
 import com.n3sensei.app.domain.srs.SubmitReviewUseCase
+import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.session.DifficultyBand
+import com.n3sensei.app.domain.listening.session.SessionConditions
+import com.n3sensei.app.domain.listening.session.SessionSetup
+import com.n3sensei.app.feature.listening.ListeningHomeScreen
+import com.n3sensei.app.feature.listening.ListeningAnswerReviewScreen
+import com.n3sensei.app.feature.listening.ListeningAnswerReviewViewModel
+import com.n3sensei.app.feature.listening.ListeningSessionScreen
+import com.n3sensei.app.feature.listening.ListeningSessionSummaryScreen
+import com.n3sensei.app.feature.listening.ListeningSessionSummaryViewModel
+import com.n3sensei.app.feature.listening.ListeningSessionViewModel
+import com.n3sensei.app.feature.listening.ListeningHomeViewModel
+import com.n3sensei.app.feature.listening.ListeningLessonListScreen
+import com.n3sensei.app.feature.listening.ListeningLessonListViewModel
 import com.n3sensei.app.feature.contrast.ContrastErrorsScreen
 import com.n3sensei.app.feature.contrast.ContrastErrorsViewModel
 import com.n3sensei.app.feature.contrast.ContrastGroupScreen
@@ -175,7 +189,76 @@ fun N3SenseiNavHost(
                     onOpenGrammar = { navController.navigate(GrammarRoute()) },
                     onOpenMyWords = { navController.navigate(MyWordsRoute) },
                     onOpenContrast = { navController.navigate(ContrastHomeRoute) },
+                    onOpenListening = { navController.navigate(ListeningHomeRoute) },
                     studyLevelViewModel = appViewModel { StudyLevelViewModel(userPreferencesRepository, contentRepository) },
+                )
+            }
+            composable<ListeningHomeRoute> {
+                ListeningHomeScreen(
+                    viewModel = appViewModel { ListeningHomeViewModel(listeningContentRepository, listeningProgressRepository, listeningFixtureLoader, listeningArchiveInstaller) },
+                    onOpenType = { navController.navigate(ListeningLessonsRoute(it.name)) },
+                    onResumeSession = { navController.navigate(ListeningSessionRoute(resume = true)) },
+                )
+            }
+            composable<ListeningLessonsRoute> { entry ->
+                val typeName = entry.toRoute<ListeningLessonsRoute>().type
+                ListeningLessonListScreen(
+                    appViewModel { ListeningLessonListViewModel(listeningContentRepository, ListeningQuestionType.entries.firstOrNull { it.name == typeName }) },
+                    onStart = { lessonId, setup ->
+                        navController.navigate(
+                            ListeningSessionRoute(
+                                type = typeName, lessonId = lessonId, conditions = setup.conditions.name,
+                                difficulty = setup.difficulty.name, topic = setup.topic, count = setup.count,
+                            ),
+                        )
+                    },
+                )
+            }
+            composable<ListeningSessionRoute> { entry ->
+                val route = entry.toRoute<ListeningSessionRoute>()
+                ListeningSessionScreen(
+                    viewModel = appSavedStateViewModel { saved ->
+                        ListeningSessionViewModel(
+                            listeningContentRepository, listeningProgressRepository, listeningAudioPlayerFactory, clock, saved,
+                            type = ListeningQuestionType.entries.firstOrNull { it.name == route.type }.takeIf { route.lessonId == null },
+                            lessonId = route.lessonId,
+                            setup = SessionSetup(
+                                difficulty = DifficultyBand.entries.firstOrNull { it.name == route.difficulty } ?: DifficultyBand.ALL,
+                                topic = route.topic,
+                                count = route.count?.takeIf { it > 0 },
+                                conditions = SessionConditions.entries.firstOrNull { it.name == route.conditions } ?: SessionConditions.PRACTICE,
+                            ),
+                            resume = route.resume,
+                            dictionary = contentRepository, userContent = userContentRepository, selfReports = listeningSelfReportRepository,
+                        )
+                    },
+                    // Leaving keeps the session open (answers are stored); the Listening home offers to resume it.
+                    onExit = { navController.popBackStack() },
+                    onFinished = { id -> navController.navigate(ListeningSessionSummaryRoute(id)) { popUpTo<ListeningSessionRoute> { inclusive = true } } },
+                    onOpenVocabulary = { navController.navigate(VocabularyDetailRoute(it)) },
+                    onOpenGrammar = { navController.navigate(GrammarDetailRoute(it)) },
+                )
+            }
+            composable<ListeningSessionSummaryRoute> { entry ->
+                val id = entry.toRoute<ListeningSessionSummaryRoute>().sessionId
+                ListeningSessionSummaryScreen(
+                    viewModel = appViewModel { ListeningSessionSummaryViewModel(id, listeningContentRepository, listeningProgressRepository, listeningSelfReportRepository) },
+                    onOpenAnswer = { navController.navigate(ListeningAnswerReviewRoute(it)) },
+                    onDone = { navController.popBackStack() },
+                )
+            }
+            composable<ListeningAnswerReviewRoute> { entry ->
+                val requestId = entry.toRoute<ListeningAnswerReviewRoute>().requestId
+                ListeningAnswerReviewScreen(
+                    viewModel = appViewModel {
+                        ListeningAnswerReviewViewModel(
+                            requestId, listeningContentRepository, listeningProgressRepository, listeningAudioPlayerFactory,
+                            contentRepository, userContentRepository, listeningSelfReportRepository,
+                        )
+                    },
+                    onBack = { navController.popBackStack() },
+                    onOpenVocabulary = { navController.navigate(VocabularyDetailRoute(it)) },
+                    onOpenGrammar = { navController.navigate(GrammarDetailRoute(it)) },
                 )
             }
             composable<ContrastHomeRoute>(enterTransition = contrastEnter, exitTransition = contrastExit, popEnterTransition = contrastPopEnter, popExitTransition = contrastPopExit) {

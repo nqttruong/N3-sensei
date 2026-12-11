@@ -1,0 +1,8 @@
+{
+  "description": "MẪU. Danh sách người được ghi quyết định duyệt bài nghe. Chép sang local-content/listening-reviewers.json (không commit). Chỉ ghi id và năng lực tự khai, không ghi tên thật hay thông tin cá nhân. canApprove=true: được phê duyệt (APPROVED); false: chỉ được ghi nhận xét / từ chối.",
+  "reviewers": [
+    {"id": "reviewer-example-native", "qualification": "Người bản ngữ tiếng Nhật, có kinh nghiệm dạy JLPT", "canApprove": true},
+    {"id": "reviewer-example-n1", "qualification": "JLPT N1, tiếng Việt bản ngữ (kiểm tra bản dịch, giải thích)", "canApprove": true},
+    {"id": "reviewer-example-assistant", "qualification": "Trợ lý: chỉ ghi nhận xét", "canApprove": false}
+  ]
+}

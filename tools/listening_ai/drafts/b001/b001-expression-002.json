@@ -1,0 +1,164 @@
+{
+ "lesson": {
+  "id": "n3l-expression-b001-002",
+  "revision": 1,
+  "questionType": "EXPRESSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Hỏi giá túi xách",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 23,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "女の人",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "店で、気に入ったかばんに値段が書いてありません。店員に値段を聞きたいです。",
+    "translationVi": "Ở cửa hàng, chiếc túi bạn thích không ghi giá. Bạn muốn hỏi nhân viên giá.",
+    "chunks": [
+     {
+      "text": "値段が書いてありません",
+      "meaningVi": "không ghi giá"
+     },
+     {
+      "text": "店員に値段を聞きたいです",
+      "meaningVi": "muốn hỏi nhân viên giá"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "何と言いますか。",
+    "translationVi": "Bạn nói gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-expression-b001-002-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "すみません、このかばんの値段を教えてあげましょうか。",
+      "translationVi": "Xin lỗi, để tôi cho anh biết giá chiếc túi này nhé?",
+      "feedbackVi": "Sai chiều: 〜てあげましょうか là đề nghị mình nói cho người khác biết."
+     },
+     {
+      "id": "2",
+      "text": "ねえ、このかばん、いくら？",
+      "translationVi": "Này, cái túi này bao nhiêu?",
+      "feedbackVi": "Sai mức lịch sự: quá suồng sã với nhân viên, người lạ."
+     },
+     {
+      "id": "3",
+      "text": "すみません、このかばんはおいくらですか。",
+      "translationVi": "Xin lỗi, chiếc túi này giá bao nhiêu ạ?",
+      "feedbackVi": "Đúng: hỏi giá lịch sự với nhân viên cửa hàng."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Với nhân viên cửa hàng (người lạ) thì hỏi lịch sự 「おいくらですか」. Câu 2 ngược chiều hành động, câu 3 quá thân mật.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "GRAMMAR_RECOGNITION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "何と言いますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜てある",
+    "〜てあげる",
+    "お〜"
+   ],
+   "vocabulary": [
+    "値段",
+    "店員"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "GRAMMAR_RECOGNITION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  },
+  "situationVi": "Ở cửa hàng, chiếc túi bạn thích không có ghi giá. Bạn muốn hỏi nhân viên giá bao nhiêu."
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "店員",
+   "reading": "てんいん",
+   "meaningVi": "nhân viên cửa hàng"
+  },
+  {
+   "text": "気に入る",
+   "reading": "きにいる",
+   "meaningVi": "ưng ý"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜てある",
+   "meaningVi": "đang ở trạng thái đã được làm",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "店員に値段を聞きたいです",
+   "role": "answer"
+  }
+ ],
+ "visualScene": {
+  "descriptionVi": "Cửa hàng túi xách. Một phụ nữ cầm chiếc túi không có nhãn giá, nhìn về phía nhân viên đứng sau quầy. Mũi tên chỉ người phụ nữ.",
+  "elements": [
+   "người phụ nữ cầm túi",
+   "nhân viên sau quầy",
+   "kệ túi xách"
+  ],
+  "speakerHint": "Mũi tên chỉ khách hàng nữ."
+ }
+}

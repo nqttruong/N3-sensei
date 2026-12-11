@@ -1,6 +1,6 @@
 # Nghe (Listening): kiến trúc
 
-Ngày 2026-12-10. Trạng thái: **thiết kế, chưa triển khai**. Đầu vào: [APP_AUDIT.md](APP_AUDIT.md). Lộ trình: [LISTENING_ROADMAP.md](LISTENING_ROADMAP.md).
+Ngày 2026-12-10. Trạng thái: **giai đoạn 2 (nền tảng dữ liệu, §5, §6, §11 phần định dạng) 2.2 (mục Nghe, màn chính, §7) 3.1 (Knowledge Base), 3.2 (pipeline sinh bản nháp) và 3.3 (kiểm định, phê duyệt) ở §9 đã triển khai; phần còn lại là thiết kế**. Đầu vào: [APP_AUDIT.md](APP_AUDIT.md). Lộ trình: [LISTENING_ROADMAP.md](LISTENING_ROADMAP.md).
 
 ## 1. Mục tiêu và phạm vi
 
@@ -61,202 +61,222 @@ Ranh giới tầng giữ đúng `ArchitectureRulesTest`:
 
 ## 4. Package Listening
 
+Đánh dấu ✅ là đã có từ giai đoạn 2 (2026-12-10); phần còn lại là kế hoạch.
+
 ```
 app/src/main/java/com/n3sensei/app/
 ├─ domain/listening/
-│  ├─ ListeningModels.kt          // ListeningPack, ListeningItem, Segment, Chunk, Speaker, ListeningQuestion, enum
-│  ├─ ListeningLearnerModels.kt   // Attempt, ItemState, SkillState, ListeningSession, SessionSlot
+│  ├─ ListeningContentModels.kt   ✅ ListeningContentPack/PackInfo, ListeningLesson, Utterance, Chunk, Question, Option, Audio, Image, enum
+│  ├─ ListeningLearnerModels.kt   ✅ Answer/Attempt (+ Assistance, AttemptKind), Session/Slot, LessonState, SkillProfile/Estimate, ResultSummary
+│  ├─ ListeningContentHash.kt     ✅ SHA-256 nội dung bài (app tự tính lúc import)
+│  ├─ validation/ListeningPackValidator.kt  ✅ quy tắc chéo của gói (dạng đề, tham chiếu, mốc audio, duyệt, xung đột với gói đã cài)
 │  ├─ ListeningConfig.kt          // ladder, kích thước phiên, ngưỡng thời gian Quick Response, mục tiêu 0.75
-│  ├─ ListeningGrader.kt          // chấm câu chọn đáp án (0-based), ánh xạ kết quả sang ReviewRating
+│  ├─ ListeningGrader.kt          // chấm câu chọn đáp án, ánh xạ kết quả sang ReviewRating
 │  ├─ DictationScorer.kt          // chuẩn hóa tiếng Nhật, khoảng cách ký tự, diff
 │  ├─ ListeningScheduler.kt       // SRS riêng dựa trên SpacedRepetitionScheduler.nextStep
 │  ├─ AdaptiveEngine.kt           // ước lượng năng lực (Elo/Rasch), xác suất đúng
 │  ├─ ListeningSessionPlanner.kt  // chọn bài cho phiên (đến hạn, điểm yếu, cân bằng dạng đề)
 │  ├─ ListeningAnalytics.kt       // tổng hợp theo dạng đề, tag, xu hướng
-│  ├─ AudioPlayer.kt              // interface trình phát + PlaybackState
-│  └─ ListeningRepository.kt      // interface
-├─ data/listening/
-│  ├─ ListeningPackFormat.kt      // DTO kotlinx.serialization của pack.json
-│  ├─ ListeningPackValidator.kt   // kiểm tra như ContentPackValidator
-│  ├─ ListeningPackImporter.kt    // zip → thư mục tạm → checksum → Room transaction → đổi thư mục
-│  ├─ ListeningAudioStore.kt      // đường dẫn filesDir/asset, dọn thư mục mồ côi
-│  └─ OfflineListeningRepository.kt
-├─ data/local/dao/ListeningDao.kt · data/local/entity/ListeningEntities.kt
+│  └─ AudioPlayer.kt              // interface trình phát + PlaybackState
+├─ domain/repository/ListeningRepositories.kt  ✅ ListeningContentRepository, ListeningProgressRepository, ListeningPackInstaller (+ ImportReport/Options/Source)
+├─ data/importing/
+│  ├─ ListeningPackParser.kt      ✅ pack.json → ListeningPackDraft (kotlinx.serialization, chặt như schema)
+│  ├─ ListeningPackImporter.kt    ✅ parse → version → validate → một transaction Room (chưa giải nén zip, chưa kiểm file audio)
+│  └─ ListeningAudioStore.kt      // zip → thư mục tạm → sha256 từng file → đổi thư mục; dọn thư mục mồ côi
+├─ data/repository/
+│  ├─ ListeningMappers.kt         ✅ entity ↔ domain
+│  └─ OfflineListeningRepositories.kt  ✅ OfflineListeningContentRepository, OfflineListeningProgressRepository
+├─ data/local/dao/ListeningDao.kt · data/local/entity/ListeningEntities.kt  ✅
 ├─ app/audio/Media3AudioPlayer.kt
 └─ feature/listening/
-   ├─ ListeningHomeScreen/ViewModel.kt        // chế độ, dạng đề, tóm tắt năng lực, phiên đang dở
+   ├─ ListeningHomeScreen/ViewModel.kt        ✅ 5 dạng đề, 4 chế độ (chưa có), tiến độ; trống / lỗi / fixture debug
+   ├─ ListeningLessonListScreen/ViewModel.kt  ✅ bài đã cài của một dạng đề (chỉ đọc)
    ├─ ListeningPracticeScreen/ViewModel.kt    // một ViewModel, nhiều chế độ (state machine)
    ├─ components/ (AudioControls, TranscriptView, OptionList, DictationInput, ResponseTimer)
    ├─ ListeningResultScreen/ViewModel.kt
    ├─ ListeningItemReviewScreen/ViewModel.kt  // xem lại script, dịch, bằng chứng đáp án
    └─ ListeningInsightsScreen/ViewModel.kt
-tools/content/listening/            // pipeline (mục 9–11)
+docs/listening/listening-pack.schema.json   ✅ schema JSON có version, dùng chung Android ↔ Python
+docs/listening/listening-pack.sample.json   ✅ gói mẫu (2 bài, checksum giả; dùng cho test hai phía)
+tools/content/listening/pack_schema.py       ✅ kiểm schema + quy tắc dạng đề phía Python (test: test_pack_schema.py)
+tools/content/listening/                     // pipeline (mục 9–11)
 app/src/main/assets/listening/      // gói khởi đầu: <packId>/pack.json + audio/*.opus
+app/src/debug/assets/listening-dev-fixture/pack.json  ✅ fixture phát triển (chỉ bản debug), ListeningFixtureAssets (debug/release)
 ```
 
-DI: thêm vào `AppContainer`:
-- `listeningRepository`;
-- `listeningPackImporter`;
-- factory `audioPlayer` (mỗi ViewModel một trình phát, giải phóng trong `onCleared`).
+DI (`AppContainer`, ✅): `listeningContentRepository`, `listeningProgressRepository`, `listeningPackInstaller` (lazy, chưa màn hình nào dùng). Kế hoạch: factory `audioPlayer` (mỗi ViewModel một trình phát, giải phóng trong `onCleared`).
 
 ## 5. Data model (domain)
 
-```kotlin
-enum class ListeningTaskType { TASK, POINT, SUMMARY, EXPRESSION, RESPONSE }   // 課題理解 · ポイント理解 · 概要理解 · 発話表現 · 即時応答
-enum class OptionPresentation { PRINTED, SPOKEN }                            // đáp án in ra, hay chỉ đọc
-enum class ListeningMode { EXAM, CHUNK, DICTATION, QUICK_RESPONSE }
-enum class AudioStorage { ASSET, FILE }
+*(Đã triển khai ở giai đoạn 2, 2026-12-10. Mã: `domain/listening/ListeningContentModels.kt`, `ListeningLearnerModels.kt`, `ListeningContentHash.kt`, `validation/ListeningPackValidator.kt`. Tên model theo yêu cầu giai đoạn 2, thay cho tên nháp `ListeningItem`/`Segment` trước đây.)*
 
-data class AudioRange(val startMs: Long, val endMs: Long)
-data class Speaker(val id: String, val label: String, val gender: String?, val voiceId: String)
-data class Chunk(val range: AudioRange, val text: String, val reading: String)
-data class Segment(val index: Int, val speakerId: String?, val range: AudioRange, val text: String,
-                   val furigana: String?, val reading: String, val translationVi: String?, val chunks: List<Chunk>)
-data class ListeningOption(val text: String, val audio: AudioRange?)        // SPOKEN: có audio, text chỉ hiện sau khi trả lời
-data class ListeningQuestion(val id: String, val prompt: String?, val promptAudio: AudioRange?,
-                             val options: List<ListeningOption>, val answerIndex: Int,   // 0-based
-                             val explanationVi: String, val evidenceSegments: List<Int>)
-data class ListeningItem(val id: String, val packId: String, val taskType: ListeningTaskType,
-                         val difficulty: Int /*1..5*/, val topic: String, val situationVi: String?,
-                         val audioPath: String, val storage: AudioStorage, val durationMs: Long,
-                         val optionPresentation: OptionPresentation, val speakers: List<Speaker>,
-                         val segments: List<Segment>, val questions: List<ListeningQuestion>,
-                         val skillTags: Set<String>, val contentHash: String)
-```
+**Nội dung** (thay mới mỗi lần cài gói):
 
-Quy tắc theo dạng đề N3. Pipeline và validator ở cả hai phía đều kiểm.
+| Model | Vai trò | Lưu ở |
+|---|---|---|
+| `ListeningContentPack` (+ `ListeningPackInfo`) | Phiên bản ngân hàng nội dung: id, `contentVersion`, `formatVersion`, giấy phép, `aiGenerated`, `generatorJson` (nguyên văn), nơi chứa file (`PackStorage` ASSET/FILE + `rootPath`), SHA-256 của pack.json | `listening_packs` |
+| `ListeningLesson` | Bài nghe: id ổn định, `revision`, dạng đề, cấp, `difficulty` 1..5, `topic`, `title`, `situationVi`, `optionPresentation`, `durationMs`, người nói, audio, ảnh, lời thoại, câu hỏi, grammar/vocabulary/skill tags, `reviewStatus` + `approval`, `contentHash`, thứ tự | `listening_lessons` (+ `speakers_json`, `images_json`), `listening_lesson_tags` |
+| `ListeningAudio` | Metadata file audio: id, `AudioRole` (MAIN/SLOW/EXTRA), đường dẫn tương đối `audio/…`, thời lượng, số byte, sha256 | `listening_audio` |
+| `ListeningUtterance` | Một lời thoại: người nói (null = dẫn chuyện), text, furigana, reading, bản dịch, `AudioRange` | `listening_utterances` |
+| `ListeningChunk` | Cụm ý nghĩa trong lời thoại: text, reading, nghĩa, `AudioRange` | `chunks_json` của lời thoại (chỉ hiển thị, không truy vấn) |
+| `ListeningQuestion` | Câu hỏi: prompt (+ dịch, audio), phương án, `correctOptionId`, giải thích, chỉ số lời thoại làm bằng chứng, skill tags | `listening_questions` |
+| `ListeningOption` | Phương án: id ổn định ("1".."4"), text, dịch, audio (SPOKEN), ảnh, phản hồi | `listening_options` |
+| `ListeningImage` | Ảnh minh họa tùy chọn (v1 chưa dùng câu hỏi dạng tranh) | `images_json` |
+
+`AudioRange(audioId, startMs, endMs)` trỏ vào một file audio của chính bài đó.
+
+**Người học** (không bao giờ bị xóa theo nội dung):
+
+| Model | Vai trò | Lưu ở |
+|---|---|---|
+| `ListeningAnswer` → `ListeningAttempt` | Một lần trả lời, bất biến: đáp án chọn hoặc chữ gõ, đúng/sai (null nếu chế độ không chấm), `score` 0..1, `ListeningAssistance` (số lần nghe, tốc độ phát, đã xem transcript, số lần dùng gợi ý), thời gian trả lời, thời điểm bắt đầu và hoàn thành, revision + `contentHash` của bài lúc trả lời, và `attemptNumber` do repository đánh số | `listening_attempts` |
+| `ListeningSession` + `ListeningSessionSlot` | Phiên luyện tập và hàng đợi đóng băng (mỗi slot có `requestId` cố định và `contentHash` lúc lên kế hoạch) | `listening_sessions`, `listening_session_slots` |
+| `ListeningLessonState` | Lịch ôn của (bài, chế độ); thuật toán ở M6 | `listening_lesson_states` |
+| `ListeningSkillProfile` (+ `ListeningSkillEstimate`) | Hồ sơ năng lực nghe: một ước lượng (logit) cho mỗi kỹ năng; bộ đệm, tính lại được từ attempts | `listening_skill_states` |
+
+**Enum** (lưu bằng tên, không bao giờ đổi tên):
+
+- `ListeningQuestionType`: `TASK_BASED` 課題理解 · `POINT_COMPREHENSION` ポイント理解 · `SUMMARY_COMPREHENSION` 概要理解 · `EXPRESSION` 発話表現 · `QUICK_RESPONSE` 即時応答. Mỗi dạng mang số phương án, cách trình bày phương án và số câu trong đề thật (bảng dưới).
+- `ListeningSkill`: `VOCABULARY_RECOGNITION`, `GRAMMAR_RECOGNITION`, `LONG_SENTENCE_COMPREHENSION`, `PROCESSING_SPEED`, `INFORMATION_RETENTION`, `MAIN_IDEA_COMPREHENSION`, `CONVERSATIONAL_RESPONSE`, `REDUCED_SPEECH_RECOGNITION`. Skill tag của bài và câu hỏi chỉ được lấy từ danh sách đóng này.
+- `ContentReviewStatus` (trạng thái kiểm định): `DRAFT`, `AI_GENERATED`, `IN_REVIEW`, `APPROVED`, `REJECTED`.
+- `ListeningMode`: `EXAM`, `CHUNK`, `DICTATION`, `QUICK_RESPONSE`. `ListeningSessionStatus`: `ACTIVE`, `PAUSED`, `COMPLETED`, `ABANDONED`. `ListeningSlotState`: `PENDING`, `ANSWERED`, `UNAVAILABLE`.
 
 | Dạng | Nhạc dạo | Đáp án | Số phương án | Số câu trong đề thật |
 |---|---|---|---|---|
-| TASK 課題理解 | Câu hỏi trước hội thoại, hỏi lại sau | PRINTED (v1: chữ, không tranh) | 4 | 6 |
-| POINT ポイント理解 | Câu hỏi trước, có thời gian đọc phương án | PRINTED | 4 | 6 |
-| SUMMARY 概要理解 | Độc thoại hoặc hội thoại, câu hỏi sau | SPOKEN | 4 | 3 |
+| TASK_BASED 課題理解 | Câu hỏi trước hội thoại, hỏi lại sau | PRINTED (v1: chữ, không tranh) | 4 | 6 |
+| POINT_COMPREHENSION ポイント理解 | Câu hỏi trước, có thời gian đọc phương án | PRINTED | 4 | 6 |
+| SUMMARY_COMPREHENSION 概要理解 | Độc thoại hoặc hội thoại, câu hỏi sau | SPOKEN | 4 | 3 |
 | EXPRESSION 発話表現 | Tình huống (v1: mô tả chữ thay cho tranh) | SPOKEN | 3 | 4 |
-| RESPONSE 即時応答 | Một câu nói | SPOKEN | 3 | 9 |
+| QUICK_RESPONSE 即時応答 | Một câu nói | SPOKEN | 3 | 9 |
 
-Số câu trong đề thật là trọng số khi ghép đề mô phỏng: 6/6/3/4/9.
+Bảng này nằm một chỗ duy nhất trong schema JSON (`x-n3sensei-rules`, §11); test Kotlin và Python đều so với nó.
 
-**Skill tag** do pipeline gán từ danh sách đóng. Ví dụ: `numbers`, `time-date`, `place-direction`, `keigo`, `casual`, `intention`, `negation`, `reason`, `change-of-plan`, `request-permission`.
+**Lần đầu và sau trợ giúp.** "Trợ giúp" là xem transcript hoặc dùng gợi ý. Nghe lại và giảm tốc độ là điều kiện nghe, không phải trợ giúp, nhưng vẫn được ghi lại. `ListeningAttempt.kind`:
+- `FIRST_TRY`: lần thử đầu tiên ở (bài, câu hỏi, lời thoại, chế độ), không trợ giúp;
+- `AFTER_HELP`: có trợ giúp (dù là lần đầu hay không);
+- `RETRY`: lần sau, không trợ giúp.
 
-**Liên kết** tùy chọn tới `vocabulary`/`grammar` của các gói N3 hiện có, bằng ID ổn định. Mục đích: mở chi tiết từ trong bản dịch. Thiếu liên kết thì không báo lỗi.
+`ListeningResultSummary` tách ba nhóm trên, cộng nhóm con "điều kiện như đề thật" (lần đầu, nghe 1 lần, 1.0x, không trợ giúp).
+
+**`contentHash`** (`ListeningContentHash`): SHA-256 do **app tính lúc import** trên dạng chuẩn hóa có tiền tố độ dài của mọi thứ người học thấy hoặc nghe (texts, audio và mốc, ảnh, câu hỏi, đáp án, tags). Không tính pack id, thứ tự, trạng thái duyệt hay revision. Pipeline không cần tái tạo, nên pack.json không chứa trường này.
+
+**Liên kết** tới `vocabulary`/`grammar` của gói N3 hiện có: v1 dùng grammar tags và vocabulary tags dạng chuỗi tự do (ví dụ `〜てもらう`, `資料`), lọc được bằng `listening_lesson_tags`. Ánh xạ sang ID nội dung để mở chi tiết từ để sau.
 
 ## 6. Database schema: Room v22 (chỉ thêm)
 
-Hai nhóm bảng, theo đúng quy ước của tiến độ hiện có:
-- **Nội dung** có khóa ngoại và cascade theo gói, được thay khi cập nhật gói.
-- **Người học** không có khóa ngoại tới nội dung, khóa bằng ID ổn định. Cập nhật hay xóa gói không làm mất tiến độ; truy vấn bỏ qua mục không còn tồn tại.
+*(Đã triển khai, 2026-12-10. Entity: `data/local/entity/ListeningEntities.kt`; DAO: `data/local/dao/ListeningDao.kt`; migration: `N3Migrations.MIGRATION_21_22`; schema: `app/schemas/…/22.json`.)*
 
-```sql
--- Nội dung
-CREATE TABLE listening_packs (
-  id TEXT PRIMARY KEY, version INTEGER NOT NULL, title TEXT NOT NULL, jlpt_level TEXT NOT NULL,
-  format_version INTEGER NOT NULL, storage TEXT NOT NULL,          -- ASSET | FILE
-  root_path TEXT NOT NULL,                                        -- "listening/<id>" (asset) | "listening/<id>/v<ver>" (filesDir)
-  content_sha256 TEXT NOT NULL, license TEXT NOT NULL, license_verified INTEGER NOT NULL,
-  ai_generated INTEGER NOT NULL, generator_json TEXT NOT NULL, installed_at INTEGER NOT NULL, total_bytes INTEGER NOT NULL);
-CREATE TABLE listening_items (
-  id TEXT PRIMARY KEY, pack_id TEXT NOT NULL REFERENCES listening_packs(id) ON DELETE CASCADE,
-  task_type TEXT NOT NULL, difficulty INTEGER NOT NULL, topic TEXT NOT NULL, situation_vi TEXT,
-  audio_file TEXT NOT NULL, duration_ms INTEGER NOT NULL, option_presentation TEXT NOT NULL,
-  speakers_json TEXT NOT NULL, sort_order INTEGER NOT NULL, content_hash TEXT NOT NULL, approved_by TEXT NOT NULL);
-CREATE INDEX index_listening_items_pack_id ON listening_items(pack_id);
-CREATE INDEX index_listening_items_task_type_difficulty ON listening_items(task_type, difficulty);
-CREATE TABLE listening_segments (
-  item_id TEXT NOT NULL REFERENCES listening_items(id) ON DELETE CASCADE, idx INTEGER NOT NULL,
-  speaker_id TEXT, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL, text TEXT NOT NULL, furigana TEXT,
-  reading TEXT NOT NULL, translation_vi TEXT, chunks_json TEXT NOT NULL, PRIMARY KEY(item_id, idx));
-CREATE TABLE listening_questions (
-  id TEXT PRIMARY KEY, item_id TEXT NOT NULL REFERENCES listening_items(id) ON DELETE CASCADE,
-  sort_order INTEGER NOT NULL, prompt TEXT, prompt_start_ms INTEGER, prompt_end_ms INTEGER,
-  options_json TEXT NOT NULL, answer_index INTEGER NOT NULL, explanation_vi TEXT NOT NULL, evidence_json TEXT NOT NULL);
-CREATE INDEX index_listening_questions_item_id ON listening_questions(item_id);
-CREATE TABLE listening_item_tags (
-  item_id TEXT NOT NULL REFERENCES listening_items(id) ON DELETE CASCADE, tag TEXT NOT NULL, PRIMARY KEY(item_id, tag));
-CREATE INDEX index_listening_item_tags_tag ON listening_item_tags(tag);
+Mười hai bảng mới, chia hai nhóm như Contrast Lab:
+- **Nội dung** (7 bảng) có khóa ngoại và cascade theo gói, được thay khi cài lại gói: `listening_packs` → `listening_lessons` → `listening_audio`, `listening_utterances`, `listening_questions` → `listening_options`, `listening_lesson_tags`.
+- **Người học** (5 bảng) **không có khóa ngoại** tới nội dung, khóa bằng ID ổn định: `listening_attempts`, `listening_sessions`, `listening_session_slots`, `listening_lesson_states`, `listening_skill_states`. Cài lại, cập nhật hay xóa gói không làm mất tiến độ; truy vấn nội dung bỏ qua bài không còn tồn tại.
 
--- Người học (không FK tới nội dung)
-CREATE TABLE listening_attempts (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT NOT NULL,   -- UNIQUE: ghi một lần, chống trùng
-  session_id TEXT, item_id TEXT NOT NULL, question_id TEXT, mode TEXT NOT NULL, segment_idx INTEGER,
-  started_at INTEGER NOT NULL, answered_at INTEGER NOT NULL, selected_index INTEGER, correct INTEGER,
-  score REAL NOT NULL,                                              -- 0..1 (đúng/sai = 1/0; dictation = độ giống)
-  replays INTEGER NOT NULL, speed REAL NOT NULL, response_ms INTEGER, transcript_shown INTEGER NOT NULL,
-  typed_text TEXT, content_hash TEXT NOT NULL);
-CREATE UNIQUE INDEX index_listening_attempts_request_id ON listening_attempts(request_id);
-CREATE INDEX index_listening_attempts_item_id ON listening_attempts(item_id);
-CREATE INDEX index_listening_attempts_answered_at ON listening_attempts(answered_at);
-CREATE TABLE listening_item_states (
-  item_id TEXT NOT NULL, mode TEXT NOT NULL, step_index INTEGER NOT NULL, due_at INTEGER,
-  last_score REAL NOT NULL, attempts INTEGER NOT NULL, lapses INTEGER NOT NULL, updated_at INTEGER NOT NULL,
-  PRIMARY KEY(item_id, mode));
-CREATE INDEX index_listening_item_states_due_at ON listening_item_states(due_at);
-CREATE TABLE listening_skill_states (                               -- bộ đệm: tính lại được từ listening_attempts
-  skill TEXT PRIMARY KEY, rating REAL NOT NULL, attempts INTEGER NOT NULL, updated_at INTEGER NOT NULL);
-CREATE TABLE listening_sessions (
-  id TEXT PRIMARY KEY, mode TEXT NOT NULL, task_type TEXT, status TEXT NOT NULL,   -- ACTIVE | PAUSED | COMPLETED
-  started_at INTEGER NOT NULL, last_activity_at INTEGER NOT NULL, planned INTEGER NOT NULL, answered INTEGER NOT NULL,
-  config_json TEXT NOT NULL);
-CREATE TABLE listening_session_slots (                              -- queue đóng băng, như review_session_slots
-  session_id TEXT NOT NULL REFERENCES listening_sessions(id) ON DELETE CASCADE, position INTEGER NOT NULL,
-  item_id TEXT NOT NULL, question_id TEXT, segment_idx INTEGER, request_id TEXT NOT NULL,
-  content_hash TEXT NOT NULL, outcome TEXT NOT NULL DEFAULT 'PENDING',            -- PENDING | ANSWERED | UNAVAILABLE
-  PRIMARY KEY(session_id, position));
-CREATE UNIQUE INDEX index_listening_session_slots_request_id ON listening_session_slots(request_id);
-```
+Các điểm chính (SQL đầy đủ nằm trong `MIGRATION_21_22`, chép nguyên từ `22.json`):
+
+| Bảng | Khóa | Ghi chú |
+|---|---|---|
+| `listening_packs` | `id` | `content_version`, `format_version`, `storage`, `root_path`, `content_sha256`, giấy phép, `ai_generated`, `generator_json`, `installed_at` |
+| `listening_lessons` | `id`; FK `pack_id` CASCADE | index `pack_id`, (`question_type`, `difficulty`); `review_status`, `reviewed_by`, `approved_at`, `content_hash`, `sort_order` |
+| `listening_audio` | (`lesson_id`, `audio_id`); FK CASCADE | `sort_order`, `role`, `path`, `duration_ms`, `bytes`, `sha256` |
+| `listening_utterances` | (`lesson_id`, `idx`); FK CASCADE | mốc audio có thể null; `chunks_json` |
+| `listening_questions` | `id`; FK CASCADE | UNIQUE (`lesson_id`, `sort_order`); `evidence` và `skill_tags` dạng chuỗi phân cách dấu phẩy |
+| `listening_options` | (`question_id`, `option_id`); FK CASCADE | mốc audio, `image_id`, `feedback_vi` |
+| `listening_lesson_tags` | (`lesson_id`, `kind`, `tag`); FK CASCADE | `kind` = GRAMMAR / VOCABULARY / SKILL; index (`kind`, `tag`) |
+| `listening_attempts` | `request_id` (idempotent) | `attempt_number`, đáp án, `correct` (nullable), `score`, `listen_count`, `playback_speed`, `response_time_ms`, `transcript_shown`, `hints_used`, `started_at`, `completed_at`, snapshot `lesson_revision` + `content_hash`; index (`lesson_id`, `completed_at`), `session_id`, `completed_at` |
+| `listening_sessions` | `id` | `mode`, `question_type`, `status`, `completed_at`, `options_json`; index `status` |
+| `listening_session_slots` | (`session_id`, `position`) | UNIQUE `request_id`; `content_hash`; `state` |
+| `listening_lesson_states` | (`lesson_id`, `mode`) | index `due_at` |
+| `listening_skill_states` | `skill` | bộ đệm, tính lại được từ attempts |
 
 Ghi chú:
-- **Không có cột `level`:** gói mang `jlpt_level`; v1 chỉ nhận gói N3. Thêm cấp sau không cần migration.
-- **`content_hash`** trên slot và attempt: nếu nội dung đổi khi resume, slot được đánh dấu UNAVAILABLE tại chỗ, như cơ chế phiên ôn (PR 7).
-- **Sao lưu:** `BackupData` thêm phần tùy chọn `listening` gồm `attempts`, `itemStates`, `skillStates`.
-  - `BackupCodec` dùng `ignoreUnknownKeys = true`, nên bản app cũ đọc được backup mới (bỏ qua phần `listening`);
-  - phần mới là tùy chọn, nên backup cũ vẫn khôi phục được;
-  - gói nội dung không nằm trong backup; người dùng nhập lại file gói.
+- **Không có cột cấp ở bảng người học:** gói và bài mang `jlpt_level`; v1 chỉ nhận gói N3. Thêm cấp sau không cần migration.
+- **Một câu trả lời = một transaction** (`ListeningDao.recordAttempt`): trùng `request_id` thì không ghi gì (trả về bản đã lưu); slot không còn PENDING thì không ghi; còn lại thì đánh số lần thử, chèn attempt, đặt slot ANSWERED và cập nhật hoạt động của phiên.
+- **`content_hash`** trên slot và attempt: khi resume, `markUnavailableSlots` chuyển tại chỗ các slot có bài đã đổi hoặc đã bị gỡ sang UNAVAILABLE, như phiên ôn (PR 7).
+- **Sao lưu** (chưa làm, M6): `BackupData` thêm phần tùy chọn `listening` gồm attempts, lesson states và skill states. `BackupCodec` dùng `ignoreUnknownKeys = true`, nên bản app cũ đọc được backup mới; gói nội dung không nằm trong backup.
 
 ## 7. Navigation
 
-Route mới nằm trong `LearnGraphRoute`:
+*(Giai đoạn 2.2, 2026-12-10: đã có mục "Nghe" trong Học, `ListeningHomeRoute` và `ListeningLessonsRoute`. Các route luyện tập, kết quả, xem lại bài, phân tích vẫn là kế hoạch.)*
+
+Route nằm trong `LearnGraphRoute` (`app/navigation/Routes.kt`):
 
 ```kotlin
-@Serializable data object ListeningHomeRoute
-@Serializable data class ListeningPracticeRoute(val mode: String, val taskType: String? = null, val sessionId: String? = null)
-@Serializable data class ListeningResultRoute(val sessionId: String)
-@Serializable data class ListeningItemReviewRoute(val itemId: String, val attemptId: Long? = null)
-@Serializable data object ListeningInsightsRoute
+@Serializable data object ListeningHomeRoute                         // ✅ màn chính của Nghe
+@Serializable data class ListeningLessonsRoute(val type: String)      // ✅ bài đã cài của một dạng đề (tên ListeningQuestionType)
+@Serializable data class ListeningPracticeRoute(val mode: String, val questionType: String? = null, val sessionId: String? = null)  // M4
+@Serializable data class ListeningResultRoute(val sessionId: String)                                                              // M4
+@Serializable data class ListeningItemReviewRoute(val lessonId: String, val attemptId: String? = null)                            // M4
+@Serializable data object ListeningInsightsRoute                                                                                 // M6
 ```
 
-- **`AppScreen`:**
-  - `LISTENING_HOME` thuộc tab LEARN;
-  - `LISTENING_PRACTICE` có `isFocusSession = true`, giống phiên ôn, để ẩn thanh tab;
-  - `LISTENING_RESULT`, `LISTENING_ITEM_REVIEW`, `LISTENING_INSIGHTS`.
-- **`LearnHubScreen`:**
-  - bỏ 3 mục 試 誤 析;
-  - thêm `LearnSectionItem("聴", R.string.learn_listening, R.string.learn_listening_description, onOpenListening, unavailableLevel = level?.takeIf { it != JlptLevel.N3 })`;
-  - thứ tự mới: Bài học, Từ vựng, Kanji, Ngữ pháp, **Nghe**, Từ của tôi, Contrast Lab.
-- **Phiên dở:** `ListeningHomeScreen` hiện thẻ "Phiên đang dở" và mở lại bằng `ListeningPracticeRoute(sessionId = …)`.
-- **Route cũ bị gỡ:** `Exam*`, `MistakeAnalysis*`, `Error*`, `Weakness*`, `ExamDashboard*`, `SkillDetail*` (APP_AUDIT §5).
+- **`AppScreen`:** ✅ `LISTENING_HOME` (tiêu đề "Nghe") và `LISTENING_LESSONS` ("Bài nghe theo dạng đề") thuộc tab LEARN, có nút Up. Kế hoạch: `LISTENING_PRACTICE` có `isFocusSession = true` (ẩn thanh tab như phiên ôn), `LISTENING_RESULT`, `LISTENING_ITEM_REVIEW`, `LISTENING_INSIGHTS`.
+- **`LearnHubScreen`** ✅: thêm `LearnSectionItem("聴", R.string.learn_listening_title, R.string.learn_listening_description, onOpenListening, unavailableLevel = level?.takeIf { it != JlptLevel.N3 })`. Mục được đặt **cuối danh sách**, sau Contrast Lab, để không xáo trộn thứ tự quen thuộc của Học (thay cho thứ tự đề xuất trước đây). Ở cấp N2, mục bị làm mờ với "Chưa có nội dung N2", như Contrast Lab.
+- **`ListeningHomeScreen`** ✅ (`feature/listening/`), sáu phần:
+  1. Luyện nghe theo dạng đề JLPT: đủ 5 dạng (課題理解, ポイント理解, 概要理解, 発話表現, 即時応答) kèm tên tiếng Việt và số bài đã cài. Dạng có bài mở `ListeningLessonsRoute`; dạng chưa có bài bị vô hiệu và ghi "Chưa có bài".
+  2–5. Luyện nghe theo cụm, Nghe chép chính tả, Phản xạ tức thời, Luyện nghe cá nhân hóa: hiện để người học biết sắp có, gắn nhãn "Chưa có", **không phải nút** (không có hành động click), kèm thông báo chưa triển khai.
+  6. Tiến độ luyện nghe: chỉ số liệu thật từ `listening_attempts` (số lần trả lời; lần đầu / sau trợ giúp / làm lại). Chưa có attempt thì ghi rõ là chưa có.
+  - **Trạng thái:** đang tải; **trống** (chưa có gói nào: thẻ "Chưa có bài nghe"); **lỗi** (không đọc được dữ liệu, có nút Thử lại; `catch` nằm trong `flatMapLatest` nên Thử lại tải lại thật); banner "chưa kiểm duyệt" khi có bài không `APPROVED`.
+- **`ListeningLessonListScreen`** ✅: danh sách bài của một dạng (tiêu đề, độ khó, thời lượng, số câu hỏi, nhãn "Chưa duyệt"), chỉ đọc, kèm thông báo phần luyện tập chưa triển khai. Có trạng thái trống, "không có dạng đề này" (tên lạ trong route) và lỗi.
+- Mở các màn này chỉ đọc dữ liệu: không tạo phiên, attempt hay lịch ôn.
+- **Phiên dở** (M4): `ListeningHomeScreen` sẽ hiện thẻ "Phiên đang dở" và mở lại bằng `ListeningPracticeRoute(sessionId = …)`.
+- **Route cũ đã gỡ** ở giai đoạn 1 (`Exam*`, `MistakeAnalysis*`, `Error*`, `Weakness*`, `ExamDashboard*`, `SkillDetail*`) không được khôi phục.
 
-## 8. Trình phát audio
+**Bộ fixture phát triển** ✅: `app/src/debug/assets/listening-dev-fixture/pack.json`, 5 bài viết tay (mỗi dạng một bài), trạng thái `DRAFT`, không có file audio, checksum giả.
+- Chỉ nằm trong source set `debug`. `ListeningFixtureAssets.PACK_JSON` là `null` ở source set `release`, và bản release không có file này (đã kiểm assets đã merge).
+- Không tự cài. Ở bản debug, khi chưa có bài nào, thẻ trống có nút ghi rõ "Nạp bộ bài mẫu (chỉ bản debug)". Nút này nhập gói qua `AppContainer.listeningFixtureLoader` với `requireApproved = false`.
+- Test thiết bị dùng chung bộ này. `docs/listening/listening-pack.sample.json` (2 bài) vẫn dùng cho test hợp đồng schema.
 
-- **Media3 ExoPlayer** (`androidx.media3:media3-exoplayer`), bọc trong `app/audio/Media3AudioPlayer` sau interface domain `AudioPlayer`:
-  - `load(uri, range: AudioRange?)` dùng `ClippingMediaItem` cho Chunk, Dictation và phương án SPOKEN;
-  - `play()`, `pause()`, `seekTo()`, `setSpeed(0.75–1.25)` (giữ cao độ);
-  - `state: StateFlow<PlaybackState>`;
-  - `release()`.
+## 8. Trình phát audio — ✅ giai đoạn 5.1
+
+- **Khảo sát (5.1):** trước đó app chỉ có TTS (`app/tts/TtsSpeaker`, `AndroidTtsEngine`). TTS đọc chữ, không phát được file, nên không tái sử dụng được. Đã thêm **Media3 ExoPlayer** `androidx.media3:media3-exoplayer` 1.11.1 (chạy với minSdk 26, compileSdk 36, AGP 8.13, Kotlin 2.0). Không dùng `media3-ui`, `media3-session` hay foreground service.
+- **Interface domain** `domain/listening/player/ListeningAudioPlayer` (thuần Kotlin):
+  - `setQueue(items, playWhenReady, startPositionMs)`: hàng đợi `PlaybackItem(id, uri, startMs?, endMs?)`. Cả bài là một item; câu, cụm hay phương án SPOKEN là clip của file bài;
+  - `play()`, `pause()`, `replay()`, `seekTo()`, `setSpeed(PlaybackSpeed)` với 0.75x / 0.8x / 1.0x / 1.1x / 1.25x, `stop()`, `release()`;
+  - `state: StateFlow<PlaybackState>`: trạng thái IDLE / LOADING / READY / PLAYING / ENDED / ERROR, item, vị trí, thời lượng, tốc độ, lý do tạm dừng (`AUDIO_BECOMING_NOISY`, `AUDIO_FOCUS_LOSS`) và mã lỗi.
+- **Cài đặt** `app/audio/Media3ListeningAudioPlayer`:
+  - `ClippingConfiguration` cho clip;
+  - `PlaybackParameters(speed)` giữ cao độ;
+  - vị trí cập nhật mỗi 100 ms khi đang phát;
+  - `play()` sau lỗi sẽ prepare lại (thử lại), sau khi hết bài thì phát lại từ đầu;
+  - `seekTo` bị chặn trong [0, thời lượng];
+  - mọi lệnh sau `release()` đều bị bỏ qua.
+- **Tạo player:** `AppContainer.listeningAudioPlayerFactory` tạo một player cho mỗi màn session. ViewModel giải phóng player trong `onCleared`.
 - **URI:**
-  - gói trong APK: `asset:///listening/<packId>/audio/<file>.opus`. Khai báo `androidResources { noCompress += "opus" }` để seek nhanh;
-  - gói nhập: `file://<filesDir>/listening/<packId>/v<ver>/audio/<file>.opus`.
+  - gói nhập (FILE): `file://<filesDir>/listening/packs/<id>/<ver>-<rand>/audio/<file>`;
+  - gói trong assets (ASSET): `asset:///<rootPath>/<file>`.
 - **Audio focus và hành vi:**
-  - `setAudioAttributes(USAGE_MEDIA, handleAudioFocus = true)`, `setHandleAudioBecomingNoisy(true)` (tháo tai nghe thì tạm dừng);
-  - không phát nền: màn hình dừng ở `ON_STOP` thì tạm dừng. Manifest đang bỏ `FOREGROUND_SERVICE` và giữ nguyên như vậy.
-- **Định dạng:** Opus trong Ogg, mono. Android hỗ trợ giải mã từ API 21, `minSdk` của app là 26.
-- **Vì sao chọn Media3 thay vì `MediaPlayer`:**
-  - clip theo khoảng thời gian chính xác;
-  - đổi tốc độ ổn định;
-  - quản lý audio focus;
-  - dễ viết test.
-- **Không dùng** `media3-ui`: điều khiển viết bằng Compose theo design system.
+  - `AudioAttributes(USAGE_MEDIA, AUDIO_CONTENT_TYPE_SPEECH)` với `handleAudioFocus = true`: có cuộc gọi thì tạm dừng, người học tự nhấn tiếp tục;
+  - `setHandleAudioBecomingNoisy(true)`: tháo tai nghe thì tạm dừng, màn hình báo lý do;
+  - không phát nền: màn session dừng (`ON_STOP`) thì tạm dừng.
+- **Định dạng:** Opus trong Ogg, mono, hoặc M4A. Android giải mã được từ API 21.
 
 ## 9. Luồng AI sinh nội dung (pipeline, ngoài app)
+
+**Knowledge Base** ✅ (giai đoạn 3.1, 2026-12-10): `tools/listening_ai/` dựng một KB làm căn cứ cho bước sinh bài. Chi tiết ở [tools/listening_ai/README.md](../tools/listening_ai/README.md).
+- **Nguồn:** từ vựng, ngữ pháp, Kanji, câu ví dụ trích từ các gói của app (chỉ đọc), KANJIDIC2 cục bộ (tùy chọn), và các mục biên soạn riêng cho nghe: trợ từ, từ nối, mẫu nói rút gọn, cách nói lịch sự và thân mật, chủ đề, cặp dễ nghe nhầm theo âm, mẫu câu hỏi của 5 dạng, distractor, thang độ khó nội bộ 1–5.
+- **Quy tắc dữ liệu:**
+  - cấp độ luôn là ước lượng (`official: false`);
+  - quyền dùng theo nguồn nằm ở `tools/listening_ai/data/source_rights.json`; chỉ bản ghi có `usableForGeneration` mới được đưa vào prompt;
+  - mẫu câu hỏi được kiểm với `x-n3sensei-rules` của schema gói nghe.
+- **Đầu ra:** `local-content/listening-kb/knowledge_base.json`, không commit.
+- **Dữ liệu còn thiếu:** từ vựng và ngữ pháp N5/N4, trọng âm, tần suất (xem `report.md`). Có cơ chế import cho nguồn bổ sung có quyền dùng.
+- Các bước bên dưới (`generate.py`…) sẽ đọc KB bằng `listening_kb.build.load_kb`.
+
+**Pipeline sinh bản nháp** ✅ (giai đoạn 3.2, 2026-12-10): `tools/listening_ai/listening_gen/` và CLI `tools/listening_ai/generate.py`. Chi tiết ở [tools/listening_ai/GENERATION.md](../tools/listening_ai/GENERATION.md).
+- **Provider:** interface chung; chọn bằng cấu hình: `mock`, `manual` (JSON do người hoặc Claude Code viết khi không có API key), `anthropic` (structured outputs, cần `--allow-paid`).
+- **Đầu ra:** schema bản nháp được suy ra từ schema gói nghe; `convert.py` đổi ngược bản nháp thành bài của gói để kiểm theo schema giai đoạn 2.
+- **Vận hành:** retry với backoff, timeout, giới hạn số lần sinh lại, resume, batch song song, log, báo cáo vị trí đáp án.
+- **Nơi ghi:** bản nháp ở `local-content/listening-drafts/` (không commit), trạng thái UNREVIEWED, không vào app.
+- **Batch thử b001:** 25 bài do Claude Code viết thủ công, ở `tools/listening_ai/drafts/b001/`.
+**Kiểm định và phê duyệt** ✅ (giai đoạn 3.3, 2026-12-10): `tools/listening_ai/listening_review/` và CLI `review.py`. Chi tiết ở [tools/listening_ai/REVIEW.md](../tools/listening_ai/REVIEW.md).
+- **Lớp 1 (quy tắc):** schema, ID duy nhất, dạng đề, độ khó, số phương án, đáp án, speaker, transcript, chunk, đường dẫn không an toàn, trùng và gần trùng (n-gram ký tự, so cả kho đã duyệt), metadata mâu thuẫn.
+- **Lớp 2 (AI reviewer):** giải mù trước, sau đó phê bình 11 tiêu chí, hai request riêng; ghi lại giới hạn khi cùng họ model với generator.
+- **Trạng thái:** DRAFT, VALIDATING, NEEDS_REVIEW, APPROVED, REJECTED. Lịch sử ghi trong ledger chỉ ghi thêm. **Chỉ người** chuyển được sang APPROVED.
+- **Lấy mẫu:** mẫu phân tầng cho bài tự động đạt, tiêu chí chấp nhận c = 0.
+- **Cổng production:** chỉ xuất bài APPROVED còn đúng hash nội dung đã duyệt. Đây là cách triển khai D6 phía pipeline.
+- **Khác với thiết kế ban đầu:**
+  - thư mục là `tools/listening_ai/` thay cho `tools/content/listening/` (thư mục kia vẫn giữ `pack_schema.py`);
+  - schema JSON + `jsonschema` được dùng thay cho Pydantic;
+  - chưa dùng Message Batches API: batch hiện chạy tuần tự hoặc song song ở phía client.
 
 Thư mục `tools/content/listening/`, viết bằng Python, giống `tools/content/contrast` và `n2_anki`:
 
@@ -310,89 +330,95 @@ test_*.py         test không gọi API (fixture)
 - Dựng gói từ bản nháp và cache audio cho ra đúng từng byte (không có timestamp, thứ tự cố định).
 - Chỉ bước sinh mới gọi API.
 
-## 10. Luồng sinh audio (pipeline)
+## 10. Luồng sinh audio (pipeline) — ✅ giai đoạn 4.1, chi tiết ở `tools/listening_ai/AUDIO.md`
 
-1. **Phân vai:** mỗi người nói trong bài được gán một giọng từ bảng giọng của nhà cung cấp TTS, cân bằng nam và nữ, có giọng người dẫn ("問題1…"). Giọng ghi trong `speakers[].voiceId`.
-2. **Tổng hợp theo từng câu** (SSML):
-   - đặt `<mark>` ở ranh giới cụm để lấy mốc thời gian cho Chunk;
-   - dùng `<sub>`/`<phoneme>` khi cần ép cách đọc từ từ điển sửa lỗi (`lexicon.yaml`).
-3. **Ghép file:**
-   - các câu được ghép với khoảng lặng theo nhịp đề thi (giữa lượt nói, trước câu hỏi, thời gian đọc phương án ở dạng POINT);
-   - mốc `start_ms`/`end_ms` của câu và cụm **tính từ chính lúc ghép**, nên chính xác, không cần căn chỉnh sau.
-4. **Hậu kỳ:**
-   - chuẩn hóa độ to (ffmpeg `loudnorm`, mục tiêu khoảng -16 LUFS);
-   - mã hóa Opus mono khoảng 32 kbps;
-   - ghi `duration_ms` và sha256.
-5. **QA audio:**
-   - kiểm độ dài và khoảng lặng;
-   - **tùy chọn:** nhận dạng ngược bằng ASR chạy cục bộ rồi so với script, chỗ lệch lớn được đưa vào `review.tsv`;
-   - người duyệt nghe trước khi duyệt.
-6. **Cache:** cache theo `hash(text, voice, tham số)` trong `local-content/listening/audio-cache/` để không trả tiền tổng hợp lại.
-7. **Nhà cung cấp TTS** nằm sau interface `TtsProvider` (`synthesize(ssml, voice) -> (audio, marks)`). Chọn nhà cung cấp ở mốc M0 của lộ trình, theo:
-   - chất lượng giọng tiếng Nhật;
-   - số giọng nam và nữ;
-   - hỗ trợ mốc thời gian (mark/timepoint);
-   - **điều khoản cho phép phân phối audio trong app**;
-   - chi phí.
+Code: `tools/listening_ai/listening_audio/` + CLI `audio.py`. Đầu vào **chỉ** là bản xuất APPROVED (`review.py export`), hash nội dung phải khớp approval. Đầu ra: file Opus (hoặc M4A), bài theo schema pack có range, manifest, `pack.json` đã kiểm schema, báo cáo audio.
 
-   Giấy phép được ghi vào `sources[].license`. Chỉ đặt `licenseVerified: true` khi đã xác minh.
-8. **Ước lượng dung lượng:** một bài khoảng 30–60 giây, khoảng 120–240 KB ở 32 kbps. 125 bài (25 mỗi dạng) khoảng 20–30 MB.
+1. **Provider:** interface `TTSProvider` (`synthesize(request) -> audio + units có thời gian + kana đã đọc`, `fingerprint()`). Adapter: `MockTTS` (âm tổng hợp, chỉ để test), `VoicevoxTTS` (HTTP cục bộ, mora có thời gian), `OpenJTalkTTS` (CLI). Cloud (Google `<mark>` timepoint, Azure word boundary, Polly speech marks) thêm bằng adapter, không đổi schema.
+2. **Phân vai:** `data/voices.json` (id giọng ổn định, giới tính, tham số theo engine, credit). Gán theo hash(lessonId/speakerId) trong nhóm cùng giới tính, không trùng giọng trong bài, narrator cho câu dẫn/câu hỏi/số phương án.
+3. **Tổng hợp nguyên câu** (chunk không bao giờ tổng hợp riêng); gửi `reading` kana nếu có. Speech style và độ khó đặt speed/intonation/pitch.
+4. **Ghép:** cắt im lặng đầu/cuối mỗi đoạn, RMS −20 dBFS mỗi đoạn, khoảng nghỉ theo cấu hình, giới hạn peak −1 dBFS cả file. Mốc câu, câu hỏi, phương án tính từ chính lúc ghép. Mốc chunk lấy từ units của engine (hoặc ước lượng theo mora), snap vào chỗ yên nhất ±80 ms, điểm cắt còn trong tiếng thì cần người nghe.
+5. **QA:** cách đọc số/ngày/giờ/từ nhiều cách đọc/tên riêng (so với `reading` hoặc kana engine trả về), tốc độ nói, im lặng bất thường, clipping, quá nhỏ, giải mã thử toàn file, thời lượng, loudness EBU R128; tùy chọn ASR (CER, không phải bằng chứng phát âm đúng).
+6. **Cache:** `local-content/listening-audio-cache/<provider>/`, key = sha256(provider, fingerprint engine, voice + tham số, text, speed, pitch, intonation, sample rate, version).
+7. **Nhà cung cấp:** đề xuất VOICEVOX (miễn phí, offline, mora + kana). Máy hiện chưa có engine nào; chưa tải vì cần cho phép. Điều khoản: VOICEVOX và từng giọng yêu cầu credit trong app (`VOICEVOX:<tên>`); `license.verified` giữ `false` đến khi xác minh.
+8. **Ước lượng dung lượng:** Opus 32 kb/s; 25 bài mock (khoảng 30–65 giây) chiếm 5,3 MB.
 
 ## 11. Định dạng gói nghe và luồng import
 
-**Định dạng** `n3sensei-listening-pack` v1, file zip:
+**Định dạng** `n3sensei-listening-pack`, `formatVersion` 1. Hợp đồng chính thức là [`docs/listening/listening-pack.schema.json`](listening/listening-pack.schema.json) (JSON Schema 2020-12, `additionalProperties: false` ở mọi object); ví dụ đầy đủ ở [`listening-pack.sample.json`](listening/listening-pack.sample.json).
+
+**Gói phân phối** (✅ giai đoạn 4.2) là một file zip đuôi `.n3lpack`, manifest theo [`docs/listening/listening-archive.schema.json`](listening/listening-archive.schema.json). Tạo bằng `tools/listening_ai/pack.py`, hướng dẫn ở `tools/listening_ai/PACK.md`:
 
 ```
-<packId>-v<ver>.zip
+<packId>-v<contentVersion>.n3lpack
+├─ manifest.json          entry đầu: format n3sensei-listening-archive, archiveVersion 1, packFormatVersion 1,
+│                         packId, contentVersion, production, files[] = {path, bytes, sha256} của MỌI file khác
 ├─ pack.json
-└─ audio/<itemId>.opus
+├─ audio/<file>.opus      (hoặc .m4a / .ogg / .mp3)
+└─ images/<file>.webp     (tùy chọn: .webp / .png / .jpg)
 ```
 
 ```jsonc
 {
   "format": "n3sensei-listening-pack", "formatVersion": 1,
-  "pack": { "id": "n3-listening-core", "title": "Nghe N3 (cơ bản)", "version": 1, "jlptLevel": "N3",
-            "aiGenerated": true,
-            "generator": { "llm": "claude-opus-5-5", "promptVersion": "p3", "tts": { "provider": "…", "voices": ["…"] } } },
-  "sources": [ { "id": "ai-gen", "name": "N3 Sensei listening pipeline", "license": "…", "licenseVerified": false } ],
-  "items": [ { "id": "n3l-task-0001", "taskType": "TASK", "difficulty": 3, "topic": "…", "optionPresentation": "PRINTED",
-               "audio": { "file": "audio/n3l-task-0001.opus", "durationMs": 41250, "sha256": "…" },
-               "speakers": [ … ], "segments": [ … ], "questions": [ … ], "skillTags": [ … ],
-               "links": { "vocabulary": [ … ], "grammar": [ … ] },
-               "approval": { "approvedBy": "…", "approvedAt": "2026-…" }, "contentHash": "…" } ],
-  "files": [ { "path": "audio/n3l-task-0001.opus", "bytes": 165432, "sha256": "…" } ]
+  "pack": { "id": "n3-listening-core", "title": "Nghe N3 (cơ bản)", "jlptLevel": "N3", "contentVersion": 1,
+            "license": { "text": "…", "verified": false }, "aiGenerated": true,
+            "generator": { "llm": "claude-opus-5-5", "promptVersion": "p3", "tts": { … } } },   // lưu nguyên văn
+  "lessons": [ {
+    "id": "n3l-task-0001", "revision": 1, "questionType": "TASK_BASED", "jlptLevel": "N3", "difficulty": 3,
+    "topic": "office", "title": "…", "situationVi": "…", "optionPresentation": "PRINTED", "durationMs": 41250,
+    "speakers":   [ { "id": "f", "label": "女の人", "gender": "FEMALE", "voice": "…" } ],
+    "audio":      [ { "id": "main", "role": "MAIN", "path": "audio/n3l-task-0001.opus", "durationMs": 41250, "bytes": 165432, "sha256": "…" } ],
+    "images":     [ ],
+    "utterances": [ { "speakerId": "f", "text": "…", "furigana": "…", "reading": "…", "translationVi": "…",
+                      "audio": { "audioId": "main", "startMs": 0, "endMs": 3200 },
+                      "chunks": [ { "text": "…", "reading": "…", "meaningVi": "…", "audio": { … } } ] } ],
+    "questions":  [ { "id": "n3l-task-0001-q1", "prompt": "…", "promptAudio": { … },
+                      "options": [ { "id": "1", "text": "…", "translationVi": "…", "audio": { … }, "feedbackVi": "…" } ],
+                      "correctOptionId": "2", "explanationVi": "…", "evidenceUtterances": [3, 4],
+                      "skillTags": ["INFORMATION_RETENTION"] } ],
+    "tags":   { "grammar": ["〜てもらう"], "vocabulary": ["資料"], "skills": ["INFORMATION_RETENTION"] },
+    "review": { "status": "APPROVED", "reviewedBy": "…", "approvedAt": "2026-…" } } ]
 }
 ```
 
-- **ID ổn định** và có tiền tố `n3l-`. Không dùng lại ID của bài khác, vì tiến độ khóa theo ID.
-- **`contentHash`** là SHA-256 của bài ở dạng chuẩn hóa (như `ContentPins`), dùng để phát hiện bài đổi nội dung.
+- **ID ổn định**, có tiền tố `n3l-`. Không dùng lại ID của bài khác, vì tiến độ khóa theo ID. Đổi nội dung bài thì tăng `revision` (không tăng thì import báo cảnh báo `REVISION_NOT_INCREMENTED`).
+- **Thứ tự lời thoại** trong mảng là chỉ số mà `evidenceUtterances` tham chiếu (0-based). Thứ tự cụm cũng vậy.
+- **`contentHash` không nằm trong pack.json:** app tự tính (§5).
+- **Quy tắc theo dạng đề** (số phương án, PRINTED/SPOKEN, số câu trong đề thật) nằm trong schema ở `$defs.questionType.x-n3sensei-rules`. `ListeningPackSchemaContractTest` (Kotlin) và `test_pack_schema.py` (Python) cùng kiểm enum, hằng số định dạng và bảng quy tắc với file này, nên hai phía không thể lệch nhau mà test vẫn xanh.
+- **Đổi định dạng:** đổi tên field, thêm field bắt buộc hay thêm giá trị enum mà app cũ không hiểu thì phải tăng `formatVersion`. App từ chối version lạ bằng `UNSUPPORTED_FORMAT`.
 
-**Import** (`ListeningPackImporter`, cùng tinh thần `ContentPackImporter`):
+**Import** ✅ (giai đoạn 4.2). `ListeningArchiveImporter` (JVM thuần) xử lý file gói, `AndroidListeningArchiveInstaller` mở nguồn, `ListeningPackImporter` ghi Room:
 
 1. **Nguồn:**
-   - **Gói khởi đầu:** `assets/listening/<packId>/` (`pack.json` và `audio/` để rời, không nén zip). Cài lúc khởi động, cùng lượt cài gói nội dung. Checksum không đổi thì bỏ qua.
-   - **Gói người dùng:** Cài đặt → Nội dung → "Nhập gói nghe (.zip)" qua Storage Access Framework, có màn xem trước giống `ImportReportDialog`.
-2. **An toàn file zip:**
-   - chỉ nhận `pack.json` và `audio/*.opus`;
-   - chặn zip-slip (`..`, đường dẫn tuyệt đối);
-   - giới hạn số file, tổng dung lượng giải nén (ví dụ 300 MB) và tỷ lệ nén (chống zip bomb);
-   - copy dạng stream có giới hạn.
-3. **Kiểm tra** (`ListeningPackValidator`):
-   - định dạng và version;
-   - `jlptLevel == N3`;
-   - toàn bộ quy tắc §5 và §9 về dạng đề;
-   - mốc thời gian nằm trong `durationMs`;
-   - ID không trùng và không thuộc gói khác: báo lỗi `ID_OF_ANOTHER_PACK`, như bộ nhập gói nội dung;
-   - có `approval` (gói test-only bị từ chối ở bản release).
-4. **Giải nén** vào `filesDir/listening/.tmp/<uuid>/` và **kiểm sha256 từng file** theo `files[]`.
-5. **Ghi Room trong một transaction:** xóa nội dung gói cũ (cascade), chèn nội dung mới. **Bảng người học không bị đụng tới.**
-6. **Đổi thư mục:**
-   - đổi tên thư mục tạm thành `listening/<packId>/v<ver>/`, rồi xóa thư mục version cũ;
-   - lần khởi động sau dọn thư mục mồ côi: thư mục không khớp `root_path` nào, và `.tmp`.
-7. **Version:**
-   - cùng version hoặc cũ hơn: báo `UP_TO_DATE` hoặc `OLDER_VERSION`, người dùng có thể xác nhận cài lại;
-   - gói mới thiếu bài cũ: tiến độ của bài đó được giữ, bài bị ẩn khỏi danh sách.
-8. **Xóa gói** (Cài đặt): xóa nội dung và thư mục audio; tiến độ giữ lại. Gói khởi đầu trong APK không xóa được.
+   - **File người dùng chọn:** màn Nghe → "Gói bài nghe" → "Nhập gói từ tệp" (Storage Access Framework `OpenDocument`: chỉ đọc đúng file đã chọn, không cần quyền bộ nhớ).
+   - **Gói đi kèm app:** `assets/listening-packs/*.n3lpack` (lưu không nén, `noCompress`). Bản debug có gói mẫu `sample-listening-mock-v1` (5 bài, audio mock, chưa duyệt). Bản release hiện chưa có gói nào; đặt gói production vào `src/main/assets/listening-packs/` là app hiện nút cài.
+   - Fixture `listening-dev-fixture` (pack.json rời, chỉ debug) vẫn giữ cho các test giai đoạn 2.2.
+2. **Giải nén an toàn** (`SafeZipExtractor`) vào `filesDir/listening/staging/<uuid>/`:
+   - tên entry phải khớp danh sách đóng (`manifest.json`, `pack.json`, `audio/<tên>.<opus|ogg|m4a|mp3>`, `images/<tên>.<webp|png|jpg>`);
+   - chặn `..`, đường dẫn tuyệt đối, `\`, `:`, `.` và thư mục lồng (`UNSAFE_PATH`); tệp khác bị từ chối (`UNEXPECTED_FILE`); tên lặp bị từ chối (`DUPLICATE_ENTRY`);
+   - kiểm đường dẫn canonical nằm trong thư mục staging; tạo file mới, không ghi đè;
+   - đếm byte thật đã ghi (không tin header zip): tối đa 64 MiB/file, 16 MiB/JSON, 512 MiB tổng, 4096 entry (`TOO_LARGE`, `TOO_MANY_FILES`).
+3. **Manifest:**
+   - `format`, `archiveVersion` (`UNSUPPORTED_ARCHIVE_VERSION`), `packFormatVersion` (`UNSUPPORTED_FORMAT`);
+   - `production: false` (gói thử nghiệm) chỉ nhận ở bản debug (`TEST_PACK_REFUSED`);
+   - mọi file liệt kê phải có, đúng kích thước và sha256 (`MISSING_FILE`, `SIZE_MISMATCH`, `CHECKSUM_MISMATCH`); file không liệt kê bị từ chối (`UNLISTED_FILE`).
+4. **pack.json** ✅ (`ListeningPackParser` cho hình dạng, `ListeningPackValidator` cho quy tắc chéo):
+   - id và contentVersion phải khớp manifest (`MANIFEST_PACK_MISMATCH`);
+   - mỗi audio và hình ảnh được tham chiếu phải có trong gói, sha256 và bytes khớp pack.json (`AUDIO_NOT_IN_ARCHIVE`, `CHECKSUM_MISMATCH`);
+   - audio tương thích (`ListeningMediaCheck`): chữ ký container; với Ogg Opus thì kiểm header OpusHead, số kênh, và thời lượng từ granule trang cuối so với `durationMs` (lệch tối đa 250 ms hoặc 2%) (`INCOMPATIBLE_AUDIO`); hình ảnh kiểm chữ ký (`INCOMPATIBLE_IMAGE`);
+   - các quy tắc cũ: dạng đề, mốc thời gian, ID thuộc gói khác (`ID_OF_ANOTHER_PACK`), duyệt (`NOT_APPROVED`, `MISSING_APPROVAL`). **Gói production luôn bị yêu cầu mọi bài APPROVED**; gói thử nghiệm (chỉ debug) thì không.
+5. **Version:** cùng version thì `UP_TO_DATE`, cũ hơn thì `OLDER_VERSION`; không ghi gì, staging bị xóa.
+6. **Đổi thư mục:** staging được đổi tên (một lệnh rename nguyên tử, cùng file system) thành `filesDir/listening/packs/<packId>/<contentVersion>-<rand>/`.
+7. **Ghi Room trong một transaction** (`ListeningDao.replacePack`) với `rootPath` là thư mục mới.
+   - Lỗi: xóa thư mục mới; nội dung và file của version cũ không đổi.
+   - Thành công: xóa thư mục version cũ.
+   - Bảng người học không bị đụng tới, nên cập nhật gói không mất lịch sử luyện nghe. ID bài và câu hỏi ổn định giữ nguyên liên kết với lịch sử.
+8. **Dọn dẹp:** trước mỗi lần import, xóa `staging/*` và thư mục `packs/*/*` không khớp `rootPath` nào (trường hợp app bị tắt giữa bước 6 và 7). Mỗi lần chỉ chạy một import (mutex).
+9. **Giao diện:** tiến trình (đọc gói kèm %, kiểm tra checksum và audio, lưu vào máy); kết quả (đã cài N bài / đã có / máy có bản mới hơn / không cài được kèm tối đa 5 lỗi diễn giải bằng tiếng Việt). Trạng thái trống có nút nhập gói.
+10. **Xóa gói** (`ListeningContentRepository.deletePack` ✅, nút trong Cài đặt chưa làm): xóa nội dung, tiến độ giữ lại. Thư mục audio được dọn ở lần import kế tiếp.
+
+**Offline:** không bước nào dùng mạng. Đã chạy test instrumented và cài gói qua giao diện trên emulator ở chế độ máy bay (roadmap §0.8).
 
 ## 12. Luồng luyện nghe và lưu kết quả
 
@@ -405,19 +431,51 @@ ListeningPractice (state machine theo slot):
    DICTATION: phát một câu (lặp được, đổi tốc độ) → gõ (kana hoặc kanji) → DictationScorer → diff, điểm 0..1
    QUICK_RESPONSE: phát câu nói + 3 phương án → đếm giờ (vd 6 s sau phương án cuối) → chọn → chấm + response_ms
    ─ mỗi câu trả lời: MỘT transaction Room: insert listening_attempts (request_id UNIQUE → bỏ qua nếu trùng)
-                      + cập nhật listening_item_states (ListeningScheduler) + listening_skill_states (AdaptiveEngine)
+                      + cập nhật listening_lesson_states (ListeningScheduler) + listening_skill_states (AdaptiveEngine)
                       + slot ANSWERED + bộ đếm phiên
    ─► hết slot: COMPLETED → ListeningResult (điểm theo dạng, thời gian, bài cần làm lại) → gợi ý phiên khắc phục
 ```
 
-**Resume:**
-- Mở lại app thì tiếp tục đúng slot đầu tiên còn PENDING, giữ nguyên `request_id`.
-- Slot có `content_hash` lệch hoặc bài không còn tồn tại thì chuyển UNAVAILABLE tại chỗ.
+**Phiên luyện nghe (giai đoạn 5.1: dạng đề, chế độ EXAM theo bài):**
+- State machine thuần Kotlin `domain/listening/session/ListeningSessionMachine`, mỗi slot đi qua `IDLE → PLAYING → ANSWERING → SUBMITTED → REVIEW`, hết slot thì `COMPLETED`:
+  - hàm `reduce(state, event, now)` trả về state mới, các việc cần làm (phát, tạm dừng, lưu câu trả lời, nạp slot, kết thúc phiên) và cờ `rejected` nếu luật không cho phép sự kiện đó;
+  - sự kiện sai thứ tự bị từ chối và không đổi state.
+- **Hai điều kiện** `SessionConditions` (lưu trong `listening_sessions.options["conditions"]`):
+  - **Luyện tập:** nghe lại không giới hạn, mọi tốc độ, tua, trả lời trước khi hết bài, xem lời thoại và phát từng câu/cụm. Lời thoại và gợi ý được ghi là trợ giúp;
+  - **Như đề thi:** nghe đúng 1 lần ở 1.0x, không tua, không xem lời thoại, chỉ trả lời sau khi hết bài. Vẫn tạm dừng được, vì bị gián đoạn thì không tính là nghe thêm;
+  - sau khi nộp (REVIEW), mọi trợ giúp đều mở và không ghi nhận thêm gì.
+- **Ghi nhận theo câu trả lời** (`ListeningAssistance` trong `listening_attempts`):
+  - số lần bắt đầu nghe bài (tiếp tục sau khi tạm dừng không tính là một lần mới);
+  - tốc độ chậm nhất đã dùng khi nghe;
+  - đã xem lời thoại hay chưa, số gợi ý;
+  - thời gian trả lời: chỉ đếm khi đang ở ANSWERING **và màn hình đang ở foreground**, theo đồng hồ monotonic. Thời gian chạy nền và thời gian nghe lại đều không tính;
+  - `startedAt` là giờ bắt đầu nghe slot.
+- **Lưu và resume:**
+  - phiên và slot nằm trong Room; câu trả lời ghi bằng `recordAttempt` với `request_id` cố định của slot, nên lưu lại nhiều lần cũng không thành hai bản ghi. Lưu lỗi thì giữ SUBMITTED và có nút thử lại;
+  - rời màn hình hoặc đóng app: phiên vẫn ACTIVE, màn Nghe hiện thẻ "Phiên luyện nghe đang dở", mở lại từ slot PENDING đầu tiên;
+  - process death khi đang ở màn session: `SavedStateHandle` giữ id phiên, pha, tiến độ slot (số lần nghe, tốc độ, trợ giúp, thời gian đã trả lời, phương án đã chọn) và vị trí audio. Player khôi phục ở trạng thái tạm dừng. Nếu đã nộp mà chưa lưu xong thì lưu lại;
+  - slot có `content_hash` lệch hoặc bài không còn thì chuyển UNAVAILABLE và bị bỏ qua.
+- **Chưa làm (ngoài phạm vi 5.1):** CHUNK, DICTATION, "Đề mô phỏng" 28 câu, cập nhật lesson/skill state (Adaptive Engine).
 
-**Chế độ EXAM:**
-- mặc định cho nghe lại; số lần nghe được ghi lại và ảnh hưởng điểm năng lực;
-- có tùy chọn "như đề thật": nghe 1 lần, ẩn script tới cuối phiên;
-- tùy chọn "Đề mô phỏng" ghép 28 câu theo trọng số 6/6/3/4/9.
+**5 dạng đề JLPT N3 (giai đoạn 5.2), một codebase:**
+- `domain/listening/session/ListeningTypeSpec` mô tả từng dạng: số phương án, phương án in hay đọc, thứ tự phát, thời gian đọc, khoảng lặng giữa phương án, có tình huống hay không. Ví dụ: 課題理解 phát câu hỏi, hội thoại, câu hỏi; ポイント理解 có thêm 10 s đọc phương án; 概要理解 / 発話表現 / 即時応答 đọc phương án sau hội thoại.
+- `ListeningPlaybackPlan.of(lesson)` dựng hàng đợi từ timestamp (khoảng lặng là `PlaybackItem.silence`, Media3 phát bằng `SilenceMediaSource`).
+- `ListeningLessonCheck.problems` kiểm bài trước khi phát (thiếu câu hỏi, sai số phương án, thiếu audio chính, phương án đọc mà không có audio, 発話表現 thiếu tình huống). Bài lỗi hiện lý do và nút "Bỏ qua", không crash.
+- `SessionSetup` (độ khó, chủ đề, số câu 5/10/20, điều kiện) chọn bài trên danh sách bài. Route thêm `difficulty`, `topic`, `count`.
+- 発話表現 chỉ hiện ảnh có trong gói (đã qua kiểm định quyền); không có ảnh thì hiện mô tả tình huống bằng chữ.
+- Như đề thi: phương án đọc chỉ hiện số, không hiện chữ; không có lời thoại, không có prompt trước khi nộp.
+
+**Xem lại đáp án và tổng kết (giai đoạn 5.3), chỉ thuộc module Nghe:**
+- `feature/listening/ListeningAnswerReview` dùng chung cho pha REVIEW trong phiên và màn `ListeningAnswerReviewRoute(requestId)`:
+  - đúng/sai, đáp án đã chọn, đáp án đúng, giải thích đáp án đúng, giải thích từng phương án sai (thiếu giải thích thì nói rõ là chưa có, không tự sinh);
+  - transcript tiếng Nhật, nhãn người nói, bản dịch bật/tắt, đánh dấu câu dẫn chứng;
+  - nghe lại toàn bài (theo thứ tự của dạng đề), từng câu, từng cụm, "Luyện theo cụm" (mỗi cụm rồi một khoảng lặng để nhắc lại), đổi tốc độ;
+  - từ vựng và ngữ pháp trọng tâm: tra bằng `ContentRepository` sẵn có, mở `VocabularyDetailRoute` / `GrammarDetailRoute`; từ chưa có thì lưu vào "Từ của tôi" qua `UserContentRepository.addWord`. Không tạo từ điển mới;
+  - nếu bài đã đổi sau khi làm (`content_hash` khác) thì báo rõ.
+- **Tự ghi nhận khó khăn** (`ListeningDifficultyReason`: không biết từ, ngữ pháp, nghe không ra âm, câu dài, quên thông tin, phương án gây nhiễu): lưu trong `listening_self_reports` theo `request_id`, ghi ngay mỗi lần chọn, thay cả tập. Đây là bằng chứng người học tự khai, không phải kết luận; giao diện ghi rõ điều đó và không có nhận định AI.
+- **Thời gian luyện tập:** state machine cộng `activeMs` khi ở PLAYING hoặc ANSWERING và app ở foreground, lưu vào `listening_attempts.active_ms`. Câu trả lời cũ không có giá trị thì dùng thời gian trả lời.
+- **Tổng kết phiên** `ListeningSessionSummaryRoute(sessionId)`, mở sau câu cuối: `ListeningSessionSummary.of` tính accuracy lần đầu (chỉ các câu có `attemptNumber == 1`), accuracy cả phiên, số câu hoàn thành/bỏ qua/không dùng được, trợ giúp (lời thoại, nghe lại, nghe chậm, gợi ý), thời gian luyện tập, số lần chọn từng khó khăn; mỗi câu mở được màn xem lại.
+- Không có Sổ lỗi sai hay Phân tích JLPT cũ; dữ liệu review không dùng ngoài module Nghe.
 
 **DictationScorer** (thuần Kotlin, không cần thư viện):
 - Chuẩn hóa: NFKC; katakana sang hiragana; bỏ dấu câu và khoảng trắng; giữ `ー`.
@@ -486,7 +544,7 @@ Chi tiết file ở APP_AUDIT §5. Thứ tự và cách làm ở LISTENING_ROADM
 
 | Thay đổi | Dependency | Lý do |
 |---|---|---|
-| **Thêm (app)** | `androidx.media3:media3-exoplayer` | Trình phát (§8). Chốt version ổn định và đủ cũ khi triển khai; kiểm tương thích với `compileSdk` 36 / AGP 8.13 |
+| **Thêm (app)** | `androidx.media3:media3-exoplayer` 1.11.1 (giai đoạn 5.1) | Trình phát (§8) |
 | **Bỏ (app)** | `com.google.android.gms:play-services-code-scanner` | Chỉ dùng cho ghép nối QR |
 | Giữ | `mlkit-translate`, `kotlinx-coroutines-play-services`, WorkManager, Glance | Dịch nhanh, nhắc học, widget |
 | Không thêm | Paging, thư viện tách từ trên Android, SDK TTS hay LLM trong app | Nội dung tính sẵn ở pipeline; danh sách bài nhỏ |
@@ -494,13 +552,15 @@ Chi tiết file ở APP_AUDIT §5. Thứ tự và cách làm ở LISTENING_ROADM
 
 ## 16. Migration
 
-- **`MIGRATION_21_22`:** chỉ `CREATE TABLE` và `CREATE INDEX` cho các bảng §6. Không đổi hay xóa bảng, cột hay dòng nào. Version 22 được thêm vào `N3Migrations.ALL`; schema JSON `22.json` được commit.
+- ✅ **`MIGRATION_21_22`** (đã làm, 2026-12-10): chỉ `CREATE TABLE` và `CREATE INDEX` cho các bảng §6. Không đổi hay xóa bảng, cột hay dòng nào. Version 22 được thêm vào `N3Migrations.ALL`; schema JSON `22.json` được commit.
+- ✅ **`MIGRATION_22_23`** (giai đoạn 5.3, 2026-12-11): `ALTER TABLE listening_attempts ADD COLUMN active_ms INTEGER` (NULL cho dòng cũ) và `CREATE TABLE listening_self_reports` (khóa chính `request_id, reason`, chỉ mục `session_id`, `lesson_id`). Không đổi hay xóa dòng nào; schema `23.json`. Test: `ListeningMigrationTest.v22ToV23_…` so SHA-256 mọi bảng v22 trước và sau, bảng mới rỗng, `active_ms` NULL, `foreign_key_check` và `integrity_check` sạch.
 - **Không** dùng `fallbackToDestructiveMigration`. Room mở DB v22 bằng app v21 (hạ cấp) sẽ lỗi, xem §17.
-- **Test migration** (`ListeningMigrationTest`, dùng `MigrationTestHelper`):
-  - dựng DB v21 từ gói thật kèm tiến độ, lịch sử, phiên, slot, exam/error/sync giả lập, rồi migrate lên 22;
+- ✅ **Test migration** (`ListeningMigrationTest`, dùng `MigrationTestHelper`, đạt trên `emulator-5554`):
+  - dựng DB v21 từ chính `21.json`: hai dòng có liên kết cho **mọi** bảng trong 65 bảng (tiến độ, lịch sử, phiên, slot, exam/error/sync giữ lại, Contrast), bật khóa ngoại, rồi migrate lên 22;
   - SHA-256 của mọi bảng cũ phải giống hệt;
   - các bảng mới tồn tại và rỗng;
-  - chạy được chuỗi 16 → 22.
+  - chạy được chuỗi 16 → 22 và dữ liệu v16 giữ nguyên;
+  - DB đã migrate mở bằng Room, đọc được tiến độ cũ, nhập gói mẫu và ghi attempt mà dữ liệu cũ vẫn không đổi.
 - **Gói khởi đầu** cài sau migration, ở lượt cài nội dung lúc khởi động. Cài thất bại không chặn app mở, mục Nghe hiện trạng thái lỗi.
 
 ## 17. Rollback

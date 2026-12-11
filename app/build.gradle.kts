@@ -9,6 +9,9 @@ plugins {
 
 android {
     namespace = "com.n3sensei.app"
+
+    // Listening pack archives are zips already: stored as is, so they can be opened by file descriptor.
+    androidResources { noCompress += "n3lpack" }
     compileSdk = 36
 
     defaultConfig {
@@ -48,6 +51,8 @@ android {
     sourceSets {
         // Exported Room schemas are read by MigrationTestHelper in instrumented tests.
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
+        // The shared listening pack schema and sample (docs/listening): test APK only, never the app.
+        getByName("androidTest").assets.srcDir("$rootDir/docs/listening")
     }
 }
 
@@ -71,6 +76,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
+    // Listening audio player (docs/LISTENING_ARCHITECTURE.md §8): ExoPlayer only, no media3-ui / session.
+    implementation(libs.media3.exoplayer)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

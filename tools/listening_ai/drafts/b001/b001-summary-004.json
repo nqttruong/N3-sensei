@@ -1,0 +1,237 @@
+{
+ "lesson": {
+  "id": "n3l-summary-b001-004",
+  "revision": 1,
+  "questionType": "SUMMARY_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Cách viết báo cáo",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 62,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "t",
+    "label": "先生",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学の授業で先生が話しています。",
+    "translationVi": "Trong giờ học ở trường đại học, cô giáo đang nói."
+   },
+   {
+    "speakerId": "t",
+    "text": "来週からレポートの課題を出しますので、今日はその書き方について話しておきます。",
+    "translationVi": "Từ tuần sau cô sẽ giao bài báo cáo, nên hôm nay cô nói trước về cách viết."
+   },
+   {
+    "speakerId": "t",
+    "text": "最近、インターネットの文章をそのまま写して出す人がいます。本や資料を参考にするのは、もちろんかまいません。ただ、人の書いた文章をそのまま自分のレポートに使うべきではありません。使う場合は、どこから引用したのかを必ず書いてください。",
+    "translationVi": "Gần đây có người chép nguyên văn bài trên mạng rồi nộp. Tham khảo sách hay tài liệu thì đương nhiên không sao. Nhưng không nên dùng nguyên văn bài người khác viết cho báo cáo của mình. Nếu dùng thì nhất định phải ghi trích dẫn từ đâu.",
+    "chunks": [
+     {
+      "text": "参考にするのは、もちろんかまいません",
+      "meaningVi": "tham khảo thì đương nhiên không sao"
+     },
+     {
+      "text": "そのまま自分のレポートに使うべきではありません",
+      "meaningVi": "không nên dùng nguyên văn cho báo cáo của mình"
+     },
+     {
+      "text": "どこから引用したのかを必ず書いてください",
+      "meaningVi": "nhất định ghi trích dẫn từ đâu"
+     }
+    ]
+   },
+   {
+    "speakerId": "t",
+    "text": "たとえば、新聞の記事を使うなら、新聞の名前と日付を書く、ということです。締め切りは二週間後です。短くてもかまいませんから、自分の言葉で書いてください。",
+    "translationVi": "Ví dụ, nếu dùng bài báo thì ghi tên báo và ngày. Hạn chót là hai tuần sau. Ngắn cũng được, các em hãy viết bằng lời của mình.",
+    "chunks": [
+     {
+      "text": "たとえば",
+      "meaningVi": "ví dụ"
+     },
+     {
+      "text": "短くてもかまいませんから",
+      "meaningVi": "ngắn cũng không sao"
+     },
+     {
+      "text": "自分の言葉で書いてください",
+      "meaningVi": "hãy viết bằng lời của mình"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "先生が一番言いたいことは何ですか。",
+    "translationVi": "Điều cô giáo muốn nói nhất là gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-summary-b001-004-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "人の文章を写さないで、自分の言葉で書いてほしい",
+      "translationVi": "Muốn các em không chép bài người khác mà viết bằng lời của mình",
+      "feedbackVi": "Đúng: cả bài nói về việc không chép nguyên văn, ghi trích dẫn và viết bằng lời của mình."
+     },
+     {
+      "id": "2",
+      "text": "レポートの締め切りは二週間後だ",
+      "translationVi": "Hạn nộp báo cáo là hai tuần sau",
+      "feedbackVi": "Sai: chỉ là một thông tin chi tiết."
+     },
+     {
+      "id": "3",
+      "text": "新聞の記事を使うときは日付を書く",
+      "translationVi": "Khi dùng bài báo thì ghi ngày",
+      "feedbackVi": "Sai: đây là ví dụ (たとえば) cho cách ghi trích dẫn."
+     },
+     {
+      "id": "4",
+      "text": "インターネットの資料は使ってはいけない",
+      "translationVi": "Không được dùng tài liệu trên mạng",
+      "feedbackVi": "Sai: tham khảo thì được (「もちろんかまいません」), chỉ không được chép nguyên văn."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Cô cho phép tham khảo nhưng nhấn mạnh không chép nguyên văn, phải ghi trích dẫn, và kết bằng lời dặn viết bằng lời của mình. Hạn nộp và cách ghi báo là chi tiết, ví dụ.",
+    "evidenceUtterances": [
+     2,
+     3
+    ],
+    "skillTags": [
+     "MAIN_IDEA_COMPREHENSION",
+     "LONG_SENTENCE_COMPREHENSION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "先生が一番言いたいことは何ですか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜べきではない",
+    "〜はもちろん",
+    "〜てもかまわない"
+   ],
+   "vocabulary": [
+    "締め切り",
+    "資料",
+    "引用",
+    "参考"
+   ],
+   "skills": [
+    "MAIN_IDEA_COMPREHENSION",
+    "LONG_SENTENCE_COMPREHENSION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "締め切り",
+   "reading": "しめきり",
+   "meaningVi": "hạn chót"
+  },
+  {
+   "text": "資料",
+   "reading": "しりょう",
+   "meaningVi": "tài liệu"
+  },
+  {
+   "text": "引用",
+   "reading": "いんよう",
+   "meaningVi": "trích dẫn"
+  },
+  {
+   "text": "参考",
+   "reading": "さんこう",
+   "meaningVi": "tham khảo"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜べきではない",
+   "meaningVi": "không nên",
+   "utteranceIndex": 2
+  },
+  {
+   "pattern": "もちろん〜かまわない",
+   "meaningVi": "đương nhiên không sao",
+   "utteranceIndex": 2
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 3,
+   "quote": "自分の言葉で書いてください",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "そのまま自分のレポートに使うべきではありません",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "締め切りは二週間後です",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "新聞の名前と日付を書く",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

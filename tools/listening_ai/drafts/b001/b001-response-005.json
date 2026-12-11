@@ -1,0 +1,149 @@
+{
+ "lesson": {
+  "id": "n3l-response-b001-005",
+  "revision": 1,
+  "questionType": "QUICK_RESPONSE",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "health",
+  "title": "Phải chờ hai tiếng",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 18,
+  "speakers": [
+   {
+    "id": "f",
+    "label": "受付の人",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "f",
+    "text": "申し訳ありません。本日は予約の方が多いので、二時間ほどお待ちいただくことになります。",
+    "translationVi": "Thành thật xin lỗi. Hôm nay có nhiều người đã đặt lịch nên anh sẽ phải chờ khoảng hai tiếng.",
+    "chunks": [
+     {
+      "text": "予約の方が多いので",
+      "meaningVi": "vì người đặt hẹn đông"
+     },
+     {
+      "text": "お待ちいただくことになります",
+      "meaningVi": "sẽ phải phiền anh chờ"
+     }
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-response-b001-005-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "はい、二時間お待ちしております。",
+      "translationVi": "Vâng, tôi sẽ đợi quý vị hai tiếng.",
+      "feedbackVi": "Sai: お待ちしております là khiêm nhường của người tiếp đón, ngược vai."
+     },
+     {
+      "id": "2",
+      "text": "それはよかったですね。",
+      "translationVi": "Vậy thì tốt quá nhỉ.",
+      "feedbackVi": "Sai chức năng: chúc mừng trước một tin bất tiện."
+     },
+     {
+      "id": "3",
+      "text": "そうですか。じゃあ、明日また来ます。",
+      "translationVi": "Vậy à. Thế mai tôi quay lại.",
+      "feedbackVi": "Đúng: phản ứng hợp lý với thông báo phải chờ lâu."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Lễ tân báo phải chờ hai tiếng (〜ことになります). Câu đáp tự nhiên là chấp nhận hoặc hẹn quay lại; お待ちしております là lời của bên đón khách.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "PROCESSING_SPEED",
+     "REDUCED_SPEECH_RECOGNITION"
+    ]
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜ことになる",
+    "お〜いただく"
+   ],
+   "vocabulary": [
+    "予約",
+    "本日"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "PROCESSING_SPEED",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "予約",
+   "reading": "よやく",
+   "meaningVi": "đặt hẹn, đặt chỗ"
+  },
+  {
+   "text": "本日",
+   "reading": "ほんじつ",
+   "meaningVi": "hôm nay (trang trọng)"
+  },
+  {
+   "text": "待つ",
+   "reading": "まつ",
+   "meaningVi": "chờ"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜ことになる",
+   "meaningVi": "sẽ (được quyết định) là",
+   "utteranceIndex": 0
+  },
+  {
+   "pattern": "お〜いただく",
+   "meaningVi": "kính ngữ: được (ai) làm cho",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "二時間ほどお待ちいただくことになります",
+   "role": "answer"
+  }
+ ],
+ "visualScene": null
+}

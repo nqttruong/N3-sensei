@@ -10,6 +10,23 @@ import com.n3sensei.app.data.backup.AndroidBackupRepository
 import com.n3sensei.app.data.importing.AndroidContentImportRepository
 import com.n3sensei.app.data.importing.ContentPackImporter
 import com.n3sensei.app.data.importing.ContrastContentImporter
+import com.n3sensei.app.app.audio.Media3ListeningAudioPlayer
+import com.n3sensei.app.data.importing.AndroidListeningArchiveInstaller
+import com.n3sensei.app.domain.listening.player.ListeningAudioPlayer
+import com.n3sensei.app.data.importing.ListeningArchiveImporter
+import com.n3sensei.app.data.importing.ListeningFixtureAssets
+import com.n3sensei.app.domain.repository.ListeningArchiveInstaller
+import com.n3sensei.app.data.importing.ListeningPackImporter
+import com.n3sensei.app.domain.listening.PackStorage
+import com.n3sensei.app.domain.repository.ListeningImportOptions
+import com.n3sensei.app.domain.repository.ListeningImportReport
+import com.n3sensei.app.domain.repository.ListeningPackSource
+import com.n3sensei.app.data.repository.OfflineListeningContentRepository
+import com.n3sensei.app.data.repository.OfflineListeningProgressRepository
+import com.n3sensei.app.domain.repository.ListeningContentRepository
+import com.n3sensei.app.domain.repository.ListeningPackInstaller
+import com.n3sensei.app.domain.repository.ListeningProgressRepository
+import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
 import com.n3sensei.app.data.importing.ContrastPreviewAssets
 import com.n3sensei.app.data.repository.OfflineContrastAnalyticsRepository
 import com.n3sensei.app.data.repository.OfflineContrastContentRepository
@@ -55,6 +72,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.n3sensei.app.domain.translate.LanguageDetector
 import com.n3sensei.app.domain.translate.ScriptLanguageDetector
 import com.n3sensei.app.data.translate.ContentDictionaryProvider
@@ -91,6 +109,21 @@ interface AppContainer {
     val contrastPracticeRepository: ContrastPracticeRepository
     val contrastProgressRepository: ContrastProgressRepository
     val contrastAnalyticsRepository: ContrastAnalyticsRepository
+    val listeningContentRepository: ListeningContentRepository
+    val listeningProgressRepository: ListeningProgressRepository
+
+    /** Self-reported difficulty reasons per listening answer (same store as the progress). */
+    val listeningSelfReportRepository: ListeningSelfReportRepository
+    val listeningPackInstaller: ListeningPackInstaller
+
+    /** A new audio player for one listening screen (the screen's ViewModel releases it). Main thread only. */
+    val listeningAudioPlayerFactory: () -> ListeningAudioPlayer
+
+    /** Content pack archives (.n3lpack): a picked local file or one shipped in assets/listening-packs. */
+    val listeningArchiveInstaller: ListeningArchiveInstaller
+
+    /** Debug builds: installs the development fixture pack (data.importing.ListeningFixtureAssets). Null in release. */
+    val listeningFixtureLoader: (suspend () -> ListeningImportReport)?
     val clock: Clock
 }
 
@@ -164,6 +197,37 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val contrastProgressRepository: ContrastProgressRepository by lazy { OfflineContrastProgressRepository(database.contrastDao()) }
     override val contrastAnalyticsRepository: ContrastAnalyticsRepository by lazy { OfflineContrastAnalyticsRepository(database.contrastDao()) }
+
+    // Listening (Room v22, docs/LISTENING_ARCHITECTURE.md).
+    override val listeningContentRepository: ListeningContentRepository by lazy { OfflineListeningContentRepository(database.listeningDao()) }
+    private val offlineListeningProgress by lazy { OfflineListeningProgressRepository(database.listeningDao(), clock) }
+    override val listeningProgressRepository: ListeningProgressRepository get() = offlineListeningProgress
+    override val listeningSelfReportRepository: ListeningSelfReportRepository get() = offlineListeningProgress
+    override val listeningPackInstaller: ListeningPackInstaller by lazy { ListeningPackImporter(database.listeningDao(), clock) }
+    override val listeningAudioPlayerFactory: () -> ListeningAudioPlayer = { Media3ListeningAudioPlayer(appContext) }
+    override val listeningArchiveInstaller: ListeningArchiveInstaller by lazy {
+        AndroidListeningArchiveInstaller(
+            appContext,
+            ListeningArchiveImporter(
+                baseDir = File(appContext.filesDir, "listening"),
+                packInstaller = listeningPackInstaller,
+                content = listeningContentRepository,
+                allowTestPacks = ListeningFixtureAssets.ALLOW_TEST_PACKS,
+            ),
+        )
+    }
+
+    override val listeningFixtureLoader: (suspend () -> ListeningImportReport)? = ListeningFixtureAssets.PACK_JSON?.let { path ->
+        suspend {
+            val text = withContext(Dispatchers.IO) { appContext.assets.open(path).use { it.readBytes().toString(Charsets.UTF_8) } }
+            // Drafts on purpose: the fixture is never reviewed content (and never shipped).
+            listeningPackInstaller.import(
+                text,
+                ListeningPackSource(PackStorage.ASSET, path.substringBeforeLast('/')),
+                ListeningImportOptions(requireApproved = false, allowSameOrOlderVersion = true),
+            )
+        }
+    }
 
     override val widgetContentPicker: WidgetContentPicker by lazy { WidgetContentPicker(contentRepository, progressRepository, clock) }
 

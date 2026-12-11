@@ -1,0 +1,307 @@
+{
+ "lesson": {
+  "id": "n3l-task-b001-005",
+  "revision": 1,
+  "questionType": "TASK_BASED",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Chuẩn bị đợt giảm giá",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 55,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "店長",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男のアルバイト",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "店で店長と男のアルバイトが話しています。男のアルバイトはこのあとまず何をしなければなりませんか。",
+    "translationVi": "Ở cửa hàng, chị cửa hàng trưởng và một nam nhân viên làm thêm đang nói chuyện. Sau đây, trước tiên nam nhân viên phải làm gì?"
+   },
+   {
+    "speakerId": "f",
+    "text": "鈴木くん、明日からセールだから、今日中にやっとかなきゃいけないことがあるんだけど。",
+    "translationVi": "Suzuki này, mai bắt đầu đợt giảm giá nên có mấy việc phải làm xong trong hôm nay.",
+    "chunks": [
+     {
+      "text": "今日中に",
+      "meaningVi": "trong hôm nay"
+     },
+     {
+      "text": "やっとかなきゃいけない",
+      "meaningVi": "phải làm sẵn"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "はい、何をすればいいですか。",
+    "translationVi": "Vâng, em phải làm gì ạ?"
+   },
+   {
+    "speakerId": "f",
+    "text": "まず、セールの商品に新しい値段のシールを貼ってほしいの。",
+    "translationVi": "Trước hết chị muốn em dán nhãn giá mới lên hàng giảm giá."
+   },
+   {
+    "speakerId": "m",
+    "text": "シールなら、さっき田中さんが全部貼っちゃいましたよ。",
+    "translationVi": "Nhãn giá thì lúc nãy chị Tanaka dán hết rồi ạ.",
+    "chunks": [
+     {
+      "text": "シールなら",
+      "meaningVi": "nhãn giá thì"
+     },
+     {
+      "text": "全部貼っちゃいましたよ",
+      "meaningVi": "đã dán hết rồi"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "え、そうなの？早いね。じゃあ、入口のポスターは？",
+    "translationVi": "Ơ, vậy à? Nhanh thật. Thế còn áp phích ở cửa ra vào?"
+   },
+   {
+    "speakerId": "m",
+    "text": "ポスターはまだです。店長の指示を待っていました。",
+    "translationVi": "Áp phích thì chưa ạ. Em đang chờ chỉ thị của chị."
+   },
+   {
+    "speakerId": "f",
+    "text": "ポスターは私があとで貼っとくから、いいよ。それより、セール品の売り場が変わるから、棚の商品を移動しなきゃ。",
+    "translationVi": "Áp phích để chị dán sau, không sao. Quan trọng hơn là chỗ bán hàng giảm giá thay đổi, nên phải chuyển hàng trên kệ.",
+    "chunks": [
+     {
+      "text": "ポスターは私があとで貼っとくから",
+      "meaningVi": "áp phích chị sẽ dán sau nên"
+     },
+     {
+      "text": "棚の商品を移動しなきゃ",
+      "meaningVi": "phải chuyển hàng trên kệ"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "わかりました。すぐやります。",
+    "translationVi": "Em hiểu rồi. Em làm ngay ạ."
+   },
+   {
+    "speakerId": "f",
+    "text": "お願いね。セールの始まりとともに、お客さんがたくさん来るから、今日中に終わらせちゃおう。",
+    "translationVi": "Nhờ em nhé. Cùng với lúc bắt đầu giảm giá, khách sẽ đến đông nên mình làm cho xong trong hôm nay thôi."
+   },
+   {
+    "speakerId": "n",
+    "text": "男のアルバイトはこのあとまず何をしなければなりませんか。",
+    "translationVi": "Sau đây, trước tiên nam nhân viên phải làm gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-task-b001-005-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "商品に値段のシールを貼る",
+      "translationVi": "Dán nhãn giá lên hàng",
+      "feedbackVi": "Sai: chị Tanaka đã dán hết rồi (「全部貼っちゃいました」)."
+     },
+     {
+      "id": "2",
+      "text": "棚の商品を移動する",
+      "translationVi": "Chuyển hàng trên kệ",
+      "feedbackVi": "Đúng: cửa hàng trưởng nói 「棚の商品を移動しなきゃ」 và cậu trả lời 「すぐやります」."
+     },
+     {
+      "id": "3",
+      "text": "入口にポスターを貼る",
+      "translationVi": "Dán áp phích ở cửa ra vào",
+      "feedbackVi": "Sai: cửa hàng trưởng sẽ tự dán sau (「私があとで貼っとく」)."
+     },
+     {
+      "id": "4",
+      "text": "店長の指示を待つ",
+      "translationVi": "Chờ chỉ thị của cửa hàng trưởng",
+      "feedbackVi": "Sai: cậu đã nhận được chỉ thị, việc chờ là chuyện trước đó."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Nhãn giá đã dán xong, áp phích cửa hàng trưởng sẽ tự dán. Việc còn lại giao cho cậu là chuyển hàng trên kệ, và cậu làm ngay.",
+    "evidenceUtterances": [
+     7,
+     8
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "VOCABULARY_RECOGNITION"
+    ],
+    "prompt": "男のアルバイトはこのあとまず何をしなければなりませんか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "縮約形（〜とく・〜ちゃう・〜なきゃ）",
+    "〜とともに",
+    "〜てほしい"
+   ],
+   "vocabulary": [
+    "値段",
+    "指示",
+    "売り場",
+    "移動"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "VOCABULARY_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 10,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "指示",
+   "reading": "しじ",
+   "meaningVi": "chỉ thị"
+  },
+  {
+   "text": "売り場",
+   "reading": "うりば",
+   "meaningVi": "quầy bán"
+  },
+  {
+   "text": "移動",
+   "reading": "いどう",
+   "meaningVi": "di chuyển"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜とく（〜ておく）",
+   "meaningVi": "làm sẵn",
+   "utteranceIndex": 7
+  },
+  {
+   "pattern": "〜ちゃう（〜てしまう）",
+   "meaningVi": "… mất, xong hết",
+   "utteranceIndex": 4
+  },
+  {
+   "pattern": "〜なきゃ（〜なければ）",
+   "meaningVi": "phải",
+   "utteranceIndex": 7
+  },
+  {
+   "pattern": "〜とともに",
+   "meaningVi": "cùng với",
+   "utteranceIndex": 9
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 7,
+   "quote": "棚の商品を移動しなきゃ",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 8,
+   "quote": "すぐやります",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "全部貼っちゃいましたよ",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 7,
+   "quote": "私があとで貼っとく",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

@@ -1,0 +1,243 @@
+{
+ "lesson": {
+  "id": "n3l-summary-b001-002",
+  "revision": 1,
+  "questionType": "SUMMARY_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "hobby-event",
+  "title": "Cuộc thi ảnh 'Sở thích của tôi'",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 62,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "アナウンサー",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "ラジオでアナウンサーが話しています。",
+    "translationVi": "Phát thanh viên đang nói trên radio."
+   },
+   {
+    "speakerId": "f",
+    "text": "市の文化センターでは、今年も「わたしの趣味」写真コンテストを開きます。テーマは自由で、旅行先の景色とか、家族やペットとか、ふだんの生活の中で撮った写真なら、何でも応募できます。",
+    "translationVi": "Năm nay trung tâm văn hóa thành phố lại tổ chức cuộc thi ảnh 'Sở thích của tôi'. Chủ đề tự do, phong cảnh nơi du lịch, gia đình hay thú cưng, ảnh nào chụp trong cuộc sống thường ngày cũng có thể dự thi.",
+    "chunks": [
+     {
+      "text": "テーマは自由で",
+      "meaningVi": "chủ đề tự do"
+     },
+     {
+      "text": "旅行先の景色とか、家族やペットとか",
+      "meaningVi": "nào là phong cảnh du lịch, nào là gia đình, thú cưng"
+     },
+     {
+      "text": "何でも応募できます",
+      "meaningVi": "cái gì cũng dự thi được"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "去年の受賞者のお話によると、特別なカメラは使わず、スマートフォンで撮った写真だったそうです。上手な写真より、撮った人の気持ちが伝わる写真が選ばれるということです。",
+    "translationVi": "Theo lời người đoạt giải năm ngoái, nghe nói đó là ảnh chụp bằng điện thoại, không dùng máy ảnh đặc biệt nào. Người ta nói những bức ảnh truyền tải được cảm xúc của người chụp sẽ được chọn hơn là ảnh đẹp về kỹ thuật.",
+    "chunks": [
+     {
+      "text": "スマートフォンで撮った写真だったそうです",
+      "meaningVi": "nghe nói là ảnh chụp bằng điện thoại"
+     },
+     {
+      "text": "気持ちが伝わる写真が選ばれる",
+      "meaningVi": "ảnh truyền được cảm xúc sẽ được chọn"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "カメラを持っていない方も、写真をあまり撮ったことがない方も、気軽に応募してみてください。締め切りは来月の末です。",
+    "translationVi": "Những ai không có máy ảnh hay ít khi chụp ảnh, xin cứ thoải mái thử dự thi. Hạn chót là cuối tháng sau.",
+    "chunks": [
+     {
+      "text": "カメラを持っていない方も",
+      "meaningVi": "cả những người không có máy ảnh"
+     },
+     {
+      "text": "気軽に応募してみてください",
+      "meaningVi": "hãy thoải mái thử dự thi"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "アナウンサーが一番言いたいことは何ですか。",
+    "translationVi": "Điều phát thanh viên muốn nói nhất là gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-summary-b001-002-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "旅行先の景色の写真が選ばれやすい",
+      "translationVi": "Ảnh phong cảnh du lịch dễ được chọn",
+      "feedbackVi": "Sai: phong cảnh chỉ là một ví dụ về chủ đề (〜とか)."
+     },
+     {
+      "id": "2",
+      "text": "去年の受賞者はスマートフォンで撮った",
+      "translationVi": "Người đoạt giải năm ngoái chụp bằng điện thoại",
+      "feedbackVi": "Sai: đây là một chi tiết minh họa, không phải ý chính."
+     },
+     {
+      "id": "3",
+      "text": "いい写真には特別なカメラが必要だ",
+      "translationVi": "Ảnh đẹp cần máy ảnh đặc biệt",
+      "feedbackVi": "Sai: ngược với nội dung, không cần máy ảnh đặc biệt."
+     },
+     {
+      "id": "4",
+      "text": "だれでも気軽にコンテストに応募してほしい",
+      "translationVi": "Muốn mọi người thoải mái dự thi",
+      "feedbackVi": "Đúng: cả đoạn dẫn tới lời kêu gọi 「気軽に応募してみてください」."
+     }
+    ],
+    "correctOptionId": "4",
+    "explanationVi": "Chủ đề tự do, không cần máy ảnh đặc biệt, ảnh có cảm xúc được đánh giá cao: tất cả để dẫn tới lời mời ai cũng có thể thoải mái dự thi.",
+    "evidenceUtterances": [
+     3
+    ],
+    "skillTags": [
+     "MAIN_IDEA_COMPREHENSION",
+     "LONG_SENTENCE_COMPREHENSION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "アナウンサーが一番言いたいことは何ですか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜とか〜とか",
+    "〜そうだ（伝聞）",
+    "〜によると",
+    "〜ということだ"
+   ],
+   "vocabulary": [
+    "趣味",
+    "受賞者",
+    "応募",
+    "締め切り"
+   ],
+   "skills": [
+    "MAIN_IDEA_COMPREHENSION",
+    "LONG_SENTENCE_COMPREHENSION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "趣味",
+   "reading": "しゅみ",
+   "meaningVi": "sở thích"
+  },
+  {
+   "text": "受賞者",
+   "reading": "じゅしょうしゃ",
+   "meaningVi": "người đoạt giải"
+  },
+  {
+   "text": "応募",
+   "reading": "おうぼ",
+   "meaningVi": "dự thi, ứng tuyển"
+  },
+  {
+   "text": "気軽に",
+   "reading": "きがるに",
+   "meaningVi": "thoải mái, không ngại"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜とか〜とか",
+   "meaningVi": "nào là … nào là …",
+   "utteranceIndex": 1
+  },
+  {
+   "pattern": "〜そうだ（伝聞）",
+   "meaningVi": "nghe nói",
+   "utteranceIndex": 2
+  },
+  {
+   "pattern": "〜によると",
+   "meaningVi": "theo …",
+   "utteranceIndex": 2
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 3,
+   "quote": "気軽に応募してみてください",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 1,
+   "quote": "旅行先の景色とか",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "スマートフォンで撮った写真だったそうです",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

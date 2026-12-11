@@ -1,0 +1,269 @@
+{
+ "lesson": {
+  "id": "n3l-summary-b001-003",
+  "revision": 1,
+  "questionType": "SUMMARY_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "hobby-event",
+  "title": "Chạy hết cuộc marathon",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 62,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "アナウンサー",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "ラジオで、アナウンサーと、昨日の市民マラソンに参加した男の人が話しています。",
+    "translationVi": "Trên radio, phát thanh viên và một người đàn ông tham gia giải marathon thành phố hôm qua đang nói chuyện."
+   },
+   {
+    "speakerId": "f",
+    "text": "昨日のマラソン大会、お疲れさまでした。四十二キロ、最後まで走りきったそうですね。",
+    "translationVi": "Cảm ơn anh đã vất vả ở giải marathon hôm qua. Nghe nói anh đã chạy hết 42 km đến cuối cùng.",
+    "chunks": [
+     {
+      "text": "最後まで走りきった",
+      "meaningVi": "đã chạy hết đến cuối"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "はい、何とか。正直に言うと、三十キロを過ぎてからは足が痛くて、何度もやめようと思いました。",
+    "translationVi": "Vâng, cũng xoay xở được. Nói thật là qua km 30 chân tôi đau, đã định bỏ cuộc mấy lần.",
+    "chunks": [
+     {
+      "text": "足が痛くて",
+      "meaningVi": "chân đau"
+     },
+     {
+      "text": "何度もやめようと思いました",
+      "meaningVi": "nhiều lần định bỏ cuộc"
+     }
+    ]
+   },
+   {
+    "speakerId": "f",
+    "text": "それでも最後まで走れたのは、どうしてですか。",
+    "translationVi": "Vậy mà anh vẫn chạy được đến cuối, vì sao vậy?"
+   },
+   {
+    "speakerId": "m",
+    "text": "道の両側の皆さんが、私の名前を呼んで応援してくださったんです。ゼッケンに名前が書いてあるので。あれで力が出ました。",
+    "translationVi": "Mọi người hai bên đường gọi tên tôi cổ vũ. Vì tên tôi có ghi trên số áo. Nhờ vậy mà tôi có sức."
+   },
+   {
+    "speakerId": "f",
+    "text": "マラソンは、もともとご趣味だったんですか。",
+    "translationVi": "Marathon vốn là sở thích của anh à?"
+   },
+   {
+    "speakerId": "m",
+    "text": "いいえ、三年前に始めたばかりです。でも、練習を通じて、同じ町に住む人たちとたくさん知り合いになれました。大会は大変ですが、人とのつながりができるので、これからも続けたいと思っています。",
+    "translationVi": "Không, tôi mới bắt đầu từ ba năm trước. Nhưng thông qua việc tập luyện, tôi đã quen được nhiều người cùng thị trấn. Giải đấu thì vất vả, nhưng tạo được sự gắn kết với mọi người nên tôi muốn tiếp tục.",
+    "chunks": [
+     {
+      "text": "練習を通じて",
+      "meaningVi": "thông qua luyện tập"
+     },
+     {
+      "text": "人とのつながりができるので",
+      "meaningVi": "vì tạo được sự gắn kết với mọi người"
+     },
+     {
+      "text": "これからも続けたい",
+      "meaningVi": "muốn tiếp tục"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "男の人はマラソン大会についてどう思っていますか。",
+    "translationVi": "Người đàn ông nghĩ thế nào về giải marathon?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-summary-b001-003-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "苦しいので、もう出たくない",
+      "translationVi": "Khổ quá nên không muốn tham gia nữa",
+      "feedbackVi": "Sai: anh từng định bỏ giữa chừng, nhưng kết luận là muốn tiếp tục."
+     },
+     {
+      "id": "2",
+      "text": "人とつながれるので、続けたい",
+      "translationVi": "Kết nối được với mọi người nên muốn tiếp tục",
+      "feedbackVi": "Đúng: 「人とのつながりができるので、これからも続けたい」."
+     },
+     {
+      "id": "3",
+      "text": "足が痛くなるので、練習を増やすべきだ",
+      "translationVi": "Chân đau nên cần tập nhiều hơn",
+      "feedbackVi": "Sai: anh có nói chân đau nhưng không nói phải tập thêm."
+     },
+     {
+      "id": "4",
+      "text": "応援が少なくて、さびしかった",
+      "translationVi": "Ít người cổ vũ nên buồn",
+      "feedbackVi": "Sai: ngược lại, mọi người gọi tên cổ vũ khiến anh có sức."
+     }
+    ],
+    "correctOptionId": "2",
+    "explanationVi": "Dù có lúc muốn bỏ cuộc, anh coi trọng sự gắn kết với mọi người qua marathon và muốn tiếp tục. Đó là suy nghĩ chung của anh về giải.",
+    "evidenceUtterances": [
+     6
+    ],
+    "skillTags": [
+     "MAIN_IDEA_COMPREHENSION",
+     "LONG_SENTENCE_COMPREHENSION",
+     "GRAMMAR_RECOGNITION"
+    ],
+    "prompt": "男の人はマラソン大会についてどう思っていますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜きる",
+    "〜を通じて",
+    "〜そうだ（伝聞）",
+    "〜たばかり"
+   ],
+   "vocabulary": [
+    "趣味",
+    "昨日",
+    "応援",
+    "参加"
+   ],
+   "skills": [
+    "MAIN_IDEA_COMPREHENSION",
+    "LONG_SENTENCE_COMPREHENSION",
+    "GRAMMAR_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "趣味",
+   "reading": "しゅみ",
+   "meaningVi": "sở thích"
+  },
+  {
+   "text": "昨日",
+   "reading": "きのう",
+   "meaningVi": "hôm qua"
+  },
+  {
+   "text": "応援",
+   "reading": "おうえん",
+   "meaningVi": "cổ vũ"
+  },
+  {
+   "text": "参加",
+   "reading": "さんか",
+   "meaningVi": "tham gia"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜きる",
+   "meaningVi": "làm hết, làm trọn",
+   "utteranceIndex": 1
+  },
+  {
+   "pattern": "〜を通じて",
+   "meaningVi": "thông qua",
+   "utteranceIndex": 6
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 6,
+   "quote": "これからも続けたいと思っています",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "何度もやめようと思いました",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 4,
+   "quote": "名前を呼んで応援してくださった",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

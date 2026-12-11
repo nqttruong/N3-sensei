@@ -10,6 +10,7 @@ import com.n3sensei.app.data.local.dao.AnalyticsDao
 import com.n3sensei.app.data.local.dao.BackupDao
 import com.n3sensei.app.data.local.dao.ContentDao
 import com.n3sensei.app.data.local.dao.ContrastDao
+import com.n3sensei.app.data.local.dao.ListeningDao
 import com.n3sensei.app.data.local.dao.SessionContinuityDao
 import com.n3sensei.app.data.local.entity.SyncEventConflictEntity
 import com.n3sensei.app.data.local.entity.ServerReviewEventEntity
@@ -81,6 +82,19 @@ import com.n3sensei.app.data.local.entity.ContrastReviewEntity
 import com.n3sensei.app.data.local.entity.ContrastSessionEntity
 import com.n3sensei.app.data.local.entity.ContrastSessionItemEntity
 import com.n3sensei.app.data.local.entity.ContrastAttemptEntity
+import com.n3sensei.app.data.local.entity.ListeningAttemptEntity
+import com.n3sensei.app.data.local.entity.ListeningAudioEntity
+import com.n3sensei.app.data.local.entity.ListeningLessonEntity
+import com.n3sensei.app.data.local.entity.ListeningLessonStateEntity
+import com.n3sensei.app.data.local.entity.ListeningLessonTagEntity
+import com.n3sensei.app.data.local.entity.ListeningOptionEntity
+import com.n3sensei.app.data.local.entity.ListeningPackEntity
+import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
+import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
+import com.n3sensei.app.data.local.entity.ListeningSessionEntity
+import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
+import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
 
 @Database(
     entities = [
@@ -149,6 +163,19 @@ import com.n3sensei.app.data.local.entity.ContrastAttemptEntity
         ReviewSessionSlotEntity::class,
         SessionSyncOutboxEntity::class,
         SessionSyncCursorEntity::class,
+        ListeningPackEntity::class,
+        ListeningLessonEntity::class,
+        ListeningAudioEntity::class,
+        ListeningUtteranceEntity::class,
+        ListeningQuestionEntity::class,
+        ListeningOptionEntity::class,
+        ListeningLessonTagEntity::class,
+        ListeningAttemptEntity::class,
+        ListeningSelfReportEntity::class,
+        ListeningSessionEntity::class,
+        ListeningSessionSlotEntity::class,
+        ListeningLessonStateEntity::class,
+        ListeningSkillStateEntity::class,
     ],
     version = N3Database.VERSION,
     exportSchema = true,
@@ -165,9 +192,10 @@ abstract class N3Database : RoomDatabase() {
     abstract fun reminderHistoryDao(): ReminderHistoryDao
     abstract fun contrastDao(): ContrastDao
     abstract fun sessionContinuityDao(): SessionContinuityDao
+    abstract fun listeningDao(): ListeningDao
 
     companion object {
-        const val VERSION = 21
+        const val VERSION = 23
         const val NAME = "n3sensei.db"
 
         /**

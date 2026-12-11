@@ -1,0 +1,252 @@
+{
+ "lesson": {
+  "id": "n3l-summary-b001-001",
+  "revision": 1,
+  "questionType": "SUMMARY_COMPREHENSION",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "transport",
+  "title": "Đi làm bằng xe đạp",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 62,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "会社で男の人が話しています。",
+    "translationVi": "Ở công ty, một người đàn ông đang nói."
+   },
+   {
+    "speakerId": "m",
+    "text": "私は先月から、電車ではなく自転車で会社に来ています。きっかけは、朝の電車がよく遅れることでした。道路の渋滞もひどいので、バスも時間どおりに来ません。",
+    "translationVi": "Từ tháng trước tôi đến công ty bằng xe đạp chứ không đi tàu. Lý do là tàu buổi sáng hay bị trễ. Đường cũng tắc nặng nên xe buýt cũng không đến đúng giờ.",
+    "chunks": [
+     {
+      "text": "電車がよく遅れる",
+      "meaningVi": "tàu hay bị trễ"
+     },
+     {
+      "text": "道路の渋滞もひどい",
+      "meaningVi": "tắc đường cũng nặng"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "周りの人からは、雨の日は大変だろうとか、汗をかくから困るだろうとか言われます。確かに、そういう日もあります。",
+    "translationVi": "Người xung quanh bảo những ngày mưa chắc vất vả, hay đổ mồ hôi chắc phiền lắm. Đúng là cũng có những ngày như vậy.",
+    "chunks": [
+     {
+      "text": "周りの人からは",
+      "meaningVi": "từ người xung quanh"
+     },
+     {
+      "text": "確かに、そういう日もあります",
+      "meaningVi": "đúng là cũng có những ngày như thế"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "でも、自転車なら電車の遅れを心配しなくていいですし、毎朝同じ時間に着けます。自転車で通うと決めたからには、雨の日も続けるつもりです。今も、新しい雨具を買いに行くところなんです。",
+    "translationVi": "Nhưng đi xe đạp thì không phải lo tàu trễ, sáng nào cũng đến đúng một giờ. Đã quyết định đi xe đạp thì ngày mưa tôi cũng sẽ tiếp tục. Bây giờ tôi cũng đang chuẩn bị đi mua đồ đi mưa mới.",
+    "chunks": [
+     {
+      "text": "毎朝同じ時間に着けます",
+      "meaningVi": "sáng nào cũng đến cùng một giờ"
+     },
+     {
+      "text": "決めたからには",
+      "meaningVi": "một khi đã quyết định thì"
+     },
+     {
+      "text": "雨の日も続けるつもりです",
+      "meaningVi": "ngày mưa cũng định tiếp tục"
+     },
+     {
+      "text": "買いに行くところなんです",
+      "meaningVi": "đang sắp đi mua"
+     }
+    ]
+   },
+   {
+    "speakerId": "n",
+    "text": "男の人は自転車で会社に来ることについてどう思っていますか。",
+    "translationVi": "Người đàn ông nghĩ thế nào về việc đi làm bằng xe đạp?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-summary-b001-001-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "雨の日は大変なので、やめたい",
+      "translationVi": "Ngày mưa vất vả nên muốn bỏ",
+      "feedbackVi": "Sai: đó là ý của người xung quanh; anh nói ngày mưa cũng sẽ tiếp tục."
+     },
+     {
+      "id": "2",
+      "text": "汗をかくので、会社で困っている",
+      "translationVi": "Đổ mồ hôi nên bị phiền ở công ty",
+      "feedbackVi": "Sai: lời người xung quanh, anh chỉ thừa nhận có ngày như vậy chứ không phải quan điểm chính."
+     },
+     {
+      "id": "3",
+      "text": "時間どおりに着けるので、続けたい",
+      "translationVi": "Đến đúng giờ được nên muốn tiếp tục",
+      "feedbackVi": "Đúng: không phải lo tàu trễ, đến cùng một giờ, và 「雨の日も続けるつもり」."
+     },
+     {
+      "id": "4",
+      "text": "運動にはなるが、電車のほうが楽だ",
+      "translationVi": "Có vận động nhưng đi tàu nhàn hơn",
+      "feedbackVi": "Sai: anh không nói đi tàu nhàn hơn; tàu hay trễ mới là lý do đổi sang xe đạp."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Cả đoạn nói về lợi ích của đi xe đạp (không lo trễ, đến đúng giờ) và quyết tâm tiếp tục cả ngày mưa (〜からには). Những bất tiện là ý kiến của người khác.",
+    "evidenceUtterances": [
+     3
+    ],
+    "skillTags": [
+     "MAIN_IDEA_COMPREHENSION",
+     "LONG_SENTENCE_COMPREHENSION",
+     "PROCESSING_SPEED"
+    ],
+    "prompt": "男の人は自転車で会社に来ることについてどう思っていますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜からには",
+    "〜るところだ",
+    "〜とか〜とか",
+    "〜なくていい"
+   ],
+   "vocabulary": [
+    "遅れる",
+    "渋滞",
+    "雨具",
+    "通う"
+   ],
+   "skills": [
+    "MAIN_IDEA_COMPREHENSION",
+    "LONG_SENTENCE_COMPREHENSION",
+    "PROCESSING_SPEED"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "instruction",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "遅れる",
+   "reading": "おくれる",
+   "meaningVi": "trễ, muộn"
+  },
+  {
+   "text": "渋滞",
+   "reading": "じゅうたい",
+   "meaningVi": "tắc đường"
+  },
+  {
+   "text": "雨具",
+   "reading": "あまぐ",
+   "meaningVi": "đồ đi mưa"
+  },
+  {
+   "text": "通う",
+   "reading": "かよう",
+   "meaningVi": "đi lại (thường xuyên)"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜からには",
+   "meaningVi": "một khi đã … thì",
+   "utteranceIndex": 3
+  },
+  {
+   "pattern": "〜るところだ",
+   "meaningVi": "sắp, đang chuẩn bị làm",
+   "utteranceIndex": 3
+  },
+  {
+   "pattern": "〜とか〜とか",
+   "meaningVi": "nào là … nào là …",
+   "utteranceIndex": 2
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 3,
+   "quote": "雨の日も続けるつもりです",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "毎朝同じ時間に着けます",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "雨の日は大変だろう",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 2,
+   "quote": "汗をかくから困るだろう",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

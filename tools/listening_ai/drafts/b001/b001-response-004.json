@@ -1,0 +1,144 @@
+{
+ "lesson": {
+  "id": "n3l-response-b001-004",
+  "revision": 1,
+  "questionType": "QUICK_RESPONSE",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "shopping",
+  "title": "Quán vắng khách từ khi tăng giá",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 18,
+  "speakers": [
+   {
+    "id": "m",
+    "label": "先輩",
+    "gender": "MALE"
+   },
+   {
+    "id": "f",
+    "label": "後輩",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "m",
+    "text": "この店、値段が上がって以来、お客さん減ったよね。",
+    "translationVi": "Quán này từ khi tăng giá là khách vắng hẳn nhỉ.",
+    "chunks": [
+     {
+      "text": "値段が上がって以来",
+      "meaningVi": "kể từ khi giá tăng"
+     },
+     {
+      "text": "お客さん減ったよね",
+      "meaningVi": "khách giảm đi nhỉ"
+     }
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-response-b001-004-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "そうですね。前はいつも並んでいましたよね。",
+      "translationVi": "Đúng thế ạ. Trước kia lúc nào cũng phải xếp hàng nhỉ.",
+      "feedbackVi": "Đúng: đồng tình và thêm thông tin phù hợp (ngày trước đông khách)."
+     },
+     {
+      "id": "2",
+      "text": "はい、値段を上げてもいいですよ。",
+      "translationVi": "Vâng, tăng giá cũng được ạ.",
+      "feedbackVi": "Sai: hiểu như thể đang được hỏi ý kiến cho phép tăng giá."
+     },
+     {
+      "id": "3",
+      "text": "じゃあ、今日は私が払ってあげますね。",
+      "translationVi": "Vậy hôm nay em trả giúp anh nhé.",
+      "feedbackVi": "Sai chức năng: chuyển sang đề nghị trả tiền, không đáp nhận xét."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Đàn anh đưa ra một nhận xét (…よね) để tìm sự đồng tình. Đáp 「そうですね」 kèm ví dụ là tự nhiên.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "PROCESSING_SPEED",
+     "GRAMMAR_RECOGNITION"
+    ]
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜て以来",
+    "〜よね"
+   ],
+   "vocabulary": [
+    "値段",
+    "客"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "PROCESSING_SPEED",
+    "GRAMMAR_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "値段",
+   "reading": "ねだん",
+   "meaningVi": "giá cả"
+  },
+  {
+   "text": "減る",
+   "reading": "へる",
+   "meaningVi": "giảm"
+  },
+  {
+   "text": "並ぶ",
+   "reading": "ならぶ",
+   "meaningVi": "xếp hàng"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜て以来",
+   "meaningVi": "kể từ khi",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "お客さん減ったよね",
+   "role": "answer"
+  }
+ ],
+ "visualScene": null
+}

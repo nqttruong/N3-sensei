@@ -1,0 +1,305 @@
+{
+ "lesson": {
+  "id": "n3l-task-b001-003",
+  "revision": 1,
+  "questionType": "TASK_BASED",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "transport",
+  "title": "Đi tham quan nhà máy",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 55,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "f",
+    "label": "女の人",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "会社で女の人と男の人が話しています。男の人は何を持っていきますか。",
+    "translationVi": "Ở công ty, một người phụ nữ và một người đàn ông đang nói chuyện. Người đàn ông sẽ mang theo gì?"
+   },
+   {
+    "speakerId": "f",
+    "text": "明日の工場見学、車で行く予定だったけど、高速道路が工事で渋滞しそうなんだって。",
+    "translationVi": "Chuyến tham quan nhà máy ngày mai định đi bằng ô tô, nhưng nghe nói đường cao tốc thi công nên có vẻ sẽ tắc."
+   },
+   {
+    "speakerId": "m",
+    "text": "そうなんですか。じゃあ、新幹線にしますか。",
+    "translationVi": "Vậy ạ. Thế mình đi tàu Shinkansen nhé?"
+   },
+   {
+    "speakerId": "f",
+    "text": "うん、そのほうがいいね。遅れてはだめだから。今度こそ時間どおりに着かないと。",
+    "translationVi": "Ừ, vậy tốt hơn. Không được đến muộn mà. Lần này nhất định phải đến đúng giờ.",
+    "chunks": [
+     {
+      "text": "遅れてはだめだから",
+      "meaningVi": "vì không được đến muộn"
+     },
+     {
+      "text": "今度こそ",
+      "meaningVi": "lần này nhất định"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "前回は三十分も遅れてしまいましたからね。切符はどうしますか。",
+    "translationVi": "Lần trước mình muộn tận 30 phút mà. Vé thì sao ạ?"
+   },
+   {
+    "speakerId": "f",
+    "text": "切符はもう二人分買ってあるよ。それから、工場の中では写真を撮ってはだめだから、カメラは要らないよ。",
+    "translationVi": "Vé chị mua sẵn cho hai người rồi. Với lại trong nhà máy không được chụp ảnh nên không cần máy ảnh đâu.",
+    "chunks": [
+     {
+      "text": "切符はもう二人分買ってある",
+      "meaningVi": "vé đã mua sẵn cho hai người"
+     },
+     {
+      "text": "カメラは要らないよ",
+      "meaningVi": "không cần máy ảnh"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "わかりました。じゃあ、パンフレットと名刺を持っていきます。",
+    "translationVi": "Em hiểu rồi. Vậy em mang tờ giới thiệu và danh thiếp."
+   },
+   {
+    "speakerId": "f",
+    "text": "パンフレットは向こうでもらえるから要らないよ。それより、受付で名前を書くことになっているから、自分のペンを持ってきてほしいって。",
+    "translationVi": "Tờ giới thiệu thì bên đó phát nên không cần. Thay vào đó, ở quầy lễ tân phải tự viết tên, nên họ muốn mình mang bút của mình.",
+    "chunks": [
+     {
+      "text": "パンフレットは向こうでもらえるから",
+      "meaningVi": "tờ giới thiệu bên đó phát nên"
+     },
+     {
+      "text": "自分のペンを持ってきてほしいって",
+      "meaningVi": "họ bảo mang bút của mình"
+     }
+    ]
+   },
+   {
+    "speakerId": "m",
+    "text": "じゃあ、名刺とペンですね。",
+    "translationVi": "Vậy là danh thiếp và bút nhỉ."
+   },
+   {
+    "speakerId": "f",
+    "text": "うん、それで大丈夫。",
+    "translationVi": "Ừ, thế là được."
+   },
+   {
+    "speakerId": "n",
+    "text": "男の人は何を持っていきますか。",
+    "translationVi": "Người đàn ông sẽ mang theo gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-task-b001-003-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "名刺とペン",
+      "translationVi": "Danh thiếp và bút",
+      "feedbackVi": "Đúng: sau khi bỏ những thứ không cần, còn lại 「名刺とペン」 và chị xác nhận 「それで大丈夫」."
+     },
+     {
+      "id": "2",
+      "text": "名刺とパンフレット",
+      "translationVi": "Danh thiếp và tờ giới thiệu",
+      "feedbackVi": "Sai một nửa: tờ giới thiệu sẽ được phát ở đó nên không cần mang."
+     },
+     {
+      "id": "3",
+      "text": "切符とペン",
+      "translationVi": "Vé và bút",
+      "feedbackVi": "Sai: vé người phụ nữ đã mua sẵn cho hai người."
+     },
+     {
+      "id": "4",
+      "text": "カメラと名刺",
+      "translationVi": "Máy ảnh và danh thiếp",
+      "feedbackVi": "Sai: trong nhà máy không được chụp ảnh nên không cần máy ảnh."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Vé chị đã mua rồi, máy ảnh và tờ giới thiệu không cần. Bút thì phải mang để viết tên ở lễ tân, còn danh thiếp anh vẫn mang. Vậy là danh thiếp và bút.",
+    "evidenceUtterances": [
+     6,
+     7,
+     8,
+     9
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "PROCESSING_SPEED"
+    ],
+    "prompt": "男の人は何を持っていきますか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜てはだめ",
+    "〜こそ",
+    "〜てある",
+    "〜てほしい"
+   ],
+   "vocabulary": [
+    "渋滞",
+    "遅れる",
+    "工場見学",
+    "名刺"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "PROCESSING_SPEED"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 10,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "渋滞",
+   "reading": "じゅうたい",
+   "meaningVi": "tắc đường"
+  },
+  {
+   "text": "遅れる",
+   "reading": "おくれる",
+   "meaningVi": "muộn, trễ"
+  },
+  {
+   "text": "名刺",
+   "reading": "めいし",
+   "meaningVi": "danh thiếp"
+  },
+  {
+   "text": "受付",
+   "reading": "うけつけ",
+   "meaningVi": "lễ tân"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜てはだめ",
+   "meaningVi": "không được làm…",
+   "utteranceIndex": 3
+  },
+  {
+   "pattern": "〜こそ",
+   "meaningVi": "chính … (nhấn mạnh)",
+   "utteranceIndex": 3
+  },
+  {
+   "pattern": "〜てある",
+   "meaningVi": "đã làm sẵn",
+   "utteranceIndex": 5
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 8,
+   "quote": "名刺とペンですね",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 7,
+   "quote": "自分のペンを持ってきてほしい",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 5,
+   "quote": "切符はもう二人分買ってある",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 7,
+   "quote": "パンフレットは向こうでもらえるから要らない",
+   "role": "distractor"
+  }
+ ],
+ "visualScene": null
+}

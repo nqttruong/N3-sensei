@@ -1,0 +1,154 @@
+{
+ "lesson": {
+  "id": "n3l-response-b001-002",
+  "revision": 1,
+  "questionType": "QUICK_RESPONSE",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "daily-life",
+  "title": "Mưa rồi, đồ phơi kìa",
+  "optionPresentation": "SPOKEN",
+  "targetDurationSec": 18,
+  "speakers": [
+   {
+    "id": "f",
+    "label": "隣の人",
+    "gender": "FEMALE"
+   },
+   {
+    "id": "m",
+    "label": "男の人",
+    "gender": "MALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "f",
+    "text": "天気予報だと、午後から雨だそうですよ。洗濯物、外に出したままで大丈夫ですか。",
+    "translationVi": "Dự báo thời tiết nói từ chiều trời mưa đấy. Đồ giặt anh để ngoài vậy có sao không?",
+    "chunks": [
+     {
+      "text": "天気予報だと",
+      "meaningVi": "theo dự báo thời tiết"
+     },
+     {
+      "text": "午後から雨だそうですよ",
+      "meaningVi": "nghe nói từ chiều mưa"
+     },
+     {
+      "text": "出したままで大丈夫ですか",
+      "meaningVi": "để ngoài vậy có ổn không"
+     }
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-response-b001-002-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "あ、教えてくださってありがとうございます。すぐ入れます。",
+      "translationVi": "Ồ, cảm ơn chị đã nhắc. Tôi mang vào ngay.",
+      "feedbackVi": "Đúng: cảm ơn lời nhắc và hành động mang đồ vào."
+     },
+     {
+      "id": "2",
+      "text": "ええ、大丈夫ですよ。入れてあげましょうか。",
+      "translationVi": "Vâng, không sao. Để tôi mang vào giúp chị nhé?",
+      "feedbackVi": "Sai chiều: đồ của mình nhưng lại đề nghị làm giúp người kia."
+     },
+     {
+      "id": "3",
+      "text": "雨ですか。天気予報はよく当たりますね。",
+      "translationVi": "Mưa à. Dự báo thời tiết hay đúng nhỉ.",
+      "feedbackVi": "Sai: chỉ đáp phần thông tin, bỏ qua ý nhắc nhở về đồ phơi."
+     }
+    ],
+    "correctOptionId": "1",
+    "explanationVi": "Người hàng xóm nhắc khéo về đồ phơi khi sắp mưa. Câu đáp phù hợp là cảm ơn và mang vào ngay.",
+    "evidenceUtterances": [
+     0
+    ],
+    "skillTags": [
+     "CONVERSATIONAL_RESPONSE",
+     "PROCESSING_SPEED",
+     "GRAMMAR_RECOGNITION"
+    ]
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜そうだ（伝聞）",
+    "〜たまま",
+    "〜てくださる"
+   ],
+   "vocabulary": [
+    "天気予報",
+    "洗濯物"
+   ],
+   "skills": [
+    "CONVERSATIONAL_RESPONSE",
+    "PROCESSING_SPEED",
+    "GRAMMAR_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "options",
+   "utteranceIndex": null,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "天気予報",
+   "reading": "てんきよほう",
+   "meaningVi": "dự báo thời tiết"
+  },
+  {
+   "text": "洗濯物",
+   "reading": "せんたくもの",
+   "meaningVi": "đồ giặt"
+  },
+  {
+   "text": "大丈夫",
+   "reading": "だいじょうぶ",
+   "meaningVi": "ổn, không sao"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜たまま",
+   "meaningVi": "để nguyên trạng thái",
+   "utteranceIndex": 0
+  },
+  {
+   "pattern": "〜そうだ（伝聞）",
+   "meaningVi": "nghe nói",
+   "utteranceIndex": 0
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 0,
+   "quote": "外に出したままで大丈夫ですか",
+   "role": "answer"
+  }
+ ],
+ "visualScene": null
+}

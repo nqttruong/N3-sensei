@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://n3sensei.local/schemas/listening-pack/1",
+  "title": "N3 Sensei listening pack (pack.json), formatVersion 1",
+  "description": "Hợp đồng dữ liệu giữa pipeline Python (tools/content/listening/, tools/listening_ai/) và app Android (ListeningPackParser). Được phân phối bên trong gói .n3lpack cùng manifest.json (listening-archive.schema.json, hướng dẫn tools/listening_ai/PACK.md). Schema kiểm hình dạng; các quy tắc chéo (số phương án theo dạng đề, đáp án thuộc options, mốc audio nằm trong file, speaker/audio/ảnh được tham chiếu tồn tại, trạng thái duyệt) do ListeningPackValidator kiểm, xem docs/LISTENING_ARCHITECTURE.md §11. Đổi tên field hay thêm field bắt buộc thì phải tăng formatVersion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "pack", "lessons"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "n3sensei-listening-pack" },
+    "formatVersion": { "const": 1 },
+    "pack": { "$ref": "#/$defs/pack" },
+    "lessons": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/lesson" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$" },
+    "shortId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
+    "optionId": { "type": "string", "pattern": "^[a-z0-9]{1,8}$" },
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "jlptLevel": { "enum": ["N5", "N4", "N3", "N2", "N1"] },
+    "questionType": {
+      "description": "TASK_BASED 課題理解 · POINT_COMPREHENSION ポイント理解 · SUMMARY_COMPREHENSION 概要理解 · EXPRESSION 発話表現 · QUICK_RESPONSE 即時応答",
+      "enum": ["TASK_BASED", "POINT_COMPREHENSION", "SUMMARY_COMPREHENSION", "EXPRESSION", "QUICK_RESPONSE"],
+      "x-n3sensei-rules": {
+        "description": "Quy tắc theo dạng đề N3, dùng chung: Kotlin ListeningQuestionType và Python pack_schema.QUESTION_TYPES phải khớp (có test hai phía).",
+        "TASK_BASED": { "jlptName": "課題理解", "optionCount": 4, "optionPresentation": "PRINTED", "examQuestionCount": 6 },
+        "POINT_COMPREHENSION": { "jlptName": "ポイント理解", "optionCount": 4, "optionPresentation": "PRINTED", "examQuestionCount": 6 },
+        "SUMMARY_COMPREHENSION": { "jlptName": "概要理解", "optionCount": 4, "optionPresentation": "SPOKEN", "examQuestionCount": 3 },
+        "EXPRESSION": { "jlptName": "発話表現", "optionCount": 3, "optionPresentation": "SPOKEN", "examQuestionCount": 4 },
+        "QUICK_RESPONSE": { "jlptName": "即時応答", "optionCount": 3, "optionPresentation": "SPOKEN", "examQuestionCount": 9 }
+      }
+    },
+    "optionPresentation": { "enum": ["PRINTED", "SPOKEN"] },
+    "skill": {
+      "enum": [
+        "VOCABULARY_RECOGNITION",
+        "GRAMMAR_RECOGNITION",
+        "LONG_SENTENCE_COMPREHENSION",
+        "PROCESSING_SPEED",
+        "INFORMATION_RETENTION",
+        "MAIN_IDEA_COMPREHENSION",
+        "CONVERSATIONAL_RESPONSE",
+        "REDUCED_SPEECH_RECOGNITION"
+      ]
+    },
+    "reviewStatus": { "enum": ["DRAFT", "AI_GENERATED", "IN_REVIEW", "APPROVED", "REJECTED"] },
+    "audioRole": { "enum": ["MAIN", "SLOW", "EXTRA"] },
+    "gender": { "enum": ["FEMALE", "MALE", "OTHER"] },
+    "tag": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" },
+
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "jlptLevel", "contentVersion", "license", "aiGenerated"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "jlptLevel": { "$ref": "#/$defs/jlptLevel" },
+        "contentVersion": { "type": "integer", "minimum": 1 },
+        "license": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "verified"],
+          "properties": { "text": { "$ref": "#/$defs/text" }, "verified": { "type": "boolean" } }
+        },
+        "aiGenerated": { "type": "boolean" },
+        "generator": {
+          "description": "Nguồn gốc (model LLM, version prompt, nhà cung cấp TTS, giọng). App lưu nguyên văn, không diễn giải.",
+          "type": "object"
+        }
+      }
+    },
+
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audioId", "startMs", "endMs"],
+      "properties": {
+        "audioId": { "$ref": "#/$defs/shortId" },
+        "startMs": { "type": "integer", "minimum": 0 },
+        "endMs": { "type": "integer", "minimum": 1 }
+      }
+    },
+
+    "speaker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortId" },
+        "label": { "$ref": "#/$defs/text" },
+        "gender": { "$ref": "#/$defs/gender" },
+        "voice": { "type": "string" }
+      }
+    },
+
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "path", "durationMs", "bytes", "sha256"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortId" },
+        "role": { "$ref": "#/$defs/audioRole" },
+        "path": { "type": "string", "pattern": "^audio/[a-z0-9][a-z0-9._-]{0,119}\\.(opus|ogg|m4a|mp3)$" },
+        "durationMs": { "type": "integer", "minimum": 1 },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "sha256", "altVi"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortId" },
+        "path": { "type": "string", "pattern": "^images/[a-z0-9][a-z0-9._-]{0,119}\\.(webp|png|jpg)$" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "altVi": { "$ref": "#/$defs/text" }
+      }
+    },
+
+    "chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "reading": { "$ref": "#/$defs/text" },
+        "meaningVi": { "$ref": "#/$defs/text" },
+        "audio": { "$ref": "#/$defs/range" }
+      }
+    },
+
+    "utterance": {
+      "description": "Một lời thoại. Thứ tự trong mảng là chỉ số (0-based) mà evidenceUtterances tham chiếu.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "speakerId": { "$ref": "#/$defs/shortId" },
+        "text": { "$ref": "#/$defs/text" },
+        "furigana": { "$ref": "#/$defs/text" },
+        "reading": { "$ref": "#/$defs/text" },
+        "translationVi": { "$ref": "#/$defs/text" },
+        "audio": { "$ref": "#/$defs/range" },
+        "chunks": { "type": "array", "items": { "$ref": "#/$defs/chunk" } }
+      }
+    },
+
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/optionId" },
+        "text": { "$ref": "#/$defs/text" },
+        "translationVi": { "$ref": "#/$defs/text" },
+        "audio": { "$ref": "#/$defs/range" },
+        "imageId": { "$ref": "#/$defs/shortId" },
+        "feedbackVi": { "$ref": "#/$defs/text" }
+      }
+    },
+
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "options", "correctOptionId", "explanationVi"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "prompt": { "$ref": "#/$defs/text" },
+        "promptTranslationVi": { "$ref": "#/$defs/text" },
+        "promptAudio": { "$ref": "#/$defs/range" },
+        "options": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "$ref": "#/$defs/option" } },
+        "correctOptionId": { "$ref": "#/$defs/optionId" },
+        "explanationVi": { "$ref": "#/$defs/text" },
+        "evidenceUtterances": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "uniqueItems": true },
+        "skillTags": { "type": "array", "items": { "$ref": "#/$defs/skill" }, "uniqueItems": true }
+      }
+    },
+
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "revision", "questionType", "jlptLevel", "difficulty", "topic", "title", "optionPresentation",
+        "durationMs", "speakers", "audio", "utterances", "questions", "tags", "review"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "questionType": { "$ref": "#/$defs/questionType" },
+        "jlptLevel": { "$ref": "#/$defs/jlptLevel" },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "topic": { "$ref": "#/$defs/text" },
+        "title": { "$ref": "#/$defs/text" },
+        "situationVi": { "$ref": "#/$defs/text" },
+        "optionPresentation": { "$ref": "#/$defs/optionPresentation" },
+        "durationMs": { "type": "integer", "minimum": 1 },
+        "speakers": { "type": "array", "items": { "$ref": "#/$defs/speaker" } },
+        "audio": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/audio" } },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/image" } },
+        "utterances": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/utterance" } },
+        "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } },
+        "tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["skills"],
+          "properties": {
+            "grammar": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "uniqueItems": true },
+            "vocabulary": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "uniqueItems": true },
+            "skills": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/skill" }, "uniqueItems": true }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "$ref": "#/$defs/reviewStatus" },
+            "reviewedBy": { "$ref": "#/$defs/text" },
+            "approvedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}" }
+          }
+        }
+      }
+    }
+  }
+}

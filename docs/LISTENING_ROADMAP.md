@@ -2,15 +2,182 @@
 
 Ngày 2026-12-10. Thiết kế ở [LISTENING_ARCHITECTURE.md](LISTENING_ARCHITECTURE.md); khảo sát và quyết định đã chốt ở [APP_AUDIT.md](APP_AUDIT.md) §9.
 
-## 0. Trạng thái (cập nhật 2026-12-10)
+## 0. Trạng thái (cập nhật 2026-12-11)
 
-**Giai đoạn 1 (M1 + M2) đã xong và đã kiểm thử hồi quy. Chưa commit.** Chưa bắt đầu M0 và M3 trở đi (chưa có mã Listening).
+**Giai đoạn 1 (M1 + M2) đã xong, kiểm thử hồi quy và commit (`30c56d9`). Giai đoạn 2 (nền tảng dữ liệu Nghe) và 2.2 (mục "Nghe" trong Học, màn chính, fixture debug) đã xong và kiểm thử; chưa commit.** Giai đoạn 5.1 (trình phát Media3 và phiên luyện nghe theo dạng đề), 5.2 (5 dạng đề JLPT N3) và 5.3 (xem lại đáp án, tự ghi nhận khó khăn, tổng kết phiên; Room v23) đã xong và kiểm thử; chưa commit. Chưa gọi AI API.
 
 | Mốc | Trạng thái |
 |---|---|
 | M1: Gỡ Thi thử JLPT, Sổ lỗi sai, Phân tích JLPT | Xong (giai đoạn 1.1) |
 | M2: Gỡ Đồng bộ JLPT AI Review và JLPT AI Review | Xong (giai đoạn 1.2) |
-| M0, M3–M8, P1–P3 | Chưa bắt đầu |
+| M3: Dữ liệu Nghe | Phần dữ liệu xong (giai đoạn 2): model, Room v22, repository, importer pack.json, schema JSON. Còn: zip và file audio, gói khởi đầu, mục nhập gói trong Cài đặt |
+| M4 trình phát + phiên (giai đoạn 5.1) | Media3 ExoPlayer 1.11.1 sau interface `ListeningAudioPlayer`; state machine phiên `IDLE → PLAYING → ANSWERING → SUBMITTED → REVIEW → COMPLETED`; hai điều kiện Luyện tập / Như đề thi; ghi số lần nghe, tốc độ, lời thoại, thời gian trả lời chỉ ở foreground; resume từ Room và qua process death. Chưa có CHUNK/DICTATION/QUICK_RESPONSE, "Đề mô phỏng", Adaptive Engine |
+| M4 (một phần, giai đoạn 2.2) | Đã có mục "Nghe" trong Học, `ListeningHomeScreen` (5 dạng đề, 4 chế độ ghi "Chưa có", tiến độ thật), danh sách bài theo dạng đề (chỉ đọc), trạng thái trống và lỗi, fixture chỉ ở bản debug. Chưa có trình phát và chế độ EXAM |
+| M3 gói nghe (giai đoạn 4.2) | Gói `.n3lpack` (zip + manifest có sha256 từng file), script `tools/listening_ai/pack.py` (build/verify, cổng production, kiểm ID ổn định và revision), importer Android `ListeningArchiveImporter` (giải nén an toàn, giới hạn dung lượng, checksum, kiểm audio, đổi thư mục nguyên tử + transaction Room, rollback, dọn thư mục mồ côi), nhập từ tệp (SAF) và gói đi kèm APK, tiến trình/lỗi/trạng thái trống trên màn Nghe. Gói mẫu chỉ ở bản debug (audio mock). Chưa có gói production (chưa có bài APPROVED và giọng thật), chưa có nút xóa gói |
+| P2 audio (giai đoạn 4.1) | Pipeline audio `tools/listening_ai/listening_audio` + CLI `audio.py`: interface TTSProvider, adapter mock / VOICEVOX / Open JTalk, gán giọng ổn định, cache theo hash, ghép + timestamp câu/chunk/phương án/câu hỏi, kiểm cách đọc, kiểm chất lượng, Opus/M4A, xuất bài pack. Chưa có giọng nói thật (máy không có engine TTS tiếng Nhật; cần cho phép tải VOICEVOX hoặc dùng TTS trả phí) |
+| P2 (một phần, giai đoạn 3.3) | Kiểm định hai lớp `tools/listening_ai/listening_review` + CLI `review.py`: quy tắc, AI reviewer (giải mù rồi phê bình), 5 trạng thái, ledger phê duyệt, lấy mẫu cho người, cổng production. b001: lớp 1 sạch, lớp 2 chưa chạy (chưa có reviewer độc lập), 0 bài APPROVED |
+| P1 (một phần, giai đoạn 3.2) | Pipeline sinh bản nháp `tools/listening_ai/listening_gen` + CLI `generate.py`: provider mock / manual / anthropic, retry, timeout, giới hạn sinh lại, resume, batch, log; batch thử b001 gồm 25 bài viết thủ công (chưa duyệt, chưa có audio). Chưa gọi Claude API (chưa được duyệt ngân sách) |
+| P1 (một phần, giai đoạn 3.1) | Knowledge Base `tools/listening_ai/`: trích xuất, chuẩn hóa, gộp trùng, kiểm tra; mục biên soạn cho nghe; quyền theo nguồn; cơ chế import nguồn bổ sung; 41 unit test. Chưa có bước sinh bài, chưa gọi Claude API |
+| M0, M5–M8, P2–P3 | Chưa bắt đầu |
+
+### 0.11. Kết quả giai đoạn 5.3: xem lại đáp án và tổng kết phiên (2026-12-11)
+
+- Màn xem lại (trong phiên và từ tổng kết), tự ghi nhận khó khăn, tổng kết phiên, migration v22→v23 chỉ thêm. Chi tiết ở kiến trúc §12 và §16.
+- **Kiểm thử:**
+  - JVM: `ListeningReviewTest` (tra từ điển sẵn có, lưu "Từ của tôi" kể cả trùng và lỗi, lưu/tải lại/lỗi self-report, tổng kết phiên thường và rỗng, VM tổng kết, VM xem lại: nghe toàn bài/từng câu/luyện cụm/tốc độ, bài đã đổi, không tìm thấy; trong phiên: thời gian foreground được lưu, kết thúc kèm id phiên), test đồng hồ `activeMs` trong `ListeningSessionMachineTest`;
+  - Room trên emulator: migration 22→23, lưu `active_ms` và self-report qua repository thật;
+  - Compose: `ListeningReviewScreensTest` (màn xem lại đủ các phần, không tìm thấy, tổng kết);
+  - Media3 thật: hàng đợi clip + khoảng lặng phát đúng thứ tự tới hết, bắt đầu giữa hàng đợi.
+  - Toàn bộ unit test debug + release, assembleDebug/Release, lintDebug, `compileDebugAndroidTestKotlin`: đạt. Instrumented các lớp Nghe trên emulator Pixel_8, chế độ máy bay: 52/52 đạt.
+- **Chưa làm:** nghe thử bằng tai với giọng thật; dùng self-report cho Adaptive Engine (chưa có engine).
+
+### 0.10. Kết quả giai đoạn 5.2: 5 dạng đề JLPT N3 (2026-12-11)
+
+- Cấu hình theo dạng (`ListeningTypeSpec`), hàng đợi theo dạng (`ListeningPlaybackPlan`), kiểm bài (`ListeningLessonCheck`), thiết lập phiên (độ khó, chủ đề, số câu), chung một ViewModel và một màn hình. Chi tiết ở kiến trúc §12.
+- **Kiểm thử:** `ListeningTypeSpecTest` (mỗi dạng: một bài hợp lệ đúng thứ tự phát, một bài lỗi; lọc thiết lập), `ListeningSessionViewModelTest` cập nhật; Compose `everyType_…` (mỗi dạng: hướng dẫn, phương án đúng số lượng, không lộ chữ/transcript khi thi, bài lỗi có nút bỏ qua); thiết lập phiên trên danh sách bài.
+
+### 0.9. Kết quả giai đoạn 5.1: trình phát và phiên luyện nghe (2026-12-11)
+
+- **Trình phát:** `domain/listening/player/ListeningAudioPlayer` và `app/audio/Media3ListeningAudioPlayer`, chi tiết ở kiến trúc §8. Hỗ trợ play / pause / replay, seek, tiến độ, thời lượng, 5 tốc độ, phát cả bài, từng câu, từng cụm (clip theo timestamp), hàng đợi, audio focus, tháo tai nghe, lỗi và thử lại, release.
+- **Phiên:** `domain/listening/session/ListeningSessionMachine`, `feature/listening/ListeningSessionViewModel` và `ListeningSessionScreen`, chi tiết ở kiến trúc §12.
+  - Route `ListeningSessionRoute(type, lessonId, conditions, resume)`;
+  - danh sách bài có nút "Luyện tập" và "Như đề thi" (cho từng bài và cho cả dạng);
+  - màn Nghe có thẻ "Tiếp tục" cho phiên đang dở.
+- **Kiểm thử:**
+  - JVM: `ListeningSessionMachineTest` (15 test), `ListeningSessionViewModelTest` (11 test, player giả: background không tính giờ, release khi clear, process death khi đang nghe / đang trả lời / sau khi nộp, resume, slot UNAVAILABLE);
+  - toàn bộ unit test debug + release, assembleDebug / assembleRelease, lintDebug: đạt;
+  - instrumented trên emulator Pixel_8 (API 36), **bật chế độ máy bay**: 41/41 đạt. Trong đó `Media3ListeningAudioPlayerTest` dùng Media3 thật với gói mẫu debug: thời lượng, phát, tốc độ, seek, clip câu tới hết, file thiếu báo lỗi rồi phục hồi, release; cùng 3 test Compose mới cho màn session (luyện tập, như đề thi, lỗi / gián đoạn / hoàn thành).
+- **Chưa làm:**
+  - chưa nghe thử bằng tai trên máy thật (gói mẫu dùng audio mock);
+  - chưa kiểm tay luồng tháo tai nghe / cuộc gọi trên thiết bị (chỉ đi qua cấu hình Media3 và hiển thị lý do);
+  - CHUNK, DICTATION, QUICK_RESPONSE, "Đề mô phỏng", Adaptive Engine, màn kết quả chi tiết.
+
+### 0.8. Kết quả giai đoạn 4.2: gói nội dung nghe (2026-12-10)
+
+- **Python:** 133/133 test (`test_pack.py` mới 7 test): gói production từ chối audio mock và bài chưa duyệt; zip tái tạo đúng từng byte; manifest liệt kê đủ file; gói thử không tự nhận đã duyệt; verify bắt được file bị sửa, thừa, thiếu; cập nhật kiểm `contentVersion`, ID bài và câu hỏi ổn định, revision.
+- **JVM:** `ListeningArchiveImporterTest` 19 test:
+  - gói hợp lệ kèm tiến trình; gói thử bị bản release từ chối; gói production bắt buộc APPROVED;
+  - 7 kiểu path traversal, không file nào ra ngoài vùng lưu trữ; 6 kiểu file không được phép;
+  - zip bomb (giới hạn theo file, tổng, số entry); không phải zip; thiếu hoặc sai manifest;
+  - checksum sai (so với manifest, và so với pack.json khi manifest đã được tính lại); thiếu, thừa, sai kích thước file; audio không phát được dù checksum khớp;
+  - schema không tương thích (archiveVersion, packFormatVersion, formatVersion trong pack.json, manifest lệch pack.json);
+  - import trùng (UP_TO_DATE, không ghi); cài lại có chủ ý; cập nhật v2 xóa file cũ; về version cũ bị từ chối; DB lỗi thì rollback và giữ file version cũ;
+  - dọn staging và thư mục mồ côi; thời lượng Opus; schema manifest khớp hằng số Kotlin.
+  - `ListeningViewModelsTest` thêm 1 test luồng nhập gói. Toàn bộ `testDebugUnitTest` và `testReleaseUnitTest` xanh.
+- **Thiết bị** (emulator Pixel_8 API 36, **chế độ máy bay, đã xác nhận không có mạng**): 38/38 test instrumented Nghe xanh, trong đó `ListeningArchiveInstallTest` 5 test:
+  - gói đi kèm cài được; MediaExtractor mở cả 5 file, nhận đúng track `audio/opus`, đúng thời lượng;
+  - cài trùng không tạo dòng trùng;
+  - cập nhật v2 giữ 2 lượt trả lời cũ, ID bài và câu hỏi không đổi;
+  - gói hỏng (checksum) không đổi gì;
+  - cấu hình release từ chối gói thử.
+  - `ListeningScreensTest` thêm 4 test cho phần gói (nút, tiến trình, lỗi, đã có).
+- **Thử tay offline** trên app debug: cài gói đi kèm qua giao diện cho 5 bài, mỗi dạng một bài. Nhập gói b001 (25 bài) từ Download qua trình chọn tệp thì bị từ chối đúng (`ID_OF_ANOTHER_PACK`, vì 5 bài trùng ID với gói mẫu); màn hình hiện lỗi và dữ liệu cũ giữ nguyên.
+- **Chưa làm:** gói production (cần bài APPROVED và giọng thật), nút xóa gói trong Cài đặt. Trình phát: xong ở giai đoạn 5.1.
+
+### 0.7. Kết quả giai đoạn 4.1: pipeline audio (2026-12-10)
+
+- **Unit test:** `python3 -m unittest discover -s tools/listening_ai/tests -t tools/listening_ai/tests` đạt 126/126 (22 test audio mới):
+  - DSP (trim, chuẩn hóa, limiter, snap điểm cắt);
+  - cách đọc số + từ đếm, rủi ro, đối chiếu với reading và kana engine;
+  - gán giọng ổn định / khác nhau / theo giới tính;
+  - cache key và cache hit;
+  - adapter VOICEVOX với engine HTTP giả (tham số query, mora → timestamp, kana), engine không chạy;
+  - ghép 5 dạng đề bằng mock thành Opus thật qua ffmpeg: pack hợp lệ schema, range trong thời lượng và đúng thứ tự, chunk nằm trong câu, peak ≤ −1 dBFS, giọng phương án;
+  - M4A + cache khi build lại; nội dung đổi sau duyệt bị từ chối; reading sai bị báo; engine clipping bị khử; khoảng lặng trong câu bị báo; ASR giả lệch bị báo; CLI chỉ nhận bản xuất APPROVED.
+- **Chạy thử 25 bài b001** (bản xuất APPROVED giả trong thư mục tạm, chỉ để thử pipeline): 25/25 có audio, 0 lỗi, pack 0 lỗi schema, loudness −22…−21 LUFS, peak ≤ −14 dBFS, 5,3 MB. 46 mục REVIEW `READING_UNCONFIRMED` (số, ngày, tên riêng chưa có reading và mock không trả kana).
+- **Chưa làm:** giọng nói thật (chưa có engine), ASR thật, phát audio trong app (Media3).
+
+### 0.6. Kết quả giai đoạn 3.3: kiểm định nội dung (2026-12-10)
+
+- **Unit test:** `python3 -m unittest discover -s tools/listening_ai/tests -t tools/listening_ai/tests` đạt 104/104 (29 test mới; chạy riêng từng file cũng đạt):
+  - lớp 1 với từng trường hợp cố ý sai (schema, ID trùng, dạng đề, độ khó, số phương án, đáp án, speaker, transcript, chunk, trích dẫn, 6 kiểu đường dẫn không an toàn, trùng / gần trùng / trùng với kho đã duyệt, metadata mâu thuẫn, bản dịch);
+  - độ giống nội dung;
+  - prompt giải mù không lộ đáp án;
+  - thứ tự hai pha, ghi nhận cùng họ model;
+  - Claude reviewer với client giả (hai request, không có lịch sử chung);
+  - bảng quyết định, trạng thái và ledger;
+  - lấy mẫu; vòng duyệt đầy đủ; mẫu hỏng thì chuyển phần còn lại sang duyệt toàn bộ; nội dung đổi sau khi duyệt;
+  - CLI;
+  - end-to-end sinh (mock) → kiểm định → lấy mẫu → ký → xuất. Test này cũng cho thấy lớp 1 bắt được các bài trùng do mock sinh ra.
+- **b001 thật:** lớp 1 có 0 ERROR, 0 REVIEW. Lớp 2 chưa chạy, nên 25/25 bài ở NEEDS_REVIEW và 0 bài APPROVED. Đã xuất prompt giải mù.
+- **Batch cố ý sai qua CLI:** 6/8 bài REJECTED với đúng mã lỗi, 2 bài NEEDS_REVIEW.
+- **Chưa chạy:** AI reviewer thật (cần API key và ngân sách, hoặc một phiên reviewer độc lập); duyệt bởi người có năng lực tiếng Nhật.
+
+### 0.5. Kết quả giai đoạn 3.2: pipeline sinh nội dung (2026-12-10)
+
+- **Unit test:** `python3 -m unittest discover -s tools/listening_ai/tests -t tools/listening_ai/tests` đạt 75/75 (41 test KB, 34 test pipeline). Các test pipeline gồm:
+  - schema và schema gửi API;
+  - planner có seed;
+  - prompt cho 5 dạng;
+  - các quy tắc chất lượng;
+  - sinh lại khi nội dung không đạt, retry khi lỗi tạm thời, resume;
+  - provider manual;
+  - chặn gọi API trả phí và kiểm quyền file secret;
+  - provider Claude với client giả;
+  - batch b001: tái tạo được từ seed, đạt kiểm tra, chuyển được thành gói giai đoạn 2, vị trí đáp án cân bằng, không nằm trong app.
+- **Batch b001:** 25 bài (5 bài mỗi dạng) do Claude Code viết thủ công rồi nhập qua provider `manual`.
+  - 25/25 đạt;
+  - `packcheck`: 0 lỗi theo schema gói nghe;
+  - 4 cảnh báo có chủ đích (mẫu ngữ pháp mục tiêu không dùng vì sẽ thành câu gượng).
+- **Không chạy:**
+  - Claude API (không có key, và chưa được duyệt ngân sách);
+  - sinh audio;
+  - duyệt bởi người;
+  - nhập vào app.
+
+### 0.4. Kết quả giai đoạn 3.1: Knowledge Base (2026-12-10)
+
+- `python3 -m unittest discover -s tools/listening_ai/tests -t tools/listening_ai/tests`: 41/41 đạt. Test build chạy trên dữ liệu thật của repository và kiểm SHA-256 của các gói nội dung không đổi; hai lần build cho ra cùng byte.
+- `python3 tools/listening_ai/build_kb.py`: 10.358 bản ghi (gộp 1.355 bản trùng), 0 lỗi, 1 cảnh báo (một cách đọc có chữ số trong bộ thẻ N2; dữ liệu nguồn không bị sửa).
+- **Còn thiếu:**
+  - từ vựng và ngữ pháp N5/N4;
+  - từ vựng N3 có quyền dùng để sinh bài mới khoảng 1.239 từ; danh sách Mimikara N3 chưa có giấy phép nên mặc định không dùng;
+  - trọng âm, tần suất văn nói, corpus hội thoại có audio.
+  Chi tiết ở `tools/listening_ai/README.md`.
+- Không có thay đổi nào trong app Android ở giai đoạn này.
+
+### 0.3. Kết quả kiểm thử giai đoạn 2.2 (2026-12-10)
+
+Chạy trên máy dev và `emulator-5554` (AVD Pixel_8, Android 16, headless). Chưa chạy trên điện thoại thật.
+
+**Đã chạy và đạt:**
+- `compileDebugKotlin`, `compileReleaseKotlin`, `assembleDebug`: build thành công. Assets đã merge của bản release không có `listening-dev-fixture`; bản debug có.
+- `testDebugUnitTest`: 606/606 (599 + 7 mới trong `ListeningViewModelsTest`: đếm bài theo dạng, cờ bài chưa duyệt, lỗi rồi Thử lại hồi phục, gói mới làm mới màn hình, nạp fixture thành công hoặc thất bại, danh sách bài trống / dạng lạ / lỗi, định dạng thời lượng). `AppScreenTest` đã thêm 2 route mới. `ArchitectureRulesTest` đạt: feature Nghe không chạm data hay navigation.
+- `lintDebug`: 0 lỗi; vẫn chỉ có cảnh báo phiên bản dependency có từ trước.
+- `connectedDebugAndroidTest`: 455 test, 0 lỗi, 3 bỏ qua (cùng 3 test như trước). Mới hoặc sửa:
+  - `ListeningScreensTest` (10): đủ 5 dạng đề; dạng có bài mở được, dạng không có bài bị vô hiệu; 4 chế độ hiện "Chưa có" và **không có hành động click**; tiến độ chỉ hiện số liệu thật; trạng thái trống; nút fixture chỉ có khi được truyền vào (bản debug) và báo lỗi khi nạp hỏng; banner chưa kiểm duyệt; trạng thái lỗi có Thử lại; **dark mode**; không nhắc tới 3 chức năng đã gỡ; danh sách bài chỉ đọc; trống, dạng lạ và lỗi của danh sách (dark mode);
+  - `ListeningNavigationEndToEndTest` (2), trên `MainActivity` thật: Học → Nghe → trạng thái trống → nạp fixture (5 bài) → 課題理解 → danh sách; **`recreate()` giữ nguyên màn hình và dữ liệu**; **Back** hệ thống: danh sách → Nghe → Học; **nút Up**: danh sách → Nghe; duyệt không ghi dữ liệu người học. Ở cấp N2, mục Nghe bị làm mờ;
+  - `LearnHubScreenTest`: hub Học có thêm "Nghe", mở đúng đích, 3 mục đã gỡ vẫn không có.
+- **Xem screenshot trên emulator** (cài bản debug, thao tác bằng uiautomator): hub Học có "Nghe" ở cuối, cùng kiểu với các mục khác; màn Nghe trống, sau khi nạp fixture, phần dưới và danh sách bài, ở cả sáng và tối. Đổi sáng/tối khi đang mở (activity được tạo lại) không mất màn hình. Không thấy lỗi bố cục.
+
+**Thất bại:** không có test nào. Sự cố môi trường: emulator thiếu dung lượng khi `installDebug` (còn khoảng 340 MB). Đã tạm hạ ngưỡng dung lượng dự phòng của emulator để cài, rồi xóa ngay hai giá trị đó (đã kiểm còn 0 dòng).
+
+**Chưa chạy:** điện thoại thật; khôi phục sau khi process bị hệ thống kill (chỉ kiểm `recreate()`; các route chỉ mang tham số kiểu chuỗi nên Navigation tự khôi phục được, nhưng chưa thử thật).
+
+### 0.2. Kết quả kiểm thử giai đoạn 2 (2026-12-10)
+
+Chạy trên máy dev và `emulator-5554` (AVD Pixel_8, Android 16, headless). Chưa chạy trên điện thoại thật.
+
+**Đã chạy và đạt:**
+- `compileDebugKotlin`, `assembleDebug`, `compileDebugAndroidTestKotlin`: build thành công.
+- `testDebugUnitTest`: 599/599 (570 cũ + 29 mới):
+  - `ListeningModelsTest` (9): bảng 5 dạng đề, tên 8 kỹ năng, trợ giúp và điều kiện nghe, phân loại lần đầu / sau trợ giúp / làm lại, phiên, hồ sơ năng lực, `contentHash` ổn định và đổi theo nội dung;
+  - `ListeningPackValidatorTest` (9): gói hợp lệ đủ 5 dạng; ID, cấp, số và cách trình bày phương án, đáp án, mốc audio, đường dẫn và checksum, người nói, tag, duyệt, xung đột với gói đã cài;
+  - `ListeningPackSchemaContractTest` (6): enum, hằng số định dạng và bảng quy tắc dạng đề trong schema khớp Kotlin; gói mẫu parse và validate được; parser chặt như schema;
+  - `ListeningMappersTest` (5): mọi bài, attempt, phiên, lịch ôn, kỹ năng đi qua entity rồi quay về không mất gì;
+  - `ArchitectureRulesTest`: domain Listening thuần Kotlin, data không phụ thuộc UI.
+- `python3 tools/content/listening/test_pack_schema.py`: 8/8 (gói mẫu hợp lệ; hằng số Python khớp schema; field lạ, enum lạ, thiếu field, sai `formatVersion`, đường dẫn và checksum sai bị từ chối; quy tắc dạng đề).
+- `lintDebug`: 0 lỗi; chỉ còn cảnh báo phiên bản dependency có từ trước.
+- `connectedDebugAndroidTest`: 443 test, 0 lỗi, 3 bỏ qua (cùng 3 test như giai đoạn 1: `MlKitTranslationDeviceTest` ×2, `ContrastScreenshotTour`). 17 test mới:
+  - `ListeningMigrationTest` (3): v21 với dữ liệu ở cả 65 bảng → v22, SHA-256 từng bảng cũ giống hệt, 12 bảng mới rỗng, khóa ngoại và `integrity_check` đạt; chuỗi 16 → 22 giữ dữ liệu v16; DB đã migrate mở bằng Room, nhập gói mẫu và ghi attempt mà dữ liệu cũ không đổi;
+  - `ListeningRepositoryTest` (14): nhập và đọc lại từng bài đúng như parse; lọc theo dạng, độ khó, kỹ năng, tag; cùng version / cũ hơn không cài lại trừ khi xác nhận; gói lỗi không ghi gì và giữ nội dung cũ; bản release từ chối bài chưa duyệt; ID thuộc gói khác bị từ chối; **nhập lại bản mới giữ mọi dòng người học, kể cả của bài bị gỡ khỏi gói**; slot của bài đã đổi hoặc bị gỡ chuyển UNAVAILABLE; xóa gói giữ tiến độ; attempt đánh số theo câu hỏi, chống trùng `request_id`, giữ đủ chi tiết; tổng hợp tách lần đầu / sau trợ giúp / làm lại / điều kiện như đề thật; slot chỉ trả lời được một lần trong cùng transaction; phiên mới bỏ phiên đang mở; lịch ôn đến hạn và hồ sơ năng lực.
+
+**Thất bại:** không có.
+
+**Chưa chạy / chưa có:**
+- Nhận zip, kiểm file audio thật, gói khởi đầu, giao diện: chưa xây (ngoài phạm vi giai đoạn 2).
+- Test hiệu năng planner trên 2.000 bài / 20.000 attempt: chưa làm (M8).
+- Điện thoại thật: không làm (chỉ test trên emulator).
 
 ### 0.1. Kết quả kiểm thử hồi quy giai đoạn 1
 
@@ -146,24 +313,28 @@ M0 Spike & quyết định ──┬─► M1 Gỡ Thi thử/Sổ lỗi/Phân t�
 - Cập nhật `docs/PR8_ANDROID_OFFLINE_REPORT.md` và `docs/ANDROID_WEB_*` bằng một ghi chú "đã gỡ đồng bộ, xem APP_AUDIT".
 - **Việc của chủ backend** (ngoài repo này): thu hồi các thiết bị Android trên Web.
 
-### M3: Dữ liệu Nghe
-- `MIGRATION_21_22` (chỉ thêm), entity và DAO `listening_*`, `22.json`.
-- `ListeningPackFormat`, `ListeningPackValidator`, `ListeningPackImporter`, `ListeningAudioStore`, `OfflineListeningRepository`, khai báo trong `AppContainer`.
+### M3: Dữ liệu Nghe — 🟡 Phần dữ liệu xong (giai đoạn 2, 2026-12-10)
+
+**Đã làm ở giai đoạn 2** (chi tiết ở ARCHITECTURE §4–§6, §11, §16):
+- domain model nội dung và người học, 5 dạng đề, 8 kỹ năng, trạng thái kiểm định, `ListeningContentHash`, `ListeningPackValidator`;
+- Room v22: 12 bảng `listening_*`, `ListeningDao`, `MIGRATION_21_22` (chỉ thêm), `22.json`;
+- `ListeningContentRepository`, `ListeningProgressRepository`, `ListeningPackInstaller` và bản cài đặt Room, khai báo trong `AppContainer`;
+- `ListeningPackParser` + `ListeningPackImporter` cho pack.json (chưa nhận zip, chưa kiểm file audio);
+- schema JSON có version `docs/listening/listening-pack.schema.json`, gói mẫu, và `tools/content/listening/pack_schema.py` cho phía Python.
+
+**Còn lại của M3** (chưa làm):
+
+- `ListeningAudioStore`: nhận zip (an toàn zip-slip, zip bomb, giới hạn dung lượng), kiểm sha256 từng file audio/ảnh, đổi thư mục, dọn thư mục mồ côi.
 - Cài gói khởi đầu lúc khởi động, cùng lượt với gói nội dung; bỏ qua nếu checksum không đổi.
 - Cài đặt → Nội dung:
   - "Nhập gói nghe (.zip)" qua SAF, có màn xem trước;
   - danh sách gói nghe kèm dung lượng;
   - xóa gói.
 - **Gói fixture** `listening-fixture` (test-only, 5 bài, mỗi dạng 1 bài, audio ngắn tổng hợp sẵn) đặt trong `androidTest/assets`, **không** vào `app/src/main`.
-- **Test:**
-  - `ListeningMigrationTest` (v21 có dữ liệu → v22, SHA-256 bảng cũ không đổi, chuỗi 16 → 22);
-  - validator: zip-slip, zip bomb, checksum, ID, mốc thời gian, cấp độ;
-  - importer tất cả-hoặc-không;
-  - cập nhật và xóa gói giữ tiến độ;
-  - dọn thư mục mồ côi.
-- **Xong khi:** gói fixture nhập được trên emulator; migration test đạt; không có UI Nghe nào hiện ra.
+- **Test còn thiếu:** zip-slip, zip bomb, checksum file sai, importer tất cả-hoặc-không ở mức thư mục, dọn thư mục mồ côi. *(Đã có: `ListeningMigrationTest`; validator ID, mốc thời gian, cấp độ, dạng đề; importer tất cả-hoặc-không ở mức Room; cập nhật và xóa gói giữ tiến độ.)*
+- **Xong khi:** gói fixture (zip có audio) nhập được trên emulator; không có UI Nghe nào hiện ra.
 
-### M4: Trình phát và chế độ EXAM
+### M4: Trình phát và chế độ EXAM — 🟡 Trình phát và phiên theo dạng đề xong (giai đoạn 5.1, 2026-12-11)
 - `domain/listening/AudioPlayer` + `app/audio/Media3AudioPlayer`. Thêm dependency `media3-exoplayer` và `androidResources.noCompress += "opus"`.
 - `ListeningHomeScreen` (mục 聴 ở hub Học, làm mờ ở N2), `ListeningPracticeScreen` chế độ EXAM cho 5 dạng (PRINTED và SPOKEN), `ListeningResultScreen`, `ListeningItemReviewScreen` (script, furigana, dịch, đoạn bằng chứng).
 - Phiên: `listening_sessions` + slot đóng băng; ghi attempt idempotent; resume; slot UNAVAILABLE khi hash lệch.

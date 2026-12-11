@@ -1,0 +1,302 @@
+{
+ "lesson": {
+  "id": "n3l-task-b001-004",
+  "revision": 1,
+  "questionType": "TASK_BASED",
+  "jlptLevel": "N3",
+  "difficulty": 3,
+  "topic": "school",
+  "title": "Chuẩn bị bài thuyết trình",
+  "optionPresentation": "PRINTED",
+  "targetDurationSec": 55,
+  "speakers": [
+   {
+    "id": "n",
+    "label": "ナレーター"
+   },
+   {
+    "id": "t",
+    "label": "先生",
+    "gender": "MALE"
+   },
+   {
+    "id": "s",
+    "label": "女の学生",
+    "gender": "FEMALE"
+   }
+  ],
+  "utterances": [
+   {
+    "speakerId": "n",
+    "text": "大学で先生と女の学生が話しています。女の学生はこのあとまず何をしなければなりませんか。",
+    "translationVi": "Ở trường đại học, thầy giáo và một nữ sinh viên đang nói chuyện. Sau đây, trước tiên nữ sinh viên phải làm gì?"
+   },
+   {
+    "speakerId": "t",
+    "text": "山田さん、明日の授業の発表、準備はどう？",
+    "translationVi": "Yamada, việc chuẩn bị bài thuyết trình trong giờ học ngày mai thế nào rồi?"
+   },
+   {
+    "speakerId": "s",
+    "text": "はい、資料はできました。パソコンの画面を見せながら発表しようと思っています。",
+    "translationVi": "Dạ, tài liệu em làm xong rồi ạ. Em định vừa chiếu màn hình máy tính vừa thuyết trình."
+   },
+   {
+    "speakerId": "t",
+    "text": "あ、発表といえば、教室のプロジェクターが壊れていて、明日は使えないんだ。修理は私が頼んでおくけど、間に合わないみたいでね。",
+    "translationVi": "À, nhắc đến thuyết trình mới nhớ, máy chiếu của phòng học bị hỏng, mai không dùng được. Thầy sẽ nhờ sửa, nhưng hình như không kịp.",
+    "chunks": [
+     {
+      "text": "発表といえば",
+      "meaningVi": "nhắc đến thuyết trình"
+     },
+     {
+      "text": "修理は私が頼んでおく",
+      "meaningVi": "việc sửa thì thầy sẽ nhờ"
+     }
+    ]
+   },
+   {
+    "speakerId": "s",
+    "text": "えっ、じゃあ、画面は見せられないんですね。",
+    "translationVi": "Ơ, vậy là không chiếu màn hình được ạ."
+   },
+   {
+    "speakerId": "t",
+    "text": "うん。だから今回は資料を紙で配るしかないね。",
+    "translationVi": "Ừ. Nên lần này chỉ còn cách phát tài liệu bằng giấy thôi.",
+    "chunks": [
+     {
+      "text": "資料を紙で配る",
+      "meaningVi": "phát tài liệu bằng giấy"
+     },
+     {
+      "text": "しかないね",
+      "meaningVi": "chỉ còn cách"
+     }
+    ]
+   },
+   {
+    "speakerId": "s",
+    "text": "わかりました。じゃあ、人数分コピーします。",
+    "translationVi": "Em hiểu rồi. Vậy em sẽ photo đủ số người."
+   },
+   {
+    "speakerId": "t",
+    "text": "あ、その前に、三ページ目のグラフ、数字が去年のままだよ。このUSBに新しいデータが入っているから、直してからコピーしてね。",
+    "translationVi": "À, trước đó, biểu đồ ở trang 3 số liệu vẫn là của năm ngoái. Trong USB này có số liệu mới, em sửa xong rồi hãy photo nhé.",
+    "chunks": [
+     {
+      "text": "その前に",
+      "meaningVi": "trước việc đó"
+     },
+     {
+      "text": "数字が去年のままだよ",
+      "meaningVi": "số liệu vẫn để của năm ngoái"
+     },
+     {
+      "text": "直してからコピーしてね",
+      "meaningVi": "sửa xong rồi hãy photo"
+     }
+    ]
+   },
+   {
+    "speakerId": "s",
+    "text": "あ、本当だ。すみません、すぐ直します。",
+    "translationVi": "Ôi, đúng thật. Em xin lỗi, em sửa ngay ạ."
+   },
+   {
+    "speakerId": "n",
+    "text": "女の学生はこのあとまず何をしなければなりませんか。",
+    "translationVi": "Sau đây, trước tiên nữ sinh viên phải làm gì?"
+   }
+  ],
+  "questions": [
+   {
+    "id": "n3l-task-b001-004-q1",
+    "options": [
+     {
+      "id": "1",
+      "text": "パソコンで発表の練習をする",
+      "translationVi": "Tập thuyết trình bằng máy tính",
+      "feedbackVi": "Sai: kế hoạch chiếu màn hình máy tính đã bị hủy vì máy chiếu hỏng."
+     },
+     {
+      "id": "2",
+      "text": "プロジェクターの修理を頼む",
+      "translationVi": "Nhờ sửa máy chiếu",
+      "feedbackVi": "Sai: thầy nói 「修理は私が頼んでおく」, đó là việc của thầy."
+     },
+     {
+      "id": "3",
+      "text": "資料のグラフを直す",
+      "translationVi": "Sửa biểu đồ trong tài liệu",
+      "feedbackVi": "Đúng: thầy dặn sửa biểu đồ trước rồi mới photo (「直してからコピーしてね」), và cô nói 「すぐ直します」."
+     },
+     {
+      "id": "4",
+      "text": "資料を人数分コピーする",
+      "translationVi": "Photo tài liệu đủ số người",
+      "feedbackVi": "Sai: photo là việc làm sau khi sửa biểu đồ (「その前に」)."
+     }
+    ],
+    "correctOptionId": "3",
+    "explanationVi": "Máy chiếu hỏng nên phải phát tài liệu giấy, nhưng trước khi photo phải sửa biểu đồ trang 3 bằng số liệu mới. Vì vậy việc đầu tiên là sửa biểu đồ.",
+    "evidenceUtterances": [
+     7,
+     8
+    ],
+    "skillTags": [
+     "INFORMATION_RETENTION",
+     "REDUCED_SPEECH_RECOGNITION"
+    ],
+    "prompt": "女の学生はこのあとまず何をしなければなりませんか。"
+   }
+  ],
+  "tags": {
+   "grammar": [
+    "〜しかない",
+    "〜といえば",
+    "〜てから",
+    "〜ておく"
+   ],
+   "vocabulary": [
+    "授業",
+    "資料",
+    "発表",
+    "修理"
+   ],
+   "skills": [
+    "INFORMATION_RETENTION",
+    "REDUCED_SPEECH_RECOGNITION"
+   ]
+  },
+  "review": {
+   "status": "AI_GENERATED"
+  }
+ },
+ "audioScript": [
+  {
+   "kind": "question",
+   "utteranceIndex": 0,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 1,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 2,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 3,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 4,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 5,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 6,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 7,
+   "text": null
+  },
+  {
+   "kind": "dialogue",
+   "utteranceIndex": 8,
+   "text": null
+  },
+  {
+   "kind": "question",
+   "utteranceIndex": 9,
+   "text": null
+  },
+  {
+   "kind": "pause",
+   "utteranceIndex": null,
+   "text": null
+  }
+ ],
+ "focusVocabulary": [
+  {
+   "text": "授業",
+   "reading": "じゅぎょう",
+   "meaningVi": "giờ học"
+  },
+  {
+   "text": "資料",
+   "reading": "しりょう",
+   "meaningVi": "tài liệu"
+  },
+  {
+   "text": "発表",
+   "reading": "はっぴょう",
+   "meaningVi": "thuyết trình"
+  },
+  {
+   "text": "修理",
+   "reading": "しゅうり",
+   "meaningVi": "sửa chữa"
+  }
+ ],
+ "focusGrammar": [
+  {
+   "pattern": "〜しかない",
+   "meaningVi": "chỉ còn cách",
+   "utteranceIndex": 5
+  },
+  {
+   "pattern": "〜といえば",
+   "meaningVi": "nhắc đến … thì",
+   "utteranceIndex": 3
+  },
+  {
+   "pattern": "〜てから",
+   "meaningVi": "sau khi … rồi mới",
+   "utteranceIndex": 7
+  }
+ ],
+ "keyInformation": [
+  {
+   "utteranceIndex": 7,
+   "quote": "直してからコピーしてね",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 8,
+   "quote": "すぐ直します",
+   "role": "answer"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "修理は私が頼んでおく",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 6,
+   "quote": "人数分コピーします",
+   "role": "distractor"
+  },
+  {
+   "utteranceIndex": 3,
+   "quote": "明日は使えない",
+   "role": "change"
+  }
+ ],
+ "visualScene": null
+}

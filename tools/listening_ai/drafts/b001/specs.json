@@ -1,0 +1,702 @@
+[
+ {
+  "specId": "b001-task-001",
+  "lessonId": "n3l-task-b001-001",
+  "questionType": "TASK_BASED",
+  "difficulty": 3,
+  "topic": "topic-daily-life",
+  "targetGrammar": [
+   "grm-68fb6b78d7",
+   "grm-10a947d9ec"
+  ],
+  "targetVocabulary": [
+   "voc-de3bc3e53a",
+   "voc-94b72bfb9e"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "GRAMMAR_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 55,
+  "distractorTypes": [
+   "dst-other-speaker-task",
+   "dst-cancelled-plan"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-task-next",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-task-002",
+  "lessonId": "n3l-task-b001-002",
+  "questionType": "TASK_BASED",
+  "difficulty": 3,
+  "topic": "topic-daily-life",
+  "targetGrammar": [
+   "grm-8a04ce36ec",
+   "grm-855e551a87"
+  ],
+  "targetVocabulary": [
+   "voc-7aee4b944d",
+   "voc-9cea77367e"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "PROCESSING_SPEED"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 55,
+  "distractorTypes": [
+   "dst-rejected-proposal",
+   "dst-other-speaker-task"
+  ],
+  "speechStyle": "mixed",
+  "questionTemplate": "qtp-task-next",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-task-003",
+  "lessonId": "n3l-task-b001-003",
+  "questionType": "TASK_BASED",
+  "difficulty": 3,
+  "topic": "topic-transport",
+  "targetGrammar": [
+   "grm-865d3cbe80",
+   "grm-03d63fbfea"
+  ],
+  "targetVocabulary": [
+   "voc-fed45ab8ef",
+   "voc-b39efc4a91"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "PROCESSING_SPEED"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 55,
+  "distractorTypes": [
+   "dst-partial-truth",
+   "dst-already-done"
+  ],
+  "speechStyle": "mixed",
+  "questionTemplate": "qtp-task-what-bring",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-task-004",
+  "lessonId": "n3l-task-b001-004",
+  "questionType": "TASK_BASED",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-7e1746120f",
+   "grm-b1ba15b7bb"
+  ],
+  "targetVocabulary": [
+   "voc-d0c8e1e492",
+   "voc-d8a169e59b"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 55,
+  "distractorTypes": [
+   "dst-cancelled-plan",
+   "dst-other-speaker-task"
+  ],
+  "speechStyle": "mixed",
+  "questionTemplate": "qtp-task-first-action",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-task-005",
+  "lessonId": "n3l-task-b001-005",
+  "questionType": "TASK_BASED",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-0f983b7e2a",
+   "grm-cf8e098832"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6",
+   "voc-63ab90431f"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "VOCABULARY_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 55,
+  "distractorTypes": [
+   "dst-other-speaker-task",
+   "dst-already-done"
+  ],
+  "speechStyle": "mixed",
+  "questionTemplate": "qtp-task-first-action",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-point-001",
+  "lessonId": "n3l-point-b001-001",
+  "questionType": "POINT_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-4249bdc7da",
+   "grm-fe2b9d470e"
+  ],
+  "targetVocabulary": [
+   "voc-684c7bf647",
+   "voc-a5b4f4d546"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "VOCABULARY_RECOGNITION",
+   "PROCESSING_SPEED"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 60,
+  "distractorTypes": [
+   "dst-cancelled-plan",
+   "dst-number-swap"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-point-when-where",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-point-002",
+  "lessonId": "n3l-point-b001-002",
+  "questionType": "POINT_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-4fc839a80b",
+   "grm-664bf8ee2a"
+  ],
+  "targetVocabulary": [
+   "voc-d0c8e1e492",
+   "voc-d8a169e59b"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "VOCABULARY_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 60,
+  "distractorTypes": [
+   "dst-word-echo",
+   "dst-secondary-reason"
+  ],
+  "speechStyle": "casual",
+  "questionTemplate": "qtp-point-what-most",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-point-003",
+  "lessonId": "n3l-point-b001-003",
+  "questionType": "POINT_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-b066441172",
+   "grm-2b033ae199"
+  ],
+  "targetVocabulary": [
+   "voc-684c7bf647",
+   "voc-d0c8e1e492"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "VOCABULARY_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 60,
+  "distractorTypes": [
+   "dst-word-echo",
+   "dst-secondary-reason"
+  ],
+  "speechStyle": "mixed",
+  "questionTemplate": "qtp-point-what-most",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-point-004",
+  "lessonId": "n3l-point-b001-004",
+  "questionType": "POINT_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-9da0be2d12",
+   "grm-6fcbf4b273"
+  ],
+  "targetVocabulary": [
+   "voc-d0c8e1e492",
+   "voc-684c7bf647"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "VOCABULARY_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 60,
+  "distractorTypes": [
+   "dst-secondary-reason",
+   "dst-word-echo"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-point-what-most",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-point-005",
+  "lessonId": "n3l-point-b001-005",
+  "questionType": "POINT_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-7e52cc8546",
+   "grm-5cd311eb15"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6",
+   "voc-55af32f1e4"
+  ],
+  "targetSkills": [
+   "INFORMATION_RETENTION",
+   "VOCABULARY_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 60,
+  "distractorTypes": [
+   "dst-secondary-reason",
+   "dst-denied-reason"
+  ],
+  "speechStyle": "casual",
+  "questionTemplate": "qtp-point-why",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-summary-001",
+  "lessonId": "n3l-summary-b001-001",
+  "questionType": "SUMMARY_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-transport",
+  "targetGrammar": [
+   "grm-ec6f10017a",
+   "grm-808ddb692c"
+  ],
+  "targetVocabulary": [
+   "voc-fed45ab8ef",
+   "voc-b39efc4a91"
+  ],
+  "targetSkills": [
+   "MAIN_IDEA_COMPREHENSION",
+   "LONG_SENTENCE_COMPREHENSION",
+   "PROCESSING_SPEED"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 62,
+  "distractorTypes": [
+   "dst-partial-truth",
+   "dst-other-speaker-opinion"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-summary-opinion",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-summary-002",
+  "lessonId": "n3l-summary-b001-002",
+  "questionType": "SUMMARY_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-hobby-event",
+  "targetGrammar": [
+   "grm-6981c44c75",
+   "grm-d45e9de493"
+  ],
+  "targetVocabulary": [
+   "voc-1fb93b0f44",
+   "voc-2df7a6336e"
+  ],
+  "targetSkills": [
+   "MAIN_IDEA_COMPREHENSION",
+   "LONG_SENTENCE_COMPREHENSION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 62,
+  "distractorTypes": [
+   "dst-example-as-main",
+   "dst-detail-as-main"
+  ],
+  "speechStyle": "formal",
+  "questionTemplate": "qtp-summary-purpose",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-summary-003",
+  "lessonId": "n3l-summary-b001-003",
+  "questionType": "SUMMARY_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-hobby-event",
+  "targetGrammar": [
+   "grm-ec463e1bea",
+   "grm-b72bb3b3ea"
+  ],
+  "targetVocabulary": [
+   "voc-1fb93b0f44",
+   "voc-daafb99732"
+  ],
+  "targetSkills": [
+   "MAIN_IDEA_COMPREHENSION",
+   "LONG_SENTENCE_COMPREHENSION",
+   "GRAMMAR_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 62,
+  "distractorTypes": [
+   "dst-reversed-stance",
+   "dst-partial-truth"
+  ],
+  "speechStyle": "formal",
+  "questionTemplate": "qtp-summary-opinion",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-summary-004",
+  "lessonId": "n3l-summary-b001-004",
+  "questionType": "SUMMARY_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-32219d9d2a",
+   "grm-8b6a7004b5"
+  ],
+  "targetVocabulary": [
+   "voc-684c7bf647",
+   "voc-d8a169e59b"
+  ],
+  "targetSkills": [
+   "MAIN_IDEA_COMPREHENSION",
+   "LONG_SENTENCE_COMPREHENSION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 62,
+  "distractorTypes": [
+   "dst-detail-as-main",
+   "dst-example-as-main"
+  ],
+  "speechStyle": "formal",
+  "questionTemplate": "qtp-summary-purpose",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-summary-005",
+  "lessonId": "n3l-summary-b001-005",
+  "questionType": "SUMMARY_COMPREHENSION",
+  "difficulty": 3,
+  "topic": "topic-school",
+  "targetGrammar": [
+   "grm-1a2efc3f08",
+   "grm-c0a5d7a637"
+  ],
+  "targetVocabulary": [
+   "voc-684c7bf647",
+   "voc-d8a169e59b"
+  ],
+  "targetSkills": [
+   "MAIN_IDEA_COMPREHENSION",
+   "LONG_SENTENCE_COMPREHENSION",
+   "VOCABULARY_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 62,
+  "distractorTypes": [
+   "dst-reversed-stance",
+   "dst-partial-truth"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-summary-opinion",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-expression-001",
+  "lessonId": "n3l-expression-b001-001",
+  "questionType": "EXPRESSION",
+  "difficulty": 3,
+  "topic": "topic-work",
+  "targetGrammar": [
+   "grm-79a240d33f"
+  ],
+  "targetVocabulary": [
+   "voc-0ddac20970"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "GRAMMAR_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 23,
+  "distractorTypes": [
+   "dst-wrong-function",
+   "dst-wrong-direction-giving"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-expression-what-say",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-expression-002",
+  "lessonId": "n3l-expression-b001-002",
+  "questionType": "EXPRESSION",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-6aef19564f"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "GRAMMAR_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 23,
+  "distractorTypes": [
+   "dst-wrong-direction-giving",
+   "dst-wrong-register"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-expression-what-say",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-expression-003",
+  "lessonId": "n3l-expression-b001-003",
+  "questionType": "EXPRESSION",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-0cd7a8279d"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "GRAMMAR_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 23,
+  "distractorTypes": [
+   "dst-wrong-direction-giving",
+   "dst-wrong-register"
+  ],
+  "speechStyle": "casual",
+  "questionTemplate": "qtp-expression-what-say",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-expression-004",
+  "lessonId": "n3l-expression-b001-004",
+  "questionType": "EXPRESSION",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-35da3e2954"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "GRAMMAR_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 23,
+  "distractorTypes": [
+   "dst-wrong-function",
+   "dst-wrong-direction-giving"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-expression-what-say",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-expression-005",
+  "lessonId": "n3l-expression-b001-005",
+  "questionType": "EXPRESSION",
+  "difficulty": 3,
+  "topic": "topic-work",
+  "targetGrammar": [
+   "grm-6e627a23f0"
+  ],
+  "targetVocabulary": [
+   "voc-c5aaa91d22"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "GRAMMAR_RECOGNITION",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 1,
+  "targetDurationSec": 23,
+  "distractorTypes": [
+   "dst-wrong-function",
+   "dst-wrong-direction-giving"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-expression-what-say",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-response-001",
+  "lessonId": "n3l-response-b001-001",
+  "questionType": "QUICK_RESPONSE",
+  "difficulty": 3,
+  "topic": "topic-work",
+  "targetGrammar": [
+   "grm-19b5ad0722"
+  ],
+  "targetVocabulary": [
+   "voc-d0d52fc269"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "PROCESSING_SPEED",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 18,
+  "distractorTypes": [
+   "dst-literal-meaning",
+   "dst-wrong-function"
+  ],
+  "speechStyle": "casual",
+  "questionTemplate": "qtp-response-reply",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-response-002",
+  "lessonId": "n3l-response-b001-002",
+  "questionType": "QUICK_RESPONSE",
+  "difficulty": 3,
+  "topic": "topic-daily-life",
+  "targetGrammar": [
+   "grm-c3f39e69c0"
+  ],
+  "targetVocabulary": [
+   "voc-352ddf09a1"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "PROCESSING_SPEED",
+   "GRAMMAR_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 18,
+  "distractorTypes": [
+   "dst-wrong-direction-giving",
+   "dst-literal-meaning"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-response-reply",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-response-003",
+  "lessonId": "n3l-response-b001-003",
+  "questionType": "QUICK_RESPONSE",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-849dcf318c"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "PROCESSING_SPEED",
+   "VOCABULARY_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 18,
+  "distractorTypes": [
+   "dst-wrong-direction-giving",
+   "dst-word-echo"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-response-reply",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-response-004",
+  "lessonId": "n3l-response-b001-004",
+  "questionType": "QUICK_RESPONSE",
+  "difficulty": 3,
+  "topic": "topic-shopping",
+  "targetGrammar": [
+   "grm-e6f47e3660"
+  ],
+  "targetVocabulary": [
+   "voc-941545e6d6"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "PROCESSING_SPEED",
+   "GRAMMAR_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 18,
+  "distractorTypes": [
+   "dst-literal-meaning",
+   "dst-wrong-function"
+  ],
+  "speechStyle": "mixed",
+  "questionTemplate": "qtp-response-reply",
+  "seed": 20261210
+ },
+ {
+  "specId": "b001-response-005",
+  "lessonId": "n3l-response-b001-005",
+  "questionType": "QUICK_RESPONSE",
+  "difficulty": 3,
+  "topic": "topic-health",
+  "targetGrammar": [
+   "grm-5c9e5d63db"
+  ],
+  "targetVocabulary": [
+   "voc-68cc981181"
+  ],
+  "targetSkills": [
+   "CONVERSATIONAL_RESPONSE",
+   "PROCESSING_SPEED",
+   "REDUCED_SPEECH_RECOGNITION"
+  ],
+  "speakerCount": 2,
+  "targetDurationSec": 18,
+  "distractorTypes": [
+   "dst-literal-meaning",
+   "dst-wrong-function"
+  ],
+  "speechStyle": "polite",
+  "questionTemplate": "qtp-response-reply",
+  "seed": 20261210
+ }
+]
