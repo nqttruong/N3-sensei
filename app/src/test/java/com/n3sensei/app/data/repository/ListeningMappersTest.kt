@@ -150,6 +150,22 @@ class ListeningMappersTest {
     }
 
     @Test
+    fun dailyPlans_surviveTheRoundTrip_andAnUnreadableRowIsDropped() {
+        val sim = com.n3sensei.app.domain.listening.diagnosis.LearnerSim()
+        sim.lesson("a", ListeningQuestionType.POINT_COMPREHENSION, drills = 1); sim.lesson("b", ListeningQuestionType.QUICK_RESPONSE); sim.lesson("c", dictations = 1)
+        val plan = com.n3sensei.app.domain.listening.recommend.ListeningRecommender().plan(
+            com.n3sensei.app.domain.listening.recommend.RecommendationInput(
+                com.n3sensei.app.domain.listening.skill.SkillProfile.empty(), null, sim.lessons.values.toList(), emptyList(), now, java.time.LocalDate.of(2026, 12, 10),
+                com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings(30),
+            ),
+        ).let { p -> p.copy(items = p.items.mapIndexed { i, it -> it.copy(done = i == 0) }, gaps = listOf(com.n3sensei.app.domain.listening.recommend.ContentGap(com.n3sensei.app.domain.listening.recommend.GapKind.NO_TRANSFER_ITEM, grammarTag = "ば"))) }
+        assertTrue(plan.items.size >= 3)
+        val row = ListeningMappers.dailyPlanRow(plan)
+        assertEquals(plan, ListeningMappers.dailyPlan(row))
+        assertEquals(null, ListeningMappers.dailyPlan(row.copy(itemsJson = "[{")))
+    }
+
+    @Test
     fun diagnoses_surviveTheRoundTrip_andAnUnreadableRowMeansRecompute() {
         val sim = com.n3sensei.app.domain.listening.diagnosis.LearnerSim()
         (1..4).forEach { sim.lesson("n$it", ListeningQuestionType.POINT_COMPREHENSION); sim.exam("n$it", right = false) }

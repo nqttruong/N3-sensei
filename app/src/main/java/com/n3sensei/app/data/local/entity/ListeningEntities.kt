@@ -151,6 +151,21 @@ data class ListeningDiagnosisEntity(
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
 
+/**
+ * Daily listening plan (giai đoạn 7.3): one row per day ([date] ISO, local). Items and content gaps as
+ * JSON; done flags are derived from the attempts after [createdAt].
+ */
+@Entity(tableName = "listening_daily_plans")
+data class ListeningDailyPlanEntity(
+    @PrimaryKey val date: String,
+    val minutes: Int,
+    @ColumnInfo(name = "config_version") val configVersion: String,
+    @ColumnInfo(name = "source_attempts") val sourceAttempts: Int,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "items_json") val itemsJson: String,
+    @ColumnInfo(name = "gaps_json") val gapsJson: String,
+)
+
 /** Metadata of one audio file of a lesson; [path] is relative to the pack's root. */
 @Entity(
     tableName = "listening_audio",

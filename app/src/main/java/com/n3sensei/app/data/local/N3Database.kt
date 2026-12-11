@@ -94,6 +94,7 @@ import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
 import com.n3sensei.app.data.local.entity.ListeningDictationResultEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningDailyPlanEntity
 import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
@@ -180,6 +181,7 @@ import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
         ListeningSkillProfileEntity::class,
         ListeningSkillHistoryEntity::class,
         ListeningDiagnosisEntity::class,
+        ListeningDailyPlanEntity::class,
         ListeningSessionEntity::class,
         ListeningSessionSlotEntity::class,
         ListeningLessonStateEntity::class,
@@ -203,7 +205,7 @@ abstract class N3Database : RoomDatabase() {
     abstract fun listeningDao(): ListeningDao
 
     companion object {
-        const val VERSION = 27
+        const val VERSION = 28
         const val NAME = "n3sensei.db"
 
         /**

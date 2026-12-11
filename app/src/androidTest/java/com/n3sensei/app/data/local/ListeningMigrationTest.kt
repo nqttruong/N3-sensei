@@ -283,6 +283,22 @@ class ListeningMigrationTest {
     }
 
     @Test
+    fun v27ToV28_addsTheDailyPlanTable_andEveryV27RowIsUnchanged() {
+        val v27 = schema(27)
+        val before = helper.createDatabase(name, 27).use { db ->
+            db.execSQL("PRAGMA foreign_keys = ON")
+            fill(db, v27)
+            digests(db, v27)
+        }
+        helper.runMigrationsAndValidate(name, 28, true, N3Migrations.MIGRATION_27_28).use { db ->
+            assertEquals(before, digests(db, v27))
+            assertEquals(setOf("listening_daily_plans"), (schema(28).map { it.name } - v27.map { it.name }.toSet()).toSet())
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM listening_daily_plans"))
+            db.query("PRAGMA integrity_check").use { c -> c.moveToFirst(); assertEquals("ok", c.getString(0)) }
+        }
+    }
+
+    @Test
     fun v16ToV22_theWholeChainRuns_andKeepsTheV16Rows() {
         val v16 = schema(16)
         val before = helper.createDatabase(name, 16).use { db ->

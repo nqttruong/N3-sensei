@@ -1,5 +1,6 @@
 package com.n3sensei.app.domain.repository
 
+import com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings
 import com.n3sensei.app.domain.widget.WidgetSettings
 import com.n3sensei.app.domain.model.JlptLevel
 import com.n3sensei.app.domain.model.ThemeMode
@@ -36,4 +37,7 @@ interface UserPreferencesRepository {
 
     /** The JLPT level the app shows (see [UserPreferences.studyLevel]). */
     suspend fun setStudyLevel(level: JlptLevel)
+
+    /** Listening plan length and favourite topics (test doubles may keep the default no-op). */
+    suspend fun setListeningPlanSettings(settings: ListeningPlanSettings) = Unit
 }

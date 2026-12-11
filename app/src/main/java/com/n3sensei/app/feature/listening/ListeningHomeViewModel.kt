@@ -2,6 +2,8 @@ package com.n3sensei.app.feature.listening
 
 import com.n3sensei.app.domain.listening.dictation.DictationStats
 import com.n3sensei.app.domain.listening.quick.QuickTally
+import com.n3sensei.app.domain.listening.recommend.ListeningPlanService
+import com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings
 import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import androidx.lifecycle.ViewModel
@@ -47,6 +49,8 @@ data class ListeningHomeUiState(
     val quick: QuickResponseHomeInfo = QuickResponseHomeInfo(0, QuickTally.EMPTY),
     /** The skill profile (null when not tracked here, e.g. previews). */
     val skills: SkillProfile? = null,
+    /** Today's recommended plan (null when not planned here, e.g. previews). */
+    val plan: PlanUi? = null,
 ) {
     val totalLessons: Int get() = lessonsByType.values.sum()
 }
@@ -87,7 +91,28 @@ class ListeningHomeViewModel(
     private val loadFixture: (suspend () -> ListeningImportReport)? = null,
     private val archives: ListeningArchiveInstaller? = null,
     private val skills: ListeningSkillTracker? = null,
+    private val planner: ListeningPlanService? = null,
 ) : ViewModel() {
+
+    /** The next load makes a fresh plan (keeping what was done today). */
+    private var renewPlanNext = false
+
+    fun setPlanMinutes(minutes: Int) = updatePlan { it.copy(minutes = minutes) }
+
+    fun togglePlanTopic(topic: String) = updatePlan { s -> s.copy(favoriteTopics = if (topic in s.favoriteTopics) s.favoriteTopics - topic else s.favoriteTopics + topic) }
+
+    fun renewPlan() {
+        renewPlanNext = true
+        retry()
+    }
+
+    private fun updatePlan(change: (ListeningPlanSettings) -> ListeningPlanSettings) {
+        val p = planner ?: return
+        viewModelScope.launch {
+            p.setSettings(change)
+            retry()
+        }
+    }
 
     private val reload = MutableStateFlow(0)
 
@@ -185,6 +210,10 @@ class ListeningHomeViewModel(
                 DictationStats.of(dictationAttempts, if (dictationAttempts.isEmpty()) emptyList() else progress.dictationRecords()),
             ),
             skills = skills?.let { runCatching { it.profile() }.getOrNull() },
+            plan = planner?.let { p ->
+                val renew = renewPlanNext.also { renewPlanNext = false }
+                runCatching { PlanUi(p.today(renew), lessons.associate { it.id to it.title }, lessons.map { it.topic }.distinct().sorted(), p.settings()) }.getOrNull()
+            },
             quick = QuickResponseHomeInfo(
                 byType[ListeningQuestionType.QUICK_RESPONSE] ?: 0,
                 QuickTally(quickAttempts.size, quickAttempts.count { it.correct == true }, quickAttempts.count { it.answer.selectedOptionId == null }, emptyList(), 0),

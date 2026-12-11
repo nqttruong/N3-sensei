@@ -406,6 +406,41 @@ class ListeningRepositoryTest {
     }
 
     @Test
+    fun dailyPlan_isStoredPerDay_markedDoneAfterPractice_andGapsAreReported() = runTest {
+        importer.import(sample, source)
+        val settings = object : com.n3sensei.app.domain.listening.recommend.ListeningPlanSettingsStore {
+            var value = com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings(30)
+            override suspend fun settings() = value
+            override suspend fun save(settings: com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings) { value = settings }
+        }
+        val tracker = com.n3sensei.app.domain.listening.skill.ListeningSkillTracker(content, progress)
+        val planner = com.n3sensei.app.domain.listening.recommend.ListeningPlanService(
+            content, progress, tracker, com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisService(content, progress, progress), settings, clock,
+        )
+        val plan = planner.today()
+        assertTrue(plan.items.isNotEmpty())
+        assertEquals(plan, progress.storedPlan(plan.date))
+        // The sample has two lessons: each is in the plan once, in whichever form was chosen.
+        val lessonItem = plan.items.first { it.item.lessonId == task }
+        clock.advance(60_000)
+        val base = answer("pl1", lessonId = task)
+        progress.recordAttempt(
+            when (lessonItem.item.kind) {
+                com.n3sensei.app.domain.listening.recommend.PracticeKind.CHUNK_DRILL ->
+                    base.copy(mode = ListeningMode.CHUNK, questionId = com.n3sensei.app.domain.listening.chunk.ChunkListeningRecords.questionId(lessonItem.item.itemId!!, "sentence"))
+                com.n3sensei.app.domain.listening.recommend.PracticeKind.DICTATION ->
+                    base.copy(mode = ListeningMode.DICTATION, questionId = com.n3sensei.app.domain.listening.dictation.DictationRecords.questionId(lessonItem.item.itemId!!))
+                else -> base
+            },
+        )
+        val updated = planner.today()
+        assertTrue(updated.items.first { it.item.key == lessonItem.item.key }.done)
+        assertEquals(updated, progress.storedPlan(plan.date))
+        assertEquals(listOf(updated), progress.plansSince(plan.date.minusDays(1)))
+        assertTrue(planner.gapReport().toJson().contains("n3sensei-listening-content-gaps"))
+    }
+
+    @Test
     fun aQuickResponseSession_keepsTheOpenExamSession_andTheOtherWayRound() = runTest {
         val t0 = clock.instant()
         fun session(id: String, mode: ListeningMode) =

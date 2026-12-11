@@ -98,6 +98,9 @@ import kotlinx.serialization.Serializable
 /** One quick-response session: a new one with this setup, or the open one ([resume]). */
 @Serializable data class QuickResponseSessionRoute(val mode: String = "", val count: Int = 5, val function: String? = null, val resume: Boolean = false)
 
+/** Hồ sơ kỹ năng nghe: every skill with its real data and weekly progress; content-gap export. */
+@Serializable data object ListeningSkillProfileRoute
+
 /** Phân tích nguyên nhân lỗi nghe: hypotheses with their evidence and exercises to check them. */
 @Serializable data object ListeningDiagnosisRoute
 

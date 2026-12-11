@@ -20,6 +20,25 @@ Ngày 2026-12-10. Thiết kế ở [LISTENING_ARCHITECTURE.md](LISTENING_ARCHITE
 | P1 (một phần, giai đoạn 3.1) | Knowledge Base `tools/listening_ai/`: trích xuất, chuẩn hóa, gộp trùng, kiểm tra; mục biên soạn cho nghe; quyền theo nguồn; cơ chế import nguồn bổ sung; 41 unit test. Chưa có bước sinh bài, chưa gọi Claude API |
 | M0, M5–M8, P2–P3 | Chưa bắt đầu |
 
+### 0.17. Kết quả giai đoạn 7.3: Adaptive Listening Recommendation Engine (2026-12-11)
+
+- Chọn bài tiếp theo và lập kế hoạch ngày (Kiểm tra, Trọng tâm, Củng cố, Nội dung mới) cho phiên 5/10/15/20/30 phút.
+  - Dựa trên hồ sơ kỹ năng, phân tích lỗi, lịch sử, độ khó, lần ôn gần nhất, chủ đề yêu thích và kho bài.
+  - Hoàn toàn offline. Hàm điểm và trọng số nằm trong `RecommendationConfig`; mỗi đề xuất kèm lý do bằng lời dễ hiểu (kiến trúc §13).
+- Có exploration cho kỹ năng chưa đủ dữ liệu, tránh lặp bài, và kiểm tra chuyển giao bằng bài mới cùng cấu trúc ngữ pháp.
+- Thiếu bài thì chọn bài thay thế và ghi content gap; xuất báo cáo JSON cho pipeline sinh bài.
+- Màn Nghe có thẻ "AI đề xuất hôm nay" (chọn thời lượng, chủ đề yêu thích, "Đề xuất lại"). Kế hoạch tự cập nhật sau mỗi bài đã luyện.
+- Màn mới "Hồ sơ kỹ năng nghe" có tiến bộ theo tuần.
+- Room v28: thêm 1 bảng.
+- **Kiểm thử:**
+  - JVM: `ListeningRecommenderTest` (16: cold start, kho rỗng, yếu câu dài, yếu phản xạ, dữ liệu thưa, kho nhỏ, tránh lặp, củng cố, chuyển giao có và không có bài cùng cấu trúc, mọi thời lượng, chủ đề yêu thích, chuẩn hóa và cấu hình, mức độ khó, tính tất định, loại trừ bài đã làm), `ListeningPlanServiceTest` (4), `SkillProgressTest`, mapper;
+  - instrumented trên emulator: migration 27→28, kế hoạch qua Room thật, thẻ kế hoạch, màn hồ sơ.
+- **Giới hạn:**
+  - Trọng số là giá trị khởi đầu, chưa hiệu chỉnh.
+  - "Tương tự cấu trúc" dựa trên `grammarTags` của gói bài.
+  - Thời lượng là ước tính.
+  - Gói mẫu hiện chỉ có 15 bài nên gap sẽ xuất hiện nhiều.
+
 ### 0.16. Kết quả giai đoạn 7.2: Listening Error Diagnosis Engine (2026-12-11)
 
 - Phân tích nguyên nhân có khả năng gây lỗi nghe, theo 9 giả thuyết, từ:
@@ -415,7 +434,7 @@ M0 Spike & quyết định ──┬─► M1 Gỡ Thi thử/Sổ lỗi/Phân t�
   - timer;
   - UI mỗi chế độ.
 
-### M6: Adaptive Engine, lịch ôn, Insights — 🟡 Skill Tracking (7.1) và Error Diagnosis (7.2) xong (2026-12-11)
+### M6: Adaptive Engine, lịch ôn, Insights — 🟡 Skill Tracking (7.1), Error Diagnosis (7.2), Recommendation và kế hoạch ngày (7.3) xong (2026-12-11)
 - `AdaptiveEngine`, `ListeningScheduler` (ladder riêng), `ListeningSessionPlanner`, `ListeningAnalytics`, chuỗi khắc phục EXAM → CHUNK → DICTATION.
 - Chế độ "Luyện thông minh" ở `ListeningHomeScreen`; `ListeningInsightsScreen`; cài đặt số bài mới mỗi ngày và tốc độ mặc định.
 - Thêm phần `listening` tùy chọn vào sao lưu (`BackupData`, `BackupCodec`).

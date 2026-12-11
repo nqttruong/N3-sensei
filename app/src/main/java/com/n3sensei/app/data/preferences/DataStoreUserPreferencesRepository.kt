@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import com.n3sensei.app.domain.model.JlptLevel
+import com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.n3sensei.app.domain.model.ThemeMode
 import com.n3sensei.app.domain.model.UserPreferences
@@ -62,6 +63,8 @@ class DataStoreUserPreferencesRepository(
         val REMINDER_LESSONS_GRAMMAR = stringSetPreferencesKey("reminder_lessons_grammar")
         val WIDGET_MODE = stringPreferencesKey("widget_mode")
         val DAILY_STUDY_MINUTES = intPreferencesKey("daily_study_minutes")
+        val LISTENING_PLAN_MINUTES = intPreferencesKey("listening_plan_minutes")
+        val LISTENING_FAVORITE_TOPICS = stringSetPreferencesKey("listening_favorite_topics")
         /** JLPT level code ("N3", "N2"); absent or unknown: N3. */
         val STUDY_LEVEL = stringPreferencesKey("study_level")
         val WIDGET_LESSON = intPreferencesKey("widget_lesson")
@@ -94,6 +97,10 @@ class DataStoreUserPreferencesRepository(
                 dailyStudyMinutes = prefs[Keys.DAILY_STUDY_MINUTES]?.takeIf { it in 1..600 } ?: UserPreferences.DEFAULT_DAILY_STUDY_MINUTES,
                 studyLevel = JlptLevel.fromCode(prefs[Keys.STUDY_LEVEL]) ?: JlptLevel.DEFAULT,
                 quickTranslate = readQuickTranslate(prefs),
+                listeningPlan = ListeningPlanSettings(
+                    minutes = prefs[Keys.LISTENING_PLAN_MINUTES]?.let(ListeningPlanSettings::minutes) ?: ListeningPlanSettings.DEFAULT_MINUTES,
+                    favoriteTopics = prefs[Keys.LISTENING_FAVORITE_TOPICS].orEmpty(),
+                ),
             )
         }
 
@@ -209,6 +216,13 @@ class DataStoreUserPreferencesRepository(
 
     override suspend fun setStudyLevel(level: JlptLevel) {
         dataStore.edit { it[Keys.STUDY_LEVEL] = level.code }
+    }
+
+    override suspend fun setListeningPlanSettings(settings: ListeningPlanSettings) {
+        dataStore.edit {
+            it[Keys.LISTENING_PLAN_MINUTES] = ListeningPlanSettings.minutes(settings.minutes)
+            it[Keys.LISTENING_FAVORITE_TOPICS] = settings.favoriteTopics
+        }
     }
 
     override suspend fun setDailyStudyMinutes(minutes: Int) {

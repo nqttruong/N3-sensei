@@ -23,7 +23,20 @@ import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
+import com.n3sensei.app.data.local.entity.ListeningDailyPlanEntity
 import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
+import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.quick.QuickResponseMode
+import com.n3sensei.app.domain.listening.recommend.ContentGap
+import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
+import com.n3sensei.app.domain.listening.recommend.GapKind
+import com.n3sensei.app.domain.listening.recommend.PlanBlock
+import com.n3sensei.app.domain.listening.recommend.PlanItem
+import com.n3sensei.app.domain.listening.recommend.PracticeItem
+import com.n3sensei.app.domain.listening.recommend.PracticeKind
+import com.n3sensei.app.domain.listening.recommend.Reason
+import com.n3sensei.app.domain.listening.recommend.ReasonCode
+import java.time.LocalDate
 import com.n3sensei.app.domain.listening.diagnosis.DiagnosisComparison
 import com.n3sensei.app.domain.listening.diagnosis.DiagnosisConfidence
 import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
@@ -353,6 +366,55 @@ internal object ListeningMappers {
     fun skillStateEntity(s: ListeningSkillEstimate, now: Instant) = ListeningSkillStateEntity(
         s.skill, s.rating, s.attempts, s.correct, (s.updatedAt ?: now).toEpochMilli(),
     )
+
+    // ---- Daily plan ----
+
+    @Serializable private data class ReasonJson(val code: String, val skill: String? = null, val hypothesis: String? = null, val number: Int? = null, val text: String? = null)
+    @Serializable private data class PlanItemJson(
+        val block: String, val kind: String, val lessonId: String? = null, val itemId: String? = null, val exam: Boolean = false,
+        val quickMode: String? = null, val count: Int = 0, val minutes: Int, val reasons: List<ReasonJson>, val priority: Double? = null,
+        val substitute: Boolean = false, val done: Boolean = false,
+    )
+    @Serializable private data class GapJson(
+        val kind: String, val skill: String? = null, val hypothesis: String? = null, val practice: String? = null,
+        val questionType: String? = null, val difficulty: Int? = null, val grammarTag: String? = null,
+    )
+
+    fun dailyPlanRow(p: DailyListeningPlan) = ListeningDailyPlanEntity(
+        date = p.date.toString(), minutes = p.minutes, configVersion = p.configVersion, sourceAttempts = p.sourceAttempts, createdAt = p.createdAt.toEpochMilli(),
+        itemsJson = json.encodeToString(ListSerializer(PlanItemJson.serializer()), p.items.map { i ->
+            PlanItemJson(
+                i.block.name, i.item.kind.name, i.item.lessonId, i.item.itemId, i.item.exam, i.item.quickMode?.name, i.item.count, i.minutes,
+                i.reasons.map { ReasonJson(it.code.name, it.skill?.name, it.hypothesis?.name, it.number, it.text) }, i.priority, i.substitute, i.done,
+            )
+        }),
+        gapsJson = json.encodeToString(ListSerializer(GapJson.serializer()), p.gaps.map { g ->
+            GapJson(g.kind.name, g.skill?.name, g.hypothesis?.name, g.practice?.name, g.questionType?.name, g.difficulty, g.grammarTag)
+        }),
+    )
+
+    /** Null when the row cannot be read back (another version): the plan is then made again. */
+    fun dailyPlan(r: ListeningDailyPlanEntity): DailyListeningPlan? = runCatching {
+        DailyListeningPlan(
+            date = LocalDate.parse(r.date), minutes = r.minutes,
+            items = json.decodeFromString(ListSerializer(PlanItemJson.serializer()), r.itemsJson).map { i ->
+                PlanItem(
+                    PlanBlock.valueOf(i.block),
+                    PracticeItem(PracticeKind.valueOf(i.kind), i.lessonId, i.itemId, i.exam, i.quickMode?.let(QuickResponseMode::valueOf), i.count),
+                    i.minutes,
+                    i.reasons.map { Reason(ReasonCode.valueOf(it.code), it.skill?.let(ListeningSkill::valueOf), it.hypothesis?.let(ListeningHypothesis::valueOf), it.number, it.text) },
+                    i.priority, i.substitute, i.done,
+                )
+            },
+            gaps = json.decodeFromString(ListSerializer(GapJson.serializer()), r.gapsJson).map { g ->
+                ContentGap(
+                    GapKind.valueOf(g.kind), g.skill?.let(ListeningSkill::valueOf), g.hypothesis?.let(ListeningHypothesis::valueOf),
+                    g.practice?.let(PracticeKind::valueOf), g.questionType?.let(ListeningQuestionType::valueOf), g.difficulty, g.grammarTag,
+                )
+            },
+            configVersion = r.configVersion, sourceAttempts = r.sourceAttempts, createdAt = Instant.ofEpochMilli(r.createdAt),
+        )
+    }.getOrNull()
 
     // ---- Error diagnosis ----
 

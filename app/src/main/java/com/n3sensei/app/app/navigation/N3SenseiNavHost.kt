@@ -6,7 +6,13 @@ import com.n3sensei.app.feature.listening.QuickResponseHomeViewModel
 import com.n3sensei.app.feature.listening.QuickResponseScreen
 import com.n3sensei.app.feature.listening.QuickResponseViewModel
 import com.n3sensei.app.domain.listening.quick.QuickResponseMode
-import com.n3sensei.app.domain.listening.diagnosis.ExerciseKind
+import com.n3sensei.app.domain.listening.recommend.ListeningPlanService
+import com.n3sensei.app.domain.listening.recommend.ListeningRecommender
+import com.n3sensei.app.domain.listening.recommend.PracticeItem
+import com.n3sensei.app.domain.listening.recommend.PracticeKind
+import com.n3sensei.app.domain.listening.recommend.PreferencesPlanSettingsStore
+import com.n3sensei.app.feature.listening.ListeningSkillProfileScreen
+import com.n3sensei.app.feature.listening.ListeningSkillProfileViewModel
 import com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisService
 import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
 import com.n3sensei.app.feature.listening.ListeningDiagnosisScreen
@@ -214,13 +220,36 @@ fun N3SenseiNavHost(
             }
             composable<ListeningHomeRoute> {
                 ListeningHomeScreen(
-                    viewModel = appViewModel { ListeningHomeViewModel(listeningContentRepository, listeningProgressRepository, listeningFixtureLoader, listeningArchiveInstaller, ListeningSkillTracker(listeningContentRepository, listeningProgressRepository)) },
+                    viewModel = appViewModel {
+                        val tracker = ListeningSkillTracker(listeningContentRepository, listeningProgressRepository)
+                        val planner = ListeningPlanService(
+                            listeningContentRepository, listeningProgressRepository, tracker,
+                            ListeningDiagnosisService(listeningContentRepository, listeningProgressRepository, listeningSelfReportRepository),
+                            PreferencesPlanSettingsStore(userPreferencesRepository),
+                        )
+                        ListeningHomeViewModel(listeningContentRepository, listeningProgressRepository, listeningFixtureLoader, listeningArchiveInstaller, tracker, planner)
+                    },
                     onOpenType = { navController.navigate(ListeningLessonsRoute(it.name)) },
                     onResumeSession = { navController.navigate(ListeningSessionRoute(resume = true)) },
                     onOpenChunk = { navController.navigate(ChunkListeningRoute) },
                     onOpenDictation = { navController.navigate(DictationListRoute) },
                     onOpenQuick = { navController.navigate(QuickResponseRoute) },
                     onOpenDiagnosis = { navController.navigate(ListeningDiagnosisRoute) },
+                    onOpenPlanItem = { navController.openPractice(it.item) },
+                    onOpenProfile = { navController.navigate(ListeningSkillProfileRoute) },
+                )
+            }
+            composable<ListeningSkillProfileRoute> {
+                ListeningSkillProfileScreen(
+                    viewModel = appViewModel {
+                        val tracker = ListeningSkillTracker(listeningContentRepository, listeningProgressRepository)
+                        val planner = ListeningPlanService(
+                            listeningContentRepository, listeningProgressRepository, tracker,
+                            ListeningDiagnosisService(listeningContentRepository, listeningProgressRepository, listeningSelfReportRepository),
+                            PreferencesPlanSettingsStore(userPreferencesRepository),
+                        )
+                        ListeningSkillProfileViewModel(tracker::profile, planner::gapReport.let { f -> suspend { f(30) } })
+                    },
                 )
             }
             composable<ListeningDiagnosisRoute> {
@@ -229,14 +258,7 @@ fun N3SenseiNavHost(
                         val service = ListeningDiagnosisService(listeningContentRepository, listeningProgressRepository, listeningSelfReportRepository)
                         ListeningDiagnosisViewModel(service::report, listeningContentRepository)
                     },
-                    onExercise = { e ->
-                        when (e.kind) {
-                            ExerciseKind.CHUNK_DRILL -> navController.navigate(ChunkDrillRoute(e.lessonId!!, e.itemId!!))
-                            ExerciseKind.DICTATION -> navController.navigate(DictationRoute(e.lessonId!!, e.itemId!!))
-                            ExerciseKind.EXAM_LESSON -> navController.navigate(ListeningSessionRoute(lessonId = e.lessonId, conditions = SessionConditions.EXAM.name))
-                            ExerciseKind.QUICK_CHALLENGE -> navController.navigate(QuickResponseSessionRoute(QuickResponseMode.CHALLENGE.name, 5))
-                        }
-                    },
+                    onExercise = { e -> navController.openPractice(ListeningRecommender.practice(e)) },
                 )
             }
             composable<QuickResponseRoute> {
@@ -787,4 +809,14 @@ private fun NavHostController.navigateToItem(ref: ItemRef) {
 private fun retiredGroupLabel(): (String) -> String {
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
     return { id -> resources.getString(com.n3sensei.app.R.string.contrast_group_retired_title, id) }
+}
+
+/** Opens one practice item (a recommended or diagnostic one) in its own screen. */
+private fun NavHostController.openPractice(item: PracticeItem) {
+    when (item.kind) {
+        PracticeKind.CHUNK_DRILL -> navigate(ChunkDrillRoute(item.lessonId!!, item.itemId!!))
+        PracticeKind.DICTATION -> navigate(DictationRoute(item.lessonId!!, item.itemId!!))
+        PracticeKind.LESSON -> navigate(ListeningSessionRoute(lessonId = item.lessonId, conditions = (if (item.exam) SessionConditions.EXAM else SessionConditions.PRACTICE).name))
+        PracticeKind.QUICK_SESSION -> navigate(QuickResponseSessionRoute((item.quickMode ?: QuickResponseMode.STANDARD).name, item.count.coerceAtLeast(1)))
+    }
 }

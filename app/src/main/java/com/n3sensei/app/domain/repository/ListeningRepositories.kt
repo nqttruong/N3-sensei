@@ -18,6 +18,8 @@ import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
 import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
+import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
+import java.time.LocalDate
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
 import com.n3sensei.app.domain.listening.PackStorage
@@ -219,4 +221,14 @@ interface ListeningProgressRepository {
     suspend fun storedDiagnoses(): DiagnosisReport? = null
 
     suspend fun saveDiagnoses(report: DiagnosisReport) = Unit
+
+    // ---- Daily listening plan (giai đoạn 7.3): one per day ----
+
+    suspend fun storedPlan(date: LocalDate): DailyListeningPlan? = null
+
+    /** Replaces the plan of its date. */
+    suspend fun savePlan(plan: DailyListeningPlan) = Unit
+
+    /** Plans from [from] (inclusive), oldest first. */
+    suspend fun plansSince(from: LocalDate): List<DailyListeningPlan> = emptyList()
 }

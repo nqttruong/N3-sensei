@@ -23,6 +23,8 @@ import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
 import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
+import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
+import java.time.LocalDate
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSlotState
 import com.n3sensei.app.domain.listening.ListeningTally
@@ -103,6 +105,12 @@ class OfflineListeningProgressRepository(
     override suspend fun selfReportsOfSession(sessionId: String): List<ListeningSelfReport> = selfReports(dao.selfReportRowsOfSession(sessionId))
 
     override suspend fun allSelfReports(): List<ListeningSelfReport> = selfReports(dao.allSelfReportRows())
+
+    override suspend fun storedPlan(date: LocalDate): DailyListeningPlan? = dao.dailyPlan(date.toString())?.let(ListeningMappers::dailyPlan)
+
+    override suspend fun savePlan(plan: DailyListeningPlan) = dao.upsertDailyPlan(ListeningMappers.dailyPlanRow(plan))
+
+    override suspend fun plansSince(from: LocalDate): List<DailyListeningPlan> = dao.dailyPlansSince(from.toString()).mapNotNull(ListeningMappers::dailyPlan)
 
     override suspend fun storedDiagnoses(): DiagnosisReport? = ListeningMappers.diagnosisReport(dao.diagnoses())
 

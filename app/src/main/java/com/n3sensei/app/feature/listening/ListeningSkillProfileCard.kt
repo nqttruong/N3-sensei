@@ -25,11 +25,14 @@ import com.n3sensei.app.domain.listening.skill.SkillState
  * so no percentage is shown; a skill without enough evidence says so instead of looking weak.
  */
 @Composable
-fun SkillProfileCard(profile: SkillProfile, modifier: Modifier = Modifier) {
+fun SkillProfileCard(profile: SkillProfile, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
     N3Card(modifier = modifier.testTag(ListeningTags.SKILLS)) {
         Text(stringResource(R.string.skill_profile_title), style = MaterialTheme.typography.titleSmall)
         Caption(stringResource(R.string.skill_profile_note))
         ListeningSkill.entries.forEach { SkillLine(profile.state(it)) }
+        onOpen?.let {
+            androidx.compose.material3.OutlinedButton(onClick = it, modifier = Modifier.testTag(ListeningTags.SKILLS_OPEN)) { Text(stringResource(R.string.profile_open)) }
+        }
     }
 }
 

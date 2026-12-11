@@ -20,6 +20,7 @@ import com.n3sensei.app.data.local.entity.ListeningPackEntity
 import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningDailyPlanEntity
 import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
@@ -404,6 +405,15 @@ abstract class ListeningDao {
     @Insert protected abstract suspend fun insertSkillProfiles(rows: List<ListeningSkillProfileEntity>)
 
     @Insert protected abstract suspend fun insertSkillHistory(rows: List<ListeningSkillHistoryEntity>)
+
+    @Query("SELECT * FROM listening_daily_plans WHERE date = :date")
+    abstract suspend fun dailyPlan(date: String): ListeningDailyPlanEntity?
+
+    @Query("SELECT * FROM listening_daily_plans WHERE date >= :from ORDER BY date")
+    abstract suspend fun dailyPlansSince(from: String): List<ListeningDailyPlanEntity>
+
+    @Upsert
+    abstract suspend fun upsertDailyPlan(plan: ListeningDailyPlanEntity)
 
     @Query("SELECT * FROM listening_diagnoses ORDER BY hypothesis")
     abstract suspend fun diagnoses(): List<ListeningDiagnosisEntity>

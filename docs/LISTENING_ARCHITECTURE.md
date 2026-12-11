@@ -571,6 +571,38 @@ Toàn bộ nằm trong `domain/listening`, thuần Kotlin và tất định: `Ra
   - Dòng không đọc được (enum lạ, JSON hỏng) thì tính lại.
 - **Màn hình** `ListeningDiagnosisScreen` (mở từ màn Nghe): giả thuyết có bằng chứng lên trước; mỗi thẻ có trạng thái, số câu, so sánh, dấu hiệu hai chiều, cần thêm gì khi thiếu dữ liệu, nút mở bài kiểm tra. Không hiện phần trăm.
 
+**Đã làm — Adaptive Recommendation Engine (giai đoạn 7.3, `domain/listening/recommend`).** Chọn bài tiếp theo và lập "AI đề xuất hôm nay". Toàn bộ là luật tất định chạy trên máy: cùng đầu vào cho cùng kế hoạch.
+- **Đầu vào (`RecommendationInput`):**
+  - hồ sơ kỹ năng (mastery, độ mạnh bằng chứng, lần luyện cuối) và báo cáo phân tích lỗi;
+  - các bài đã cài, lịch sử câu trả lời (bài đã làm, độ khó, thời điểm);
+  - thời lượng (5/10/15/20/30 phút) và chủ đề yêu thích, lưu trong `UserPreferences.listeningPlan`.
+- **Ứng viên:** mỗi bài (trừ 即時応答), mỗi Chunk drill, mỗi dòng Dictation, và phiên Phản xạ tức thời (Tiêu chuẩn / Thử thách, 5 câu).
+  - Độ liên quan tới từng kỹ năng lấy từ `SkillWeights`, chuẩn hóa về 0..1.
+  - Thời lượng ước tính: bài = 2 × độ dài + 45 giây mỗi câu hỏi; Chunk 4 phút, Dictation 2 phút, phiên phản xạ 3 phút.
+- **Điểm ưu tiên** = weakness·0,35 + review·0,15 + uncertainty·0,20 + relevance·0,30 − repetition·0,40 − difficultyMismatch·0,30. Mỗi thành phần ở 0..1; trọng số và ngưỡng nằm trong `RecommendationConfig` (phiên bản `rec-1`).
+  - weakness = (0,8 − mastery) / 0,5, chỉ với kỹ năng đã đủ bằng chứng.
+  - review = số ngày chưa luyện / 14.
+  - uncertainty = 1 − bằng chứng / 8.
+  - relevance: giả thuyết có bằng chứng (thấp 0,4 / vừa 0,7 / cao 1) hoặc kỹ năng yếu. Đúng loại bài mà giả thuyết cần thì tính đủ, khác loại tính ×0,75. Bài thuộc chủ đề yêu thích được cộng 0,25.
+  - repetition: làm trong 24 giờ = 1; trong 3 ngày = 0,7; trong 7 ngày = 0,4; lâu hơn = 0,25; mới gặp bài ở dạng khác = 0,1; chưa từng gặp = 0.
+  - difficultyMismatch = |độ khó − mức| / 4. Mức là trung vị độ khó của 10 câu làm lần đầu gần nhất, +1 nếu đúng ≥ 80 %, −1 nếu đúng < 50 %; chưa có dữ liệu thì bắt đầu ở 2. Với kỹ năng đang ở mức "mới bắt đầu" thì hạ thêm 1 bậc.
+- **Kế hoạch ngày (`DailyListeningPlan`), theo thứ tự:**
+  1. **Kiểm tra:** bài kiểm tra cho giả thuyết mức thấp/vừa hoặc "chưa rõ". Nếu không có thì là exploration: kỹ năng ít bằng chứng nhất mà có bài luyện được nó.
+  2. **Trọng tâm:** bài có điểm ưu tiên cao nhất.
+  3. **Củng cố:** bài làm sai từ ít nhất 1 ngày trước, luyện lại ở dạng khác (Chunk, rồi Dictation, rồi làm lại bài); nếu không có thì bài dễ hơn một bậc cho kỹ năng trọng tâm.
+  4. **Nội dung mới:** bài chưa gặp có chung điểm ngữ pháp (`grammarTags`) với bài vừa luyện, nghe như thi, để kiểm tra khả năng chuyển giao.
+  
+  Phần thời gian còn lại được lấp bằng các bài trọng tâm tiếp theo. Tổng thời lượng không vượt quá thời lượng đã chọn (trừ khi chỉ có một bài). Trong một kế hoạch, mỗi bài chỉ xuất hiện một lần.
+- **Lý do đề xuất (`Reason`)** được hiển thị bằng câu dễ hiểu, ví dụ: kỹ năng cần cải thiện, bao nhiêu ngày chưa luyện, chưa đủ dữ liệu, kiểm tra giả thuyết, bài chưa gặp, độ khó vừa, ôn bài sai, cùng cấu trúc, chủ đề yêu thích, bài thay thế.
+- **Thiếu bài:** khi không có bài phù hợp, kế hoạch chọn bài gần nhất (đánh dấu là bài thay thế) và ghi lại `ContentGap`. Các trường hợp được ghi: không có bài mới ở mức của người học, không có bài nào luyện kỹ năng đó, không có bài kiểm tra cho giả thuyết, không có bài cùng cấu trúc.
+  - `ContentGapReport` gộp các gap của 30 ngày thành JSON (`format: n3sensei-listening-content-gaps`).
+  - Xuất từ màn Hồ sơ kỹ năng ra `Android/data/<app>/files/reports/listening-content-gaps.json`. Báo cáo chỉ chứa số ngày và ngày gặp, không có dữ liệu cá nhân.
+- **Lưu và cập nhật (`ListeningPlanService`):** `listening_daily_plans` (Room v28) lưu mỗi ngày một kế hoạch.
+  - Một mục được tính là xong khi có câu trả lời cho đúng nội dung đó sau thời điểm lập kế hoạch.
+  - Khi có câu trả lời mới (màn Nghe tự tải lại), khi đổi thời lượng hoặc khi bấm "Đề xuất lại": giữ các mục đã xong, chọn lại phần còn lại bằng hồ sơ và phân tích mới.
+- **Mở bài:** "Kiểm tra" và "Nội dung mới" mở ở điều kiện thi; "Trọng tâm" và "Củng cố" mở ở chế độ luyện tập. Chunk, Dictation và Phản xạ mở màn của chúng.
+- **Màn Hồ sơ kỹ năng nghe** (`ListeningSkillProfileScreen`): mỗi kỹ năng hiện mức độ, độ mạnh bằng chứng, số câu lần đầu đúng, phân bố độ khó, lần luyện cuối, số câu có trợ giúp, đường diễn biến ước lượng và bảng tiến bộ theo tuần (`SkillProgress`). Chỉ dùng dữ liệu đã lưu; kỹ năng chưa có câu trả lời thì nói rõ.
+
 1. **Năng lực theo kỹ năng** (kế hoạch ban đầu, Elo / Rasch 1 tham số):
    - kỹ năng gồm 5 dạng đề và các skill tag;
    - mỗi kỹ năng có `θ` (bắt đầu 0) trong `listening_skill_states`;
@@ -643,6 +675,7 @@ Chi tiết file ở APP_AUDIT §5. Thứ tự và cách làm ở LISTENING_ROADM
 - ✅ **`MIGRATION_24_25`** (giai đoạn 6.2, 2026-12-11): `ALTER TABLE listening_lessons ADD COLUMN dictations_json TEXT NOT NULL DEFAULT '[]'` và `CREATE TABLE listening_dictation_results` (khóa `request_id`, chỉ mục `lesson_id`). Không đổi hay xóa dòng nào; schema `25.json`. Test: `ListeningMigrationTest.v24ToV25_…`.
 - ✅ **`MIGRATION_25_26`** (giai đoạn 7.1, 2026-12-11): `CREATE TABLE listening_skill_profiles`, `CREATE TABLE listening_skill_history` (khóa `skill, request_id`, chỉ mục `skill, at`). Không đổi dòng nào có sẵn; schema `26.json`. Test: `ListeningMigrationTest.v25ToV26_…`.
 - ✅ **`MIGRATION_26_27`** (giai đoạn 7.2, 2026-12-11): `CREATE TABLE listening_diagnoses` (khóa `hypothesis`). Không đổi dòng nào có sẵn; schema `27.json`. Test: `ListeningMigrationTest.v26ToV27_…`.
+- ✅ **`MIGRATION_27_28`** (giai đoạn 7.3, 2026-12-11): `CREATE TABLE listening_daily_plans` (khóa `date`). Không đổi dòng nào có sẵn; schema `28.json`. Test: `ListeningMigrationTest.v27ToV28_…`.
 - **Không** dùng `fallbackToDestructiveMigration`. Room mở DB v22 bằng app v21 (hạ cấp) sẽ lỗi, xem §17.
 - ✅ **Test migration** (`ListeningMigrationTest`, dùng `MigrationTestHelper`, đạt trên `emulator-5554`):
   - dựng DB v21 từ chính `21.json`: hai dòng có liên kết cho **mọi** bảng trong 65 bảng (tiến độ, lịch sử, phiên, slot, exam/error/sync giữ lại, Contrast), bật khóa ngoại, rồi migrate lên 22;

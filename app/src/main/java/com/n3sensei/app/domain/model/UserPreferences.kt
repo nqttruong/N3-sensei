@@ -1,5 +1,6 @@
 package com.n3sensei.app.domain.model
 
+import com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings
 import com.n3sensei.app.domain.translate.QuickTranslateSettings
 import com.n3sensei.app.domain.widget.WidgetSettings
 import com.n3sensei.app.domain.reminder.ReminderSettings
@@ -26,6 +27,8 @@ data class UserPreferences(
      * it. N3 for every learner who never chose, as the app was before other levels existed.
      */
     val studyLevel: JlptLevel = JlptLevel.DEFAULT,
+    /** Listening: length of the daily listening plan and favourite topics (giai đoạn 7.3). */
+    val listeningPlan: ListeningPlanSettings = ListeningPlanSettings(),
 ) {
     companion object {
         const val DEFAULT_DAILY_STUDY_MINUTES = 20

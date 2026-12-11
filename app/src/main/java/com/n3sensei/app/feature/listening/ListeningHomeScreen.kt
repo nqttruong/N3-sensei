@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.R
+import com.n3sensei.app.domain.listening.recommend.PlanItem
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.GlyphSize
 import com.n3sensei.app.core.designsystem.component.GlyphTile
@@ -175,6 +176,7 @@ object ListeningTags {
     fun dictationError(index: Int) = "dictation_error_$index"
     fun dictationLine(stage: com.n3sensei.app.domain.listening.dictation.DictationStage) = "dictation_line_${stage.name}"
     const val SKILLS = "listening_skills"
+    const val SKILLS_OPEN = "listening_skills_open"
     fun skill(s: com.n3sensei.app.domain.listening.ListeningSkill) = "listening_skill_${s.name}"
     const val QUICK_HOME = "quick_home"
     const val QUICK_RESUME = "quick_resume"
@@ -239,6 +241,8 @@ fun ListeningHomeScreen(
     onOpenDictation: () -> Unit = {},
     onOpenQuick: () -> Unit = {},
     onOpenDiagnosis: (() -> Unit)? = null,
+    onOpenPlanItem: (PlanItem) -> Unit = {},
+    onOpenProfile: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val fixture by viewModel.fixture.collectAsStateWithLifecycle()
@@ -258,6 +262,8 @@ fun ListeningHomeScreen(
         onOpenDictation = onOpenDictation,
         onOpenQuick = onOpenQuick,
         onOpenDiagnosis = onOpenDiagnosis,
+        planActions = PlanActions(viewModel::setPlanMinutes, viewModel::togglePlanTopic, viewModel::renewPlan, onOpenPlanItem),
+        onOpenProfile = onOpenProfile,
         packs = if (viewModel.canImport) {
             PackActions(
                 import = import,
@@ -299,12 +305,14 @@ fun ListeningHomeContent(
     onOpenDictation: () -> Unit = {},
     onOpenQuick: () -> Unit = {},
     onOpenDiagnosis: (() -> Unit)? = null,
+    planActions: PlanActions = PlanActions(),
+    onOpenProfile: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.HOME)) {
         if (state is UiState.Error) {
             ErrorContent(onRetry = onRetry, message = stringResource(R.string.listening_error))
         } else {
-            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis) }
+            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis, planActions, onOpenProfile) }
         }
     }
 }
@@ -321,6 +329,8 @@ private fun HomeSections(
     onOpenDictation: () -> Unit,
     onOpenQuick: () -> Unit,
     onOpenDiagnosis: (() -> Unit)?,
+    planActions: PlanActions,
+    onOpenProfile: (() -> Unit)?,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
@@ -341,6 +351,8 @@ private fun HomeSections(
                 androidx.compose.material3.Button(onClick = onResumeSession) { Text(stringResource(R.string.listening_resume_action)) }
             }
         }
+        // Today's plan, computed on the device.
+        if (data.totalLessons > 0) data.plan?.let { DailyPlanCard(it, planActions) }
         if (data.totalLessons == 0) EmptyCard(fixture, onLoadFixture)
         // Content packs: shown first while nothing is installed, otherwise after the progress section.
         if (packs != null && data.totalLessons == 0) PackSection(packs)
@@ -373,7 +385,7 @@ private fun HomeSections(
         // 6. Progress, from stored answers only.
         SectionHeader(stringResource(R.string.listening_section_progress))
         N3Card(modifier = Modifier.testTag(ListeningTags.PROGRESS)) { ProgressLines(data.attemptCount, data.results) }
-        data.skills?.let { SkillProfileCard(it) }
+        data.skills?.let { SkillProfileCard(it, onOpen = onOpenProfile) }
         onOpenDiagnosis?.let { DiagnosisEntryCard(it) }
 
         if (packs != null && data.totalLessons > 0) PackSection(packs)
