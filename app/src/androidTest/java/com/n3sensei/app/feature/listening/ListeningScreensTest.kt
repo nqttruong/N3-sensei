@@ -88,6 +88,15 @@ class ListeningScreensTest {
     }
 
     @Test
+    fun packs_installedPacks_showTheirSourceAndLicense_withTheVoiceCredit() {
+        val info = InstalledPackInfo("n3-core", "Nghe N3", 2, 10, "Nội dung: N3 Sensei. Audio: VOICEVOX Nemo", false)
+        home(UiState.Success(data(counts = mapOf(ListeningQuestionType.TASK_BASED to 10)).copy(packs = listOf(info))), packs = packs())
+        compose.onNodeWithTag(ListeningTags.packInfo("n3-core")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.listening_pack_installed, "Nghe N3", 2, 10)).assertExists()
+        compose.onNodeWithText(s(R.string.listening_pack_license, "Nội dung: N3 Sensei. Audio: VOICEVOX Nemo")).assertExists()
+    }
+
+    @Test
     fun packs_progress_disablesActions() {
         val running = PackImportState.Running(com.n3sensei.app.domain.repository.ListeningImportProgress(com.n3sensei.app.domain.repository.ListeningImportProgress.Stage.READING, 50, 100))
         home(UiState.Success(data()), packs = packs(import = running))

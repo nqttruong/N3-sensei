@@ -65,7 +65,11 @@ Công cụ không tự cài hay tải engine/model và không gọi dịch vụ 
 9. **Timestamp từng câu.** Lấy chính xác từ lúc ghép, không phải ước lượng.
 10. **Chunk.**
     - Chunk **không bao giờ được tổng hợp riêng** để giữ ngữ điệu tự nhiên của câu tiếng Nhật. Chunk là một khoảng thời gian bên trong câu.
-    - Thời điểm chunk lấy từ đơn vị thời gian của engine (VOICEVOX trả mora), nếu các đơn vị đó khớp đúng với text đã gửi. Nếu không khớp thì ước lượng theo mora và ghi INFO `CHUNK_TIME_ESTIMATED`.
+    - Thời điểm chunk, theo thứ tự ưu tiên:
+      1. `engine-units`: đơn vị thời gian của engine khớp từng ký tự với text đã gửi (khi câu được gửi bằng kana);
+      2. `engine-morae`: câu gửi bằng kanji. Câu được chia thành các đoạn (khoảng trống, chunk, khoảng trống…), engine cho số mora của từng đoạn (`audio_query`, không sinh âm; lưu cache ở `morae/`). Tổng phải bằng đúng số mora đã đọc; khi đó chunk lấy mốc mora thật của nó;
+      3. `estimated`: ước lượng theo độ dài ký tự, kèm INFO `CHUNK_TIME_ESTIMATED`.
+    - Với 10 bài b001 giọng Nemo: 47/49 chunk theo `engine-morae`, 2 ước lượng. Trước khi có bước 2 thì cả 49 đều là ước lượng.
     - Sau đó điểm cắt được snap vào chỗ yên nhất trong ±80 ms. Nếu điểm cắt vẫn rơi vào chỗ còn tiếng (mức âm cách mức trung bình của câu dưới 10 dB), báo REVIEW `CHUNK_BOUNDARY_IN_SOUND` để người nghe kiểm tra.
     - Ranh giới văn tiết (文節) thường không có khoảng lặng, nên chỉ yêu cầu điểm cắt nằm ở chỗ âm lượng giảm rõ.
     - Nếu câu có `reading` kana thì nên thêm `reading` cho chunk để căn chính xác.
@@ -89,6 +93,8 @@ Công cụ không tự cài hay tải engine/model và không gọi dịch vụ 
 
 - Nếu câu có `reading` kana, engine đọc theo kana đó (cách đọc đã được người duyệt). Kana phải chứa một cách đọc mong đợi, nếu không thì báo REVIEW `READING_MISMATCH`.
 - Nếu câu không có `reading` nhưng engine trả lại kana đã đọc (VOICEVOX), kana đó phải chứa cách đọc mong đợi.
+  - So sánh ở cả dạng gốc lẫn dạng chuẩn hóa nguyên âm dài: VOICEVOX ghi じょうず là ジョオズ, せんせい là センセエ. Chỉ dùng dạng chuẩn hóa thì "で＋いっしゅうかん" lại thành "でえっしゅう".
+  - Từ nhiều cách đọc (十分, 一日, 一時, 明日, 上手…): engine chọn một cách đọc hợp lệ, nhưng chỉ ngữ cảnh mới biết cách nào đúng. Báo REVIEW `READING_CHOSEN` kèm lựa chọn của engine. Người duyệt xác nhận, hoặc thêm `reading` kana cho câu. Ví dụ đã gặp: 「十分待って」 (mười phút) bị đọc じゅうぶん.
 - Nếu không có cả hai, báo REVIEW `READING_UNCONFIRMED`. Khi đó cần thêm `reading` cho câu hoặc người nghe kiểm tra.
 - Tên riêng và chữ Latin không có cách đọc tính sẵn. Chỉ được xác nhận khi câu có `reading`.
 
@@ -100,57 +106,97 @@ Nếu có ASR (`asr.ASRProvider`), mỗi câu được phiên âm lại và so C
 
 CER thấp **không chứng minh** phát âm hay trọng âm đúng, vì ASR có xu hướng sửa về câu hợp lý nhất. Đây chỉ là bộ lọc lỗi thô như đọc nhầm hay bỏ cụm. Hiện máy chưa có ASR. Cài Whisper hoặc faster-whisper cần tải model lớn, nên phải được cho phép trước.
 
-## Khảo sát provider (2026-12-10)
+## Engine VOICEVOX / VOICEVOX Nemo (từ 2026-12-11)
 
-Môi trường hiện tại:
-- Có ffmpeg/ffprobe (libopus, aac) và numpy.
-- **Không có** engine TTS tiếng Nhật nào: VOICEVOX, Open JTalk, Piper, espeak-ng đều không có.
-- Không có SDK TTS cloud và không có ASR.
+Chạy bằng Docker image **chính thức**, bản CPU, chỉ mở cổng trên localhost. Không cần API key, không gọi dịch vụ ngoài, app Android không có backend.
 
-Vì vậy chưa sinh được giọng nói thật. Mọi audio hiện tại đến từ `MockTTS` và được ghi rõ "MOCK AUDIO … never release" trong pack và báo cáo.
+```bash
+# VOICEVOX Nemo: bộ giọng đang dùng trong data/voices.json
+docker run -d --name n3s-nemo --rm -p 127.0.0.1:50021:50121 --cpus=8 --memory=4g voicevox/voicevox_nemo_engine:cpu-latest
+# VOICEVOX (giọng nhân vật), chỉ khi cần; chạy lần lượt trên cùng cổng, không chạy song song
+docker run -d --name n3s-voicevox --rm -p 127.0.0.1:50021:50021 --cpus=8 --memory=4g voicevox/voicevox_engine:cpu-latest
+curl -s http://127.0.0.1:50021/version
+python3 audio.py voices --approved FILE --provider voicevox --check     # style id phải có trên engine đang chạy
+docker stop n3s-nemo                                                     # khi xong
+```
 
-| Provider | Loại | Chất lượng tiếng Nhật | Timestamp | Chi phí | Ghi chú |
-|---|---|---|---|---|---|
-| **VOICEVOX** (đề xuất) | Local, engine HTTP | Tự nhiên, nhiều giọng nam/nữ | Có, mora + độ dài, kèm kana đã đọc | Miễn phí | Engine khoảng 1–2 GB (cần cho phép tải). Có điều khoản theo từng giọng. |
-| Open JTalk + HTS voice | Local, CLI | Máy móc, ít giọng | Không (adapter hiện tại) | Miễn phí | Nhỏ. Giọng mei/nitech có giấy phép riêng. |
-| Google Cloud TTS | Cloud | Tốt (Neural2/WaveNet) | Có: `<mark>` + `TimepointType SSML_MARK` (v1beta1) | Trả phí, chưa xác minh mức miễn phí | Cần tài khoản, key, cho phép trả phí. |
-| Azure AI Speech | Cloud | Tốt, nhiều giọng ja-JP | Có (word boundary events) | Trả phí | Chưa xác minh điều khoản. |
-| Amazon Polly | Cloud | Khá (Neural ja-JP ít giọng) | Có (speech marks) | Trả phí | Chưa xác minh điều khoản. |
+- Hai engine dùng cùng API, nên cùng một adapter `VoicevoxTTS`. Fingerprint gồm tên sản phẩm (`/engine_manifest`) và phiên bản, không gồm URL. Nhờ vậy audio của hai engine không bao giờ lẫn trong cache, còn đổi cổng thì không làm mất cache.
+- Dùng CPU (`--cpus=8`), không dùng GPU, để không ảnh hưởng tác vụ khác. Đo trên i7-14700HX: Nemo sinh khoảng 0,45 lần thời lượng audio khi model đã nạp. 10 bài (489 giây audio) sinh từ đầu mất 306 giây, kể cả nạp model. Dựng lại từ cache mất 10 giây. RAM của engine khoảng 0,9 GB.
+- Dung lượng image: VOICEVOX 2,4 GB, Nemo 433 MB (0,2 GB nén).
+- Adapter hỗ trợ:
+  - tốc độ (`speedScale` = hệ số style × độ khó × `voicevoxSpeedFactor` của giọng);
+  - cao độ (semitone, đổi sang log F0);
+  - ngữ điệu (`intonationScale`);
+  - khoảng nghỉ trong câu (`pauseLengthScale` qua `voicevoxPauseScale`);
+  - thử lại khi engine bận (5xx hoặc mất kết nối).
+  
+  Khoảng nghỉ giữa các lượt và hội thoại nhiều người do bộ ghép đảm nhận (`timing` trong `voices.json`).
 
-Đề xuất dùng **VOICEVOX** vì bốn lý do: miễn phí, chạy offline, giọng tự nhiên, và trả về mora kèm thời gian và kana. Nhờ vậy timestamp chunk chính xác và đối chiếu được cách đọc. Các provider cloud có thể thêm sau bằng một adapter, không cần đổi schema.
+## Chọn giọng (2026-12-11)
+
+Khảo sát qua API: VOICEVOX 0.26.2 có 44 nhân vật, 128 style; Nemo 0.26.0 có 9 giọng (6 nữ, 3 nam). Cùng một câu hội thoại N3 được đọc với style thường của từng giọng. Từ `audio_query`, mình đo cao độ trung vị, độ dao động cao độ (semitone) và tốc độ (mora/giây).
+
+| Giọng | F0 | Dao động | mora/s | Đánh giá |
+|---|---|---|---|---|
+| Nemo 女声1 / 女声6 / 女声3 | 229 / 244 / 245 Hz | 2,4 / 2,8 / 2,7 | 8,3 / 8,0 / 7,4 | **Chọn** (f-adult-1/2/3) |
+| Nemo 女声2 | 244 Hz | 1,9 (phẳng nhất) | 6,8 | **Chọn**, narrator |
+| Nemo 男声2 / 男声3 | 129 / 132 Hz | 3,7 / 3,0 | 8,2 / 8,7 | **Chọn** (m-adult-1/2) |
+| Nemo 男声1 | 153 Hz | 2,9 | 10,1 | **Chọn** (m-adult-3), `voicevoxSpeedFactor` 0,88 |
+| Nemo 女声4 / 女声5 | 190 / 230 Hz | 3,3 / 3,1 | 6,9 / 7,6 | Dự phòng |
+| 春日部つむぎ, 春歌ナナ, 東北ずん子, 四国めたん, 小夜 | 302–365 Hz | — | — | Loại: chất giọng nhân vật anime |
+| 青山龍星「しっとり」 | 81 Hz | 13,9 | — | Loại: ngữ điệu cường điệu |
+| 九州そら | 257 Hz | 2,9 | 5,9 | Loại: quá chậm |
+| No.7 | 247 Hz | 2,9 | 8,6 | Loại: điều khoản (bên dưới) |
+
+Chọn **Nemo** vì ba lý do:
+- giọng không gắn nhân vật, gần với phong cách đề JLPT thật;
+- mọi giọng dùng thương mại được với một dòng credit;
+- chỉ cần một engine.
+
+**Số đo không thay được tai người.** Phải nghe qua phiếu `qa.py sample` (mỗi giọng ít nhất một bài) trước khi chốt.
+
+## Cách đọc thực tế của Nemo (bộ thử 40 câu, `audio_query`)
+
+38/40 đúng: ngày (ついたち, よっか, ようか, はつか, ここのか, じゅうよっか), giờ (よじ, しちじ, くじ), âm biến (いっぷん, ろっぴゃく, はっぴゃく, さんがい, いっかい), ふたり/ひとり, năm-tháng-ngày, "3時15分", "10%".
+- 二十歳 → にじゅっさい: hợp lệ.
+- 十分待って → じゅうぶん: **sai ngữ cảnh**. Nay được bắt bằng `READING_CHOSEN`.
 
 ## Giấy phép và điều khoản audio
 
-Đã đọc ngày 2026-12-10. **Đây không phải tư vấn pháp lý. Cần đọc lại bản hiện hành trước khi phát hành.**
+Đọc ngày 2026-12-11, gồm `policy` của từng giọng qua API `/speaker_info` và trang chính thức. **Đây không phải tư vấn pháp lý.**
+
+**VOICEVOX Nemo** (https://voicevox.hiroshiba.jp/nemo/term/), áp dụng cho mọi giọng đang dùng:
+- Được dùng thương mại và phi thương mại nếu ghi credit **「VOICEVOX Nemo」**.
+- Cấm:
+  1. dùng không ghi credit;
+  2. dùng trái thuần phong mỹ tục;
+  3. dùng làm tổn hại uy tín hay hình ảnh của VOICEVOX hoặc người cho giọng;
+  4. dùng xâm phạm quyền của người khác;
+  5. ghi sai thông tin tác quyền;
+  6. dùng để tiếp tay cho tội phạm;
+  7. **dùng cho học máy**: không dùng audio này để huấn luyện model.
+- VOICEVOX có thể yêu cầu ngừng công bố audio. Điều khoản có thể thay đổi.
 
 **Phần mềm VOICEVOX** (https://voicevox.hiroshiba.jp/term/):
-- Được dùng cho cả mục đích thương mại và phi thương mại.
-- Audio tạo ra phải tuân theo điều khoản của từng thư viện giọng.
-- **Bắt buộc ghi credit** cho thấy đã dùng VOICEVOX.
-- Cấm tái phân phối phần mềm và cấm dịch ngược.
+- Dùng thương mại được.
+- Phải ghi credit cho biết có dùng VOICEVOX.
+- Cấm tái phân phối phần mềm.
 - Nếu trao quyền dùng audio cho người khác thì phải buộc họ tuân theo các điều kiện trên.
 
-**Ví dụ giọng ずんだもん, 四国めたん, 春日部つむぎ… (nhóm 東北ずん子)** (https://zunko.jp/con_ongen_kiyaku.html):
-- Được dùng thương mại và phi thương mại, với điều kiện ghi credit dạng `VOICEVOX:ずんだもん`.
-- Với app, ghi ở màn hình giới thiệu hoặc chỗ dễ tìm.
-- Dùng thương mại không ghi credit thì phải ký hợp đồng 400.000 yên (chưa thuế) mỗi nhân vật.
-- Cấm dùng trái thuần phong mỹ tục, cho chính trị hay tôn giáo, nội dung giả mạo, kinh doanh 情報商材, ngành giải trí người lớn, hoặc tổ chức phản xã hội.
+**Các giọng không dùng vì điều khoản:**
+- No.7: phi thương mại; dùng thương mại phải hỏi trước No.7製作委員会.
+- 青山龍星, もち子さん: phải hỏi trước nếu có doanh nghiệp tham gia. Riêng もち子さん còn loại trừ "tác phẩm audio, tư liệu audio, game".
 
-**Còn chưa rõ:**
-- Điều khoản không nói rõ việc đóng gói file audio tạo sẵn vào app có bị coi là "tái phân phối" hay không.
-- Mỗi giọng khác trong `voices.json` (No.7, 冥鳴ひまり, 玄野武宏, 青山龍星…) có điều khoản riêng **chưa được đọc**.
-- Style id VOICEVOX trong `voices.json` thay đổi theo phiên bản engine. Phải chạy `audio.py voices --provider voicevox --check` trước khi dùng.
-- Phải đọc điều khoản của từng giọng trước khi dùng và thay giọng nếu điều khoản không phù hợp.
+Bản ghi `policy` của 21 giọng VOICEVOX và 9 giọng Nemo được lưu khi khảo sát (không commit).
 
-**Bắt buộc khi dùng VOICEVOX:**
-- Thêm màn hình hoặc mục credit trong app, ghi các dòng `credits` trong `audio-report.json` hay `pack.generator.tts.credits`.
-- Pack `license.verified` để `false` cho đến khi có người xác nhận điều khoản.
-
-**Google Cloud TTS:** audio thuộc quyền dùng của khách hàng theo Service Terms. Chưa xác minh chi tiết và mức miễn phí, vì trang giá không tải được.
+**Còn chưa rõ, chủ dự án phải xác nhận trước khi phát hành:**
+- Điều khoản không nói rõ việc đóng file audio tạo sẵn vào app (APK hoặc gói `.n3lpack`) có bị coi là phân phối lại hay không. Đề xuất hỏi VOICEVOX qua kênh chính thức.
+- Chỗ ghi credit: điều khoản Nemo không quy định vị trí. App phải hiện "VOICEVOX Nemo" ở chỗ người học thấy được, ví dụ thông tin gói trong màn Nghe hoặc mục Giới thiệu. Hiện `pack.generator.tts.credits` đã có dòng này, nhưng app **chưa hiển thị** credit.
+- `license.verified` để `false` cho đến khi có người xác nhận.
 
 ## Giới hạn hiện tại
 
-- Chưa có audio giọng nói thật. Cần được cho phép trước một trong hai việc: tải và chạy VOICEVOX engine, hoặc dùng TTS cloud trả phí.
-- Chưa có bài APPROVED thật. Batch b001 đang chờ reviewer người, nên lần chạy thử dùng bản xuất APPROVED giả trong thư mục tạm, chỉ để kiểm tra pipeline.
-- App chưa có Media3 và chưa phát audio. Đó là việc của giai đoạn sau.
-- Mức −20 dBFS RMS/đoạn và các khoảng nghỉ là giá trị khởi điểm. Cần chỉnh lại sau khi nghe giọng thật.
+- Chưa có bài APPROVED. Audio giọng thật hiện chỉ có cho 10 bản nháp b001, dùng để kiểm tra chất lượng (gói `--test-only`).
+- Cổng production giờ yêu cầu người phê duyệt có trong `local-content/listening-reviewers.json` với `canApprove`. Trước đây khi audio không còn là mock, chỉ cần một file export tự viết là build được gói production (lỗi đã sửa).
+- Chưa có ASR. Tải Whisper là tải model lớn, cần được cho phép riêng.
+- Mức −20 dBFS RMS mỗi đoạn và các khoảng nghỉ là giá trị khởi điểm. Cần chỉnh sau khi người nghe.

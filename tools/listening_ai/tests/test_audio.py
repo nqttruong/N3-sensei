@@ -4,6 +4,7 @@ timestamps, quality checks, the approval gate, the pack output and the CLI."""
 import copy
 import io
 import json
+import math
 import shutil
 import sys
 import tempfile
@@ -131,6 +132,61 @@ class ReadingsTest(unittest.TestCase):
         self.assertEqual(readings.check_line("田中さん", "たなかさん", None)[0].status, "ok")
 
 
+class LongVowelReadingTest(unittest.TestCase):
+    def test_voicevoxLongVowelSpelling_isTheSameReading(self):
+        # VOICEVOX reports ジョオズ for 上手 and センセエ for 先生: not a misreading
+        ok = readings.check_line("上手な写真", None, "ジョオズナシャシン")
+        self.assertEqual([c.status for c in ok], ["chosen"])  # read correctly; じょうず/うわて still needs the context
+        self.assertEqual(readings._hira("センセエ"), readings._hira("せんせい"))
+        self.assertEqual(readings._hira("コーヒー"), readings._hira("こおひい"))
+        self.assertNotEqual(readings._hira("ウワテ"), readings._hira("じょうず"))
+        # 十分 is じゅうぶん or じゅっぷん: the engine's choice is reported for a person to confirm
+        ten = readings.check_line("十分待ってください", None, "ジュウブンマッテクダサイ")
+        self.assertEqual([(c.status, c.detail) for c in ten], [("chosen", "engine chose じゅうぶん")])
+        self.assertEqual([c.status for c in readings.check_line("十分待って", "じゅっぷんまって", None)], ["ok"])
+        # で + いっしゅうかん must not be read as a long ē (でえっしゅう)
+        week = readings.check_line("都合で、一週間早くなりました", None, "ツゴオデイッシュウカンハヤクナリマシタ")
+        self.assertEqual([c.status for c in week], ["ok"])
+        bad = readings.check_line("上手な写真", None, "カミテナシャシン")
+        self.assertEqual([c.status for c in bad], ["mismatch"])
+
+
+class MoraChunkTest(unittest.TestCase):
+    """Chunk boundaries from the engine's morae when the line was sent as kanji."""
+
+    class Cache:
+        def __init__(self, table):
+            self.table = table
+
+        def morae(self, text, voice):
+            return self.table.get(text)
+
+    def builder(self, table):
+        return LessonBuilder(self.Cache(table), voices.load())
+
+    def seg(self, text, morae):
+        units, t = [], 1000
+        for m in morae:
+            units.append(Unit(m, t, t + 100))
+            t += 100
+        from listening_audio.build import Segment
+        return Segment("dialogue", 1000, t, utterance=0, voice="f-adult-1", text=text, sent=text, units=units)
+
+    def test_chunks_take_their_own_morae(self):
+        u = {"text": "来週の会議は、三時からです。", "chunks": [{"text": "来週の会議は"}, {"text": "三時からです"}]}
+        seg = self.seg(u["text"], list("ライシュウノカイギワ") + ["、"] + list("サンジカラデス"))
+        b = self.builder({"来週の会議は": list("ライシュウノカイギワ"), "、": [], "三時からです": list("サンジカラデス")})
+        self.assertEqual(b._mora_spans(u, seg), [(1000, 2000), (2100, 2800)])
+        self.assertEqual(b._chunk_span(u, u["chunks"][1], seg)[2], "engine-morae")
+
+    def test_a_count_that_does_not_add_up_falls_back_to_the_estimate(self):
+        u = {"text": "来週の会議は三時からです", "chunks": [{"text": "来週の会議は"}, {"text": "三時からです"}]}
+        seg = self.seg(u["text"], list("ライシュウノカイギワサンジカラデス"))
+        b = self.builder({"来週の会議は": list("ライシュウノカイギ"), "三時からです": list("サンジカラデス")})
+        self.assertIsNone(b._mora_spans(u, seg))
+        self.assertEqual(b._chunk_span(u, u["chunks"][0], seg)[2], "estimated")
+
+
 class VoicesTest(unittest.TestCase):
     def setUp(self):
         self.cfg = voices.load()
@@ -194,6 +250,9 @@ class FakeVoicevox(BaseHTTPRequestHandler):
             self._send(b'"0.0.0-fake"')
         elif self.path == "/speakers":
             self._send(json.dumps([{"name": "x", "styles": [{"id": 8}, {"id": 14}]}]).encode())
+        else:
+            self.send_error(404)
+
 
     def do_POST(self):
         url = urlparse(self.path)
@@ -211,13 +270,32 @@ class FakeVoicevox(BaseHTTPRequestHandler):
             self._send(wav_bytes(a, 48000), "audio/wav")
 
 
+class FakeNemo(FakeVoicevox):
+    """VOICEVOX Nemo: same API, its own engine manifest; the first synthesis fails with 503 (busy)."""
+    queries = []
+    failures = [503]
+
+    def do_GET(self):
+        if self.path == "/engine_manifest":
+            self._send(json.dumps({"name": "VOICEVOX Nemo", "brand_name": "VOICEVOX"}).encode())
+        else:
+            super().do_GET()
+
+    def do_POST(self):
+        if urlparse(self.path).path == "/synthesis" and FakeNemo.failures:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_error(FakeNemo.failures.pop())
+            return
+        super().do_POST()
+
+
 class VoicevoxTest(unittest.TestCase):
     def test_adapter_against_fake_engine(self):
         server = HTTPServer(("127.0.0.1", 0), FakeVoicevox)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             p = VoicevoxTTS(f"http://127.0.0.1:{server.server_port}")
-            self.assertEqual(p.fingerprint()["version"], "0.0.0-fake")
+            self.assertEqual(p.fingerprint(), {"engine": "voicevox", "product": "VOICEVOX", "version": "0.0.0-fake"})
             self.assertEqual(p.check_speakers({8, 14, 99}), [99])
             v = Voice("f-adult-2", "FEMALE", "speaker", {"voicevoxSpeaker": 8})
             r = p.synthesize(SynthesisRequest("四日、です", v, speed=1.1, intonation=1.2))
@@ -229,6 +307,23 @@ class VoicevoxTest(unittest.TestCase):
             self.assertEqual((query["speedScale"], query["intonationScale"], query["outputSamplingRate"]), (1.1, 1.2, dsp.SAMPLE_RATE))
             if HAVE_FFMPEG:
                 self.assertGreater(len(dsp.from_bytes(r.audio)), 1000)
+        finally:
+            server.shutdown()
+
+    def test_nemo_product_voiceFactors_semitones_andARetryWhenBusy(self):
+        server = HTTPServer(("127.0.0.1", 0), FakeNemo)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            p = VoicevoxTTS(f"http://127.0.0.1:{server.server_port}")
+            # the product is in the cache key: VOICEVOX and Nemo audio never mix; the port is not
+            self.assertEqual(p.fingerprint()["product"], "VOICEVOX Nemo")
+            self.assertNotIn("url", p.fingerprint())
+            v = Voice("m-adult-3", "MALE", "speaker", {"voicevoxSpeaker": 10001, "voicevoxSpeedFactor": 0.9})
+            p.synthesize(SynthesisRequest("です", v, speed=1.1, pitch=12.0))  # first call answered 503, retried
+            _, query = FakeVoicevox.queries[-1]
+            self.assertAlmostEqual(query["speedScale"], 0.99)
+            self.assertAlmostEqual(query["pitchScale"], math.log(2))  # +12 semitones = one octave
+            self.assertEqual(FakeNemo.failures, [])
         finally:
             server.shutdown()
 

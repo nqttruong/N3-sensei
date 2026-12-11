@@ -64,3 +64,21 @@ class AudioCache:
         meta.write_text(json.dumps({"text": request.text, "voice": request.voice.id, "units": None if result.units is None else [u.__dict__ for u in result.units],
                                     "reading": result.reading, "meta": result.meta}, ensure_ascii=False), encoding="utf-8")
         return Synth(audio, result.units, result.reading, key, False)
+
+    def morae(self, text: str, voice) -> list[str] | None:
+        """Morae of `text` as the engine reads it, kept on disk so a rebuild from cache (engine stopped) places
+        chunk boundaries exactly as the first build did. None when the provider cannot tell."""
+        if not hasattr(self.provider, "morae"):
+            return None
+        material = {"v": CACHE_VERSION, "engine": self.provider.fingerprint(), "voice": voice.id, "voiceParams": voice.params, "text": text}
+        key = hashlib.sha256(json.dumps(material, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+        f = self.dir / "morae" / key[:2] / f"{key}.json"
+        if f.exists():
+            return json.loads(f.read_text(encoding="utf-8"))
+        try:
+            m = self.provider.morae(text, voice)
+        except Exception:  # noqa: BLE001 - engine down: the caller falls back to an estimate
+            return None
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+        return m

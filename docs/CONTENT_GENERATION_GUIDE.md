@@ -26,11 +26,11 @@ Knowledge Base → plan (spec) → run (bản nháp) → validate (lớp 1 + l�
 
 - Python 3.10+; `pip install jsonschema` (dùng cho `qa.py` và test schema).
 - `ffmpeg` và `ffprobe` có libopus (cho audio).
-- Giọng đọc tiếng Nhật thật, một trong hai:
-  - **VOICEVOX engine** chạy trên máy (`--provider voicevox --voicevox-url http://127.0.0.1:50021`). Cần đọc điều khoản của từng giọng và ghi credit;
-  - **Open JTalk** (`--provider openjtalk --openjtalk-dic …`), giọng HTS.
-  
-  Máy hiện tại chưa có engine nào. Việc tải VOICEVOX đang chờ người dùng cho phép.
+- Giọng đọc tiếng Nhật thật: **VOICEVOX Nemo** chạy bằng Docker chính thức, bản CPU, chỉ mở `127.0.0.1:50021`; không cần API key:
+  ```bash
+  docker run -d --name n3s-nemo --rm -p 127.0.0.1:50021:50121 --cpus=8 --memory=4g voicevox/voicevox_nemo_engine:cpu-latest
+  ```
+  Lý do chọn giọng, điều khoản và credit ("VOICEVOX Nemo"; cấm dùng audio cho học máy) xem `tools/listening_ai/AUDIO.md`. Open JTalk vẫn là phương án dự phòng.
 - Chạy test pipeline: `python3 -m unittest discover -s tools/listening_ai/tests -t tools/listening_ai/tests`. Không dùng pytest, vì cấu trúc package của thư mục không hợp với pytest.
 
 ## 2. Tạo kế hoạch lô (spec)
@@ -124,6 +124,7 @@ python3 review.py export        --batch-dir … --out local-content/listening-ap
 
 ```bash
 python3 audio.py voices                                    # xem giọng được gán theo vai
+python3 audio.py voices --approved local-content/listening-approved/b002.json --provider voicevox --check
 python3 audio.py build --approved local-content/listening-approved/b002.json \
   --provider voicevox --voicevox-url http://127.0.0.1:50021 --format opus
 python3 audio.py risks --approved …                        # câu có cách đọc dễ sai (số, từ đồng tự)
@@ -134,7 +135,13 @@ python3 audio.py risks --approved …                        # câu có cách đ
   - `opus`: mặc định, 32 kb/s, mono, 24 kHz;
   - `opus-speech`: 24 kb/s, chế độ voip, nhỏ hơn khoảng 25 %. Chỉ dùng khi đã nghe thử với giọng thật;
   - `m4a`: cho thiết bị cũ.
-- **Dung lượng đo được** (audio mock, 25 bài của b001, opus 32k): tổng 1.315 giây, 5,4 MB, khoảng 33 kb/s thực tế. Bài 発話表現 hoặc 即時応答 trung bình khoảng 26 giây và 88 KB; bài 課題・ポイント・概要 trung bình 66–76 giây và 280–320 KB. Ước tính cho 150 bài độc lập: khoảng 29 MB với opus 32k, khoảng 22 MB với opus-speech. Luyện nghe theo cụm và Nghe chép chính tả dùng lại audio của bài, không tốn thêm dung lượng.
+- **Giọng thật (VOICEVOX Nemo), 10 bài b001, opus 32k:**
+  - tổng 489 giây audio, 1,69 MB (27,7 kb/s);
+  - trung bình: 発話表現 27 giây / 82 KB, 即時応答 24 giây / 70 KB, ポイント 65 giây / 223 KB, 概要 70 giây / 242 KB, 課題 60 giây / 209 KB;
+  - thời gian sinh: 306 giây từ đầu (CPU 8 nhân), 10 giây khi dựng lại từ cache;
+  - ước tính 150 bài độc lập: khoảng 7.300 giây audio, khoảng 25 MB, khoảng 75 phút sinh.
+- **Kiểm tra sau khi sinh** (`audio-report.md`): `READING_CHOSEN` (từ nhiều cách đọc: xác nhận ngữ cảnh), `READING_UNCONFIRMED` (tên riêng), `CHUNK_BOUNDARY_IN_SOUND` (nghe điểm cắt). Phiếu nghe cho người duyệt: `qa.py sample --archive <gói>`.
+- **Dung lượng đo được trước đó** (audio mock, 25 bài của b001, opus 32k): tổng 1.315 giây, 5,4 MB, khoảng 33 kb/s thực tế. Bài 発話表現 hoặc 即時応答 trung bình khoảng 26 giây và 88 KB; bài 課題・ポイント・概要 trung bình 66–76 giây và 280–320 KB. Ước tính cho 150 bài độc lập: khoảng 29 MB với opus 32k, khoảng 22 MB với opus-speech. Luyện nghe theo cụm và Nghe chép chính tả dùng lại audio của bài, không tốn thêm dung lượng.
 - `--provider mock` tạo âm giả để thử pipeline. Gói chứa audio mock chỉ build được với `--test-only`.
 
 ## 8. Đóng gói, cài, cập nhật kho

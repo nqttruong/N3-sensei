@@ -18,7 +18,7 @@ Mọi mục Passed đều có bằng chứng: lệnh, số liệu, hoặc file k
 | Chuẩn bị emulator | `cmd connectivity airplane-mode enable`; `sys_storage_threshold_percentage 1`, `sys_storage_threshold_max_bytes 52428800` (emulator đầy bộ nhớ ảo) |
 | Trả lại sau khi chạy | Tắt chế độ máy bay, xóa 2 cài đặt, `uimode night no`, `font_scale 1.0`, `adb emu kill` (đã làm và kiểm tra lại) |
 | Python | 3.x, `unittest` (không dùng pytest), `jsonschema`, `ffmpeg`/`ffprobe` |
-| Giọng TTS thật | **Không có** (chưa được phép tải VOICEVOX; không dùng TTS trả phí). Mọi audio là mock |
+| Giọng TTS thật | Từ 2026-12-11: VOICEVOX Nemo 0.26.0 (Docker chính thức, CPU, chỉ `127.0.0.1:50021`), xem §11. Các mục §1–§10 chạy trước đó với audio mock |
 
 ## 2. Tổng hợp
 
@@ -137,7 +137,7 @@ Kết quả do `tools/listening_ai/qa.py` tự tính lại. Script không tin k�
 | 即時応答 | 50 | **0** |
 | Luyện nghe theo cụm | 50 | **0** |
 | Nghe chép chính tả | 50 | **0** |
-| Tổng | 250 | **0** bài APPROVED, **0** file audio giọng thật |
+| Tổng | 250 | **0** bài APPROVED; audio giọng thật chỉ có cho 10 bản nháp thử (§11), không dùng cho release |
 
 **Có nhưng không đưa vào release:**
 - b001: 25 bản nháp (5 mỗi dạng), viết tay, AI_GENERATED/NEEDS_REVIEW; không có chunk drill hay dictation; 116 chunk câu.
@@ -196,3 +196,21 @@ Không tạo dữ liệu giả để đạt chỉ tiêu.
 - AI reviewer lớp 2; người duyệt; chất lượng nội dung; giọng thật.
 - Nhập gói production; bản release ký bằng khóa thật (chưa có khóa, không tự tạo).
 - Phát hành Play Store (không thuộc phạm vi, không được yêu cầu).
+
+## 11. Audio giọng thật: VOICEVOX Nemo (2026-12-11/12)
+
+| Test | Kết quả | Bằng chứng |
+|---|---|---|
+| Môi trường trước khi tải | Passed | Ổ `/` còn trống 15 GB, RAM 15 GB (đã dừng 2 Gradle daemon của chính lần build trước), RTX 4070 không dùng, Docker 29 |
+| Engine chạy cục bộ | Passed | `voicevox/voicevox_engine:cpu-latest` 0.26.2 (2,4 GB) và `voicevox/voicevox_nemo_engine:cpu-latest` 0.26.0 (433 MB), chạy lần lượt; `ss` chỉ thấy `127.0.0.1:50021`; không có API key; app không có backend |
+| Khảo sát giọng qua API | Passed | VOICEVOX 44 nhân vật / 128 style; Nemo 9 giọng; số đo F0, độ dao động, tốc độ (tools/listening_ai/AUDIO.md §Chọn giọng) |
+| Điều khoản từng giọng | Passed (còn 1 câu hỏi pháp lý) | `policy` qua `/speaker_info` + trang chính thức. Loại No.7 (phi thương mại), 青山龍星 và もち子さん (cần xin phép). Nemo: credit "VOICEVOX Nemo", cấm dùng cho học máy. **Chưa rõ:** đóng gói audio vào app có bị coi là phân phối lại không |
+| Adapter `VoicevoxTTS` | Passed | 24 test trong test_audio (fake engine): tên sản phẩm trong khóa cache, hệ số tốc độ, semitone, khoảng nghỉ, thử lại khi 503 |
+| Audio thật cho 10 bài (2 mỗi dạng, bản nháp b001) | Passed | 10/10 bài, 0 lỗi; 489 giây; 1,69 MB (27,7 kb/s); sinh từ đầu 306 giây, dựng lại từ cache 10 giây; loudness −20,4 đến −22,1 LUFS, peak ≤ −1 dBFS |
+| Cách đọc số, ngày, kanji (bộ thử 40 câu) | Passed 38/40 | 十分待って → じゅうぶん (sai ngữ cảnh), nay được báo `READING_CHOSEN`; 二十歳 → にじゅっさい (hợp lệ) |
+| Lỗi pipeline tìm thấy và đã sửa | Passed | (1) báo nhầm cách đọc vì cách ghi nguyên âm dài (ジョオズ); (2) mốc chunk luôn ước lượng: nay 47/49 theo mora thật; (3) cảnh báo tốc độ nhầm với từ 1 mora; (4) từ nhiều cách đọc được coi là đạt dù engine có thể chọn sai; (5) **cổng production nhận bài "duyệt" bởi `TEST-ONLY-NOT-REVIEWED`** khi audio không còn là mock: nay phải là người duyệt đã đăng ký và có `canApprove` |
+| Gói thử giọng thật trong app | Passed | `qa-b001-nemo-v1.n3lpack` (1,71 MB, `--test-only`): `pack.py verify`, `qa.py metrics` đạt; nhập qua bộ chọn tệp trên emulator; Media3 phát (AudioTrack started, mono, `CONTENT_TYPE_SPEECH`); chế độ máy bay |
+| Credit trong app | Passed | Mục "Gói bài nghe" hiện "Nguồn và giấy phép: … Audio: VOICEVOX Nemo"; test `packs_installedPacks_showTheirSourceAndLicense_withTheVoiceCredit`; `feature.listening` 64/64 |
+| Gói production | Not Run (bị chặn đúng) | 0 bài APPROVED; lệnh build production bị từ chối |
+| Nghe thử bằng tai người (độ tự nhiên, ngữ điệu, phát âm từng giọng) | Not Run | Cần người nghe; phiếu `local-content/listening-audio/b001-nemo-test/listening-sample.md` (6/10 bài, đủ 7 giọng) |
+| ASR kiểm độ rõ | Not Run | Cần tải model Whisper (chưa được cho phép) |

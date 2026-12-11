@@ -144,8 +144,9 @@ class LessonBuilder:
         if gap > 1200:
             out.add("ABNORMAL_SILENCE", REVIEW, where, f"{gap} ms of silence inside one line")
         dur = len(audio) / dsp.SAMPLE_RATE
-        rate = morae(text) / dur if dur else 0
-        if dur and not 3.5 <= rate <= 11:
+        n_morae = morae(text)
+        rate = n_morae / dur if dur else 0
+        if dur and n_morae >= 4 and not 3.5 <= rate <= 11:  # a 1–3 mora word (option number に) has no meaningful rate
             out.add("SPEECH_RATE", REVIEW, where, f"{rate:.1f} morae/s")
         units = None
         if syn.units:
@@ -304,6 +305,8 @@ class LessonBuilder:
         for c in readings.check_line(text, lesson_reading, engine_reading):
             if c.status == "mismatch":
                 res.add("READING_MISMATCH", REVIEW, where, f"{c.token} ({c.kind}): expected {c.expected}; {c.detail}")
+            elif c.status == "chosen":
+                res.add("READING_CHOSEN", REVIEW, where, f"{c.token}: {c.detail} of {c.expected}: confirm it fits the context")
             elif c.status == "unconfirmed":
                 exp = f" expected {c.expected}" if c.expected else ""
                 res.add("READING_UNCONFIRMED", REVIEW, where, f"{c.token} ({c.kind}){exp}: {c.detail}")
@@ -375,8 +378,47 @@ class LessonBuilder:
                     res.add("CHUNK_TIME_ESTIMATED", INFO, f"utterance {i} chunk {c}", "engine timing not usable: estimated from morae, then snapped")
         return {"utterances": utt_range, "prompt": prompt, "options": options, "chunks": chunks}
 
+    def _mora_spans(self, u, seg: Segment) -> list[tuple[int, int]] | None:
+        """Chunk spans from the engine's morae when the line was sent as kanji text: the line is cut into
+        pieces (gap, chunk, gap, chunk…), each piece's mora count is asked from the engine, and the counts
+        must add up to exactly the morae pronounced; then chunk k covers its own run of timed morae."""
+        if not seg.units or seg.sent != u["text"] or not seg.voice:
+            return None
+        voice = self.cfg.voices.get(seg.voice)
+        morae_units = [x for x in seg.units if x.text != "、"]
+        if voice is None or not morae_units:
+            return None
+        text, pieces, pos = u["text"], [], 0
+        for ch in u.get("chunks", []):
+            a = text.find(ch["text"], pos)
+            if a < 0:
+                return None
+            pieces += [(text[pos:a], None), (ch["text"], len(pieces) // 2)]
+            pos = a + len(ch["text"])
+        pieces.append((text[pos:], None))
+        counts = []
+        for piece, _ in pieces:
+            if not _DROP.sub("", piece):
+                counts.append(0)
+                continue
+            m = self.cache.morae(piece, voice)
+            if m is None:
+                return None
+            counts.append(len(m))
+        if sum(counts) != len(morae_units):
+            return None
+        spans, k = [], 0
+        for (piece, idx), n in zip(pieces, counts):
+            if idx is not None:
+                if n == 0:
+                    return None
+                spans.append((morae_units[k].start_ms, morae_units[k + n - 1].end_ms))
+            k += n
+        return spans
+
     def _chunk_span(self, u, ch, seg: Segment) -> tuple[int, int, str]:
-        """Chunk start/end on the lesson timeline: exact from engine units, else estimated."""
+        """Chunk start/end on the lesson timeline: exact from engine units, else from the engine's morae,
+        else estimated."""
         sent = seg.sent or ""
         times = char_times(sent, seg.units)
         target = ch["text"] if sent == u["text"] else ch.get("reading")
@@ -384,6 +426,11 @@ class LessonBuilder:
             a = sent.index(target)
             b = a + len(target) - 1
             return times[a][0], times[b][1], "engine-units"
+        if getattr(self, "_spans_seg", None) is not seg:  # once per line (the object, not its id: ids are reused)
+            self._spans_seg, self._spans = seg, self._mora_spans(u, seg)
+        if self._spans is not None:
+            c = u["chunks"].index(ch)
+            return self._spans[c][0], self._spans[c][1], "engine-morae"
         # Estimate from morae over the line's text.
         text = u["text"]
         a = text.find(ch["text"])

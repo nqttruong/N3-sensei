@@ -837,6 +837,8 @@
     <string name="listening_type_unknown">Không có dạng đề này.</string>
     <string name="listening_lesson_meta">Độ khó %1$d/5 · %2$s · %3$d câu hỏi</string>
     <string name="listening_packs_section">Gói bài nghe</string>
+    <string name="listening_pack_installed">%1$s · phiên bản %2$d · %3$d bài</string>
+    <string name="listening_pack_license">Nguồn và giấy phép: %1$s</string>
     <string name="listening_packs_caption">Cài gói bài nghe (.n3lpack) từ tệp trên máy. Gói được kiểm tra checksum và audio trước khi cài; cài lại hay cập nhật gói không xóa lịch sử luyện nghe. Không cần Internet.</string>
     <string name="listening_packs_import_file">Nhập gói từ tệp</string>
     <string name="listening_packs_install_bundled">Cài gói đi kèm ứng dụng: %1$s</string>

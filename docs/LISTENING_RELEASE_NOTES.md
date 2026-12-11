@@ -46,7 +46,7 @@ Thi thử JLPT, Sổ lỗi sai, Phân tích JLPT, JLPT AI Review, Đồng bộ/G
 
 ## Chưa có trong bản này (bắt buộc trước khi phát hành)
 
-1. **Nội dung:** 0/250 bài tập được duyệt, 0 audio giọng thật. Cần giọng TTS (VOICEVOX hoặc dịch vụ trả phí, chờ quyết định), ngân sách sinh và review, người duyệt, và bước sinh chunk drill / dictation.
+1. **Nội dung:** 0/250 bài tập được duyệt. Đã có giọng thật (VOICEVOX Nemo) và audio thử cho 10 bản nháp. Còn thiếu: ngân sách sinh và review, người duyệt, bước sinh chunk drill / dictation.
 2. **Ký bản release:** chưa có keystore. Chủ dự án tạo và giữ khóa ngoài repo; không tự tạo.
 3. **`versionCode`** đang là 1; phải tăng ở mỗi bản phát hành.
 4. **R8/minify** đang tắt; cân nhắc bật và chạy lại toàn bộ test.
@@ -55,4 +55,5 @@ Thi thử JLPT, Sổ lỗi sai, Phân tích JLPT, JLPT AI Review, Đồng bộ/G
 ## Ghi công và giấy phép
 
 - Nội dung do AI hỗ trợ tạo; chỉ bài đã được người duyệt mới vào gói production (`aiGenerated`, `review.reviewedBy` trong `pack.json`).
-- Giọng đọc: chưa chọn. Khi chọn phải ghi credit theo điều khoản của từng giọng vào `--license` của gói và vào ghi chú này.
+- Giọng đọc: **VOICEVOX Nemo** (chạy cục bộ). Credit bắt buộc: **「VOICEVOX Nemo」**. Audio không được dùng cho học máy. Credit hiện trong mục "Gói bài nghe" của màn Nghe (nguồn và giấy phép của từng gói đã cài).
+- Chưa xác nhận với VOICEVOX việc đóng gói audio tạo sẵn vào app có được coi là phân phối lại hay không; cần làm trước khi phát hành.

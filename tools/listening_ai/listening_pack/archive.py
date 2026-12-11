@@ -131,8 +131,15 @@ def read_archive(path: Path) -> tuple[dict, dict]:
 
 
 def build(spec: PackSpec, audio_dirs: list[Path], out_dir: Path, test_only: bool = False,
-          previous: Path | None = None, allow_removal: bool = False, generator: dict | None = None) -> Built:
+          previous: Path | None = None, allow_removal: bool = False, generator: dict | None = None,
+          reviewers: dict | None = None) -> Built:
+    """reviewers: id -> Reviewer (default: local-content/listening-reviewers.json). A production pack only takes
+    lessons approved by a registered reviewer who may approve: the review fields come from the approved export,
+    which is a plain file, so a name alone (or a test export) must not be enough."""
     lessons, files, problems, mock = collect(audio_dirs)
+    if not test_only and reviewers is None:
+        from listening_review.states import load_reviewers
+        reviewers = load_reviewers()
     warnings: list[str] = []
     if not lessons and not problems:
         problems.append("no lessons")
@@ -150,6 +157,11 @@ def build(spec: PackSpec, audio_dirs: list[Path], out_dir: Path, test_only: bool
             les["review"] = {"status": "IN_REVIEW"}
         elif review.get("status") != "APPROVED" or not review.get("reviewedBy") or not review.get("approvedAt"):
             problems.append(f"lesson {les['id']} is not APPROVED by a named reviewer (status {review.get('status')})")
+        else:
+            who = reviewers.get(review["reviewedBy"]) if reviewers else None
+            if who is None or not who.canApprove:
+                problems.append(f"lesson {les['id']}: approver {review['reviewedBy']!r} is not a registered reviewer allowed to approve "
+                                f"(local-content/listening-reviewers.json)")
     # Files: present, matching what pack.json declares, small enough.
     blobs: dict[str, bytes] = {}
     for les in lessons:

@@ -66,6 +66,7 @@ object ListeningTags {
     const val PROGRESS = "listening_progress"
     const val LESSONS = "listening_lessons"
     const val PACKS = "listening_packs"
+    fun packInfo(id: String) = "listening_pack_info_$id"
     const val RESUME = "listening_resume"
     const val SESSION = "listening_session"
     const val PLAYER = "listening_player"
@@ -355,7 +356,7 @@ private fun HomeSections(
         if (data.totalLessons > 0) data.plan?.let { DailyPlanCard(it, planActions) }
         if (data.totalLessons == 0) EmptyCard(fixture, onLoadFixture)
         // Content packs: shown first while nothing is installed, otherwise after the progress section.
-        if (packs != null && data.totalLessons == 0) PackSection(packs)
+        if (packs != null && data.totalLessons == 0) PackSection(packs, data.packs)
 
         // 1. The five JLPT question types.
         SectionHeader(stringResource(R.string.listening_section_types))
@@ -388,15 +389,22 @@ private fun HomeSections(
         data.skills?.let { SkillProfileCard(it, onOpen = onOpenProfile) }
         onOpenDiagnosis?.let { DiagnosisEntryCard(it) }
 
-        if (packs != null && data.totalLessons > 0) PackSection(packs)
+        if (packs != null && data.totalLessons > 0) PackSection(packs, data.packs)
     }
 }
 
 @Composable
-private fun PackSection(packs: PackActions) {
+private fun PackSection(packs: PackActions, installed: List<InstalledPackInfo> = emptyList()) {
     SectionHeader(stringResource(R.string.listening_packs_section))
     N3Card(modifier = Modifier.testTag(ListeningTags.PACKS)) {
         Caption(stringResource(R.string.listening_packs_caption))
+        // Installed packs with their source and license: the place where voice credits (e.g. "VOICEVOX Nemo") are shown.
+        installed.forEach { p ->
+            Column(Modifier.testTag(ListeningTags.packInfo(p.id)), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                Text(stringResource(R.string.listening_pack_installed, p.title, p.contentVersion, p.lessonCount), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.listening_pack_license, p.license), style = MaterialTheme.typography.bodySmall)
+            }
+        }
         val running = packs.import is PackImportState.Running
         OutlinedButton(onClick = packs.onPickFile, enabled = !running, modifier = Modifier.testTag(ListeningTags.IMPORT_FILE)) {
             Text(stringResource(R.string.listening_packs_import_file))

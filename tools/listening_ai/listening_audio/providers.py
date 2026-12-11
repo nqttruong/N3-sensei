@@ -5,7 +5,9 @@
   the whole audio pipeline (assembly, timestamps, loudness, encoding) without any engine.
 - VoicevoxTTS: VOICEVOX engine over its local HTTP API (default http://127.0.0.1:50021): free,
   offline, natural Japanese voices; audio_query returns the morae (kana) with their lengths, used
-  for exact timestamps and to check what was pronounced. Not installed here.
+  for exact timestamps and to check what was pronounced. The same API serves VOICEVOX Nemo (the
+  character-less voices used by data/voices.json); the engine's product name is part of the cache key.
+  Run it with Docker, bound to localhost only (see AUDIO.md).
 - OpenJTalkTTS: the `open_jtalk` command with an HTS voice: small and fully local, robotic quality,
   no timing units in this adapter. Not installed here.
 
@@ -16,7 +18,9 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import math
 import shutil
+import time
 import subprocess
 import tempfile
 import urllib.error
@@ -90,41 +94,68 @@ class VoicevoxTTS:
 
     name = "voicevox"
 
-    def __init__(self, base_url: str = "http://127.0.0.1:50021", timeout: float = 60.0):
+    SEMITONE = math.log(2) / 12  # pitchScale is added to log F0
+
+    def __init__(self, base_url: str = "http://127.0.0.1:50021", timeout: float = 120.0, retries: int = 2):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        self._version: str | None = None
+        self.retries = retries
+        self._fingerprint: dict | None = None
 
     def _request(self, method: str, path: str, params: dict | None = None, body: bytes | None = None) -> bytes:
         url = f"{self.base_url}{path}" + (f"?{urllib.parse.urlencode(params)}" if params else "")
-        req = urllib.request.Request(url, data=body, method=method, headers={"Content-Type": "application/json"} if body else {})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                return r.read()
-        except urllib.error.URLError as e:
-            if isinstance(e, urllib.error.HTTPError):
-                raise TTSError(f"VOICEVOX HTTP {e.code} on {path}") from e
-            raise TTSUnavailable(f"VOICEVOX engine not reachable at {self.base_url} ({e.reason})") from e
+        for attempt in range(self.retries + 1):
+            req = urllib.request.Request(url, data=body, method=method, headers={"Content-Type": "application/json"} if body else {})
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return r.read()
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or attempt == self.retries:
+                    raise TTSError(f"VOICEVOX HTTP {e.code} on {path}") from e
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                if attempt == self.retries:
+                    reason = getattr(e, "reason", e)
+                    raise TTSUnavailable(f"VOICEVOX engine not reachable at {self.base_url} ({reason})") from e
+            time.sleep(1.0 * (attempt + 1))  # engine busy or restarting: retry, then fail clearly
+        raise AssertionError("unreachable")
 
     def fingerprint(self) -> dict:
-        if self._version is None:
-            self._version = str(json.loads(self._request("GET", "/version")))
-        return {"engine": "voicevox", "version": self._version, "url": self.base_url}
+        """Product (VOICEVOX / VOICEVOX Nemo) and version: a different engine never reuses cached audio.
+        The URL is not part of it, so moving the engine to another local port keeps the cache."""
+        if self._fingerprint is None:
+            version = str(json.loads(self._request("GET", "/version")))
+            try:
+                product = json.loads(self._request("GET", "/engine_manifest")).get("name", "VOICEVOX")
+            except TTSError:
+                product = "VOICEVOX"
+            self._fingerprint = {"engine": "voicevox", "product": product, "version": version}
+        return self._fingerprint
 
     def check_speakers(self, style_ids: set[int]) -> list[int]:
         """Style ids missing from this engine (ids differ between VOICEVOX versions: verify before use)."""
         known = {s["id"] for sp in json.loads(self._request("GET", "/speakers")) for s in sp.get("styles", [])}
         return sorted(style_ids - known)
 
+    def morae(self, text: str, voice) -> list[str]:
+        """The morae the engine would say for `text` (no synthesis): used to place chunk boundaries."""
+        speaker = voice.params.get("voicevoxSpeaker")
+        query = json.loads(self._request("POST", "/audio_query", {"text": text, "speaker": speaker}))
+        return [m["text"] for phrase in query.get("accent_phrases", []) for m in phrase.get("moras", [])]
+
     def synthesize(self, request: SynthesisRequest) -> SynthesisResult:
         speaker = request.voice.params.get("voicevoxSpeaker")
         if speaker is None:
             raise TTSError(f"voice {request.voice.id} has no voicevoxSpeaker")
         query = json.loads(self._request("POST", "/audio_query", {"text": request.text, "speaker": speaker}))
+        p = request.voice.params
         query.update({
-            "speedScale": request.speed, "pitchScale": request.pitch * 0.02, "intonationScale": request.intonation,
+            # per-voice factors even out voices that speak faster / pause longer than the others
+            "speedScale": request.speed * float(p.get("voicevoxSpeedFactor", 1.0)),
+            "pitchScale": request.pitch * self.SEMITONE, "intonationScale": request.intonation,
             "prePhonemeLength": 0.1, "postPhonemeLength": 0.1, "outputSamplingRate": dsp.SAMPLE_RATE, "outputStereo": False,
         })
+        if "pauseLengthScale" in query:  # engine 0.14+: pauses at 、 inside a line
+            query["pauseLengthScale"] = float(p.get("voicevoxPauseScale", 1.0))
         audio = self._request("POST", "/synthesis", {"speaker": speaker}, json.dumps(query).encode("utf-8"))
         units, reading = mora_units(query)
         return SynthesisResult(audio, ".wav", units, reading, {"engine": "voicevox", "speaker": speaker})

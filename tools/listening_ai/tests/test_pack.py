@@ -28,6 +28,11 @@ def approved(names):
     return {"format": batch.APPROVED_FORMAT, "batch": "t", "lessons": items}
 
 
+from listening_review.states import Reviewer  # noqa: E402
+
+REVIEWERS = {"human:test": Reviewer("human:test", "test fixture", True)}
+
+
 def spec(version=1, pid="test-pack"):
     return archive.PackSpec(pid, "Gói thử", version, "Giấy phép thử")
 
@@ -58,7 +63,7 @@ class PackTest(unittest.TestCase):
 
     def test_production_refuses_mock_audio(self):
         with self.assertRaises(archive.PackError) as e:
-            archive.build(spec(), [self.audio], self.out("p1"))
+            archive.build(spec(), [self.audio], self.out("p1"), reviewers=REVIEWERS)
         self.assertTrue(any("MOCK" in p for p in e.exception.problems))
 
     def test_production_refuses_unapproved_lessons(self):
@@ -69,12 +74,12 @@ class PackTest(unittest.TestCase):
         les["review"] = {"status": "IN_REVIEW"}
         f.write_text(json.dumps(les, ensure_ascii=False), encoding="utf-8")
         with self.assertRaises(archive.PackError) as e:
-            archive.build(spec(), [bad], self.out("p2"))
+            archive.build(spec(), [bad], self.out("p2"), reviewers=REVIEWERS)
         self.assertTrue(any("not APPROVED" in p for p in e.exception.problems))
 
     def test_production_pack_is_valid_and_reproducible(self):
-        a = archive.build(spec(), [self.real], self.out("p3a"))
-        b = archive.build(spec(), [self.real], self.out("p3b"))
+        a = archive.build(spec(), [self.real], self.out("p3a"), reviewers=REVIEWERS)
+        b = archive.build(spec(), [self.real], self.out("p3b"), reviewers=REVIEWERS)
         self.assertEqual(a.sha256, b.sha256, "same input, same bytes")
         self.assertEqual(archive.verify(a.path), [])
         with zipfile.ZipFile(a.path) as z:
@@ -92,8 +97,16 @@ class PackTest(unittest.TestCase):
         self.assertIn("not a production pack (production: false)", archive.verify(built.path))
         self.assertEqual(archive.verify(built.path, production=False), [])
 
+    def test_production_needs_a_registered_approver(self):
+        # real-voice audio and review fields saying APPROVED are not enough: the approver must be registered
+        # with canApprove (a hand-made or test export would otherwise pass once mock audio is gone)
+        for reviewers in ({}, {"human:test": Reviewer("human:test", "comments only", False)}):
+            with self.assertRaises(archive.PackError) as e:
+                archive.build(spec(), [self.real], self.out(f"p6-{len(reviewers)}"), reviewers=reviewers)
+            self.assertIn("not a registered reviewer allowed to approve", "\n".join(e.exception.problems))
+
     def test_verifier_catches_tampering(self):
-        built = archive.build(spec(), [self.real], self.out("p5"))
+        built = archive.build(spec(), [self.real], self.out("p5"), reviewers=REVIEWERS)
         entries = {}
         with zipfile.ZipFile(built.path) as z:
             for n in z.namelist():
@@ -115,11 +128,11 @@ class PackTest(unittest.TestCase):
         self.assertEqual(archive.verify(self.root / "nope.n3lpack")[0][:10], "not a zip:")
 
     def test_update_checks_stable_ids_and_revisions(self):
-        v1 = archive.build(spec(1), [self.real], self.out("v1"))
+        v1 = archive.build(spec(1), [self.real], self.out("v1"), reviewers=REVIEWERS)
         with self.assertRaises(archive.PackError) as e:
-            archive.build(spec(1), [self.real], self.out("v1b"), previous=v1.path)
+            archive.build(spec(1), [self.real], self.out("v1b"), previous=v1.path, reviewers=REVIEWERS)
         self.assertTrue(any("must be greater" in p for p in e.exception.problems))
-        self.assertEqual(archive.build(spec(2), [self.real], self.out("v2"), previous=v1.path).manifest["contentVersion"], 2)
+        self.assertEqual(archive.build(spec(2), [self.real], self.out("v2"), previous=v1.path, reviewers=REVIEWERS).manifest["contentVersion"], 2)
 
         changed = self.root / "changed"
         shutil.copytree(self.real, changed)
@@ -129,13 +142,13 @@ class PackTest(unittest.TestCase):
         files[0].write_text(json.dumps(les, ensure_ascii=False), encoding="utf-8")
         files[1].unlink()
         with self.assertRaises(archive.PackError) as e:
-            archive.build(spec(2), [changed], self.out("v2b"), previous=v1.path)
+            archive.build(spec(2), [changed], self.out("v2b"), previous=v1.path, reviewers=REVIEWERS)
         text = " | ".join(e.exception.problems)
         self.assertIn("changed but its revision is still", text)
         self.assertIn("is missing", text)
         les["revision"] += 1
         files[0].write_text(json.dumps(les, ensure_ascii=False), encoding="utf-8")
-        built = archive.build(spec(2), [changed], self.out("v2c"), previous=v1.path, allow_removal=True)
+        built = archive.build(spec(2), [changed], self.out("v2c"), previous=v1.path, allow_removal=True, reviewers=REVIEWERS)
         self.assertEqual(len(built.warnings), 1)
 
     def test_archive_schema_and_extractor_names_agree(self):

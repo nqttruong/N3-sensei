@@ -128,7 +128,11 @@ def find_risks(text: str) -> list[Risk]:
     for m in _RISK_RE.finditer(text):
         n = to_int(m.group(1))
         if n is not None and n < 10000:
-            risks.append(Risk(m.group(0), "counter", counter_readings(n, m.group(2))))
+            token, expected = m.group(0), counter_readings(n, m.group(2))
+            if token in HETERONYMS:  # 十分 (ten minutes / enough), 一日, 一時: the meaning decides the reading
+                risks.append(Risk(token, "heteronym", list(dict.fromkeys(expected + HETERONYMS[token]))))
+            else:
+                risks.append(Risk(token, "counter", expected))
     for word, readings_ in HETERONYMS.items():
         if word in text and not any(r.token.endswith(word) or word in r.token for r in risks):
             risks.append(Risk(word, "heteronym", readings_))
@@ -141,9 +145,38 @@ def find_risks(text: str) -> list[Risk]:
     return risks
 
 
-def _hira(s: str | None) -> str:
+_O_ROW = set("おこごそぞとどのほぼぽもよょろをう")  # long ō: おう / おお / おー sound the same
+_E_ROW = set("えけげせぜてでねへべぺめれ")          # long ē: えい / ええ / えー (先生 せんせい = センセエ)
+_VOWEL_OF = {**{c: "あ" for c in "あかがさざただなはばぱまやゃらわ"}, **{c: "い" for c in "いきぎしじちぢにひびぴみり"},
+             **{c: "う" for c in "うくぐすずつづぬふぶぷむゆゅる"}, **{c: "え" for c in "えけげせぜてでねへべぺめれ"},
+             **{c: "お" for c in "おこごそぞとどのほぼぽもよょろを"}}
+
+
+def _plain(s: str | None) -> str:
     s = s or ""
     return re.sub(r"[\s、。，．！？!?「」…・]", "", "".join(chr(ord(c) - 0x60) if 0x30A1 <= ord(c) <= 0x30F6 else c for c in s))
+
+
+def _contains(reading: str, expected: str) -> bool:
+    """expected is in reading, as written or with long vowels written one way (VOICEVOX says ジョオズ for
+    じょうず). Both are tried: the long-vowel form alone would also join で + いっしゅうかん into でえっしゅう."""
+    return bool(expected) and (_plain(expected) in _plain(reading) or _hira(expected) in _hira(reading))
+
+
+def _hira(s: str | None) -> str:
+    """Hiragana without punctuation, long vowels written one way: じょうず = ジョオズ, せんせい = センセエ."""
+    s = _plain(s)
+    out: list[str] = []
+    for c in s:
+        prev = out[-1] if out else ""
+        if c == "ー" and prev in _VOWEL_OF:
+            c = _VOWEL_OF[prev]
+        if c == "う" and prev in _O_ROW and prev != "う":
+            c = "お"
+        elif c == "い" and prev in _E_ROW:
+            c = "え"
+        out.append(c)
+    return "".join(out)
 
 
 @dataclass
@@ -158,20 +191,26 @@ class ReadingCheck:
 
 def check_line(text: str, lesson_reading: str | None, engine_reading: str | None) -> list[ReadingCheck]:
     out = []
-    lr, er = _hira(lesson_reading), _hira(engine_reading)
+    lr, er = _plain(lesson_reading), _plain(engine_reading)
     for r in find_risks(text):
-        exp = [_hira(e) for e in r.expected]
+        exp = list(r.expected)
         if lr:
             if not exp:
                 out.append(ReadingCheck(r.token, r.kind, r.expected, "ok", "lesson-reading", "pronounced from the lesson's kana reading"))
-            elif any(e and e in lr for e in exp):
+            elif any(_contains(lr, e) for e in exp):
                 out.append(ReadingCheck(r.token, r.kind, r.expected, "ok", "lesson-reading"))
             else:
                 out.append(ReadingCheck(r.token, r.kind, r.expected, "mismatch", "lesson-reading", f"reading has none of {r.expected}"))
         elif er and exp:
-            ok = any(e and e in er for e in exp)
-            out.append(ReadingCheck(r.token, r.kind, r.expected, "ok" if ok else "mismatch", "engine-reading",
-                                    "" if ok else f"engine said {engine_reading!r}"))
+            said = [e for e in exp if _contains(er, e)]
+            if not said:
+                out.append(ReadingCheck(r.token, r.kind, r.expected, "mismatch", "engine-reading", f"engine said {engine_reading!r}"))
+            elif r.kind == "heteronym" and len(exp) > 1:
+                # the engine picked one valid reading; only the context says which is meant (十分: じゅうぶん
+                # "enough" or じゅっぷん "ten minutes"): a person confirms, or the line gets a kana reading
+                out.append(ReadingCheck(r.token, r.kind, r.expected, "chosen", "engine-reading", f"engine chose {said[0]}"))
+            else:
+                out.append(ReadingCheck(r.token, r.kind, r.expected, "ok", "engine-reading"))
         else:
             out.append(ReadingCheck(r.token, r.kind, r.expected, "unconfirmed", "none", "add a kana reading to the line or listen"))
     return out

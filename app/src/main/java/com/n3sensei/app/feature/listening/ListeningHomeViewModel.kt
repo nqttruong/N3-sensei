@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
@@ -51,9 +52,14 @@ data class ListeningHomeUiState(
     val skills: SkillProfile? = null,
     /** Today's recommended plan (null when not planned here, e.g. previews). */
     val plan: PlanUi? = null,
+    /** Installed packs with their source and license text (voice credits such as "VOICEVOX Nemo" are part of it). */
+    val packs: List<InstalledPackInfo> = emptyList(),
 ) {
     val totalLessons: Int get() = lessonsByType.values.sum()
 }
+
+/** An installed pack as listed on the home: the license text is shown as written in pack.json. */
+data class InstalledPackInfo(val id: String, val title: String, val contentVersion: Int, val lessonCount: Int, val license: String, val licenseVerified: Boolean)
 
 /** Chunk Listening on the home: installed drills and what was practised. */
 data class ChunkHomeInfo(val drillCount: Int, val stats: ChunkListeningStats)
@@ -213,6 +219,9 @@ class ListeningHomeViewModel(
             plan = planner?.let { p ->
                 val renew = renewPlanNext.also { renewPlanNext = false }
                 runCatching { PlanUi(p.today(renew), lessons.associate { it.id to it.title }, lessons.map { it.topic }.distinct().sorted(), p.settings()) }.getOrNull()
+            },
+            packs = content.observePacks().first().sortedBy { it.info.title }.map {
+                InstalledPackInfo(it.id, it.info.title, it.contentVersion, it.lessonCount, it.info.license, it.info.licenseVerified)
             },
             quick = QuickResponseHomeInfo(
                 byType[ListeningQuestionType.QUICK_RESPONSE] ?: 0,
