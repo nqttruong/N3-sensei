@@ -69,6 +69,64 @@ data class ListeningLessonEntity(
     @ColumnInfo(name = "approved_at") val approvedAt: String?,
     @ColumnInfo(name = "content_hash") val contentHash: String,
     @ColumnInfo(name = "sort_order") val sortOrder: Int,
+    /** The lesson's Chunk Listening drills (v23 → v24; "[]" for none). */
+    @ColumnInfo(name = "chunk_drills_json", defaultValue = "[]") val chunkDrillsJson: String = "[]",
+    /** The lesson's dictation items (v24 → v25; "[]" for none). */
+    @ColumnInfo(name = "dictations_json", defaultValue = "[]") val dictationsJson: String = "[]",
+)
+
+/**
+ * The scores and error evidence of one dictation attempt (v25), keyed by the attempt's request id.
+ * Written in the attempt's transaction; never updated.
+ */
+@Entity(tableName = "listening_dictation_results", indices = [Index("lesson_id")])
+data class ListeningDictationResultEntity(
+    @PrimaryKey @ColumnInfo(name = "request_id") val requestId: String,
+    @ColumnInfo(name = "lesson_id") val lessonId: String,
+    @ColumnInfo(name = "item_id") val itemId: String,
+    @ColumnInfo(name = "expected_length") val expectedLength: Int,
+    val accuracy: Double,
+    @ColumnInfo(name = "listening_accuracy") val listeningAccuracy: Double,
+    /** The errors with their evidence (JSON list). */
+    @ColumnInfo(name = "errors_json") val errorsJson: String,
+)
+
+/**
+ * Skill tracking (giai đoạn 7.1): the profile of one skill as computed by [modelVersion]. A cache of
+ * listening_attempts (immutable): replaced as a whole when recomputed; never the source of truth.
+ */
+@Entity(tableName = "listening_skill_profiles")
+data class ListeningSkillProfileEntity(
+    @PrimaryKey val skill: ListeningSkill,
+    @ColumnInfo(name = "model_version") val modelVersion: String,
+    val mastery: Double,
+    val evidence: Double,
+    val observations: Int,
+    @ColumnInfo(name = "first_attempts") val firstAttempts: Int,
+    @ColumnInfo(name = "first_correct") val firstCorrect: Int,
+    /** Last independent observation scores, oldest first (JSON list). */
+    @ColumnInfo(name = "recent_json") val recentJson: String,
+    /** Answers per difficulty 1..5 (JSON list of 5). */
+    @ColumnInfo(name = "difficulty_json") val difficultyJson: String,
+    @ColumnInfo(name = "last_practiced_at") val lastPracticedAt: Long?,
+    @ColumnInfo(name = "assisted_observations") val assistedObservations: Int,
+    @ColumnInfo(name = "assisted_result_sum") val assistedResultSum: Double,
+    /** Attempts the profile was computed from. */
+    @ColumnInfo(name = "source_attempts") val sourceAttempts: Int,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+/** Skill tracking: the score evolution, one row per skill per answer (a cache, like the profile). */
+@Entity(tableName = "listening_skill_history", primaryKeys = ["skill", "request_id"], indices = [Index("skill", "at")])
+data class ListeningSkillHistoryEntity(
+    val skill: ListeningSkill,
+    @ColumnInfo(name = "request_id") val requestId: String,
+    val at: Long,
+    val mastery: Double,
+    val evidence: Double,
+    val score: Double,
+    val assisted: Boolean,
+    @ColumnInfo(name = "model_version") val modelVersion: String,
 )
 
 /** Metadata of one audio file of a lesson; [path] is relative to the pack's root. */
@@ -149,7 +207,7 @@ data class ListeningOptionEntity(
 )
 
 /** Kinds of listening_lesson_tags rows. Stored; never rename. */
-enum class ListeningTagKind { GRAMMAR, VOCABULARY, SKILL }
+enum class ListeningTagKind { GRAMMAR, VOCABULARY, SKILL, FUNCTION }
 
 /** Grammar, vocabulary and skill tags of a lesson, one row each, for filtering. */
 @Entity(

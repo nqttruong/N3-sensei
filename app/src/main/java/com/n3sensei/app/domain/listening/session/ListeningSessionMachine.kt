@@ -86,6 +86,8 @@ data class SlotProgress(
     val activeMs: Long = 0,
     val correct: Boolean? = null,
     val saveFailed: Boolean = false,
+    /** The response time limit ran out before an answer (quick-response challenge): stored as unanswered and wrong. */
+    val timedOut: Boolean = false,
 ) {
     fun assistance(): ListeningAssistance =
         ListeningAssistance(listenCount = listenCount.coerceAtLeast(1), playbackSpeed = slowestSpeed ?: 1.0f, transcriptShown = transcriptShown, hintsUsed = hintsUsed)
@@ -103,8 +105,10 @@ data class ListeningSessionState(
     val answeringSince: Long? = null,
     /** Monotonic time when the running slot-activity interval started ([SlotProgress.activeMs]). */
     val activeSince: Long? = null,
+    /** Rules of a mode other than [conditions] (quick-response modes); null: the conditions' rules. */
+    val customRules: ListeningSessionRules? = null,
 ) {
-    val rules: ListeningSessionRules get() = conditions.rules
+    val rules: ListeningSessionRules get() = customRules ?: conditions.rules
     val answered: Boolean get() = phase == SessionPhase.SUBMITTED || phase == SessionPhase.REVIEW || phase == SessionPhase.COMPLETED
 
     /** Response time so far, counting only foreground time in ANSWERING. */
@@ -122,16 +126,19 @@ data class ListeningSessionState(
     fun allowsSpeed(speed: PlaybackSpeed): Boolean = phase == SessionPhase.REVIEW || speed in rules.speeds
 
     companion object {
-        fun start(conditions: SessionConditions, slotIndex: Int, slotCount: Int) =
-            if (slotCount == 0 || slotIndex >= slotCount) ListeningSessionState(conditions, slotIndex, slotCount, SessionPhase.COMPLETED)
-            else ListeningSessionState(conditions, slotIndex, slotCount, SessionPhase.IDLE)
+        fun start(conditions: SessionConditions, slotIndex: Int, slotCount: Int, rules: ListeningSessionRules? = null) =
+            if (slotCount == 0 || slotIndex >= slotCount) ListeningSessionState(conditions, slotIndex, slotCount, SessionPhase.COMPLETED, customRules = rules)
+            else ListeningSessionState(conditions, slotIndex, slotCount, SessionPhase.IDLE, customRules = rules)
 
         /**
          * After a restart: the saved phase and progress of the slot. The answering timer stays stopped
          * until the screen is in the foreground again; playback restarts paused.
          */
-        fun restore(conditions: SessionConditions, slotIndex: Int, slotCount: Int, phase: SessionPhase, progress: SlotProgress, speed: PlaybackSpeed) =
-            ListeningSessionState(conditions, slotIndex, slotCount, phase, progress, if (speed in conditions.rules.speeds) speed else PlaybackSpeed.NORMAL, foreground = false)
+        fun restore(conditions: SessionConditions, slotIndex: Int, slotCount: Int, phase: SessionPhase, progress: SlotProgress, speed: PlaybackSpeed, rules: ListeningSessionRules? = null) =
+            ListeningSessionState(
+                conditions, slotIndex, slotCount, phase, progress, if (speed in (rules ?: conditions.rules).speeds) speed else PlaybackSpeed.NORMAL,
+                foreground = false, customRules = rules,
+            )
     }
 }
 
@@ -166,6 +173,9 @@ sealed interface SessionEvent {
 
     data class Submit(val correct: Boolean) : SessionEvent
 
+    /** The response time limit ran out while answering (the caller owns the limit): stored as unanswered and wrong. */
+    data object TimeUp : SessionEvent
+
     data object AnswerSaved : SessionEvent
 
     data object AnswerSaveFailed : SessionEvent
@@ -194,7 +204,8 @@ sealed interface SessionEffect {
     data class ApplySpeed(val speed: PlaybackSpeed) : SessionEffect
 
     data class SaveAnswer(
-        val optionId: String,
+        /** Null when the time ran out without an answer. */
+        val optionId: String?,
         val correct: Boolean,
         val assistance: ListeningAssistance,
         val responseTimeMs: Long,
@@ -230,7 +241,7 @@ object ListeningSessionMachine {
         // The speed carries over in practice; the next slot's listens start from zero.
         val keep = s.speed in s.rules.speeds
         return SessionStep(
-            ListeningSessionState(s.conditions, next, s.slotCount, SessionPhase.IDLE, SlotProgress(), if (keep) s.speed else PlaybackSpeed.NORMAL, s.foreground),
+            ListeningSessionState(s.conditions, next, s.slotCount, SessionPhase.IDLE, SlotProgress(), if (keep) s.speed else PlaybackSpeed.NORMAL, s.foreground, customRules = s.customRules),
             listOf(SessionEffect.StopPlayback, SessionEffect.LoadSlot(next)) + if (keep) emptyList() else listOf(SessionEffect.ApplySpeed(PlaybackSpeed.NORMAL)),
         )
     }
@@ -341,13 +352,23 @@ object ListeningSessionMachine {
                 )
             }
 
+            SessionEvent.TimeUp -> {
+                if (s.phase != SessionPhase.ANSWERING) return reject()
+                val stopped = stopTimer(s)
+                val p = stopped.progress.copy(selectedOptionId = null, correct = false, timedOut = true, saveFailed = false)
+                SessionStep(
+                    stopped.copy(phase = SessionPhase.SUBMITTED, progress = p),
+                    listOf(SessionEffect.PausePlayback, SessionEffect.SaveAnswer(null, false, p.assistance(), p.answeringActiveMs, p.startedAtEpochMs, p.activeMs)),
+                )
+            }
+
             SessionEvent.AnswerSaved -> if (s.phase == SessionPhase.SUBMITTED) SessionStep(s.copy(phase = SessionPhase.REVIEW, progress = s.progress.copy(saveFailed = false))) else SessionStep(s)
 
             SessionEvent.AnswerSaveFailed -> if (s.phase == SessionPhase.SUBMITTED) SessionStep(s.copy(progress = s.progress.copy(saveFailed = true))) else SessionStep(s)
 
             SessionEvent.RetrySave -> {
                 val p = s.progress
-                if (s.phase != SessionPhase.SUBMITTED || p.selectedOptionId == null || p.correct == null) return reject()
+                if (s.phase != SessionPhase.SUBMITTED || (p.selectedOptionId == null && !p.timedOut) || p.correct == null) return reject()
                 SessionStep(s.copy(progress = p.copy(saveFailed = false)), listOf(SessionEffect.SaveAnswer(p.selectedOptionId, p.correct, p.assistance(), p.answeringActiveMs, p.startedAtEpochMs, p.activeMs)))
             }
 

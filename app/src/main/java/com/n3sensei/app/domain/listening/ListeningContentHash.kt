@@ -7,7 +7,7 @@ import java.security.MessageDigest
  * not carry it, so the Python pipeline need not reproduce the canonical form).
  *
  * Covers the question type, level, difficulty, texts, audio (file checksums and ranges), images,
- * questions, options, answers and tags. Leaves out what does not change the item for the learner:
+ * questions, options, answers, tags and Chunk Listening drills. Leaves out what does not change the item for the learner:
  * pack id, sort order, review status, approval and revision number. Every field is written with
  * its length, so no two different lessons share a canonical form.
  */
@@ -47,6 +47,35 @@ object ListeningContentHash {
         f(lesson.grammarTags.sorted().joinToString("\u001F"))
         f(lesson.vocabularyTags.sorted().joinToString("\u001F"))
         f(lesson.skillTags.map { it.name }.sorted().joinToString(","))
+        // Only when present, so lessons without them keep their hash.
+        if (lesson.responseFunctions.isNotEmpty()) { f("functions"); f(lesson.responseFunctions.map { it.name }.sorted().joinToString(",")) }
+        // Drills only when present: a lesson without drills keeps the hash it had before drills existed.
+        if (lesson.chunkDrills.isNotEmpty()) {
+            f("chunkDrills"); f(lesson.chunkDrills.size)
+            fun question(q: DrillQuestion?) {
+                if (q == null) return f(null)
+                f(q.id); f(q.prompt); f(q.promptTranslationVi); f(q.options.size)
+                q.options.forEach { o -> f(o.id); f(o.text); f(o.translationVi) }
+                f(q.correctOptionId); f(q.explanationVi)
+            }
+            lesson.chunkDrills.forEach { d ->
+                f(d.id); f(d.utteranceIndex)
+                f(d.groups.size); d.groups.forEach { f(it.first); f(it.last) }
+                f(d.relations.size); d.relations.forEach { r -> f(r.fromChunk); f(r.toChunk); f(r.kind.name); f(r.explanationVi) }
+                question(d.check)
+                val t = d.transfer
+                if (t == null) f(null) else { f(t.lessonId); f(t.utteranceIndex); f(t.structureVi); question(t.question) }
+            }
+        }
+        // Dictation items only when present, for the same reason.
+        if (lesson.dictations.isNotEmpty()) {
+            f("dictations"); f(lesson.dictations.size)
+            lesson.dictations.forEach { d ->
+                f(d.id); f(d.utteranceIndex); f(d.similarId); f(d.similarLessonId); f(d.focusVi)
+                f(d.words.size)
+                d.words.forEach { w -> f(w.text); f(w.reading); f(w.variants.joinToString("\u001F")); f(w.homophones.joinToString("\u001F")) }
+            }
+        }
 
         val digest = MessageDigest.getInstance("SHA-256").digest(out.toString().toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }

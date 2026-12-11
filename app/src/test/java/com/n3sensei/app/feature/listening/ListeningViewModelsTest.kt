@@ -69,7 +69,7 @@ class ListeningViewModelsTest {
         override fun observeAttemptCount(): Flow<Int> = count
         override suspend fun resultSummary(lessonId: String?, questionType: ListeningQuestionType?) = summary
         override suspend fun createSession(session: ListeningSession) = error("read only")
-        override suspend fun openSession(): ListeningSession? = null
+        override suspend fun openSession(mode: ListeningMode): ListeningSession? = null
         override suspend fun session(sessionId: String): ListeningSession? = null
         override suspend fun setSessionStatus(sessionId: String, status: ListeningSessionStatus, now: Instant) = error("read only")
         override suspend fun markUnavailableSlots(sessionId: String, currentHashes: Map<String, String>): Int = error("read only")

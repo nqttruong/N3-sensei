@@ -1,5 +1,6 @@
 package com.n3sensei.app.data.repository
 
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
 import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
 import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.listening.ListeningSelfReport
@@ -21,6 +22,7 @@ import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
+import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSlotState
 import com.n3sensei.app.domain.listening.ListeningTally
 import com.n3sensei.app.domain.listening.PackStorage
@@ -48,6 +50,10 @@ class OfflineListeningContentRepository(private val dao: ListeningDao) : Listeni
         grammar = filter.grammarTag,
         vocabulary = filter.vocabularyTag,
     ).map(ListeningMappers::summary)
+
+    override suspend fun chunkDrillLessons(): List<ListeningLesson> = dao.lessonIdsWithChunkDrills().mapNotNull { lesson(it) }
+
+    override suspend fun dictationLessons(): List<ListeningLesson> = dao.lessonIdsWithDictations().mapNotNull { lesson(it) }
 
     override suspend fun lesson(lessonId: String): ListeningLesson? {
         val lesson = dao.lesson(lessonId) ?: return null
@@ -110,6 +116,18 @@ class OfflineListeningProgressRepository(
         }
     }
 
+    override suspend fun recordDictation(answer: ListeningAnswer, record: DictationRecord): RecordListeningAttemptResult {
+        require(answer.requestId == record.requestId) { "the record belongs to another answer" }
+        require(answer.score in 0.0..1.0 && record.listeningAccuracy in 0.0..1.0) { "score must be in 0..1" }
+        return when (val row = dao.recordDictation(ListeningMappers.attemptEntity(answer), ListeningMappers.dictationEntity(record))) {
+            is ListeningRecordRow.Recorded -> RecordListeningAttemptResult.Recorded(ListeningMappers.attempt(row.attempt))
+            is ListeningRecordRow.Duplicate -> RecordListeningAttemptResult.Duplicate(ListeningMappers.attempt(row.existing))
+            ListeningRecordRow.SlotNotPending -> RecordListeningAttemptResult.SlotNotPending
+        }
+    }
+
+    override suspend fun dictationRecords(): List<DictationRecord> = dao.dictationResults().map(ListeningMappers::dictationRecord)
+
     override suspend fun attempt(requestId: String): ListeningAttempt? = dao.attempt(requestId)?.let(ListeningMappers::attempt)
 
     override suspend fun attemptsOfLesson(lessonId: String): List<ListeningAttempt> = dao.attemptsOfLesson(lessonId).map(ListeningMappers::attempt)
@@ -118,6 +136,8 @@ class OfflineListeningProgressRepository(
 
     override suspend fun attemptsBetween(from: Instant?, to: Instant?): List<ListeningAttempt> =
         dao.attemptsBetween(from?.toEpochMilli(), to?.toEpochMilli()).map(ListeningMappers::attempt)
+
+    override suspend fun attemptsOfMode(mode: ListeningMode): List<ListeningAttempt> = dao.attemptsOfMode(mode).map(ListeningMappers::attempt)
 
     override fun observeAttemptCount(): Flow<Int> = dao.observeAttemptCount()
 
@@ -136,7 +156,7 @@ class OfflineListeningProgressRepository(
         dao.createSession(ListeningMappers.sessionEntity(session), ListeningMappers.slotEntities(session))
     }
 
-    override suspend fun openSession(): ListeningSession? = dao.openSession()?.let { ListeningMappers.session(it, dao.slots(it.id)) }
+    override suspend fun openSession(mode: ListeningMode): ListeningSession? = dao.openSession(mode)?.let { ListeningMappers.session(it, dao.slots(it.id)) }
 
     override suspend fun session(sessionId: String): ListeningSession? = dao.session(sessionId)?.let { ListeningMappers.session(it, dao.slots(it.id)) }
 
@@ -146,6 +166,19 @@ class OfflineListeningProgressRepository(
     override suspend fun markUnavailableSlots(sessionId: String, currentHashes: Map<String, String>): Int {
         val stale = dao.slots(sessionId).filter { it.state == ListeningSlotState.PENDING && currentHashes[it.lessonId] != it.contentHash }.map { it.position }
         return if (stale.isEmpty()) 0 else dao.markSlotsUnavailable(sessionId, stale)
+    }
+
+    override suspend fun attemptCount(): Int = dao.attemptCount()
+
+    override suspend fun trackedSkills(): SkillProfile? {
+        val rows = dao.skillProfiles()
+        if (rows.isEmpty()) return null
+        return ListeningMappers.skillProfile(rows, dao.skillHistory())
+    }
+
+    override suspend fun saveTrackedSkills(profile: SkillProfile) {
+        val now = clock.instant()
+        dao.replaceSkillTracking(ListeningMappers.skillProfileRows(profile, now), ListeningMappers.skillHistoryRows(profile))
     }
 
     override suspend fun lessonState(lessonId: String, mode: ListeningMode): ListeningLessonState? =

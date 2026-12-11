@@ -124,9 +124,95 @@ object ListeningTags {
     fun bundled(name: String) = "listening_bundled_$name"
     fun type(type: ListeningQuestionType) = "listening_type_${type.name}"
     fun mode(mode: ListeningPracticeMode) = "listening_mode_${mode.name}"
+
+    // Chunk Listening
+    const val CHUNK_LIST = "chunk_list"
+    const val CHUNK_STATS = "chunk_stats"
+    const val CHUNK_DRILL = "chunk_drill"
+    const val CHUNK_STEP = "chunk_step"
+    const val CHUNK_UNSAVED = "chunk_unsaved"
+    const val CHUNK_TEXT_TOGGLE = "chunk_text_toggle"
+    const val CHUNK_MEANING_TOGGLE = "chunk_meaning_toggle"
+    const val CHUNK_ITEM = "chunk_item"
+    const val CHUNK_PLAY = "chunk_play"
+    const val CHUNK_RATE_CLEAR = "chunk_rate_clear"
+    const val CHUNK_RATE_UNSURE = "chunk_rate_unsure"
+    const val CHUNK_NEXT = "chunk_next"
+    const val CHUNK_QUESTION = "chunk_question"
+    const val CHUNK_FEEDBACK = "chunk_feedback"
+    const val CHUNK_STRUCTURE = "chunk_structure"
+    const val CHUNK_TRANSCRIPT = "chunk_transcript"
+    const val CHUNK_SUMMARY = "chunk_summary"
+    const val CHUNK_TRANSFER_RESULT = "chunk_transfer_result"
+    const val CHUNK_NOT_COUNTED = "chunk_not_counted"
+    const val CHUNK_REVIEW = "chunk_review"
+    const val CHUNK_RESTART = "chunk_restart"
+    const val CHUNK_DONE = "chunk_done"
+    fun chunkDrill(lessonId: String, drillId: String) = "chunk_drill_${lessonId}_$drillId"
+    fun chunkBox(index: Int) = "chunk_box_$index"
+    fun chunkRelation(from: Int, to: Int) = "chunk_relation_${from}_$to"
+    fun chunkOption(id: String) = "chunk_option_$id"
+    fun chunkFree(key: String) = "chunk_free_$key"
+    const val DICTATION_LIST = "dictation_list"
+    const val DICTATION_STATS = "dictation_stats"
+    const val DICTATION_HOME_STATS = "dictation_home_stats"
+    const val DICTATION = "dictation"
+    const val DICTATION_STAGE = "dictation_stage"
+    const val DICTATION_UNSAVED = "dictation_unsaved"
+    const val DICTATION_PLAY = "dictation_play"
+    const val DICTATION_LISTENS = "dictation_listens"
+    const val DICTATION_INPUT = "dictation_input"
+    const val DICTATION_SUBMIT = "dictation_submit"
+    const val DICTATION_RESULT = "dictation_result"
+    const val DICTATION_LINE = "dictation_line"
+    const val DICTATION_ANSWER = "dictation_answer"
+    const val DICTATION_NEXT = "dictation_next"
+    const val DICTATION_SUMMARY = "dictation_summary"
+    const val DICTATION_RESTART = "dictation_restart"
+    const val DICTATION_DONE = "dictation_done"
+    fun dictationItem(lessonId: String, itemId: String) = "dictation_item_${lessonId}_$itemId"
+    fun dictationConditions(c: com.n3sensei.app.domain.listening.dictation.DictationConditions) = "dictation_conditions_${c.name}"
+    fun dictationError(index: Int) = "dictation_error_$index"
+    fun dictationLine(stage: com.n3sensei.app.domain.listening.dictation.DictationStage) = "dictation_line_${stage.name}"
+    const val SKILLS = "listening_skills"
+    fun skill(s: com.n3sensei.app.domain.listening.ListeningSkill) = "listening_skill_${s.name}"
+    const val QUICK_HOME = "quick_home"
+    const val QUICK_RESUME = "quick_resume"
+    const val QUICK_MODE_NOTE = "quick_mode_note"
+    const val QUICK_SHORT = "quick_short"
+    const val QUICK_START = "quick_start"
+    const val QUICK_STATS = "quick_stats"
+    const val QUICK_VERDICT = "quick_verdict"
+    const val QUICK_FAST_WRONG = "quick_fast_wrong"
+    const val QUICK_HOME_STATS = "quick_home_stats"
+    const val QUICK_SESSION = "quick_session"
+    const val QUICK_PROGRESS = "quick_progress"
+    const val QUICK_SKIP = "quick_skip"
+    const val QUICK_PAUSED = "quick_paused"
+    const val QUICK_RESUME_SESSION = "quick_resume_session"
+    const val QUICK_PLAY = "quick_play"
+    const val QUICK_PAUSE = "quick_pause"
+    const val QUICK_REPLAY = "quick_replay"
+    const val QUICK_LISTENS = "quick_listens"
+    const val QUICK_COUNTDOWN = "quick_countdown"
+    const val QUICK_SUBMIT = "quick_submit"
+    const val QUICK_RESULT = "quick_result"
+    const val QUICK_TIME = "quick_time"
+    const val QUICK_UNSAVED = "quick_unsaved"
+    const val QUICK_CONTEXT = "quick_context"
+    const val QUICK_TRANSCRIPT = "quick_transcript"
+    const val QUICK_NEXT = "quick_next"
+    const val QUICK_SUMMARY = "quick_summary"
+    const val QUICK_NEW_SESSION = "quick_new_session"
+    fun quickMode(m: com.n3sensei.app.domain.listening.quick.QuickResponseMode) = "quick_mode_${m.name}"
+    fun quickCount(c: Int) = "quick_count_$c"
+    fun quickFunction(f: com.n3sensei.app.domain.listening.ListeningResponseFunction?) = "quick_function_${f?.name ?: "ALL"}"
+    fun quickDifficulty(d: Int) = "quick_difficulty_$d"
+    fun quickOption(id: String) = "quick_option_$id"
+    fun quickReviewOption(id: String) = "quick_review_option_$id"
 }
 
-/** The practice modes listed on the home; none is implemented yet (no player). */
+/** The practice modes listed on the home; PERSONALIZED is not implemented yet. */
 enum class ListeningPracticeMode(val glyph: String, @StringRes val titleRes: Int, @StringRes val descriptionRes: Int) {
     CHUNK("句", R.string.listening_mode_chunk, R.string.listening_mode_chunk_description),
     DICTATION("書", R.string.listening_mode_dictation, R.string.listening_mode_dictation_description),
@@ -149,6 +235,9 @@ fun ListeningHomeScreen(
     onOpenType: (ListeningQuestionType) -> Unit,
     modifier: Modifier = Modifier,
     onResumeSession: () -> Unit = {},
+    onOpenChunk: () -> Unit = {},
+    onOpenDictation: () -> Unit = {},
+    onOpenQuick: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val fixture by viewModel.fixture.collectAsStateWithLifecycle()
@@ -164,6 +253,9 @@ fun ListeningHomeScreen(
         fixture = fixture,
         onLoadFixture = if (viewModel.canLoadFixture) viewModel::loadFixture else null,
         onResumeSession = onResumeSession,
+        onOpenChunk = onOpenChunk,
+        onOpenDictation = onOpenDictation,
+        onOpenQuick = onOpenQuick,
         packs = if (viewModel.canImport) {
             PackActions(
                 import = import,
@@ -201,12 +293,15 @@ fun ListeningHomeContent(
     onLoadFixture: (() -> Unit)? = null,
     packs: PackActions? = null,
     onResumeSession: () -> Unit = {},
+    onOpenChunk: () -> Unit = {},
+    onOpenDictation: () -> Unit = {},
+    onOpenQuick: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.HOME)) {
         if (state is UiState.Error) {
             ErrorContent(onRetry = onRetry, message = stringResource(R.string.listening_error))
         } else {
-            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession) }
+            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick) }
         }
     }
 }
@@ -219,6 +314,9 @@ private fun HomeSections(
     onLoadFixture: (() -> Unit)?,
     packs: PackActions?,
     onResumeSession: () -> Unit,
+    onOpenChunk: () -> Unit,
+    onOpenDictation: () -> Unit,
+    onOpenQuick: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
@@ -259,13 +357,19 @@ private fun HomeSections(
         N3Card(contentPadding = PaddingValues(vertical = N3Spacing.xs), verticalArrangement = Arrangement.Top) {
             ListeningPracticeMode.entries.forEachIndexed { i, mode ->
                 if (i > 0) HorizontalDivider()
-                ModeRow(mode)
+                when (mode) {
+                    ListeningPracticeMode.CHUNK -> ChunkModeRow(data.chunk, onOpenChunk)
+                    ListeningPracticeMode.DICTATION -> DictationModeRow(data.dictation, onOpenDictation)
+                    ListeningPracticeMode.QUICK_RESPONSE -> QuickModeRow(data.quick, onOpenQuick)
+                    else -> ModeRow(mode)
+                }
             }
         }
 
         // 6. Progress, from stored answers only.
         SectionHeader(stringResource(R.string.listening_section_progress))
         N3Card(modifier = Modifier.testTag(ListeningTags.PROGRESS)) { ProgressLines(data.attemptCount, data.results) }
+        data.skills?.let { SkillProfileCard(it) }
 
         if (packs != null && data.totalLessons > 0) PackSection(packs)
     }
@@ -393,6 +497,85 @@ private fun TypeRow(type: ListeningQuestionType, count: Int, onClick: () -> Unit
             .testTag(ListeningTags.type(type))
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    )
+}
+
+/** Chunk Listening: opens the drills when some are installed; the figures come from stored attempts. */
+@Composable
+private fun ChunkModeRow(info: ChunkHomeInfo, onOpen: () -> Unit) {
+    val mode = ListeningPracticeMode.CHUNK
+    val enabled = info.drillCount > 0
+    ListItem(
+        headlineContent = { Text(stringResource(mode.titleRes)) },
+        supportingContent = {
+            Column {
+                Text(stringResource(mode.descriptionRes))
+                if (info.stats.drillsPractised > 0) {
+                    Text(
+                        stringResource(R.string.chunk_home_progress, info.stats.drillsPractised, info.stats.newSentences.correct, info.stats.newSentences.answered),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag(ListeningTags.CHUNK_STATS),
+                    )
+                }
+            }
+        },
+        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
+        trailingContent = { Tag(if (enabled) stringResource(R.string.chunk_home_drills, info.drillCount) else stringResource(R.string.chunk_home_no_drills)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        // Without drills it is not a button at all (like the modes not implemented).
+        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
+    )
+}
+
+/** Dictation: opens the items when some are installed; the figures come from stored first attempts. */
+@Composable
+private fun DictationModeRow(info: DictationHomeInfo, onOpen: () -> Unit) {
+    val mode = ListeningPracticeMode.DICTATION
+    val enabled = info.itemCount > 0
+    ListItem(
+        headlineContent = { Text(stringResource(mode.titleRes)) },
+        supportingContent = {
+            Column {
+                Text(stringResource(mode.descriptionRes))
+                info.stats.averageListening?.let { avg ->
+                    Text(
+                        stringResource(R.string.dictation_home_progress, info.stats.linesPractised, percent(avg)),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag(ListeningTags.DICTATION_HOME_STATS),
+                    )
+                }
+            }
+        },
+        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
+        trailingContent = { Tag(if (enabled) stringResource(R.string.dictation_home_items, info.itemCount) else stringResource(R.string.dictation_home_no_items)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
+    )
+}
+
+/** Quick Response Training: opens the setup when 即時応答 lines are installed; figures from stored quick answers. */
+@Composable
+private fun QuickModeRow(info: QuickResponseHomeInfo, onOpen: () -> Unit) {
+    val mode = ListeningPracticeMode.QUICK_RESPONSE
+    val enabled = info.lineCount > 0
+    ListItem(
+        headlineContent = { Text(stringResource(mode.titleRes)) },
+        supportingContent = {
+            Column {
+                Text(stringResource(mode.descriptionRes))
+                info.tally.accuracy?.let { acc ->
+                    Text(
+                        stringResource(R.string.quick_home_progress, info.tally.answered, percent(acc)),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag(ListeningTags.QUICK_HOME_STATS),
+                    )
+                }
+            }
+        },
+        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
+        trailingContent = { Tag(if (enabled) stringResource(R.string.quick_home_lines, info.lineCount) else stringResource(R.string.quick_home_no_lines)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
     )
 }
 

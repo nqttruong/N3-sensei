@@ -1,6 +1,14 @@
 package com.n3sensei.app.data.repository
 
+import com.n3sensei.app.domain.listening.dictation.DictationEvidence
+import com.n3sensei.app.domain.listening.dictation.DictationErrorType
+import com.n3sensei.app.domain.listening.dictation.DictationError
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
+import com.n3sensei.app.domain.listening.dictation.DictationTestData
+import com.n3sensei.app.domain.listening.ClauseRelation
+import com.n3sensei.app.domain.listening.chunk.ChunkTestData
 import com.n3sensei.app.data.local.dao.ListeningPackRow
+import com.n3sensei.app.data.local.entity.ListeningLessonTagEntity
 import com.n3sensei.app.data.local.entity.ListeningTagKind
 import com.n3sensei.app.domain.listening.ListeningAssistance
 import com.n3sensei.app.domain.listening.ListeningAttempt
@@ -8,6 +16,7 @@ import com.n3sensei.app.domain.listening.ListeningImage
 import com.n3sensei.app.domain.listening.ListeningLessonState
 import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.ListeningResponseFunction
 import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionSlot
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
@@ -105,5 +114,82 @@ class ListeningMappersTest {
         val estimate = ListeningSkillEstimate(ListeningSkill.PROCESSING_SPEED, -0.25, 7, 3, null)
         val stored = ListeningMappers.skillEstimate(ListeningMappers.skillStateEntity(estimate, now))
         assertEquals(estimate.copy(updatedAt = now), stored)
+    }
+
+    @Test
+    fun chunkDrills_surviveTheRoundTrip_andALessonWithoutDrillsStoresAnEmptyList() {
+        val lesson = ChunkTestData.lesson(drills = arrayOf(ChunkTestData.drill(groups = listOf(0..2, 1..3)), ChunkTestData.drill("d2", check = null, transfer = null)))
+        val rows = ListeningMappers.packRows(draft.info, listOf(lesson, draft.lessons[1]), PackStorage.FILE, "listening/p/v1", "sha", now)
+        val back = ListeningMappers.lesson(
+            rows.lessons.single { it.id == lesson.id }, rows.audio.filter { it.lessonId == lesson.id }, rows.utterances.filter { it.lessonId == lesson.id },
+            rows.questions.filter { it.lessonId == lesson.id }, rows.options.filter { it.questionId == lesson.questions[0].id }, rows.tags.filter { it.lessonId == lesson.id },
+        )
+        assertEquals(lesson, back)
+        assertEquals("[]", rows.lessons.single { it.id == draft.lessons[1].id }.chunkDrillsJson)
+    }
+
+    @Test
+    fun aRelationNameUnknownToThisApp_readsAsOther() {
+        val stored = ListeningMappers.encodeDrills(listOf(ChunkTestData.drill())).replace("\"TOPIC\"", "\"SOMETHING_NEW\"")
+        assertEquals(ClauseRelation.OTHER, ListeningMappers.decodeDrills(stored).single().relations.first().kind)
+    }
+
+    @Test
+    fun responseFunctions_surviveTheRoundTrip_asTagRows() {
+        val base = draft.lessons[0]
+        val lesson = base.copy(responseFunctions = setOf(ListeningResponseFunction.REFUSAL, ListeningResponseFunction.DAILY_LIFE))
+        val rows = ListeningMappers.packRows(draft.info, listOf(lesson), PackStorage.FILE, "listening/p/v1", "sha", now)
+        assertEquals(setOf("REFUSAL", "DAILY_LIFE"), rows.tags.filter { it.kind == ListeningTagKind.FUNCTION }.map { it.tag }.toSet())
+        val back = ListeningMappers.lesson(
+            rows.lessons.single(), rows.audio, rows.utterances, rows.questions, rows.options,
+            rows.tags + ListeningLessonTagEntity(lesson.id, ListeningTagKind.FUNCTION, "REMOVED_LATER"),
+        )
+        // A name unknown to this app is skipped.
+        assertEquals(lesson, back)
+    }
+
+    @Test
+    fun skillProfiles_surviveTheRoundTrip_withTheirEvolution() {
+        val e = com.n3sensei.app.domain.listening.skill.SkillEvidence(
+            "r1", "a|q", now, com.n3sensei.app.domain.listening.ListeningMode.EXAM, ListeningQuestionType.TASK_BASED, 4,
+            setOf(com.n3sensei.app.domain.listening.ListeningSkill.INFORMATION_RETENTION), emptySet(), 1.0, listenCount = 2,
+        )
+        val profile = com.n3sensei.app.domain.listening.skill.SkillTrackingEngine().replay(listOf(e, e.copy(requestId = "r2", itemKey = "b|q", transcriptShown = true, at = now.plusSeconds(5))), 7)
+        val back = ListeningMappers.skillProfile(ListeningMappers.skillProfileRows(profile, now), ListeningMappers.skillHistoryRows(profile))
+        assertEquals(profile, back)
+        // A damaged JSON column reads as empty, never a crash.
+        val damaged = ListeningMappers.skillProfileRows(profile, now).map { it.copy(recentJson = "{", difficultyJson = "[1]") }
+        val st = ListeningMappers.skillProfile(damaged, emptyList()).state(com.n3sensei.app.domain.listening.ListeningSkill.INFORMATION_RETENTION)
+        assertEquals(emptyList<Double>(), st.recent)
+        assertEquals(List(5) { 0 }, st.difficultyCounts)
+    }
+
+    @Test
+    fun dictations_surviveTheRoundTrip_andALessonWithoutThemStoresAnEmptyList() {
+        val lesson = DictationTestData.lesson()
+        val rows = ListeningMappers.packRows(draft.info, listOf(lesson, draft.lessons[1]), PackStorage.FILE, "listening/p/v1", "sha", now)
+        val back = ListeningMappers.lesson(
+            rows.lessons.single { it.id == lesson.id }, rows.audio.filter { it.lessonId == lesson.id }, rows.utterances.filter { it.lessonId == lesson.id },
+            rows.questions.filter { it.lessonId == lesson.id }, rows.options.filter { it.questionId == lesson.questions[0].id }, rows.tags.filter { it.lessonId == lesson.id },
+        )
+        assertEquals(lesson, back)
+        assertEquals("[]", rows.lessons.single { it.id == draft.lessons[1].id }.dictationsJson)
+    }
+
+    @Test
+    fun dictationResults_keepTheirEvidence_andUnknownNamesReadAsUnknown() {
+        val record = DictationRecord(
+            "r1", "dict-a", "d1", 24, 0.875, 0.95,
+            listOf(
+                DictationError(DictationErrorType.SPELLING, DictationEvidence.HOMOPHONE, "会う", "合う", 6, 8, 5, 7, "合う"),
+                DictationError(DictationErrorType.OMISSION, DictationEvidence.MISSING_TEXT, "駅前の", "", 12, 15, 10, 10),
+            ),
+        )
+        val row = ListeningMappers.dictationEntity(record)
+        assertEquals(record, ListeningMappers.dictationRecord(row))
+        val future = row.copy(errorsJson = row.errorsJson.replace("\"HOMOPHONE\"", "\"SOMETHING_NEW\"").replace("\"SPELLING\"", "\"NEW_TYPE\""))
+        val read = ListeningMappers.dictationRecord(future).errors.first()
+        assertEquals(DictationErrorType.UNKNOWN, read.type)
+        assertEquals(DictationEvidence.NO_EVIDENCE, read.evidence)
     }
 }

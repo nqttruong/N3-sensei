@@ -1,5 +1,6 @@
 package com.n3sensei.app.feature.listening
 
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
 import com.n3sensei.app.domain.edit.EditableField
 import com.n3sensei.app.domain.edit.ExampleDraft
 import com.n3sensei.app.domain.edit.SaveResult
@@ -80,6 +81,7 @@ class FakeListeningStore(lessons: List<ListeningLesson> = listOf(ListeningTestDa
     val attempts = mutableListOf<ListeningAttempt>()
     val reports = linkedMapOf<String, ListeningSelfReport>()
     var failReports = false
+    var failRecords = false
     var now: Instant = Instant.parse("2026-12-11T00:00:00Z")
 
     // Content
@@ -94,6 +96,7 @@ class FakeListeningStore(lessons: List<ListeningLesson> = listOf(ListeningTestDa
 
     // Progress
     override suspend fun recordAttempt(answer: ListeningAnswer): RecordListeningAttemptResult {
+        if (failRecords) error("disk full")
         attempts.firstOrNull { it.requestId == answer.requestId }?.let { return RecordListeningAttemptResult.Duplicate(it) }
         answer.sessionId?.let { sessions[it] }?.let { s ->
             sessions[s.id] = s.copy(slots = s.slots.map { if (it.position == answer.slotPosition) it.copy(state = ListeningSlotState.ANSWERED) else it })
@@ -103,6 +106,13 @@ class FakeListeningStore(lessons: List<ListeningLesson> = listOf(ListeningTestDa
         attempts += a
         return RecordListeningAttemptResult.Recorded(a)
     }
+    val dictationResults = mutableListOf<DictationRecord>()
+    override suspend fun recordDictation(answer: ListeningAnswer, record: DictationRecord): RecordListeningAttemptResult {
+        val r = recordAttempt(answer)
+        if (r is RecordListeningAttemptResult.Recorded) dictationResults += record
+        return r
+    }
+    override suspend fun dictationRecords(): List<DictationRecord> = dictationResults.toList()
     override suspend fun attempt(requestId: String) = attempts.firstOrNull { it.requestId == requestId }
     override suspend fun attemptsOfLesson(lessonId: String) = attempts.filter { it.lessonId == lessonId }
     override suspend fun attemptsOfSession(sessionId: String) = attempts.filter { it.answer.sessionId == sessionId }
@@ -111,7 +121,7 @@ class FakeListeningStore(lessons: List<ListeningLesson> = listOf(ListeningTestDa
     override suspend fun resultSummary(lessonId: String?, questionType: ListeningQuestionType?) =
         ListeningResultSummary(ListeningTally.EMPTY, ListeningTally.EMPTY, ListeningTally.EMPTY, ListeningTally.EMPTY)
     override suspend fun createSession(session: ListeningSession) { sessions[session.id] = session }
-    override suspend fun openSession() = sessions.values.lastOrNull { it.status == ListeningSessionStatus.ACTIVE }
+    override suspend fun openSession(mode: ListeningMode) = sessions.values.lastOrNull { it.status == ListeningSessionStatus.ACTIVE && it.mode == mode }
     override suspend fun session(sessionId: String) = sessions[sessionId]
     override suspend fun setSessionStatus(sessionId: String, status: ListeningSessionStatus, now: Instant) {
         sessions[sessionId] = sessions.getValue(sessionId).copy(status = status, completedAt = now)
@@ -121,6 +131,10 @@ class FakeListeningStore(lessons: List<ListeningLesson> = listOf(ListeningTestDa
     override suspend fun saveLessonState(state: ListeningLessonState) = Unit
     override suspend fun dueLessonStates(now: Instant, limit: Int): List<ListeningLessonState> = emptyList()
     override suspend fun skillProfile() = ListeningSkillProfile(emptyMap())
+    var tracked: com.n3sensei.app.domain.listening.skill.SkillProfile? = null
+    var trackedSaves = 0
+    override suspend fun trackedSkills() = tracked
+    override suspend fun saveTrackedSkills(profile: com.n3sensei.app.domain.listening.skill.SkillProfile) { tracked = profile; trackedSaves++ }
     override suspend fun saveSkillEstimates(estimates: Collection<ListeningSkillEstimate>) = Unit
 
     // Self-reports

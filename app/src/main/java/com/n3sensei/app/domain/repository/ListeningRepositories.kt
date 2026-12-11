@@ -1,5 +1,6 @@
 package com.n3sensei.app.domain.repository
 
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
 import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.listening.ListeningSelfReport
 
@@ -16,6 +17,7 @@ import com.n3sensei.app.domain.listening.ListeningResultSummary
 import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
+import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
 import com.n3sensei.app.domain.listening.PackStorage
 import com.n3sensei.app.domain.listening.RecordListeningAttemptResult
@@ -31,6 +33,14 @@ interface ListeningContentRepository {
 
     /** Lessons matching [filter], in pack then sort order. */
     suspend fun lessons(filter: ListeningLessonFilter = ListeningLessonFilter()): List<ListeningLessonSummary>
+
+    /** Installed lessons that have Chunk Listening drills, whole (pack order). */
+    suspend fun chunkDrillLessons(): List<ListeningLesson> =
+        lessons().mapNotNull { lesson(it.id) }.filter { it.chunkDrills.isNotEmpty() }
+
+    /** Installed lessons that have dictation items, whole (pack order). */
+    suspend fun dictationLessons(): List<ListeningLesson> =
+        lessons().mapNotNull { lesson(it.id) }.filter { it.dictations.isNotEmpty() }
 
     /** The full lesson (script, audio, questions), or null if no installed pack has it. */
     suspend fun lesson(lessonId: String): ListeningLesson?
@@ -148,6 +158,15 @@ interface ListeningProgressRepository {
     /** Attempts completed in [from, to) (both null: all), oldest first. */
     suspend fun attemptsBetween(from: Instant?, to: Instant?): List<ListeningAttempt>
 
+    /** A dictation answer and its scores / error evidence, in ONE transaction; a repeated request id writes nothing. */
+    suspend fun recordDictation(answer: ListeningAnswer, record: DictationRecord): RecordListeningAttemptResult = recordAttempt(answer)
+
+    /** Every stored dictation result, oldest first. */
+    suspend fun dictationRecords(): List<DictationRecord> = emptyList()
+
+    /** Every attempt in [mode], oldest first. */
+    suspend fun attemptsOfMode(mode: ListeningMode): List<ListeningAttempt> = attemptsBetween(null, null).filter { it.answer.mode == mode }
+
     fun observeAttemptCount(): Flow<Int>
 
     /** Results split into first try / after help / retry (optionally for one lesson or question type). */
@@ -159,7 +178,7 @@ interface ListeningProgressRepository {
     suspend fun createSession(session: ListeningSession)
 
     /** The ACTIVE or PAUSED session, if any. */
-    suspend fun openSession(): ListeningSession?
+    suspend fun openSession(mode: ListeningMode = ListeningMode.EXAM): ListeningSession?
 
     suspend fun session(sessionId: String): ListeningSession?
 
@@ -179,4 +198,15 @@ interface ListeningProgressRepository {
     suspend fun skillProfile(): ListeningSkillProfile
 
     suspend fun saveSkillEstimates(estimates: Collection<ListeningSkillEstimate>)
+
+    // ---- Skill tracking (giai đoạn 7.1): a cache of the attempts, recomputed by ListeningSkillTracker ----
+
+    /** Stored answers (all modes). */
+    suspend fun attemptCount(): Int = attemptsBetween(null, null).size
+
+    /** The stored profile with its score evolution; null before the first computation. */
+    suspend fun trackedSkills(): SkillProfile? = null
+
+    /** Replaces the stored profile and evolution. */
+    suspend fun saveTrackedSkills(profile: SkillProfile) = Unit
 }

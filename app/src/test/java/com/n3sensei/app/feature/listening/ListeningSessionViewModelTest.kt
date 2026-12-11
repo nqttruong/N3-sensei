@@ -371,7 +371,7 @@ class ListeningSessionViewModelTest {
             sessions.replaceAll { _, s -> if (s.status == ListeningSessionStatus.ACTIVE) s.copy(status = ListeningSessionStatus.ABANDONED) else s }
             sessions[session.id] = session
         }
-        override suspend fun openSession(): ListeningSession? = sessions.values.lastOrNull { it.status == ListeningSessionStatus.ACTIVE || it.status == ListeningSessionStatus.PAUSED }
+        override suspend fun openSession(mode: ListeningMode): ListeningSession? = sessions.values.lastOrNull { (it.status == ListeningSessionStatus.ACTIVE || it.status == ListeningSessionStatus.PAUSED) && it.mode == mode }
         override suspend fun session(sessionId: String): ListeningSession? = sessions[sessionId]
         override suspend fun setSessionStatus(sessionId: String, status: ListeningSessionStatus, now: Instant) {
             sessions[sessionId] = sessions.getValue(sessionId).copy(status = status, completedAt = now)

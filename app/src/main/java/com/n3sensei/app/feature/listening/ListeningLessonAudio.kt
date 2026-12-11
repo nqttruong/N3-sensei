@@ -57,7 +57,8 @@ class ListeningLessonAudio(val lesson: ListeningLesson, private val pack: Listen
         return PlaybackItem(clip.id, uriOf(audio.path) ?: return null, clip.range?.startMs, clip.range?.endMs)
     }
 
-    private fun clip(id: String, range: AudioRange): PlaybackItem? {
+    /** One clip of the lesson's audio as a player item; null when the file or the pack is unknown. */
+    fun clip(id: String, range: AudioRange): PlaybackItem? {
         val audio = lesson.audio.firstOrNull { it.id == range.audioId } ?: return null
         return PlaybackItem(id, uriOf(audio.path) ?: return null, range.startMs, range.endMs)
     }

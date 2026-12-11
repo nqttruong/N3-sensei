@@ -20,6 +20,50 @@ Ngày 2026-12-10. Thiết kế ở [LISTENING_ARCHITECTURE.md](LISTENING_ARCHITE
 | P1 (một phần, giai đoạn 3.1) | Knowledge Base `tools/listening_ai/`: trích xuất, chuẩn hóa, gộp trùng, kiểm tra; mục biên soạn cho nghe; quyền theo nguồn; cơ chế import nguồn bổ sung; 41 unit test. Chưa có bước sinh bài, chưa gọi Claude API |
 | M0, M5–M8, P2–P3 | Chưa bắt đầu |
 
+### 0.15. Kết quả giai đoạn 7.1: Listening Skill Tracking Engine (2026-12-11)
+
+- Ước lượng 8 kỹ năng nghe từ lịch sử luyện, hoàn toàn offline.
+  - Dùng EMA có prior. Điểm quan sát dựng từ kết quả lần đầu, độ khó, trọng số kỹ năng, số lần nghe, tốc độ, lời thoại, gợi ý và thời gian đáp khi có nghĩa.
+  - Tách thành tích độc lập với có trợ giúp; làm lại được tính ít hơn.
+  - Lưu hồ sơ và diễn biến điểm. Chi tiết ở kiến trúc §13.
+- Room v26: thêm 2 bảng cache, không đổi dữ liệu có sẵn.
+- Màn Nghe có thẻ "Hồ sơ kỹ năng nghe": hiện mức độ bằng chữ và độ mạnh bằng chứng, không hiện phần trăm.
+- **Kiểm thử:**
+  - JVM: `SkillTrackingEngineTest` (12: cold start, đúng/sai, độ khó, trợ giúp, điều kiện dễ hơn, nhiều kỹ năng, tốc độ xử lý, làm lại, giá trị biên, band, diễn biến, dựng bằng chứng), `ListeningSkillTrackerTest` (3), mapper;
+  - instrumented trên emulator Pixel_8, chế độ máy bay: migration 25→26, cache qua Room thật, thẻ trên màn Nghe.
+- **Giới hạn:** các hằng số (prior 0.6, trọng số, mức trừ, ngưỡng band) là giá trị khởi đầu có lý do, chưa hiệu chỉnh bằng dữ liệu người học. Chưa có màn xem diễn biến (dữ liệu đã lưu). Lịch ôn và chọn bài theo kỹ năng thuộc phần còn lại của M6.
+
+### 0.14. Kết quả giai đoạn 6.3: Quick Response Training (2026-12-11)
+
+- Luyện phản xạ 即時応答: ba chế độ (Cơ bản, Tiêu chuẩn, Thử thách), phiên 5/10/20 câu, thời gian đáp đo từ lúc phương án cuối phát xong, tạm dừng/tiếp tục, giải thích ngữ cảnh, phân tích theo độ khó. Tái dùng session engine, audio player và bảng phiên. Không đổi schema Room. Chi tiết ở kiến trúc §12.
+- Pack: nhãn tùy chọn `tags.functions`.
+- Gói mẫu debug: thêm 10 bài QUICK_RESPONSE (4 bài từ drafts b001, 6 bài viết tay minh họa), audio mock. Tổng 11 câu phủ đủ 9 tình huống, độ khó 2–4. `contentVersion` vẫn là 1.
+- **Kiểm thử:**
+  - JVM: `QuickResponseTest` (11: chế độ, timer, hết giờ, nghe lại, trả lời sớm, chọn câu, điểm, câu sai nhanh, trung vị theo độ khó), `QuickResponseViewModelTest` (8: lưu điểm và thời gian, hết giờ, tạm dừng/tiếp tục, nghe lại, xác nhận ở chế độ Cơ bản, lưu lỗi rồi thử lại, process death, mở lại phiên), `QuickResponseMockPackTest`, cùng validator và mapper;
+  - Python: `test_response_functions`;
+  - instrumented trên emulator Pixel_8, chế độ máy bay: phiên phản xạ không làm mất phiên đề thi, lưu câu hết giờ, `QuickResponseScreensTest` (9).
+- **Giới hạn:** ngưỡng thời gian (giới hạn Thử thách, 1,5 giây, 3 giây) là giá trị khởi đầu, chưa hiệu chỉnh bằng dữ liệu người học. Pipeline nội dung chưa sinh `tags.functions`.
+
+### 0.13. Kết quả giai đoạn 6.2: Dictation (2026-12-11)
+
+- Nghe chép chính tả chấm offline: chuẩn hóa văn bản, căn chỉnh ký tự trên các cách viết đã kiểm định, phân loại lỗi có bằng chứng (không đủ thì UNKNOWN), tách lỗi nghe và lỗi viết, lưu điểm và bằng chứng. Room v25 (chỉ thêm). Chi tiết ở kiến trúc §12 và §16.
+- Gói mẫu debug có thêm 5 câu (2 câu có câu tương tự); docs sample có 2 câu.
+- **Kiểm thử:**
+  - JVM: `DictationCheckerTest` (14: kanji, kana, dấu câu, độ rộng, từ đồng âm, cách viết tương đương, trợ từ, âm, rút gọn, dạng chia, lỗi sát nhau), `DictationFlowTest` (7), `DictationViewModelTest` (7), `DictationMockPackTest`, cùng parser, validator, mapper, schema;
+  - Python: `test_dictation_rules`;
+  - instrumented trên emulator Pixel_8, chế độ máy bay: migration 24→25, lưu qua repository thật (không trùng), `DictationScreensTest` (9).
+- **Giới hạn:** không có từ điển nên kana của từ chưa có reading kiểm định chỉ được báo "chưa xác nhận"; dạng chia chỉ nhận khi có gốc kanji/katakana; nhầm âm chỉ nhận các khác biệt đục/trong, kana nhỏ, っ, trường âm. Pipeline nội dung chưa sinh `dictations`.
+
+### 0.12. Kết quả giai đoạn 6.1: Chunk Listening (2026-12-11)
+
+- Bài luyện 5 bước, dữ liệu drill trong gói nội dung, lưu từng phần thành attempt mode CHUNK, quy tắc chỉ tính câu mới gặp lần đầu, tích hợp màn Nghe. Room v24 (chỉ thêm cột). Chi tiết ở kiến trúc §12 và §16.
+- Gói mẫu debug (`sample-listening-mock-v1.n3lpack`, vẫn content version 1) có thêm 2 drill; cụm của 2 câu được chia lại với mốc ước lượng theo mora như pipeline. Nội dung mẫu chưa duyệt, audio mock.
+- **Kiểm thử:**
+  - JVM: `ChunkMappingTest` (10), `ChunkDrillMachineTest` (9), `ChunkListeningRecordsTest` (7), `ChunkDrillViewModelTest` (9), cùng các test parser, validator, mapper, schema;
+  - Python: `test_pack_schema.py` thêm luật drill;
+  - instrumented trên emulator Pixel_8, chế độ máy bay: migration 23→24, lưu drill và attempt CHUNK qua repository thật, `ChunkListeningScreensTest` (10 test giao diện), các test Nghe cũ.
+- **Chưa làm:** nghe thử bằng tai với giọng thật; drill cho nội dung production (pipeline cần sinh `chunkDrills`); Adaptive Engine dùng `ChunkListeningEvidence`.
+
 ### 0.11. Kết quả giai đoạn 5.3: xem lại đáp án và tổng kết phiên (2026-12-11)
 
 - Màn xem lại (trong phiên và từ tổng kết), tự ghi nhận khó khăn, tổng kết phiên, migration v22→v23 chỉ thêm. Chi tiết ở kiến trúc §12 và §16.
@@ -345,7 +389,7 @@ M0 Spike & quyết định ──┬─► M1 Gỡ Thi thử/Sổ lỗi/Phân t�
   - kill process rồi resume;
   - `Media3AudioPlayer` instrumented (clip ≤ 50 ms, tốc độ, `ON_STOP`).
 
-### M5: Chunk Listening, Dictation, Quick Response
+### M5: Chunk Listening, Dictation, Quick Response — ✅ xong (giai đoạn 6.1, 6.2, 6.3, 2026-12-11)
 - Các chế độ CHUNK, DICTATION, QUICK_RESPONSE trong cùng `ListeningPracticeViewModel` (state machine).
 - `DictationScorer` và `DictationInput` (IME tiếng Nhật của máy; hiện diff).
 - `ResponseTimer` cho Quick Response; ghi `response_ms`.
@@ -354,7 +398,7 @@ M0 Spike & quyết định ──┬─► M1 Gỡ Thi thử/Sổ lỗi/Phân t�
   - timer;
   - UI mỗi chế độ.
 
-### M6: Adaptive Engine, lịch ôn, Insights
+### M6: Adaptive Engine, lịch ôn, Insights — 🟡 Skill Tracking Engine xong (giai đoạn 7.1, 2026-12-11)
 - `AdaptiveEngine`, `ListeningScheduler` (ladder riêng), `ListeningSessionPlanner`, `ListeningAnalytics`, chuỗi khắc phục EXAM → CHUNK → DICTATION.
 - Chế độ "Luyện thông minh" ở `ListeningHomeScreen`; `ListeningInsightsScreen`; cài đặt số bài mới mỗi ngày và tốc độ mặc định.
 - Thêm phần `listening` tùy chọn vào sao lưu (`BackupData`, `BackupCodec`).

@@ -1,10 +1,16 @@
 package com.n3sensei.app.feature.listening
 
+import com.n3sensei.app.domain.listening.dictation.DictationStats
+import com.n3sensei.app.domain.listening.quick.QuickTally
+import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
+import com.n3sensei.app.domain.listening.skill.SkillProfile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.core.ui.state.UiState
 import com.n3sensei.app.domain.listening.ContentReviewStatus
+import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.chunk.ChunkListeningStats
 import com.n3sensei.app.domain.listening.ListeningResultSummary
 import com.n3sensei.app.domain.repository.ListeningArchiveInstaller
 import com.n3sensei.app.domain.repository.ListeningArchiveSource
@@ -36,9 +42,23 @@ data class ListeningHomeUiState(
     val results: ListeningResultSummary,
     /** The session left open (ACTIVE or PAUSED), to resume; null when none. */
     val openSession: OpenSessionInfo? = null,
+    val chunk: ChunkHomeInfo = ChunkHomeInfo(0, ChunkListeningStats.EMPTY),
+    val dictation: DictationHomeInfo = DictationHomeInfo(0, DictationStats.EMPTY),
+    val quick: QuickResponseHomeInfo = QuickResponseHomeInfo(0, QuickTally.EMPTY),
+    /** The skill profile (null when not tracked here, e.g. previews). */
+    val skills: SkillProfile? = null,
 ) {
     val totalLessons: Int get() = lessonsByType.values.sum()
 }
+
+/** Chunk Listening on the home: installed drills and what was practised. */
+data class ChunkHomeInfo(val drillCount: Int, val stats: ChunkListeningStats)
+
+/** Dictation on the home: installed items and what was practised. */
+data class DictationHomeInfo(val itemCount: Int, val stats: DictationStats)
+
+/** Quick Response Training on the home: installed 即時応答 lines and every quick answer stored. */
+data class QuickResponseHomeInfo(val lineCount: Int, val tally: QuickTally)
 
 /** A session that can be resumed: [answered] of [total] slots done. */
 data class OpenSessionInfo(val answered: Int, val total: Int, val examConditions: Boolean)
@@ -66,6 +86,7 @@ class ListeningHomeViewModel(
     private val progress: ListeningProgressRepository,
     private val loadFixture: (suspend () -> ListeningImportReport)? = null,
     private val archives: ListeningArchiveInstaller? = null,
+    private val skills: ListeningSkillTracker? = null,
 ) : ViewModel() {
 
     private val reload = MutableStateFlow(0)
@@ -141,10 +162,14 @@ class ListeningHomeViewModel(
     private suspend fun build(attempts: Int): ListeningHomeUiState {
         val lessons = content.lessons()
         val byType = lessons.groupingBy { it.questionType }.eachCount()
+        val chunkAttempts = progress.attemptsOfMode(ListeningMode.CHUNK)
+        val dictationAttempts = progress.attemptsOfMode(ListeningMode.DICTATION)
+        val quickAttempts = progress.attemptsOfMode(ListeningMode.QUICK_RESPONSE)
         return ListeningHomeUiState(
             lessonsByType = ListeningQuestionType.entries.associateWith { byType[it] ?: 0 },
             hasUnreviewedContent = lessons.any { it.reviewStatus != ContentReviewStatus.APPROVED },
-            attemptCount = attempts,
+            // Answered questions only: Chunk Listening, dictation and quick response are counted in their own rows.
+            attemptCount = attempts - chunkAttempts.size - dictationAttempts.size - quickAttempts.size,
             results = progress.resultSummary(),
             openSession = progress.openSession()?.let { s ->
                 val usable = s.slots.filter { it.state != com.n3sensei.app.domain.listening.ListeningSlotState.UNAVAILABLE }
@@ -154,6 +179,16 @@ class ListeningHomeViewModel(
                     examConditions = com.n3sensei.app.domain.listening.session.SessionConditions.fromOptions(s.options) == com.n3sensei.app.domain.listening.session.SessionConditions.EXAM,
                 )
             }?.takeIf { it.answered < it.total },
+            chunk = ChunkHomeInfo(content.chunkDrillLessons().sumOf { it.chunkDrills.size }, ChunkListeningStats.of(chunkAttempts)),
+            dictation = DictationHomeInfo(
+                content.dictationLessons().sumOf { it.dictations.size },
+                DictationStats.of(dictationAttempts, if (dictationAttempts.isEmpty()) emptyList() else progress.dictationRecords()),
+            ),
+            skills = skills?.let { runCatching { it.profile() }.getOrNull() },
+            quick = QuickResponseHomeInfo(
+                byType[ListeningQuestionType.QUICK_RESPONSE] ?: 0,
+                QuickTally(quickAttempts.size, quickAttempts.count { it.correct == true }, quickAttempts.count { it.answer.selectedOptionId == null }, emptyList(), 0),
+            ),
         )
     }
 }

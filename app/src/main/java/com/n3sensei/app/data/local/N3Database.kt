@@ -91,8 +91,11 @@ import com.n3sensei.app.data.local.entity.ListeningOptionEntity
 import com.n3sensei.app.data.local.entity.ListeningPackEntity
 import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
 import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
+import com.n3sensei.app.data.local.entity.ListeningDictationResultEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
 import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
 
@@ -172,6 +175,9 @@ import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
         ListeningLessonTagEntity::class,
         ListeningAttemptEntity::class,
         ListeningSelfReportEntity::class,
+        ListeningDictationResultEntity::class,
+        ListeningSkillProfileEntity::class,
+        ListeningSkillHistoryEntity::class,
         ListeningSessionEntity::class,
         ListeningSessionSlotEntity::class,
         ListeningLessonStateEntity::class,
@@ -195,7 +201,7 @@ abstract class N3Database : RoomDatabase() {
     abstract fun listeningDao(): ListeningDao
 
     companion object {
-        const val VERSION = 23
+        const val VERSION = 26
         const val NAME = "n3sensei.db"
 
         /**

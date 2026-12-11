@@ -41,6 +41,12 @@ enum class ListeningSkill {
 }
 
 /**
+ * What a QUICK_RESPONSE line does, and its setting (pack `tags.functions`). Used to vary quick-response
+ * sessions and to analyse results; a line may have several (a polite request at work: REQUEST, HONORIFIC, WORK).
+ */
+enum class ListeningResponseFunction { REQUEST, PERMISSION, REFUSAL, AGREEMENT, SUGGESTION, CLARIFICATION, HONORIFIC, WORK, DAILY_LIFE }
+
+/**
  * Editorial status of a lesson. Only [APPROVED] content (with a named reviewer) may ship in a
  * release pack (D6); the importer refuses anything else unless told to accept drafts (tests, debug).
  */
@@ -163,6 +169,12 @@ data class ListeningLesson(
     /** SHA-256 of the lesson's content ([ListeningContentHash]); a change marks frozen session slots unavailable. */
     val contentHash: String,
     val sortOrder: Int,
+    /** Chunk Listening drills on some of the lesson's utterances (optional). */
+    val chunkDrills: List<ListeningChunkDrill> = emptyList(),
+    /** Dictation items (optional in the pack). */
+    val dictations: List<ListeningDictation> = emptyList(),
+    /** QUICK_RESPONSE only: what the line does (optional in the pack). */
+    val responseFunctions: Set<ListeningResponseFunction> = emptySet(),
 ) {
     val mainAudio: ListeningAudio? get() = audio.firstOrNull { it.role == AudioRole.MAIN }
 }

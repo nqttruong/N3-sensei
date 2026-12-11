@@ -138,12 +138,15 @@ class ListeningScreensTest {
         assertEquals(listOf(ListeningQuestionType.TASK_BASED), opened)
         compose.onNodeWithText(s(R.string.listening_type_no_lessons)).assertIsDisplayed()
 
-        // The practice modes are visible, marked "Chưa có", and are not buttons.
+        // The practice modes are visible and are not buttons: one marked "Chưa có"; Chunk Listening, Dictation and Quick Response have nothing installed here.
         ListeningPracticeMode.entries.forEach { mode ->
             compose.onNodeWithTag(ListeningTags.mode(mode)).performScrollTo().assertIsDisplayed().assertHasNoClickAction()
             compose.onNodeWithText(s(mode.titleRes)).assertIsDisplayed()
         }
-        compose.onAllNodesWithText(s(R.string.listening_not_available)).assertCountEquals(4)
+        compose.onAllNodesWithText(s(R.string.listening_not_available)).assertCountEquals(1)
+        compose.onNode(hasText(s(R.string.quick_home_no_lines)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE))), useUnmergedTree = true).assertExists()
+        compose.onNode(hasText(s(R.string.dictation_home_no_items)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.DICTATION))), useUnmergedTree = true).assertExists()
+        compose.onNode(hasText(s(R.string.chunk_home_no_drills)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.CHUNK))), useUnmergedTree = true).assertExists()
         compose.onNodeWithText(s(R.string.listening_modes_not_available_note)).performScrollTo().assertIsDisplayed()
 
         // Progress: no answer yet, so no figure.
@@ -151,6 +154,22 @@ class ListeningScreensTest {
         compose.onNodeWithText(s(R.string.listening_progress_none)).assertIsDisplayed()
         compose.onAllNodes(hasText(s(R.string.listening_progress_attempts, 0))).assertCountEquals(0)
         compose.onAllNodes(hasText(s(R.string.listening_empty_title))).assertCountEquals(0)
+    }
+
+    @Test
+    fun home_skillProfile_showsBandsAndEvidence_neverAPercentage() {
+        val e = com.n3sensei.app.domain.listening.skill.SkillEvidence(
+            "r", "i", java.time.Instant.EPOCH, com.n3sensei.app.domain.listening.ListeningMode.EXAM, ListeningQuestionType.TASK_BASED, 3,
+            setOf(com.n3sensei.app.domain.listening.ListeningSkill.INFORMATION_RETENTION), emptySet(), 1.0,
+        )
+        val profile = com.n3sensei.app.domain.listening.skill.SkillTrackingEngine().replay(List(10) { e.copy(requestId = "r$it", itemKey = "i$it", at = java.time.Instant.EPOCH.plusSeconds(it.toLong())) })
+        home(UiState.Success(data(attempts = 10).copy(skills = profile)))
+        compose.onNodeWithTag(ListeningTags.SKILLS).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.skill_retention) + " — " + s(R.string.skill_band_strong)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.skill_evidence, s(R.string.skill_evidence_high), 10) + " · " + s(R.string.skill_first_try, 100)).performScrollTo().assertIsDisplayed()
+        // A skill never practised: not enough data, not "weak".
+        compose.onNodeWithText(s(R.string.skill_main_idea) + " — " + s(R.string.skill_band_insufficient)).performScrollTo().assertIsDisplayed()
+        compose.onAllNodes(hasText("%", substring = true) and hasAnyAncestor(hasTestTag(ListeningTags.skill(com.n3sensei.app.domain.listening.ListeningSkill.MAIN_IDEA_COMPREHENSION)))).assertCountEquals(0)
     }
 
     @Test

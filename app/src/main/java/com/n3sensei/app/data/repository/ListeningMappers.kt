@@ -1,5 +1,12 @@
 package com.n3sensei.app.data.repository
 
+import com.n3sensei.app.data.local.entity.ListeningDictationResultEntity
+import com.n3sensei.app.domain.listening.dictation.DictationEvidence
+import com.n3sensei.app.domain.listening.dictation.DictationErrorType
+import com.n3sensei.app.domain.listening.dictation.DictationError
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
+import com.n3sensei.app.domain.listening.DictationWord
+import com.n3sensei.app.domain.listening.ListeningDictation
 import com.n3sensei.app.data.local.dao.ListeningLessonSummaryRow
 import com.n3sensei.app.data.local.dao.ListeningPackRow
 import com.n3sensei.app.data.local.dao.ListeningPackRows
@@ -13,7 +20,12 @@ import com.n3sensei.app.data.local.entity.ListeningPackEntity
 import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
+import com.n3sensei.app.domain.listening.skill.SkillPoint
+import com.n3sensei.app.domain.listening.skill.SkillProfile
+import com.n3sensei.app.domain.listening.skill.SkillState
 import com.n3sensei.app.data.local.entity.ListeningTagKind
 import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
 import com.n3sensei.app.domain.listening.AudioRange
@@ -33,11 +45,18 @@ import com.n3sensei.app.domain.listening.ListeningPackInfo
 import com.n3sensei.app.domain.listening.ListeningQuestion
 import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionSlot
+import com.n3sensei.app.domain.listening.ListeningResponseFunction
 import com.n3sensei.app.domain.listening.ListeningSkill
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
 import com.n3sensei.app.domain.listening.ListeningSpeaker
 import com.n3sensei.app.domain.listening.ListeningUtterance
 import com.n3sensei.app.domain.listening.PackStorage
+import com.n3sensei.app.domain.listening.ChunkRelation
+import com.n3sensei.app.domain.listening.ChunkTransfer
+import com.n3sensei.app.domain.listening.ClauseRelation
+import com.n3sensei.app.domain.listening.DrillOption
+import com.n3sensei.app.domain.listening.DrillQuestion
+import com.n3sensei.app.domain.listening.ListeningChunkDrill
 import com.n3sensei.app.domain.listening.SpeakerGender
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -58,6 +77,87 @@ internal object ListeningMappers {
     @Serializable private data class ImageJson(val id: String, val path: String, val sha256: String, val altVi: String)
     @Serializable private data class RangeJson(val audioId: String, val startMs: Long, val endMs: Long)
     @Serializable private data class ChunkJson(val text: String, val reading: String? = null, val meaningVi: String? = null, val audio: RangeJson? = null)
+
+    @Serializable private data class DrillOptionJson(val id: String, val text: String, val translationVi: String? = null)
+    @Serializable private data class DrillQuestionJson(val id: String, val prompt: String, val promptTranslationVi: String? = null, val options: List<DrillOptionJson>, val correctOptionId: String, val explanationVi: String)
+    @Serializable private data class RelationJson(val fromChunk: Int, val toChunk: Int, val kind: String, val explanationVi: String)
+    @Serializable private data class TransferJson(val lessonId: String? = null, val utteranceIndex: Int, val structureVi: String? = null, val question: DrillQuestionJson)
+    @Serializable private data class ChunkDrillJson(
+        val id: String,
+        val utteranceIndex: Int,
+        val groups: List<List<Int>> = emptyList(),
+        val relations: List<RelationJson> = emptyList(),
+        val check: DrillQuestionJson? = null,
+        val transfer: TransferJson? = null,
+    )
+
+    private val drillsSerializer = ListSerializer(ChunkDrillJson.serializer())
+
+    @Serializable private data class DictationWordJson(val text: String, val reading: String? = null, val variants: List<String> = emptyList(), val homophones: List<String> = emptyList())
+    @Serializable private data class DictationJson(
+        val id: String,
+        val utteranceIndex: Int,
+        val words: List<DictationWordJson> = emptyList(),
+        val similarId: String? = null,
+        val similarLessonId: String? = null,
+        val focusVi: String? = null,
+    )
+    private val dictationsSerializer = ListSerializer(DictationJson.serializer())
+
+    internal fun encodeDictations(items: List<ListeningDictation>): String = json.encodeToString(
+        dictationsSerializer,
+        items.map { d -> DictationJson(d.id, d.utteranceIndex, d.words.map { DictationWordJson(it.text, it.reading, it.variants, it.homophones) }, d.similarId, d.similarLessonId, d.focusVi) },
+    )
+
+    internal fun decodeDictations(text: String): List<ListeningDictation> = json.decodeFromString(dictationsSerializer, text).map { d ->
+        ListeningDictation(d.id, d.utteranceIndex, d.words.map { DictationWord(it.text, it.reading, it.variants, it.homophones) }, d.similarId, d.similarLessonId, d.focusVi)
+    }
+
+    @Serializable private data class DictationErrorJson(
+        val type: String, val evidence: String, val expected: String, val answer: String,
+        val expectedStart: Int, val expectedEnd: Int, val answerStart: Int, val answerEnd: Int, val note: String? = null,
+    )
+    private val errorsSerializer = ListSerializer(DictationErrorJson.serializer())
+
+    fun dictationEntity(r: DictationRecord) = ListeningDictationResultEntity(
+        r.requestId, r.lessonId, r.itemId, r.expectedLength, r.accuracy, r.listeningAccuracy,
+        json.encodeToString(errorsSerializer, r.errors.map { DictationErrorJson(it.type.name, it.evidence.name, it.expected, it.answer, it.expectedStart, it.expectedEnd, it.answerStart, it.answerEnd, it.note) }),
+    )
+
+    /** Unknown type / evidence names (from a later app) read as UNKNOWN / NO_EVIDENCE, never a crash. */
+    fun dictationRecord(e: ListeningDictationResultEntity) = DictationRecord(
+        e.requestId, e.lessonId, e.itemId, e.expectedLength, e.accuracy, e.listeningAccuracy,
+        json.decodeFromString(errorsSerializer, e.errorsJson).map { x ->
+            DictationError(
+                DictationErrorType.entries.firstOrNull { it.name == x.type } ?: DictationErrorType.UNKNOWN,
+                DictationEvidence.entries.firstOrNull { it.name == x.evidence } ?: DictationEvidence.NO_EVIDENCE,
+                x.expected, x.answer, x.expectedStart, x.expectedEnd, x.answerStart, x.answerEnd, x.note,
+            )
+        },
+    )
+
+    private fun DrillQuestion.toJson() = DrillQuestionJson(id, prompt, promptTranslationVi, options.map { DrillOptionJson(it.id, it.text, it.translationVi) }, correctOptionId, explanationVi)
+    private fun DrillQuestionJson.toDomain() = DrillQuestion(id, prompt, promptTranslationVi, options.map { DrillOption(it.id, it.text, it.translationVi) }, correctOptionId, explanationVi)
+
+    internal fun encodeDrills(drills: List<ListeningChunkDrill>): String = json.encodeToString(
+        drillsSerializer,
+        drills.map { d ->
+            ChunkDrillJson(
+                d.id, d.utteranceIndex, d.groups.map { listOf(it.first, it.last) },
+                d.relations.map { RelationJson(it.fromChunk, it.toChunk, it.kind.name, it.explanationVi) },
+                d.check?.toJson(), d.transfer?.let { TransferJson(it.lessonId, it.utteranceIndex, it.structureVi, it.question.toJson()) },
+            )
+        },
+    )
+
+    /** Unknown relation names (an entry removed in a later app) read as OTHER, never a crash. */
+    internal fun decodeDrills(text: String): List<ListeningChunkDrill> = json.decodeFromString(drillsSerializer, text).map { d ->
+        ListeningChunkDrill(
+            d.id, d.utteranceIndex, d.groups.filter { it.size == 2 }.map { it[0]..it[1] },
+            d.relations.map { r -> ChunkRelation(r.fromChunk, r.toChunk, ClauseRelation.entries.firstOrNull { it.name == r.kind } ?: ClauseRelation.OTHER, r.explanationVi) },
+            d.check?.toDomain(), d.transfer?.let { ChunkTransfer(it.lessonId, it.utteranceIndex, it.structureVi, it.question.toDomain()) },
+        )
+    }
 
     private val optionsSerializer = MapSerializer(String.serializer(), String.serializer())
 
@@ -92,7 +192,8 @@ internal object ListeningMappers {
             tags = lessons.flatMap { l ->
                 l.grammarTags.map { ListeningLessonTagEntity(l.id, ListeningTagKind.GRAMMAR, it) } +
                     l.vocabularyTags.map { ListeningLessonTagEntity(l.id, ListeningTagKind.VOCABULARY, it) } +
-                    l.skillTags.map { ListeningLessonTagEntity(l.id, ListeningTagKind.SKILL, it.name) }
+                    l.skillTags.map { ListeningLessonTagEntity(l.id, ListeningTagKind.SKILL, it.name) } +
+                    l.responseFunctions.map { ListeningLessonTagEntity(l.id, ListeningTagKind.FUNCTION, it.name) }
             },
         )
     }
@@ -103,7 +204,8 @@ internal object ListeningMappers {
         speakersJson = json.encodeToString(ListSerializer(SpeakerJson.serializer()), l.speakers.map { SpeakerJson(it.id, it.label, it.gender?.name, it.voice) }),
         imagesJson = json.encodeToString(ListSerializer(ImageJson.serializer()), l.images.map { ImageJson(it.id, it.path, it.sha256, it.altVi) }),
         reviewStatus = l.reviewStatus, reviewedBy = l.approval?.reviewedBy, approvedAt = l.approval?.approvedAt,
-        contentHash = l.contentHash, sortOrder = l.sortOrder,
+        contentHash = l.contentHash, sortOrder = l.sortOrder, chunkDrillsJson = encodeDrills(l.chunkDrills),
+        dictationsJson = encodeDictations(l.dictations),
     )
 
     private fun questionEntity(lessonId: String, sortOrder: Int, q: ListeningQuestion) = ListeningQuestionEntity(
@@ -177,9 +279,12 @@ internal object ListeningMappers {
             grammarTags = tagsOf(ListeningTagKind.GRAMMAR).toSet(),
             vocabularyTags = tagsOf(ListeningTagKind.VOCABULARY).toSet(),
             skillTags = skills(tagsOf(ListeningTagKind.SKILL)),
+            responseFunctions = tagsOf(ListeningTagKind.FUNCTION).mapNotNull { n -> ListeningResponseFunction.entries.firstOrNull { it.name == n } }.toSet(),
             reviewStatus = l.reviewStatus,
             approval = l.reviewedBy?.let { ContentApproval(it, l.approvedAt.orEmpty()) },
             contentHash = l.contentHash, sortOrder = l.sortOrder,
+            chunkDrills = decodeDrills(l.chunkDrillsJson),
+            dictations = decodeDictations(l.dictationsJson),
         )
     }
 
@@ -237,6 +342,42 @@ internal object ListeningMappers {
     fun skillStateEntity(s: ListeningSkillEstimate, now: Instant) = ListeningSkillStateEntity(
         s.skill, s.rating, s.attempts, s.correct, (s.updatedAt ?: now).toEpochMilli(),
     )
+
+    // ---- Skill tracking ----
+
+    private val doubles = ListSerializer(Double.serializer())
+    private val ints = ListSerializer(Int.serializer())
+
+    fun skillProfileRows(p: SkillProfile, now: Instant): List<ListeningSkillProfileEntity> = p.skills.values.map { s ->
+        ListeningSkillProfileEntity(
+            skill = s.skill, modelVersion = p.modelVersion, mastery = s.mastery, evidence = s.evidence, observations = s.observations,
+            firstAttempts = s.firstAttempts, firstCorrect = s.firstCorrect, recentJson = json.encodeToString(doubles, s.recent),
+            difficultyJson = json.encodeToString(ints, s.difficultyCounts), lastPracticedAt = s.lastPracticedAt?.toEpochMilli(),
+            assistedObservations = s.assistedObservations, assistedResultSum = s.assistedResultSum, sourceAttempts = p.sourceAttempts,
+            updatedAt = now.toEpochMilli(),
+        )
+    }
+
+    fun skillHistoryRows(p: SkillProfile): List<ListeningSkillHistoryEntity> =
+        p.history.map { ListeningSkillHistoryEntity(it.skill, it.requestId, it.at.toEpochMilli(), it.mastery, it.evidence, it.score, it.assisted, p.modelVersion) }
+
+    /** Rows of another model version are still read (the tracker then sees the version and recomputes). */
+    fun skillProfile(rows: List<ListeningSkillProfileEntity>, history: List<ListeningSkillHistoryEntity>): SkillProfile {
+        val first = rows.first()
+        val states = rows.associate { r ->
+            r.skill to SkillState(
+                skill = r.skill, mastery = r.mastery, evidence = r.evidence, observations = r.observations,
+                firstAttempts = r.firstAttempts, firstCorrect = r.firstCorrect,
+                recent = runCatching { json.decodeFromString(doubles, r.recentJson) }.getOrDefault(emptyList()),
+                difficultyCounts = runCatching { json.decodeFromString(ints, r.difficultyJson) }.getOrNull()?.takeIf { it.size == 5 } ?: List(5) { 0 },
+                lastPracticedAt = r.lastPracticedAt?.let(Instant::ofEpochMilli),
+                assistedObservations = r.assistedObservations, assistedResultSum = r.assistedResultSum,
+            )
+        }
+        val points = history.map { SkillPoint(it.skill, it.requestId, Instant.ofEpochMilli(it.at), it.mastery, it.evidence, it.score, it.assisted) }
+        val version = if (rows.all { it.modelVersion == first.modelVersion }) first.modelVersion else "mixed"
+        return SkillProfile(version, states, points, rows.minOf { it.sourceAttempts })
+    }
 
     fun skillEstimate(e: ListeningSkillStateEntity) = ListeningSkillEstimate(e.skill, e.rating, e.attempts, e.correct, Instant.ofEpochMilli(e.updatedAt))
 }

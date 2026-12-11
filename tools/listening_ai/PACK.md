@@ -67,6 +67,8 @@ python3 pack.py build --audio <dir> --id sample-listening-mock --title "Bộ bà
   --license "Nội dung thử nghiệm … Audio mock, không phải giọng nói." --test-only --out ../../app/src/debug/assets/listening-packs
 ```
 
+Sau đó gói mẫu được bổ sung bằng script (không đổi `contentVersion`): chunk drill, câu nghe chép, và 10 bài QUICK_RESPONSE có nhãn `tags.functions` (audio mock từ `audio.py build --provider mock` trên một bản xuất **chỉ để thử**, ghi rõ chưa được duyệt; gói thử luôn đặt bài về IN_REVIEW).
+
 Sau khi tạo lại gói mẫu, chạy `./gradlew :app:testDebugUnitTest --tests '*ListeningArchiveImporterTest*'`, vì test dùng chính file này.
 
 ## Đưa gói vào app

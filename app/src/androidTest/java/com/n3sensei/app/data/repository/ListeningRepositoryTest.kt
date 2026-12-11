@@ -1,5 +1,17 @@
 package com.n3sensei.app.data.repository
 
+import com.n3sensei.app.domain.listening.dictation.DictationStats
+import com.n3sensei.app.domain.listening.dictation.DictationErrorType
+import com.n3sensei.app.domain.listening.dictation.DictationProgress
+import com.n3sensei.app.domain.listening.dictation.DictationRecords
+import com.n3sensei.app.domain.listening.dictation.DictationChecker
+import com.n3sensei.app.domain.listening.dictation.DictationPlan
+import com.n3sensei.app.domain.listening.chunk.Understanding
+import com.n3sensei.app.domain.listening.chunk.ItemProgress
+import com.n3sensei.app.domain.listening.chunk.ChunkListeningRecords
+import com.n3sensei.app.domain.listening.chunk.ChunkListeningEvidence
+import com.n3sensei.app.domain.listening.chunk.ChunkItem
+import com.n3sensei.app.domain.listening.chunk.ChunkDrillPlan
 import org.junit.Assert.assertFalse
 import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -347,7 +359,53 @@ class ListeningRepositoryTest {
         progress.setSessionStatus("s1", ListeningSessionStatus.PAUSED, t0)
         progress.createSession(session("s2"))
         assertEquals(ListeningSessionStatus.ABANDONED, progress.session("s1")!!.status)
-        assertEquals("s2", progress.openSession()!!.id)
+        assertEquals("s2", progress.openSession(ListeningMode.DICTATION)!!.id)
+    }
+
+    @Test
+    fun skillTracking_isStoredAsACache_replacedWhole_andRecomputedFromTheAttempts() = runTest {
+        importer.import(sample, source)
+        assertNull(progress.trackedSkills())
+        repeat(3) { progress.recordAttempt(answer("sk$it", correct = it != 1)) }
+        assertEquals(3, progress.attemptCount())
+        val tracker = com.n3sensei.app.domain.listening.skill.ListeningSkillTracker(content, progress)
+        val first = tracker.profile()
+        assertEquals(first, progress.trackedSkills())
+        assertTrue(first.history.isNotEmpty())
+        val points = first.history.filter { it.skill == ListeningSkill.INFORMATION_RETENTION }
+        assertEquals(listOf("sk0", "sk1", "sk2"), points.map { it.requestId })
+        // A new answer: the cache is replaced as a whole (no leftover rows), the attempts untouched.
+        clock.advance(60_000)
+        progress.recordAttempt(answer("sk3"))
+        val second = tracker.profile()
+        assertEquals(4, second.sourceAttempts)
+        assertEquals(second, progress.trackedSkills())
+        assertEquals(second.history.size, progress.trackedSkills()!!.history.size)
+        assertEquals(4, progress.attemptsBetween(null, null).size)
+    }
+
+    @Test
+    fun aQuickResponseSession_keepsTheOpenExamSession_andTheOtherWayRound() = runTest {
+        val t0 = clock.instant()
+        fun session(id: String, mode: ListeningMode) =
+            ListeningSession(id, mode, ListeningQuestionType.QUICK_RESPONSE, ListeningSessionStatus.ACTIVE, t0, t0, null, mapOf("quick_mode" to "CHALLENGE"), listOf(ListeningSessionSlot(0, response, "$response-q1", null, "$id-0", "h", ListeningSlotState.PENDING)))
+        progress.createSession(session("exam", ListeningMode.EXAM))
+        progress.createSession(session("q1", ListeningMode.QUICK_RESPONSE))
+        assertEquals(ListeningSessionStatus.ACTIVE, progress.session("exam")!!.status)
+        assertEquals("exam", progress.openSession()!!.id)
+        assertEquals("q1", progress.openSession(ListeningMode.QUICK_RESPONSE)!!.id)
+        // A new quick session ends only the previous quick one.
+        progress.createSession(session("q2", ListeningMode.QUICK_RESPONSE))
+        assertEquals(ListeningSessionStatus.ABANDONED, progress.session("q1")!!.status)
+        assertEquals(ListeningSessionStatus.ACTIVE, progress.session("exam")!!.status)
+        assertEquals(mapOf("quick_mode" to "CHALLENGE"), progress.openSession(ListeningMode.QUICK_RESPONSE)!!.options)
+        // A timed-out quick answer (no option) is stored and closes its slot.
+        val timedOut = answer("q2-0", sessionId = "q2", slot = 0).let { it.copy(mode = ListeningMode.QUICK_RESPONSE, lessonId = response, questionId = "$response-q1", questionType = ListeningQuestionType.QUICK_RESPONSE, selectedOptionId = null, correct = false, score = 0.0) }
+        assertTrue(progress.recordAttempt(timedOut) is RecordListeningAttemptResult.Recorded)
+        val stored = progress.attemptsOfMode(ListeningMode.QUICK_RESPONSE).single()
+        assertNull(stored.answer.selectedOptionId)
+        assertEquals(false, stored.correct)
+        assertEquals(1, progress.session("q2")!!.answeredCount)
     }
 
     @Test
@@ -409,5 +467,57 @@ class ListeningRepositoryTest {
         )
         createSession(session)
         return session
+    }
+
+    @Test
+    fun chunkDrills_areStoredWithTheLesson_andChunkAttemptsStayOutOfTheTestResults() = runTest {
+        importer.import(sample, source)
+        val drillLessons = content.chunkDrillLessons()
+        assertEquals(listOf(task), drillLessons.map { it.id })
+        val lesson = drillLessons.single()
+        assertEquals(ListeningPackParser.parse(sample).draft!!.lessons.first { it.id == task }.chunkDrills, lesson.chunkDrills)
+        val plan = ChunkDrillPlan.of(lesson, lesson.chunkDrills.single())
+        assertTrue(plan.usable)
+
+        progress.recordAttempt(answer("exam1"))
+        val chunk = ChunkListeningRecords.answer("run:chunk/0", plan, ChunkItem.chunk(0), ItemProgress(listens = 2, understanding = Understanding.CLEAR), clock.instant())
+        val transfer = ChunkListeningRecords.answer("run:transfer", plan, ChunkItem.TRANSFER, ItemProgress(listens = 1, selectedOptionId = "1", correct = true), clock.instant())
+        progress.recordAttempt(chunk)
+        progress.recordAttempt(transfer)
+        assertEquals(listOf("run:chunk/0", "run:transfer"), progress.attemptsOfMode(ListeningMode.CHUNK).map { it.requestId })
+        assertEquals(listOf("exam1"), progress.attemptsOfMode(ListeningMode.EXAM).map { it.requestId })
+        // The exam summary counts exam answers only.
+        assertEquals(1, progress.resultSummary().firstTry.answered)
+        // A repeat of the same item is numbered 2.
+        progress.recordAttempt(transfer.copy(requestId = "run2:transfer"))
+        assertEquals(2, progress.attempt("run2:transfer")!!.attemptNumber)
+        assertEquals(setOf("run:transfer"), ChunkListeningEvidence.countable(progress.attemptsOfMode(ListeningMode.CHUNK)))
+    }
+
+    @Test
+    fun dictations_areStoredWithTheLesson_andAnAnswerIsStoredWithItsEvidence_once() = runTest {
+        importer.import(sample, source)
+        val lesson = content.dictationLessons().single()
+        assertEquals(task, lesson.id)
+        assertEquals(ListeningPackParser.parse(sample).draft!!.lessons.first { it.id == task }.dictations, lesson.dictations)
+        val plan = DictationPlan.of(lesson, lesson.dictations.first())
+        assertTrue(plan.usable)
+        val main = plan.main!!
+
+        val typed = "分かりました。じゃあ、確認してもらってから、コピーしました。"
+        val result = DictationChecker.check(main.target, typed)
+        val answer = DictationRecords.answer("run:main", main, DictationProgress(listens = 2, answer = typed), result, clock.instant())
+        val record = DictationRecords.record("run:main", main, result)
+        assertTrue(progress.recordDictation(answer, record) is RecordListeningAttemptResult.Recorded)
+        // A repeated request writes neither the attempt nor the result.
+        assertTrue(progress.recordDictation(answer, record) is RecordListeningAttemptResult.Duplicate)
+        assertEquals(listOf(record), progress.dictationRecords())
+        val stored = progress.attemptsOfMode(ListeningMode.DICTATION).single()
+        assertEquals(typed, stored.answer.typedText)
+        assertEquals(DictationErrorType.CONJUGATION, progress.dictationRecords().single().errors.single().type)
+        // Not part of the test results.
+        assertEquals(0, progress.resultSummary().firstTry.answered)
+        val stats = DictationStats.of(progress.attemptsOfMode(ListeningMode.DICTATION), progress.dictationRecords())
+        assertEquals(1, stats.firstTries)
     }
 }

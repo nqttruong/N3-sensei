@@ -1,5 +1,16 @@
 package com.n3sensei.app.domain.listening
 
+import com.n3sensei.app.domain.listening.DictationWord
+import com.n3sensei.app.domain.listening.ListeningDictation
+import com.n3sensei.app.domain.listening.dictation.DictationTestData
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_TRANSFER_SAME_SENTENCE
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_UNKNOWN_TRANSFER
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_BAD_RELATION
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_BAD_GROUP
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_CHUNK_WITHOUT_AUDIO
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_TOO_FEW_CHUNKS
+import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.DRILL_UTTERANCE_OUT_OF_RANGE
+import com.n3sensei.app.domain.listening.chunk.ChunkTestData
 import com.n3sensei.app.domain.listening.validation.InstalledListeningContent
 import com.n3sensei.app.domain.listening.validation.ListeningIssueCode
 import com.n3sensei.app.domain.listening.validation.ListeningIssueCode.ANSWER_NOT_AN_OPTION
@@ -130,5 +141,71 @@ class ListeningPackValidatorTest {
         assertTrue(issues.all { it.severity == ListeningSeverity.WARNING })
         // Unchanged content at the same revision: nothing to report.
         assertEquals(emptyList<Any>(), ListeningPackValidator.validate(draft, installed = InstalledListeningContent(sameIdLessons = mapOf(lesson.id to (1 to lesson.contentHash)))))
+    }
+
+    @Test
+    fun chunkDrills_areChecked() {
+        fun drillCodes(lesson: ListeningLesson, others: List<ListeningLesson> = emptyList()) =
+            ListeningPackValidator.validate(draft.copy(lessons = listOf(lesson) + others)).map { it.code }.toSet()
+        val ok = ChunkTestData.lesson()
+        assertEquals(emptySet<Any>(), drillCodes(ok))
+        val d = ok.chunkDrills.single()
+        fun with(vararg drills: com.n3sensei.app.domain.listening.ListeningChunkDrill) = ChunkTestData.lesson(drills = drills)
+        assertTrue(DRILL_UTTERANCE_OUT_OF_RANGE in drillCodes(with(d.copy(utteranceIndex = 9))))
+        assertTrue(DRILL_TOO_FEW_CHUNKS in drillCodes(ChunkTestData.lesson(utterances = listOf(ChunkTestData.sentence.copy(chunks = ChunkTestData.sentence.chunks.take(1)), ChunkTestData.newSentence))))
+        assertTrue(DRILL_CHUNK_WITHOUT_AUDIO in drillCodes(ChunkTestData.lesson(utterances = listOf(ChunkTestData.sentence.copy(chunks = ChunkTestData.sentence.chunks.map { it.copy(audio = null) }), ChunkTestData.newSentence))))
+        assertTrue(DRILL_BAD_GROUP in drillCodes(with(d.copy(groups = listOf(2..1)))))
+        assertTrue(DRILL_BAD_GROUP in drillCodes(with(d.copy(groups = listOf(0..4)))))
+        assertTrue(DRILL_BAD_RELATION in drillCodes(with(d.copy(relations = d.relations + d.relations[0].copy(toChunk = 0)))))
+        assertTrue(DRILL_UNKNOWN_TRANSFER in drillCodes(with(d.copy(transfer = d.transfer!!.copy(lessonId = "missing-lesson")))))
+        assertTrue(DRILL_TRANSFER_SAME_SENTENCE in drillCodes(with(d.copy(transfer = d.transfer!!.copy(utteranceIndex = 0)))))
+        assertTrue(ANSWER_NOT_AN_OPTION in drillCodes(with(d.copy(check = d.check!!.copy(correctOptionId = "9")))))
+        assertTrue(DUPLICATE_ID in drillCodes(with(d, d.copy(check = null))))
+        assertTrue(INVALID_ID in drillCodes(with(d.copy(id = "Bad:Id"))))
+        // The new sentence may sit in another lesson of the same pack.
+        val other = ChunkTestData.lesson("chunk-b", drills = emptyArray())
+        assertEquals(emptySet<Any>(), drillCodes(with(d.copy(transfer = d.transfer!!.copy(lessonId = "chunk-b"))), listOf(other.copy(questions = other.questions.map { it.copy(id = "chunk-b-q1") }))))
+    }
+
+    @Test
+    fun responseFunctions_onlyOnQuickResponseLessons() {
+        fun codes(lesson: ListeningLesson) = ListeningPackValidator.validate(draft.copy(lessons = listOf(lesson))).map { it.code }.toSet()
+        val functions = setOf(ListeningResponseFunction.REQUEST, ListeningResponseFunction.WORK)
+        val quick = ListeningTestData.lesson("qr", ListeningQuestionType.QUICK_RESPONSE).copy(responseFunctions = functions)
+        assertTrue(ListeningIssueCode.RESPONSE_FUNCTIONS_ON_OTHER_TYPE !in codes(quick))
+        val task = ListeningTestData.lesson("tb", ListeningQuestionType.TASK_BASED).copy(responseFunctions = functions)
+        assertTrue(ListeningIssueCode.RESPONSE_FUNCTIONS_ON_OTHER_TYPE in codes(task))
+        // Without functions a lesson keeps the hash it had before they existed; with them the hash changes.
+        val plain = ListeningTestData.lesson("qr", ListeningQuestionType.QUICK_RESPONSE)
+        assertEquals(plain.contentHash, ListeningContentHash.of(plain.copy(contentHash = "")))
+        assertTrue(plain.contentHash != ListeningContentHash.of(plain.copy(responseFunctions = functions, contentHash = "")))
+    }
+
+    @Test
+    fun dictations_areChecked() {
+        fun codes(lesson: ListeningLesson, others: List<ListeningLesson> = emptyList()) =
+            ListeningPackValidator.validate(draft.copy(lessons = listOf(lesson) + others)).map { it.code }.toSet()
+        val ok = DictationTestData.lesson(items = arrayOf(DictationTestData.main, DictationTestData.similar))
+        assertEquals(emptySet<Any>(), codes(ok))
+        val d = DictationTestData.main
+        fun with(vararg items: ListeningDictation) = DictationTestData.lesson(items = items)
+        assertTrue(ListeningIssueCode.DICTATION_UTTERANCE_OUT_OF_RANGE in codes(with(d.copy(utteranceIndex = 9, similarId = null))))
+        assertTrue(ListeningIssueCode.DICTATION_WITHOUT_AUDIO in codes(with(DictationTestData.silent)))
+        // Words must appear in order in the line.
+        assertTrue(ListeningIssueCode.DICTATION_WORD_NOT_FOUND in codes(with(d.copy(similarId = null, words = listOf(DictationWord("公園", "こうえん"))))))
+        assertTrue(ListeningIssueCode.DICTATION_WORD_NOT_FOUND in codes(with(d.copy(similarId = null, words = d.words.reversed()))))
+        assertTrue(ListeningIssueCode.DICTATION_BAD_READING in codes(with(d.copy(similarId = null, words = listOf(DictationWord("友達", "tomodachi"))))))
+        // A homophone is never also an accepted writing.
+        assertTrue(ListeningIssueCode.DICTATION_BAD_WORD in codes(with(d.copy(similarId = null, words = listOf(DictationWord("会う", "あう", variants = listOf("合う"), homophones = listOf("合う")))))))
+        assertTrue(ListeningIssueCode.DICTATION_UNKNOWN_SIMILAR in codes(with(d)))
+        assertTrue(ListeningIssueCode.DICTATION_SIMILAR_SAME_LINE in codes(with(d.copy(similarId = "d1"))))
+        assertTrue(DUPLICATE_ID in codes(with(d.copy(similarId = null), d.copy(similarId = null))))
+        assertTrue(INVALID_ID in codes(with(d.copy(id = "Bad Id", similarId = null))))
+        // The similar line may sit in another lesson of the same pack.
+        val other = DictationTestData.lesson("dict-b", DictationTestData.similar)
+        assertEquals(
+            emptySet<Any>(),
+            codes(with(d.copy(similarLessonId = "dict-b")), listOf(other.copy(questions = other.questions.map { it.copy(id = "dict-b-q1") }))),
+        )
     }
 }

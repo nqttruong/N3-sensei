@@ -9,6 +9,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.n3sensei.app.data.local.entity.ListeningAttemptEntity
+import com.n3sensei.app.data.local.entity.ListeningDictationResultEntity
 import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
 import com.n3sensei.app.data.local.entity.ListeningAudioEntity
 import com.n3sensei.app.data.local.entity.ListeningLessonEntity
@@ -19,10 +20,13 @@ import com.n3sensei.app.data.local.entity.ListeningPackEntity
 import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
+import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
 import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningMode
+import com.n3sensei.app.domain.listening.ListeningSkill
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSlotState
@@ -155,6 +159,15 @@ abstract class ListeningDao {
     @Query("SELECT * FROM listening_lessons WHERE id = :lessonId")
     abstract suspend fun lesson(lessonId: String): ListeningLessonEntity?
 
+    @Query("SELECT id FROM listening_lessons WHERE chunk_drills_json != '[]' ORDER BY pack_id, sort_order")
+    abstract suspend fun lessonIdsWithChunkDrills(): List<String>
+
+    @Query("SELECT id FROM listening_lessons WHERE dictations_json != '[]' ORDER BY pack_id, sort_order")
+    abstract suspend fun lessonIdsWithDictations(): List<String>
+
+    @Query("SELECT * FROM listening_attempts WHERE mode = :mode ORDER BY completed_at, rowid")
+    abstract suspend fun attemptsOfMode(mode: ListeningMode): List<ListeningAttemptEntity>
+
     @Query("SELECT * FROM listening_audio WHERE lesson_id = :lessonId ORDER BY sort_order")
     abstract suspend fun audio(lessonId: String): List<ListeningAudioEntity>
 
@@ -238,6 +251,25 @@ abstract class ListeningDao {
     @Query("SELECT * FROM listening_attempts WHERE session_id = :sessionId ORDER BY completed_at, rowid")
     abstract suspend fun attemptsOfSession(sessionId: String): List<ListeningAttemptEntity>
 
+    // ---- Dictation results (v25) ----
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    protected abstract suspend fun insertDictationResult(row: ListeningDictationResultEntity)
+
+    @Query("SELECT * FROM listening_dictation_results ORDER BY rowid")
+    abstract suspend fun dictationResults(): List<ListeningDictationResultEntity>
+
+    @Query("SELECT * FROM listening_dictation_results WHERE request_id = :requestId")
+    abstract suspend fun dictationResult(requestId: String): ListeningDictationResultEntity?
+
+    /** The attempt and its result in ONE transaction; a repeated request id writes neither. */
+    @Transaction
+    open suspend fun recordDictation(attempt: ListeningAttemptEntity, result: ListeningDictationResultEntity): ListeningRecordRow {
+        val row = recordAttempt(attempt)
+        if (row is ListeningRecordRow.Recorded) insertDictationResult(result)
+        return row
+    }
+
     // ---- Self-reports (v23) ----
 
     @Query("SELECT * FROM listening_self_reports WHERE request_id = :requestId ORDER BY reason")
@@ -284,7 +316,7 @@ abstract class ListeningDao {
           COALESCE(SUM(CASE WHEN transcript_shown = 0 AND hints_used = 0 AND attempt_number = 1 AND listen_count <= 1 AND playback_speed = 1.0 THEN 1 ELSE 0 END), 0) AS exam_answered,
           COALESCE(SUM(CASE WHEN transcript_shown = 0 AND hints_used = 0 AND attempt_number = 1 AND listen_count <= 1 AND playback_speed = 1.0 AND correct = 1 THEN 1 ELSE 0 END), 0) AS exam_correct
         FROM listening_attempts
-        WHERE correct IS NOT NULL
+        WHERE correct IS NOT NULL AND mode = 'EXAM'
           AND (:lessonId IS NULL OR lesson_id = :lessonId)
           AND (:questionType IS NULL OR question_type = :questionType)
         """,
@@ -293,21 +325,22 @@ abstract class ListeningDao {
 
     // ---- Sessions ----
 
-    @Query("UPDATE listening_sessions SET status = 'ABANDONED', last_activity_at = MAX(last_activity_at, :now) WHERE status IN ('ACTIVE', 'PAUSED')")
-    protected abstract suspend fun abandonOpenSessions(now: Long)
+    /** Only sessions of the same mode: a quick-response session does not end an open exam session. */
+    @Query("UPDATE listening_sessions SET status = 'ABANDONED', last_activity_at = MAX(last_activity_at, :now) WHERE status IN ('ACTIVE', 'PAUSED') AND mode = :mode")
+    protected abstract suspend fun abandonOpenSessions(now: Long, mode: ListeningMode)
 
     @Insert protected abstract suspend fun insertSession(session: ListeningSessionEntity)
     @Insert protected abstract suspend fun insertSlots(slots: List<ListeningSessionSlotEntity>)
 
     @Transaction
     open suspend fun createSession(session: ListeningSessionEntity, slots: List<ListeningSessionSlotEntity>) {
-        abandonOpenSessions(session.startedAt)
+        abandonOpenSessions(session.startedAt, session.mode)
         insertSession(session)
         insertSlots(slots)
     }
 
-    @Query("SELECT * FROM listening_sessions WHERE status IN ('ACTIVE', 'PAUSED') ORDER BY last_activity_at DESC LIMIT 1")
-    abstract suspend fun openSession(): ListeningSessionEntity?
+    @Query("SELECT * FROM listening_sessions WHERE status IN ('ACTIVE', 'PAUSED') AND mode = :mode ORDER BY last_activity_at DESC LIMIT 1")
+    abstract suspend fun openSession(mode: ListeningMode): ListeningSessionEntity?
 
     @Query("SELECT * FROM listening_sessions WHERE id = :sessionId")
     abstract suspend fun session(sessionId: String): ListeningSessionEntity?
@@ -343,4 +376,37 @@ abstract class ListeningDao {
 
     @Upsert
     abstract suspend fun upsertSkillStates(states: List<ListeningSkillStateEntity>)
+
+    // ---- Skill tracking (a cache of the attempts) ----
+
+    @Query("SELECT COUNT(*) FROM listening_attempts")
+    abstract suspend fun attemptCount(): Int
+
+    @Query("SELECT * FROM listening_skill_profiles")
+    abstract suspend fun skillProfiles(): List<ListeningSkillProfileEntity>
+
+    @Query("SELECT * FROM listening_skill_history ORDER BY at, request_id")
+    abstract suspend fun skillHistory(): List<ListeningSkillHistoryEntity>
+
+    @Query("SELECT * FROM listening_skill_history WHERE skill = :skill ORDER BY at, request_id")
+    abstract suspend fun skillHistory(skill: ListeningSkill): List<ListeningSkillHistoryEntity>
+
+    @Query("DELETE FROM listening_skill_profiles")
+    protected abstract suspend fun clearSkillProfiles()
+
+    @Query("DELETE FROM listening_skill_history")
+    protected abstract suspend fun clearSkillHistory()
+
+    @Insert protected abstract suspend fun insertSkillProfiles(rows: List<ListeningSkillProfileEntity>)
+
+    @Insert protected abstract suspend fun insertSkillHistory(rows: List<ListeningSkillHistoryEntity>)
+
+    /** Replaces the whole cache in one transaction (a reader sees the old or the new profile, never a mix). */
+    @Transaction
+    open suspend fun replaceSkillTracking(profiles: List<ListeningSkillProfileEntity>, history: List<ListeningSkillHistoryEntity>) {
+        clearSkillProfiles()
+        clearSkillHistory()
+        insertSkillProfiles(profiles)
+        history.chunked(500).forEach { insertSkillHistory(it) }
+    }
 }

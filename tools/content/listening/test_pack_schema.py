@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pack_schema import FORMAT, FORMAT_VERSION, QUESTION_TYPES, REPO, SKILLS, load_schema, rule_issues, schema_issues  # noqa: E402
+from pack_schema import FORMAT, FORMAT_VERSION, QUESTION_TYPES, REPO, RESPONSE_FUNCTIONS, SKILLS, load_schema, rule_issues, schema_issues  # noqa: E402
 
 SAMPLE = json.loads((REPO / "docs/listening/listening-pack.sample.json").read_text(encoding="utf-8"))
 
@@ -33,6 +33,7 @@ class SchemaTest(unittest.TestCase):
         rules = {k: v for k, v in defs["questionType"]["x-n3sensei-rules"].items() if k != "description"}
         self.assertEqual(QUESTION_TYPES, rules)
         self.assertEqual(SKILLS, defs["skill"]["enum"])
+        self.assertEqual(RESPONSE_FUNCTIONS, defs["responseFunction"]["enum"])
 
     def test_unknown_field_is_rejected(self):
         self.pack["lessons"][0]["surprise"] = 1
@@ -74,6 +75,48 @@ class SchemaTest(unittest.TestCase):
         self.assertIn("lessons/1/questions/0/correctOptionId: not an option", errors)
         self.assertIn("lessons/1/questions/0/options/0/audio: spoken option needs audio", errors)
         self.assertIn("lessons/0/optionPresentation: TASK_BASED needs PRINTED", errors)
+
+    def test_chunk_drill_rules(self):
+        drill = self.pack["lessons"][0]["chunkDrills"][0]
+        self.assertEqual([], schema_issues(self.pack, self.schema))
+        drill["relations"][0]["kind"] = "WHATEVER"
+        self.assertTrue(any(e.startswith("lessons/0/chunkDrills/0/relations/0/kind") for e in schema_issues(self.pack, self.schema)))
+        drill["relations"][0]["kind"] = "REASON"
+        drill["groups"] = [[0, 5]]
+        drill["transfer"]["utteranceIndex"] = 3
+        drill["check"]["correctOptionId"] = "9"
+        errors = rule_issues(self.pack)
+        self.assertIn("lessons/0/chunkDrills/0/groups/0: not a run of chunks", errors)
+        self.assertIn("lessons/0/chunkDrills/0/transfer: must be a different sentence", errors)
+        self.assertIn("lessons/0/chunkDrills/0/check/correctOptionId: not an option", errors)
+        drill["utteranceIndex"] = 0
+        self.assertIn("lessons/0/chunkDrills/0/utteranceIndex: needs at least 2 chunks", rule_issues(self.pack))
+
+    def test_dictation_rules(self):
+        items = self.pack["lessons"][0]["dictations"]
+        self.assertEqual([], schema_issues(self.pack, self.schema))
+        self.assertEqual([], rule_issues(self.pack))
+        items[0]["words"][1]["reading"] = "kakunin"
+        self.assertTrue(any(e.startswith("lessons/0/dictations/0/words/1/reading") for e in schema_issues(self.pack, self.schema)))
+        items[0]["words"][1]["reading"] = "かくにん"
+        items[0]["words"][1]["homophones"] = ["かくにん"]
+        items[0]["words"].append({"text": "公園"})
+        items[0]["similarId"] = "t1"
+        errors = rule_issues(self.pack)
+        self.assertIn("lessons/0/dictations/0/words/1: a writing is repeated or also listed as a homophone", errors)
+        self.assertIn("lessons/0/dictations/0/words/2/text: not found (in order) in the line", errors)
+        self.assertIn("lessons/0/dictations/0/similarId: must be a different line", errors)
+        items[0]["similarId"] = "zz"
+        self.assertIn("lessons/0/dictations/0/similarId: no such dictation item", rule_issues(self.pack))
+
+    def test_response_functions(self):
+        lesson = self.pack["lessons"][0]
+        lesson["tags"]["functions"] = ["REQUEST", "WORK"]
+        self.assertEqual([], schema_issues(self.pack, self.schema))
+        expected = [] if lesson["questionType"] == "QUICK_RESPONSE" else ["lessons/0/tags/functions: only QUICK_RESPONSE lessons have response functions"]
+        self.assertEqual(expected, [e for e in rule_issues(self.pack) if "functions" in e])
+        lesson["tags"]["functions"] = ["SMALL_TALK"]
+        self.assertTrue(any(e.startswith("lessons/0/tags/functions/0") for e in schema_issues(self.pack, self.schema)))
 
 
 if __name__ == "__main__":

@@ -97,6 +97,38 @@
           "skillTags": ["INFORMATION_RETENTION", "GRAMMAR_RECOGNITION"]
         }
       ],
+      "chunkDrills": [
+        {
+          "id": "d1",
+          "utteranceIndex": 3,
+          "relations": [
+            { "fromChunk": 0, "toChunk": 1, "kind": "SEQUENCE", "explanationVi": "その前に: việc nhờ kiểm tra phải làm trước việc photo vừa nói." }
+          ],
+          "check": { "id": "check", "prompt": "女の人は男の人に何を頼みましたか。", "promptTranslationVi": "Người phụ nữ nhờ người đàn ông việc gì?", "options": [{ "id": "1", "text": "部長に確認してもらうこと", "translationVi": "nhờ trưởng phòng kiểm tra" }, { "id": "2", "text": "すぐにコピーすること", "translationVi": "photo ngay" }, { "id": "3", "text": "数字を変えること", "translationVi": "sửa số liệu" }], "correctOptionId": "1", "explanationVi": "確認してもらってくれる？: nhờ anh đi nhờ trưởng phòng kiểm tra giúp, trước khi photo." },
+          "transfer": { "utteranceIndex": 4, "structureVi": "〜てもらう: nhờ người khác làm giúp", "question": { "id": "transfer", "prompt": "男の人はこのあと、まず何をしますか。", "options": [{ "id": "1", "text": "資料を確認してもらう", "translationVi": "nhờ kiểm tra tài liệu" }, { "id": "2", "text": "資料をコピーする", "translationVi": "photo tài liệu" }], "correctOptionId": "1", "explanationVi": "確認してもらってから、コピーします: nhờ kiểm tra xong rồi mới photo." } }
+        }
+      ],
+      "dictations": [
+        {
+          "id": "t1",
+          "utteranceIndex": 4,
+          "words": [
+            { "text": "わかりました", "variants": ["分かりました"] },
+            { "text": "確認", "reading": "かくにん" }
+          ],
+          "similarId": "t2",
+          "focusVi": "〜てもらってから: nghe rõ もらって (âm ngắt っ) và から."
+        },
+        {
+          "id": "t2",
+          "utteranceIndex": 2,
+          "words": [
+            { "text": "今", "reading": "いま" },
+            { "text": "思って", "reading": "おもって" }
+          ],
+          "focusVi": "〜ようと思っていました: ý định trước đó."
+        }
+      ],
       "tags": {
         "grammar": ["〜てもらう", "〜てから"],
         "vocabulary": ["資料", "確認", "部長"],

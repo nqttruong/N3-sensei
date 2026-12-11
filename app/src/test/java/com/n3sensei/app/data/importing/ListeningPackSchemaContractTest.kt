@@ -1,5 +1,9 @@
 package com.n3sensei.app.data.importing
 
+import com.n3sensei.app.domain.listening.dictation.DictationChecker
+import com.n3sensei.app.domain.listening.dictation.DictationPlan
+import com.n3sensei.app.domain.listening.chunk.ChunkDrillPlan
+import com.n3sensei.app.domain.listening.ClauseRelation
 import com.n3sensei.app.domain.listening.AudioRole
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningContentHash
@@ -53,6 +57,7 @@ class ListeningPackSchemaContractTest {
         assertEquals(OptionPresentation.entries.map { it.name }, enumOf("optionPresentation"))
         assertEquals(AudioRole.entries.map { it.name }, enumOf("audioRole"))
         assertEquals(SpeakerGender.entries.map { it.name }, enumOf("gender"))
+        assertEquals(ClauseRelation.entries.map { it.name }, enumOf("clauseRelation"))
     }
 
     @Test
@@ -84,6 +89,14 @@ class ListeningPackSchemaContractTest {
         assertEquals(2, task.utterances[1].chunks.size)
         assertEquals(setOf("〜てもらう", "〜てから"), task.grammarTags)
         assertEquals(ListeningContentHash.of(task), task.contentHash)
+        val drill = task.chunkDrills.single()
+        assertEquals(3, drill.utteranceIndex)
+        assertEquals(ClauseRelation.SEQUENCE, drill.relations.single().kind)
+        assertEquals("1", drill.check?.correctOptionId)
+        assertEquals(null, drill.transfer?.lessonId)
+        assertEquals(4, drill.transfer?.utteranceIndex)
+        assertEquals(2, drill.transfer?.question?.options?.size)
+        assertTrue(ChunkDrillPlan.of(task, drill).usable)
         assertTrue("generator kept verbatim", draft.info.generatorJson.contains("claude-opus-5-5"))
         assertEquals(emptyList<Any>(), ListeningPackValidator.validate(draft))
     }
@@ -128,5 +141,31 @@ class ListeningPackSchemaContractTest {
         assertEquals(emptyList<Any>(), parsed.issues)
         val lesson = parsed.draft!!.lessons[0]
         assertTrue(lesson.utterances.all { it.speakerId == null && it.audio == null && it.chunks.isEmpty() && it.translationVi == null })
+    }
+
+    @Test
+    fun chunkDrills_areOptional_andParsedStrictly() {
+        assertEquals(emptyList<Any>(), ListeningPackParser.parse(sampleWith { root -> root.withLesson0 { it.with("chunkDrills", null) } }).issues)
+        val unknownField = sampleWith { root ->
+            root.withLesson0 { l ->
+                val drills = l.getValue("chunkDrills").jsonArray
+                l.with("chunkDrills", JsonArray(listOf(drills[0].jsonObject.with("hint", JsonPrimitive("x")))))
+            }
+        }
+        assertEquals(ListeningIssueCode.SCHEMA_VIOLATION, issue(unknownField))
+        val badKind = sampleText.replace("\"SEQUENCE\"", "\"WHATEVER\"")
+        assertEquals(ListeningIssueCode.SCHEMA_VIOLATION, issue(badKind))
+    }
+
+    @Test
+    fun dictations_areOptional_andParsedStrictly() {
+        assertEquals(emptyList<Any>(), ListeningPackParser.parse(sampleWith { root -> root.withLesson0 { it.with("dictations", null) } }).issues)
+        val unknownField = sampleWith { root ->
+            root.withLesson0 { l ->
+                val items = l.getValue("dictations").jsonArray
+                l.with("dictations", JsonArray(listOf(items[0].jsonObject.with("hint", JsonPrimitive("x")))))
+            }
+        }
+        assertEquals(ListeningIssueCode.SCHEMA_VIOLATION, issue(unknownField))
     }
 }

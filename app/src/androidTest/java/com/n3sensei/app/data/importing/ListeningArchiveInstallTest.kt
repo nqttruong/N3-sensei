@@ -97,10 +97,10 @@ class ListeningArchiveInstallTest {
         assertEquals(listOf(sampleName), installer.bundledArchives())
         val r = installer.install(ListeningArchiveSource.Bundled(sampleName))
         assertEquals(r.issues.toString(), Outcome.IMPORTED, r.outcome)
-        assertEquals(5, r.lessonCount)
+        assertEquals(15, r.lessonCount)
         val pack = content.pack(packId)!!
         val lessons = content.lessons()
-        assertEquals(5, lessons.size)
+        assertEquals(15, lessons.size)
         for (summary in lessons) {
             val lesson = content.lesson(summary.id)!!
             val file = File(pack.rootPath, lesson.audio.single().path)

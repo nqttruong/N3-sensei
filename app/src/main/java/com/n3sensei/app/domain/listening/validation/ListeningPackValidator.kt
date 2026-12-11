@@ -1,9 +1,11 @@
 package com.n3sensei.app.domain.listening.validation
 
+import com.n3sensei.app.domain.listening.DrillQuestion
 import com.n3sensei.app.domain.listening.AudioRange
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningPackInfo
+import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.OptionPresentation
 
 /** A parsed listening pack, before validation (lessons carry their computed content hash). */
@@ -47,6 +49,25 @@ enum class ListeningIssueCode {
     ANSWER_NOT_AN_OPTION,
     SPOKEN_OPTION_WITHOUT_AUDIO,
     EVIDENCE_OUT_OF_RANGE,
+
+    // Chunk Listening drill
+    DRILL_UTTERANCE_OUT_OF_RANGE,
+    DRILL_TOO_FEW_CHUNKS,
+    DRILL_CHUNK_WITHOUT_AUDIO,
+    DRILL_BAD_GROUP,
+    DRILL_BAD_RELATION,
+    DRILL_UNKNOWN_TRANSFER,
+    DRILL_TRANSFER_SAME_SENTENCE,
+    DICTATION_UTTERANCE_OUT_OF_RANGE,
+    DICTATION_WITHOUT_AUDIO,
+    DICTATION_WORD_NOT_FOUND,
+    DICTATION_BAD_WORD,
+    DICTATION_BAD_READING,
+    DICTATION_UNKNOWN_SIMILAR,
+    DICTATION_SIMILAR_SAME_LINE,
+
+    /** `tags.functions` on a lesson that is not QUICK_RESPONSE. */
+    RESPONSE_FUNCTIONS_ON_OTHER_TYPE,
 
     // Review (D6)
     NOT_APPROVED,
@@ -108,6 +129,7 @@ data class ListeningValidationPolicy(
 object ListeningPackValidator {
 
     val ID = Regex("^[a-z0-9][a-z0-9-]{1,79}$")
+    private val SHORT_ID = Regex("^[a-z0-9][a-z0-9-]{0,79}$")
     private val OPTION_ID = Regex("^[a-z0-9]{1,8}$")
     private val AUDIO_PATH = Regex("^audio/[a-z0-9][a-z0-9._-]{0,119}\\.(opus|ogg|m4a|mp3)$")
     private val IMAGE_PATH = Regex("^images/[a-z0-9][a-z0-9._-]{0,119}\\.(webp|png|jpg)$")
@@ -221,8 +243,92 @@ object ListeningPackValidator {
                 }
             }
 
+            // Chunk Listening drills
+            val drillIds = mutableSetOf<String>()
+            lesson.chunkDrills.forEachIndexed { di, d ->
+                val dp = "$lp.chunkDrills[$di]"
+                if (!SHORT_ID.matches(d.id)) error(ListeningIssueCode.INVALID_ID, "$dp.id", d.id)
+                if (!drillIds.add(d.id)) error(ListeningIssueCode.DUPLICATE_ID, "$dp.id", d.id)
+                val u = lesson.utterances.getOrNull(d.utteranceIndex)
+                if (u == null) {
+                    error(ListeningIssueCode.DRILL_UTTERANCE_OUT_OF_RANGE, "$dp.utteranceIndex", d.utteranceIndex.toString())
+                } else {
+                    if (u.chunks.size < 2) error(ListeningIssueCode.DRILL_TOO_FEW_CHUNKS, "$dp.utteranceIndex", "${u.chunks.size}")
+                    if (u.audio == null || u.chunks.any { it.audio == null }) error(ListeningIssueCode.DRILL_CHUNK_WITHOUT_AUDIO, "$dp.utteranceIndex")
+                    d.groups.forEachIndexed { gi, g ->
+                        if (g.isEmpty() || g.first < 0 || g.last >= u.chunks.size || g.last <= g.first) error(ListeningIssueCode.DRILL_BAD_GROUP, "$dp.groups[$gi]")
+                    }
+                    d.relations.forEachIndexed { ri, r ->
+                        if (r.fromChunk !in u.chunks.indices || r.toChunk !in u.chunks.indices || r.fromChunk == r.toChunk) error(ListeningIssueCode.DRILL_BAD_RELATION, "$dp.relations[$ri]")
+                        text(r.explanationVi, "$dp.relations[$ri].explanationVi")
+                    }
+                }
+                fun drillQuestion(q: DrillQuestion, qp: String) {
+                    text(q.prompt, "$qp.prompt"); text(q.explanationVi, "$qp.explanationVi")
+                    val ids = q.options.map { it.id }
+                    if (ids.toSet().size != ids.size) error(ListeningIssueCode.DUPLICATE_OPTION_ID, "$qp.options")
+                    if (q.correctOptionId !in ids) error(ListeningIssueCode.ANSWER_NOT_AN_OPTION, "$qp.correctOptionId", q.correctOptionId)
+                    q.options.forEachIndexed { oi, o -> if (!OPTION_ID.matches(o.id)) error(ListeningIssueCode.INVALID_ID, "$qp.options[$oi].id", o.id); text(o.text, "$qp.options[$oi].text") }
+                }
+                d.check?.let { drillQuestion(it, "$dp.check") }
+                d.transfer?.let { t ->
+                    val target = if (t.lessonId == null) lesson else draft.lessons.firstOrNull { it.id == t.lessonId }
+                    val tu = target?.utterances?.getOrNull(t.utteranceIndex)
+                    when {
+                        tu == null -> error(ListeningIssueCode.DRILL_UNKNOWN_TRANSFER, "$dp.transfer", "${t.lessonId ?: lesson.id}#${t.utteranceIndex}")
+                        tu.audio == null -> error(ListeningIssueCode.DRILL_UNKNOWN_TRANSFER, "$dp.transfer.utteranceIndex", "no audio")
+                        target.id == lesson.id && t.utteranceIndex == d.utteranceIndex || tu.text == u?.text ->
+                            error(ListeningIssueCode.DRILL_TRANSFER_SAME_SENTENCE, "$dp.transfer")
+                    }
+                    text(t.structureVi, "$dp.transfer.structureVi")
+                    drillQuestion(t.question, "$dp.transfer.question")
+                }
+            }
+
+            // Dictation items
+            val dictationIds = mutableSetOf<String>()
+            lesson.dictations.forEachIndexed { di, d ->
+                val dp = "$lp.dictations[$di]"
+                if (!SHORT_ID.matches(d.id)) error(ListeningIssueCode.INVALID_ID, "$dp.id", d.id)
+                if (!dictationIds.add(d.id)) error(ListeningIssueCode.DUPLICATE_ID, "$dp.id", d.id)
+                val u = lesson.utterances.getOrNull(d.utteranceIndex)
+                if (u == null) {
+                    error(ListeningIssueCode.DICTATION_UTTERANCE_OUT_OF_RANGE, "$dp.utteranceIndex", d.utteranceIndex.toString())
+                } else {
+                    if (u.audio == null) error(ListeningIssueCode.DICTATION_WITHOUT_AUDIO, "$dp.utteranceIndex")
+                    // Words: in order in the line, not overlapping.
+                    var cursor = 0
+                    d.words.forEachIndexed { wi, w ->
+                        val wp = "$dp.words[$wi]"
+                        val at = if (w.text.isBlank()) -1 else u.text.indexOf(w.text, cursor)
+                        if (at < 0) error(ListeningIssueCode.DICTATION_WORD_NOT_FOUND, "$wp.text", w.text) else cursor = at + w.text.length
+                        val reading = w.reading
+                        if (reading != null && (reading.isBlank() || !reading.all { c -> c in '\u3041'..'\u3096' || c in '\u30A1'..'\u30FA' || c == 'ー' })) {
+                            error(ListeningIssueCode.DICTATION_BAD_READING, "$wp.reading", reading)
+                        }
+                        val writings = listOfNotNull(w.text, reading) + w.variants
+                        if (w.variants.any { it.isBlank() } || w.homophones.any { it.isBlank() || it in writings } || writings.size != writings.toSet().size) {
+                            error(ListeningIssueCode.DICTATION_BAD_WORD, wp, w.text)
+                        }
+                    }
+                }
+                text(d.focusVi, "$dp.focusVi")
+                d.similarId?.let { sid ->
+                    val target = if (d.similarLessonId == null) lesson else draft.lessons.firstOrNull { it.id == d.similarLessonId }
+                    val other = target?.dictations?.firstOrNull { it.id == sid }
+                    when {
+                        target == null || other == null -> error(ListeningIssueCode.DICTATION_UNKNOWN_SIMILAR, "$dp.similarId", "${d.similarLessonId ?: lesson.id}/$sid")
+                        target.id == lesson.id && other.utteranceIndex == d.utteranceIndex || target.utterances.getOrNull(other.utteranceIndex)?.text == u?.text ->
+                            error(ListeningIssueCode.DICTATION_SIMILAR_SAME_LINE, "$dp.similarId", sid)
+                    }
+                }
+            }
+
             // Tags
             if (lesson.skillTags.isEmpty()) error(ListeningIssueCode.NO_SKILL_TAG, "$lp.tags.skills")
+            if (lesson.responseFunctions.isNotEmpty() && lesson.questionType != ListeningQuestionType.QUICK_RESPONSE) {
+                error(ListeningIssueCode.RESPONSE_FUNCTIONS_ON_OTHER_TYPE, "$lp.tags.functions", lesson.questionType.name)
+            }
             (lesson.grammarTags.map { "grammar" to it } + lesson.vocabularyTags.map { "vocabulary" to it }).forEach { (kind, tag) ->
                 if (tag.isBlank() || tag.length > 80 || '\u001F' in tag) error(ListeningIssueCode.INVALID_TAG, "$lp.tags.$kind", tag)
             }

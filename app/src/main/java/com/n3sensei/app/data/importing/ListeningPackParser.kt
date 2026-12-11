@@ -1,7 +1,15 @@
 package com.n3sensei.app.data.importing
 
+import com.n3sensei.app.domain.listening.DictationWord
+import com.n3sensei.app.domain.listening.ListeningDictation
 import com.n3sensei.app.domain.listening.AudioRange
 import com.n3sensei.app.domain.listening.AudioRole
+import com.n3sensei.app.domain.listening.ChunkRelation
+import com.n3sensei.app.domain.listening.ChunkTransfer
+import com.n3sensei.app.domain.listening.ClauseRelation
+import com.n3sensei.app.domain.listening.DrillOption
+import com.n3sensei.app.domain.listening.DrillQuestion
+import com.n3sensei.app.domain.listening.ListeningChunkDrill
 import com.n3sensei.app.domain.listening.ContentApproval
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningAudio
@@ -13,6 +21,7 @@ import com.n3sensei.app.domain.listening.ListeningOption
 import com.n3sensei.app.domain.listening.ListeningPackInfo
 import com.n3sensei.app.domain.listening.ListeningQuestion
 import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.ListeningResponseFunction
 import com.n3sensei.app.domain.listening.ListeningSkill
 import com.n3sensei.app.domain.listening.ListeningSpeaker
 import com.n3sensei.app.domain.listening.ListeningUtterance
@@ -101,9 +110,14 @@ object ListeningPackParser {
                         evidenceUtterances = q.evidenceUtterances, skillTags = q.skillTags.toSet(),
                     )
                 },
+                chunkDrills = l.chunkDrills.map { it.toDomain() },
+                dictations = l.dictations.map { d ->
+                    ListeningDictation(d.id, d.utteranceIndex, d.words.map { DictationWord(it.text, it.reading, it.variants, it.homophones) }, d.similarId, d.similarLessonId, d.focusVi)
+                },
                 grammarTags = l.tags.grammar.toSet(),
                 vocabularyTags = l.tags.vocabulary.toSet(),
                 skillTags = l.tags.skills.toSet(),
+                responseFunctions = l.tags.functions.toSet(),
                 reviewStatus = l.review.status,
                 approval = l.review.reviewedBy?.let { ContentApproval(it, l.review.approvedAt.orEmpty()) },
                 contentHash = "",
@@ -115,6 +129,17 @@ object ListeningPackParser {
     }
 
     private fun RangeJson.toDomain() = AudioRange(audioId, startMs, endMs)
+
+    private fun DrillQuestionJson.toDomain() = DrillQuestion(id, prompt, promptTranslationVi, options.map { DrillOption(it.id, it.text, it.translationVi) }, correctOptionId, explanationVi)
+
+    private fun ChunkDrillJson.toDomain() = ListeningChunkDrill(
+        id = id, utteranceIndex = utteranceIndex,
+        // A malformed pair is kept as an empty range: the validator reports it.
+        groups = groups.map { if (it.size == 2) it[0]..it[1] else IntRange.EMPTY },
+        relations = relations.map { ChunkRelation(it.fromChunk, it.toChunk, it.kind, it.explanationVi) },
+        check = check?.toDomain(),
+        transfer = transfer?.let { ChunkTransfer(it.lessonId, it.utteranceIndex, it.structureVi, it.question.toDomain()) },
+    )
 
     // ---- Format DTOs (docs/listening/listening-pack.schema.json) ----
 
@@ -159,6 +184,8 @@ object ListeningPackParser {
         val images: List<ImageJson> = emptyList(),
         val utterances: List<UtteranceJson>,
         val questions: List<QuestionJson>,
+        val chunkDrills: List<ChunkDrillJson> = emptyList(),
+        val dictations: List<DictationJson> = emptyList(),
         val tags: TagsJson,
         val review: ReviewJson,
     )
@@ -213,10 +240,53 @@ object ListeningPackParser {
     )
 
     @Serializable
+    private data class DrillOptionJson(val id: String, val text: String, val translationVi: String? = null)
+
+    @Serializable
+    private data class DrillQuestionJson(
+        val id: String,
+        val prompt: String,
+        val promptTranslationVi: String? = null,
+        val options: List<DrillOptionJson>,
+        val correctOptionId: String,
+        val explanationVi: String,
+    )
+
+    @Serializable
+    private data class RelationJson(val fromChunk: Int, val toChunk: Int, val kind: ClauseRelation, val explanationVi: String)
+
+    @Serializable
+    private data class TransferJson(val lessonId: String? = null, val utteranceIndex: Int, val structureVi: String? = null, val question: DrillQuestionJson)
+
+    @Serializable
+    private data class ChunkDrillJson(
+        val id: String,
+        val utteranceIndex: Int,
+        val groups: List<List<Int>> = emptyList(),
+        val relations: List<RelationJson> = emptyList(),
+        val check: DrillQuestionJson? = null,
+        val transfer: TransferJson? = null,
+    )
+
+    @Serializable
+    private data class DictationWordJson(val text: String, val reading: String? = null, val variants: List<String> = emptyList(), val homophones: List<String> = emptyList())
+
+    @Serializable
+    private data class DictationJson(
+        val id: String,
+        val utteranceIndex: Int,
+        val words: List<DictationWordJson> = emptyList(),
+        val similarId: String? = null,
+        val similarLessonId: String? = null,
+        val focusVi: String? = null,
+    )
+
+    @Serializable
     private data class TagsJson(
         val grammar: List<String> = emptyList(),
         val vocabulary: List<String> = emptyList(),
         val skills: List<ListeningSkill>,
+        val functions: List<ListeningResponseFunction> = emptyList(),
     )
 
     @Serializable

@@ -45,9 +45,11 @@
         "REDUCED_SPEECH_RECOGNITION"
       ]
     },
+    "responseFunction": { "enum": ["REQUEST", "PERMISSION", "REFUSAL", "AGREEMENT", "SUGGESTION", "CLARIFICATION", "HONORIFIC", "WORK", "DAILY_LIFE"] },
     "reviewStatus": { "enum": ["DRAFT", "AI_GENERATED", "IN_REVIEW", "APPROVED", "REJECTED"] },
     "audioRole": { "enum": ["MAIN", "SLOW", "EXTRA"] },
     "gender": { "enum": ["FEMALE", "MALE", "OTHER"] },
+    "clauseRelation": { "enum": ["TOPIC", "MODIFIER", "REASON", "CONDITION", "CONTRAST", "SEQUENCE", "PURPOSE", "RESULT", "QUOTE", "SETTING", "OTHER"] },
     "tag": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" },
 
     "pack": {
@@ -182,6 +184,94 @@
       }
     },
 
+    "drillQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt", "options", "correctOptionId", "explanationVi"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortId" },
+        "prompt": { "$ref": "#/$defs/text" },
+        "promptTranslationVi": { "$ref": "#/$defs/text" },
+        "options": {
+          "type": "array", "minItems": 2, "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": { "id": { "$ref": "#/$defs/optionId" }, "text": { "$ref": "#/$defs/text" }, "translationVi": { "$ref": "#/$defs/text" } }
+          }
+        },
+        "correctOptionId": { "$ref": "#/$defs/optionId" },
+        "explanationVi": { "$ref": "#/$defs/text" }
+      }
+    },
+
+    "dictation": {
+      "description": "Nghe chép chính tả: chép lại một câu (utteranceIndex, phải có audio). words: các từ của câu theo thứ tự, kèm cách đọc kana (reading) và cách viết khác đã kiểm định (variants), được chấp nhận như nhau; homophones: từ đồng âm khác nghĩa, không bao giờ được chấp nhận (chỉ để giải thích lỗi). Cách đọc trong furigana của câu cũng được chấp nhận. similarId: một mục dictation khác (cùng bài, hoặc similarLessonId trong cùng gói) dùng để luyện lại.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "utteranceIndex"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortId" },
+        "utteranceIndex": { "type": "integer", "minimum": 0 },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "$ref": "#/$defs/text" },
+              "reading": { "type": "string", "pattern": "^[\\u3041-\\u3096\\u30A1-\\u30FA\\u30FC]+$" },
+              "variants": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+              "homophones": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+            }
+          }
+        },
+        "similarId": { "$ref": "#/$defs/shortId" },
+        "similarLessonId": { "$ref": "#/$defs/id" },
+        "focusVi": { "$ref": "#/$defs/text" }
+      }
+    },
+
+    "chunkDrill": {
+      "description": "Chunk Listening: một câu (utteranceIndex) đã chia cụm có timestamp. groups: các đoạn cụm liên tiếp để ghép [đầu, cuối] (bỏ trống = từng cặp cụm kề nhau). transfer: câu mới cùng cấu trúc, là một utterance của bài cùng gói (lessonId bỏ trống = chính bài này).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "utteranceIndex"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shortId" },
+        "utteranceIndex": { "type": "integer", "minimum": 0 },
+        "groups": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } } },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fromChunk", "toChunk", "kind", "explanationVi"],
+            "properties": {
+              "fromChunk": { "type": "integer", "minimum": 0 },
+              "toChunk": { "type": "integer", "minimum": 0 },
+              "kind": { "$ref": "#/$defs/clauseRelation" },
+              "explanationVi": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "check": { "$ref": "#/$defs/drillQuestion" },
+        "transfer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["utteranceIndex", "question"],
+          "properties": {
+            "lessonId": { "$ref": "#/$defs/id" },
+            "utteranceIndex": { "type": "integer", "minimum": 0 },
+            "structureVi": { "$ref": "#/$defs/text" },
+            "question": { "$ref": "#/$defs/drillQuestion" }
+          }
+        }
+      }
+    },
+
     "lesson": {
       "type": "object",
       "additionalProperties": false,
@@ -205,6 +295,8 @@
         "images": { "type": "array", "items": { "$ref": "#/$defs/image" } },
         "utterances": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/utterance" } },
         "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } },
+        "chunkDrills": { "type": "array", "items": { "$ref": "#/$defs/chunkDrill" } },
+        "dictations": { "type": "array", "items": { "$ref": "#/$defs/dictation" } },
         "tags": {
           "type": "object",
           "additionalProperties": false,
@@ -212,7 +304,11 @@
           "properties": {
             "grammar": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "uniqueItems": true },
             "vocabulary": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "uniqueItems": true },
-            "skills": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/skill" }, "uniqueItems": true }
+            "skills": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/skill" }, "uniqueItems": true },
+            "functions": {
+              "description": "QUICK_RESPONSE only: what the line does (request, permission…) and its setting; used to vary quick-response sessions.",
+              "type": "array", "items": { "$ref": "#/$defs/responseFunction" }, "uniqueItems": true
+            }
           }
         },
         "review": {

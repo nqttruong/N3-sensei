@@ -1,5 +1,16 @@
 package com.n3sensei.app.app.navigation
 
+import com.n3sensei.app.feature.listening.DictationViewModel
+import com.n3sensei.app.feature.listening.QuickResponseHomeScreen
+import com.n3sensei.app.feature.listening.QuickResponseHomeViewModel
+import com.n3sensei.app.feature.listening.QuickResponseScreen
+import com.n3sensei.app.feature.listening.QuickResponseViewModel
+import com.n3sensei.app.domain.listening.quick.QuickResponseMode
+import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
+import com.n3sensei.app.domain.listening.quick.QuickResponseSetup
+import com.n3sensei.app.feature.listening.DictationScreen
+import com.n3sensei.app.feature.listening.DictationListViewModel
+import com.n3sensei.app.feature.listening.DictationListScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -47,6 +58,10 @@ import com.n3sensei.app.domain.listening.session.DifficultyBand
 import com.n3sensei.app.domain.listening.session.SessionConditions
 import com.n3sensei.app.domain.listening.session.SessionSetup
 import com.n3sensei.app.feature.listening.ListeningHomeScreen
+import com.n3sensei.app.feature.listening.ChunkDrillScreen
+import com.n3sensei.app.feature.listening.ChunkDrillViewModel
+import com.n3sensei.app.feature.listening.ChunkListeningListScreen
+import com.n3sensei.app.feature.listening.ChunkListeningListViewModel
 import com.n3sensei.app.feature.listening.ListeningAnswerReviewScreen
 import com.n3sensei.app.feature.listening.ListeningAnswerReviewViewModel
 import com.n3sensei.app.feature.listening.ListeningSessionScreen
@@ -195,9 +210,66 @@ fun N3SenseiNavHost(
             }
             composable<ListeningHomeRoute> {
                 ListeningHomeScreen(
-                    viewModel = appViewModel { ListeningHomeViewModel(listeningContentRepository, listeningProgressRepository, listeningFixtureLoader, listeningArchiveInstaller) },
+                    viewModel = appViewModel { ListeningHomeViewModel(listeningContentRepository, listeningProgressRepository, listeningFixtureLoader, listeningArchiveInstaller, ListeningSkillTracker(listeningContentRepository, listeningProgressRepository)) },
                     onOpenType = { navController.navigate(ListeningLessonsRoute(it.name)) },
                     onResumeSession = { navController.navigate(ListeningSessionRoute(resume = true)) },
+                    onOpenChunk = { navController.navigate(ChunkListeningRoute) },
+                    onOpenDictation = { navController.navigate(DictationListRoute) },
+                    onOpenQuick = { navController.navigate(QuickResponseRoute) },
+                )
+            }
+            composable<QuickResponseRoute> {
+                QuickResponseHomeScreen(
+                    viewModel = appViewModel { QuickResponseHomeViewModel(listeningContentRepository, listeningProgressRepository) },
+                    onStart = { setup -> navController.navigate(QuickResponseSessionRoute(setup.mode.name, setup.count, setup.function?.name)) },
+                    onResume = { navController.navigate(QuickResponseSessionRoute(resume = true)) },
+                )
+            }
+            composable<QuickResponseSessionRoute> { entry ->
+                val route = entry.toRoute<QuickResponseSessionRoute>()
+                QuickResponseScreen(
+                    viewModel = appSavedStateViewModel { saved ->
+                        val setup = QuickResponseSetup.fromOptions(
+                            buildMap {
+                                put(QuickResponseMode.OPTION_KEY, route.mode)
+                                put("count", route.count.toString())
+                                route.function?.let { put("function", it) }
+                            },
+                        )
+                        QuickResponseViewModel(listeningContentRepository, listeningProgressRepository, listeningAudioPlayerFactory, clock, saved, setup, route.resume)
+                    },
+                    onNewSession = { navController.popBackStack() },
+                    onBack = { navController.popBackStack(ListeningHomeRoute, inclusive = false) },
+                )
+            }
+            composable<ChunkListeningRoute> {
+                ChunkListeningListScreen(
+                    viewModel = appViewModel { ChunkListeningListViewModel(listeningContentRepository, listeningProgressRepository) },
+                    onOpen = { lessonId, drillId -> navController.navigate(ChunkDrillRoute(lessonId, drillId)) },
+                )
+            }
+            composable<ChunkDrillRoute> { entry ->
+                val route = entry.toRoute<ChunkDrillRoute>()
+                ChunkDrillScreen(
+                    viewModel = appSavedStateViewModel { saved ->
+                        ChunkDrillViewModel(listeningContentRepository, listeningProgressRepository, listeningAudioPlayerFactory, clock, saved, route.lessonId, route.drillId)
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<DictationListRoute> {
+                DictationListScreen(
+                    viewModel = appViewModel { DictationListViewModel(listeningContentRepository, listeningProgressRepository) },
+                    onOpen = { lessonId, itemId -> navController.navigate(DictationRoute(lessonId, itemId)) },
+                )
+            }
+            composable<DictationRoute> { entry ->
+                val route = entry.toRoute<DictationRoute>()
+                DictationScreen(
+                    viewModel = appSavedStateViewModel { saved ->
+                        DictationViewModel(listeningContentRepository, listeningProgressRepository, listeningAudioPlayerFactory, clock, saved, route.lessonId, route.itemId)
+                    },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable<ListeningLessonsRoute> { entry ->

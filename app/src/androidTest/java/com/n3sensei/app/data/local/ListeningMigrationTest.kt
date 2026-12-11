@@ -209,6 +209,63 @@ class ListeningMigrationTest {
     }
 
     @Test
+    fun v23ToV24_addsTheDrillColumn_withAnEmptyListForEveryLesson_andEveryV23RowIsUnchanged() {
+        val v23 = schema(23)
+        val before = helper.createDatabase(name, 23).use { db ->
+            db.execSQL("PRAGMA foreign_keys = ON")
+            fill(db, v23)
+            digests(db, v23)
+        }
+        assertTrue("every v23 table holds rows", before.values.none { it.startsWith("0:") })
+
+        helper.runMigrationsAndValidate(name, 24, true, N3Migrations.MIGRATION_23_24).use { db ->
+            assertEquals(before, digests(db, v23))
+            assertEquals(schema(23).map { it.name }.toSet(), schema(24).map { it.name }.toSet())
+            assertEquals(2, count(db, "SELECT COUNT(*) FROM listening_lessons WHERE chunk_drills_json = '[]'"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+            db.query("PRAGMA integrity_check").use { c -> c.moveToFirst(); assertEquals("ok", c.getString(0)) }
+        }
+    }
+
+    @Test
+    fun v24ToV25_addsDictationItemsAndResults_andEveryV24RowIsUnchanged() {
+        val v24 = schema(24)
+        val before = helper.createDatabase(name, 24).use { db ->
+            db.execSQL("PRAGMA foreign_keys = ON")
+            fill(db, v24)
+            digests(db, v24)
+        }
+        assertTrue("every v24 table holds rows", before.values.none { it.startsWith("0:") })
+
+        helper.runMigrationsAndValidate(name, 25, true, N3Migrations.MIGRATION_24_25).use { db ->
+            assertEquals(before, digests(db, v24))
+            assertEquals(setOf("listening_dictation_results"), (schema(25).map { it.name } - v24.map { it.name }.toSet()).toSet())
+            assertEquals(2, count(db, "SELECT COUNT(*) FROM listening_lessons WHERE dictations_json = '[]'"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM listening_dictation_results"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+            db.query("PRAGMA integrity_check").use { c -> c.moveToFirst(); assertEquals("ok", c.getString(0)) }
+        }
+    }
+
+    @Test
+    fun v25ToV26_addsTheSkillTrackingCache_andEveryV25RowIsUnchanged() {
+        val v25 = schema(25)
+        val before = helper.createDatabase(name, 25).use { db ->
+            db.execSQL("PRAGMA foreign_keys = ON")
+            fill(db, v25)
+            digests(db, v25)
+        }
+        helper.runMigrationsAndValidate(name, 26, true, N3Migrations.MIGRATION_25_26).use { db ->
+            assertEquals(before, digests(db, v25))
+            assertEquals(setOf("listening_skill_profiles", "listening_skill_history"), (schema(26).map { it.name } - v25.map { it.name }.toSet()).toSet())
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM listening_skill_profiles"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM listening_skill_history"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+            db.query("PRAGMA integrity_check").use { c -> c.moveToFirst(); assertEquals("ok", c.getString(0)) }
+        }
+    }
+
+    @Test
     fun v16ToV22_theWholeChainRuns_andKeepsTheV16Rows() {
         val v16 = schema(16)
         val before = helper.createDatabase(name, 16).use { db ->

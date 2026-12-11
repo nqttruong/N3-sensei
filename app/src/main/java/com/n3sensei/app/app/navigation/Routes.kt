@@ -80,6 +80,24 @@ import kotlinx.serialization.Serializable
     val count: Int? = null,
 )
 
+/** Chunk Listening: the installed drills. */
+@Serializable data object ChunkListeningRoute
+
+/** One Chunk Listening drill. */
+@Serializable data class ChunkDrillRoute(val lessonId: String, val drillId: String)
+
+/** Dictation: the installed items. */
+@Serializable data object DictationListRoute
+
+/** One dictation item. */
+@Serializable data class DictationRoute(val lessonId: String, val itemId: String)
+
+/** Quick Response Training: mode, length and situations; the analysis. */
+@Serializable data object QuickResponseRoute
+
+/** One quick-response session: a new one with this setup, or the open one ([resume]). */
+@Serializable data class QuickResponseSessionRoute(val mode: String = "", val count: Int = 5, val function: String? = null, val resume: Boolean = false)
+
 /** Summary of one listening session (accuracy, completed questions, help, time, self-reports). */
 @Serializable data class ListeningSessionSummaryRoute(val sessionId: String)
 

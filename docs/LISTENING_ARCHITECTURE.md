@@ -482,11 +482,72 @@ ListeningPractice (state machine theo slot):
 - Nếu câu gõ phần lớn là kana thì so với `reading`, nếu có kanji thì so với `text`. Lấy kết quả tốt hơn.
 - Điểm = 1 − khoảng cách Levenshtein chuẩn hóa. Diff theo ký tự để tô màu chỗ sai.
 
+**Chunk Listening (giai đoạn 6.1):**
+- **Nội dung:** trường tùy chọn `chunkDrills` của bài trong `pack.json` (schema `chunkDrill`, `drillQuestion`, `clauseRelation`). Một drill gồm câu (`utteranceIndex`, đã chia cụm có timestamp), các đoạn cụm để ghép (`groups`, bỏ trống = từng cặp kề nhau), quan hệ giữa các cụm (`relations`: loại + giải thích tiếng Việt), câu hỏi ý nghĩa (`check`) và câu mới cùng cấu trúc (`transfer`: một utterance có audio của bài cùng gói, kèm câu hỏi). Pipeline sao chép nguyên bài nên trường này đi theo. Room lưu dưới dạng JSON ở cột `listening_lessons.chunk_drills_json` (v24). Hash nội dung chỉ tính drill khi bài có drill, nên bài cũ giữ nguyên hash.
+- **Kiểm tra:** `ListeningPackValidator` (lỗi khi nhập gói) và `ChunkDrillPlan.of` (khi mở bài): cụm phải nằm theo thứ tự trong chữ của câu và trong audio của câu, không chồng nhau, có audio. Thiếu những điều đó thì bài "không dùng được", không crash. Phần tùy chọn lỗi (ghép, quan hệ, câu hỏi, câu mới) thì bị bỏ ra. `ChunkMap` ánh xạ cụm sang chữ và timestamp, ghép đoạn cụm thành một clip, và tìm cụm đang phát để tô sáng.
+- **5 bước** (`ChunkDrillMachine`, thuần Kotlin): nghe từng cụm → ghép cụm → cả câu chậm hơn (tùy chọn, gợi ý khi có cụm "Chưa chắc") → cả câu 1.0x rồi câu hỏi ý nghĩa (hoặc tự đánh giá) → câu mới và câu hỏi. Nghe trước: chưa nghe thì không đánh giá, không trả lời, không mở chữ hay nghĩa. Câu mới giữ ẩn chữ và nghĩa đến khi trả lời. Hai công tắc "Hiện chữ" và "Nghĩa tiếng Việt" tắt sẵn; bật thì chỉ hiện sau khi đã nghe và được ghi là trợ giúp của phần đó.
+- **Lưu:** mỗi phần xong là một `ListeningAttempt` mode `CHUNK` (`ChunkListeningRecords`), câu hỏi id `chunk:<drill>:<phần>`, câu mới thêm `:<bài>#<câu>`. Ghi số lần nghe, tốc độ chậm nhất, chữ/nghĩa đã xem, tự đánh giá (correct = null, score 1/0) hoặc đúng/sai. `request_id = <lượt>:<phần>` nên lưu lại không trùng; lưu lỗi thì giữ để thử lại. Lượt đang làm giữ qua process death.
+- **Không tăng năng lực vì nhớ bài:** `ChunkListeningEvidence` chỉ tính câu mới trả lời lần đầu, không trợ giúp, và câu đó chưa từng gặp (dù qua drill khác) hay chưa từng là câu được luyện. Tự đánh giá cụm và câu hỏi của chính câu đã luyện không bao giờ được tính. Lượt luyện lại vẫn được lưu nhưng không tính thêm. Kết quả bài thi (`resultSummary`) chỉ đếm mode `EXAM`.
+- **Giao diện:** mục "Luyện nghe theo cụm" trên màn Nghe (bấm được khi có drill, kèm số liệu), danh sách drill (không hiện chữ của câu), màn bài luyện 5 bước, tổng kết lượt và phần xem lại (phát tự do từng cụm, đoạn ghép, cả câu; không ghi gì).
+
+**Dictation — nghe chép chính tả (giai đoạn 6.2):**
+- **Nội dung:** trường tùy chọn `dictations` của bài (schema `dictation`). Mỗi mục là một câu có audio (`utteranceIndex`), các từ của câu kèm cách đọc kana (`reading`) và cách viết khác đã kiểm định (`variants`), từ đồng âm khác nghĩa (`homophones`, không bao giờ được chấp nhận, chỉ để giải thích), câu tương tự để luyện lại (`similarId`, cùng bài hoặc `similarLessonId` cùng gói) và điểm cần nghe (`focusVi`). Cách đọc trong furigana `{漢字|かんじ}` của câu cũng được tính là đã kiểm định. Room lưu ở cột `listening_lessons.dictations_json` (v25). Hash nội dung chỉ tính khi bài có mục.
+- **Chuẩn hóa** (`JapaneseText`): NFKC (toàn/nửa độ rộng, ｶﾞ → ガ), bỏ khoảng trắng và dấu câu, gạch ngang sau kana thành ー. Không gộp kana/kanji, hiragana/katakana hay từ đồng âm ở bước này.
+- **So sánh** (`DictationTarget`, `DictationAligner`): câu được chia thành đơn vị (một ký tự, hoặc một từ với mọi cách viết hợp lệ); edit distance mức ký tự giữa câu trả lời và đường đi tốt nhất trong "lưới" cách viết, nên mỗi từ có thể viết kanji hoặc kana độc lập. Không dùng tokenizer hay từ điển (không có công cụ tách từ tiếng Nhật offline phù hợp trong app), không gọi LLM.
+- **Phân loại lỗi có bằng chứng** (`DictationChecker`): từng đoạn khác biệt được xét theo thứ tự: cách viết (hiragana/katakana, わ/は, じ/ぢ, ー/nguyên âm, từ đồng âm có trong danh sách) → rút gọn (てる/ている, って/と…) → trợ từ (sau danh từ) → âm (đục/trong, kana nhỏ, っ, trường âm) → bỏ sót / thêm → dạng chia (cùng gốc kanji hoặc katakana, đuôi chia khác) → UNKNOWN (kèm lý do: kana chưa kiểm định, kanji khác). Hai lỗi sát nhau được tách theo từ nếu mỗi phần đều có bằng chứng. Mỗi lỗi có nguồn: nghe / viết / chưa rõ.
+- **Điểm:** `listeningAccuracy` (lỗi viết không trừ) và `accuracy` (mọi lỗi), theo số ký tự của phía dài hơn mỗi lỗi.
+- **Luồng** (`DictationMachine`): chọn Luyện tập (không giới hạn, nghe chậm được) hoặc Kiểm tra (tối đa 3 lần, 1.0x) trước lần nghe đầu → nghe → gõ → gửi (so sánh, tô màu đúng/thiếu/sai/thừa/sai cách viết, giải thích từng lỗi) → câu tương tự → tổng kết. Không hiện lời thoại trước khi gửi; nghe lại sau khi gửi không tính.
+- **Lưu:** attempt mode `DICTATION` (`questionId = dictation:<mục>`, `typedText`, `score = accuracy`, `correct` = không có lỗi) và một dòng `listening_dictation_results` (điểm, số ký tự, lỗi kèm bằng chứng dạng JSON) trong CÙNG transaction; `request_id = <lượt>:<main|similar>` nên lưu lại không trùng. Thống kê chỉ lấy lần đầu làm mỗi câu, để viết lại câu đã xem đáp án không làm tăng điểm.
+- **Giao diện:** mục "Nghe chép chính tả" trên màn Nghe (bấm được khi có mục), danh sách (không hiện chữ của câu), màn luyện.
+
+**Quick Response Training — phản xạ tức thời (giai đoạn 6.3):**
+- **Khác luyện theo dạng đề:** mục 即時応答 trong "Dạng đề JLPT" vẫn là phiên EXAM với điều kiện đề thi. Phản xạ tức thời là phiên riêng (`listening_sessions.mode = QUICK_RESPONSE`), ngắn 5/10/20 câu, có chế độ và đo thời gian đáp. Phiên mở được tách theo chế độ: bắt đầu phiên phản xạ không kết thúc phiên đề thi đang dở (`openSession(mode)`, `abandonOpenSessions(now, mode)`).
+- **Nội dung:** tái dùng bài QUICK_RESPONSE. Nhãn tùy chọn `tags.functions` (REQUEST, PERMISSION, REFUSAL, AGREEMENT, SUGGESTION, CLARIFICATION, HONORIFIC, WORK, DAILY_LIFE), chỉ cho bài QUICK_RESPONSE, lưu ở `listening_lesson_tags` với kind FUNCTION (không cần migration). Hash nội dung chỉ tính khi có nhãn.
+- **Chế độ** (`QuickResponseMode`, là bộ `ListeningSessionRules` cho session engine chung):
+  - Cơ bản: nghe lại không giới hạn, nghe chậm, phương án hiện bằng chữ, chọn rồi xác nhận, không đếm giờ;
+  - Tiêu chuẩn: 1.0x, tối đa 2 lần nghe, phương án chỉ nghe, chạm là trả lời, ghi thời gian nhưng không giới hạn;
+  - Thử thách: 1 lần nghe, 1.0x, giới hạn `4 s + 1 s × độ khó` (5–9 giây). Hết giờ (`SessionEvent.TimeUp`) lưu là không trả lời, sai.
+- **Thời gian đáp:** tính từ lúc phương án cuối phát xong (hàng đợi audio kết thúc ở phương án cuối), chỉ thời gian ở foreground. Nút tạm dừng và app vào nền đều dừng audio và đồng hồ. Ở chế độ Thử thách, phương án bị ẩn khi tạm dừng. Nghe lại giữ phần thời gian đã tính.
+- **Chọn câu** (`QuickResponsePlanner`): câu chưa luyện trước, rồi câu lần trước sai, rồi câu luyện ít nhất. Lọc theo tình huống nếu chọn, rồi xếp xen kẽ để hai câu liền nhau khác tình huống. Không đủ câu thì phiên ngắn hơn và màn hình báo rõ.
+- **Lưu:** attempt mode QUICK_RESPONSE (`selectedOptionId` null nghĩa là hết giờ, `responseTimeMs`, `score`) với request id cố định theo slot. Chế độ nằm trong `options` của phiên. Khôi phục sau process death từ SavedStateHandle (pha, thời gian đã tính, trạng thái tạm dừng).
+- **Phân tích** (`QuickResponseStats`): độ chính xác và trung vị thời gian theo độ khó, tình huống, chế độ. Thời gian chỉ lấy **câu đúng** ở chế độ có đo giờ. Câu sai nhanh dưới 1,5 giây được báo riêng, không bao giờ được thưởng. Nhận xét phản xạ xét độ chính xác trước (dưới 60% thì "ưu tiên hiểu đúng"), cần ít nhất 5 câu đúng có đo giờ; "phản xạ tốt" chỉ khi đúng từ 80% và trung vị ≤ 3 giây.
+
 ## 13. Adaptive Learning Engine
 
 Toàn bộ nằm trong `domain/listening`, thuần Kotlin và tất định: `Random` có seed theo session ID để test được.
 
-1. **Năng lực theo kỹ năng** (Elo / Rasch 1 tham số):
+**Đã làm — Skill Tracking Engine (giai đoạn 7.1, `domain/listening/skill`).** Mục 1–2 bên dưới là kế hoạch Elo ban đầu; bản đã làm dùng EMA (dễ giải thích hơn). Elo/IRT hoặc BKT có thể thay sau bằng một `SkillModel` khác.
+- **Tách lớp:**
+  - `SkillEvidenceBuilder`: dựng bằng chứng từ attempt + bài;
+  - `SkillWeights`, `SkillScoring`: trọng số kỹ năng và điểm quan sát;
+  - `SkillModel` (bản đầu `EmaSkillModel`, phiên bản `ema-1`);
+  - `SkillTrackingEngine`: phát lại toàn bộ lịch sử;
+  - `ListeningSkillTracker`: đọc repository, tính lại khi cần, lưu cache.
+  
+  Thuật toán không phụ thuộc UI hay Room.
+- **Trọng số kỹ năng:** không coi mọi skill tag như nhau.
+  - kỹ năng chính của dạng đề (課題理解 → ghi nhớ thông tin, ポイント理解 → hiểu câu dài, 概要理解 → ý chính, 発話表現/即時応答 → phản hồi hội thoại; tốc độ xử lý với 即時応答 có đo giờ): 1.0;
+  - kỹ năng câu hỏi có gắn tag: 0.6;
+  - kỹ năng chỉ bài có tag: 0.3;
+  - kỹ năng không có tag: không cập nhật.
+  
+  Chế độ khác nhân thêm: Dictation ×0.6 (chỉ từ vựng, ngữ pháp, khẩu ngữ rút gọn; dùng độ chính xác *nghe*), Chunk ×0.4 (chỉ khi có đúng/sai, bỏ tự chấm).
+- **Điểm quan sát (0..1), từng bước được ghi lại (`ScoreStep`):**
+  - kết quả theo độ khó: đúng 0.70 (độ khó 1) → 1.00 (độ khó 5); sai 0.00 → 0.30;
+  - trừ khi dễ hơn điều kiện thi: −0.10 mỗi lần nghe thêm (tối đa −0.30), −0.15 khi nghe chậm, −0.40 khi xem lời thoại, −0.15 mỗi gợi ý (tối đa −0.30). Không bao giờ thấp hơn giá trị "sai";
+  - riêng tốc độ xử lý khi thời gian có nghĩa: đúng ≤ 3 giây +0.05, > 6 giây −0.10; hết giờ tính là sai; sai thì không cộng gì dù nhanh.
+- **Cập nhật:** `new = (1 − α)·old + α·score`, với `α = trọng số × max(1 / (bằng chứng + 2), 0.1)`.
+  - Prior 0.6, nặng bằng 2 quan sát: người mới không bị coi là yếu, và vài câu đầu không đẩy điểm về 0 hay 1.
+  - `trọng số = trọng số kỹ năng × hệ số làm lại`. Hệ số làm lại tính theo cùng bài và câu, kể cả khác chế độ: 1 → 0.5 → 0.25.
+- **Độc lập và có trợ giúp:** câu có xem lời thoại hoặc dùng gợi ý không đổi mastery, chỉ vào phần "có trợ giúp" (số câu, kết quả trung bình). Nghe lại hoặc nghe chậm vẫn tính là độc lập nhưng được ít điểm hơn.
+- **Hồ sơ mỗi kỹ năng (`SkillState`):** mastery, bằng chứng (tổng trọng số), số quan sát, độ chính xác lần đầu, 10 điểm gần nhất, phân bố độ khó, lần luyện cuối, thành tích có trợ giúp.
+- **Hiển thị:** không hiện phần trăm. Mức độ hiển thị theo `MasteryBand` (Chưa đủ dữ liệu / Mới bắt đầu / Đang phát triển / Khá / Vững), kèm độ mạnh bằng chứng. Dưới 1 đơn vị bằng chứng là "chưa có"; từ 1 đến dưới 3 là "ít", vẫn hiện "Chưa đủ dữ liệu".
+- **Lưu:** `listening_skill_profiles` và `listening_skill_history` (diễn biến điểm, mỗi câu mỗi kỹ năng một dòng) là cache của `listening_attempts` bất biến.
+  - Tính lại khi số attempt hoặc phiên bản model đổi, rồi ghi đè cả cache trong một transaction.
+  - Bảng `listening_skill_states` cũ (logit, chưa dùng) được giữ nguyên.
+- **Giới hạn:** chưa hiệu chỉnh bằng dữ liệu thật. Bài đã bị gỡ khỏi máy thì bỏ qua (không biết kỹ năng và độ khó).
+
+1. **Năng lực theo kỹ năng** (kế hoạch ban đầu, Elo / Rasch 1 tham số):
    - kỹ năng gồm 5 dạng đề và các skill tag;
    - mỗi kỹ năng có `θ` (bắt đầu 0) trong `listening_skill_states`;
    - độ khó bài `b` lấy từ `difficulty` 1..5, ánh xạ sang {-1, -0.5, 0, 0.5, 1};
@@ -554,6 +615,9 @@ Chi tiết file ở APP_AUDIT §5. Thứ tự và cách làm ở LISTENING_ROADM
 
 - ✅ **`MIGRATION_21_22`** (đã làm, 2026-12-10): chỉ `CREATE TABLE` và `CREATE INDEX` cho các bảng §6. Không đổi hay xóa bảng, cột hay dòng nào. Version 22 được thêm vào `N3Migrations.ALL`; schema JSON `22.json` được commit.
 - ✅ **`MIGRATION_22_23`** (giai đoạn 5.3, 2026-12-11): `ALTER TABLE listening_attempts ADD COLUMN active_ms INTEGER` (NULL cho dòng cũ) và `CREATE TABLE listening_self_reports` (khóa chính `request_id, reason`, chỉ mục `session_id`, `lesson_id`). Không đổi hay xóa dòng nào; schema `23.json`. Test: `ListeningMigrationTest.v22ToV23_…` so SHA-256 mọi bảng v22 trước và sau, bảng mới rỗng, `active_ms` NULL, `foreign_key_check` và `integrity_check` sạch.
+- ✅ **`MIGRATION_23_24`** (giai đoạn 6.1, 2026-12-11): `ALTER TABLE listening_lessons ADD COLUMN chunk_drills_json TEXT NOT NULL DEFAULT '[]'`. Không đổi hay xóa dòng nào; schema `24.json`. Test: `ListeningMigrationTest.v23ToV24_…` (mọi bảng v23 giữ nguyên, bài cũ có `'[]'`).
+- ✅ **`MIGRATION_24_25`** (giai đoạn 6.2, 2026-12-11): `ALTER TABLE listening_lessons ADD COLUMN dictations_json TEXT NOT NULL DEFAULT '[]'` và `CREATE TABLE listening_dictation_results` (khóa `request_id`, chỉ mục `lesson_id`). Không đổi hay xóa dòng nào; schema `25.json`. Test: `ListeningMigrationTest.v24ToV25_…`.
+- ✅ **`MIGRATION_25_26`** (giai đoạn 7.1, 2026-12-11): `CREATE TABLE listening_skill_profiles`, `CREATE TABLE listening_skill_history` (khóa `skill, request_id`, chỉ mục `skill, at`). Không đổi dòng nào có sẵn; schema `26.json`. Test: `ListeningMigrationTest.v25ToV26_…`.
 - **Không** dùng `fallbackToDestructiveMigration`. Room mở DB v22 bằng app v21 (hạ cấp) sẽ lỗi, xem §17.
 - ✅ **Test migration** (`ListeningMigrationTest`, dùng `MigrationTestHelper`, đạt trên `emulator-5554`):
   - dựng DB v21 từ chính `21.json`: hai dòng có liên kết cho **mọi** bảng trong 65 bảng (tiến độ, lịch sử, phiên, slot, exam/error/sync giữ lại, Contrast), bật khóa ngoại, rồi migrate lên 22;
