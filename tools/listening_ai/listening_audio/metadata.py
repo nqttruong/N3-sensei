@@ -4,6 +4,8 @@ Formats:
 - opus (default): Ogg Opus, mono, 24 kHz, 32 kb/s. Played by Media3 ExoPlayer on the app's minSdk 26
   (its own Ogg extractor + the platform Opus decoder, API 21+). Small files.
 - m4a: AAC-LC in MP4, mono, 64 kb/s: supported by every Android player, the fallback.
+- opus-speech: Ogg Opus, mono, 24 kHz, 24 kb/s, encoder tuned for speech (`-application voip`): about 25 % smaller
+  than opus. Opt-in until a person has compared both on real voices (TTS speech, not the mock tones).
 """
 from __future__ import annotations
 
@@ -14,6 +16,7 @@ from pathlib import Path
 
 FORMATS = {
     "opus": (".opus", ["-c:a", "libopus", "-b:a", "32k", "-ar", "24000", "-ac", "1", "-application", "audio"]),
+    "opus-speech": (".opus", ["-c:a", "libopus", "-b:a", "24k", "-ar", "24000", "-ac", "1", "-application", "voip"]),
     "m4a": (".m4a", ["-c:a", "aac", "-b:a", "64k", "-ar", "24000", "-ac", "1", "-movflags", "+faststart"]),
 }
 

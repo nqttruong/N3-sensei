@@ -85,7 +85,7 @@ fun DailyPlanCard(ui: PlanUi, actions: PlanActions, modifier: Modifier = Modifie
             Caption(stringResource(R.string.plan_topics_note))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
                 ui.topics.forEach { t ->
-                    FilterChip(selected = t in ui.settings.favoriteTopics, onClick = { actions.onTopic(t) }, label = { Text(t) }, modifier = Modifier.testTag(PlanTags.topic(t)))
+                    FilterChip(selected = t in ui.settings.favoriteTopics, onClick = { actions.onTopic(t) }, label = { Text(topicLabel(t)) }, modifier = Modifier.testTag(PlanTags.topic(t)))
                 }
             }
         }
@@ -133,7 +133,7 @@ internal fun reasonText(r: Reason): String {
         ReasonCode.DIFFICULTY_FIT -> stringResource(R.string.plan_reason_difficulty, r.number ?: 0)
         ReasonCode.REVIEW_MISSED -> stringResource(R.string.plan_reason_missed, r.number ?: 0)
         ReasonCode.SIMILAR_STRUCTURE -> stringResource(R.string.plan_reason_structure, r.text.orEmpty())
-        ReasonCode.FAVORITE_TOPIC -> stringResource(R.string.plan_reason_topic, r.text.orEmpty())
+        ReasonCode.FAVORITE_TOPIC -> stringResource(R.string.plan_reason_topic, topicLabel(r.text.orEmpty()))
         ReasonCode.SUBSTITUTE -> stringResource(R.string.plan_reason_substitute)
     }
 }

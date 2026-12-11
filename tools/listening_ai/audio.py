@@ -38,7 +38,7 @@ def main(argv=None) -> int:
         if name == "build":
             p.add_argument("--out", type=Path, help="default local-content/listening-audio/<batch>")
             p.add_argument("--cache", type=Path, default=DEFAULT_DIR)
-            p.add_argument("--format", default="opus", choices=["opus", "m4a"])
+            p.add_argument("--format", default="opus", choices=["opus", "opus-speech", "m4a"])
             p.add_argument("--lesson", action="append", help="only these lesson ids")
             p.add_argument("--pack-id")
         if name == "voices":

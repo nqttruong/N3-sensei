@@ -1,6 +1,7 @@
 package com.n3sensei.app.feature.listening
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.foundation.verticalScroll
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.n3sensei.app.R
@@ -64,22 +66,28 @@ class ListeningPlanScreensTest {
         var minutes = 0
         compose.setContent {
             N3SenseiTheme {
-                DailyPlanCard(PlanUi(plan, titles, listOf("home", "news"), ListeningPlanSettings(10)), PlanActions(onMinutes = { minutes = it }, onOpen = { opened += it }))
+                // In a scrolling column, as on the Listening home (the card is taller than the screen at a large font).
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                    DailyPlanCard(PlanUi(plan, titles, listOf("health", "news"), ListeningPlanSettings(10)), PlanActions(onMinutes = { minutes = it }, onOpen = { opened += it }))
+                }
             }
         }
-        compose.onNodeWithText(s(R.string.plan_title)).assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.plan_total, 1, 3, 8)).assertIsDisplayed()
-        compose.onNodeWithTag(PlanTags.done(0)).assertIsDisplayed()
-        compose.onNodeWithText("• " + s(R.string.plan_reason_check, s(R.string.diag_h_sound))).assertIsDisplayed()
-        compose.onNodeWithText("• " + s(R.string.plan_reason_weak, s(R.string.skill_long_sentence))).assertIsDisplayed()
-        compose.onNodeWithText("• " + s(R.string.plan_reason_structure, "てしまう")).assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.plan_kind_lesson_exam, "Ở trường")).assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.plan_continue)).performClick()
+        compose.onNodeWithText(s(R.string.plan_title)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.plan_total, 1, 3, 8)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(PlanTags.done(0)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("• " + s(R.string.plan_reason_check, s(R.string.diag_h_sound))).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("• " + s(R.string.plan_reason_weak, s(R.string.skill_long_sentence))).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("• " + s(R.string.plan_reason_structure, "てしまう")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.plan_kind_lesson_exam, "Ở trường")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.plan_continue)).performScrollTo().performClick()
         assertEquals(listOf(focus), opened)
-        compose.onNodeWithTag(PlanTags.minutes(20)).performClick()
+        compose.onNodeWithTag(PlanTags.minutes(20)).performScrollTo().performClick()
         assertEquals(20, minutes)
-        compose.onNodeWithTag(PlanTags.TOPICS).performClick()
-        compose.onNodeWithTag(PlanTags.topic("news")).assertIsDisplayed()
+        compose.onNodeWithTag(PlanTags.TOPICS).performScrollTo().performClick()
+        compose.onNodeWithTag(PlanTags.topic("news")).performScrollTo().assertIsDisplayed()
+        // A known topic id is shown by its name, as in the lesson list; an unknown one as written.
+        compose.onNodeWithText(s(R.string.listening_topic_health)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("news").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -92,8 +100,24 @@ class ListeningPlanScreensTest {
     @Test
     fun theHome_showsThePlan_whenLessonsAreInstalled() {
         val data = ListeningHomeUiState(ListeningQuestionType.entries.associateWith { 2 }, false, 0, com.n3sensei.app.domain.listening.ListeningResultSummary(com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY), plan = PlanUi(plan, titles, emptyList(), ListeningPlanSettings(10)))
-        compose.setContent { N3SenseiTheme { ListeningHomeContent(UiState.Success(data), {}, {}) } }
+        val opened = mutableListOf<PlanItem>()
+        compose.setContent { N3SenseiTheme { ListeningHomeContent(UiState.Success(data), {}, {}, planActions = PlanActions(onOpen = { opened += it })) } }
         compose.onNodeWithTag(PlanTags.CARD).assertIsDisplayed()
+        // "Luyện nghe cá nhân hóa" is the plan: it says how many are left and opens the next one.
+        val row = ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)
+        compose.onNode(hasText(s(R.string.personal_home_left, 2)) and hasAnyAncestor(hasTestTag(row)), useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(row).performScrollTo().performClick()
+        assertEquals(listOf(focus), opened)
+    }
+
+    @Test
+    fun aFinishedPlan_leavesThePersonalizedRow_withoutAnAction() {
+        val done = plan.copy(items = plan.items.map { it.copy(done = true) })
+        val data = ListeningHomeUiState(ListeningQuestionType.entries.associateWith { 2 }, false, 0, com.n3sensei.app.domain.listening.ListeningResultSummary(com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY), plan = PlanUi(done, titles, emptyList(), ListeningPlanSettings(10)))
+        compose.setContent { N3SenseiTheme { ListeningHomeContent(UiState.Success(data), {}, {}) } }
+        val row = ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)
+        compose.onNodeWithTag(row).performScrollTo().assertHasNoClickAction()
+        compose.onNode(hasText(s(R.string.personal_home_done)) and hasAnyAncestor(hasTestTag(row)), useUnmergedTree = true).assertExists()
     }
 
     @Test

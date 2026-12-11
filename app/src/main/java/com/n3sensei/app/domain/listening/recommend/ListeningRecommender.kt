@@ -71,6 +71,12 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
             if (st.band == MasteryBand.INSUFFICIENT_DATA) 0.0
             else ((config.targetMastery - st.mastery) / (config.targetMastery - config.weakFloor)).coerceIn(0.0, 1.0)
         }
+        /**
+         * What the learner is told is weak: the bands the profile screen shows as needing work. A skill above them
+         * can still rank lower than another (the weakness part of the score), but is never called weak.
+         */
+        fun isWeak(s: ListeningSkill) = profile.state(s).band == MasteryBand.EMERGING || profile.state(s).band == MasteryBand.DEVELOPING
+
         val uncertain: Map<ListeningSkill, Double> = ListeningSkill.entries.associateWith { s ->
             1.0 - (profile.state(s).evidence / config.certainEvidence).coerceIn(0.0, 1.0)
         }
@@ -198,14 +204,17 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
 
     private fun repetition(c: Candidate, ctx: Context): Double {
         val now = ctx.input.now
+        // Same day: 1. After that it falls steadily (0.8 at 1 day, 0.6 at 3, 0.4 at 7, 0.25 from 14 days), so of two
+        // otherwise equal items the one done longer ago comes first and the same lessons do not return every day.
         fun byAge(at: Instant): Double {
-            val hours = Duration.between(at, now).toHours()
-            return when {
-                hours < 24 -> 1.0
-                hours < 72 -> 0.7
-                hours < 24 * 7 -> 0.4
-                else -> 0.25
-            }
+            val hours = Duration.between(at, now).toMinutes() / 60.0
+            if (hours < 24) return 1.0
+            val points = REPETITION_DECAY
+            val i = points.indexOfFirst { it.first > hours }
+            if (i < 0) return points.last().second
+            val (h0, v0) = points[i - 1]
+            val (h1, v1) = points[i]
+            return v0 + (v1 - v0) * (hours - h0) / (h1 - h0)
         }
         if (c.item.kind == PracticeKind.QUICK_SESSION) return ctx.lastQuickAt?.let { byAge(it) * 0.6 } ?: 0.0
         ctx.lastDone(c.item)?.let { return byAge(it) }
@@ -216,7 +225,7 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
         val p = s.parts
         val out = mutableListOf<Reason>()
         p.hypothesis?.let { out += Reason(ReasonCode.ADDRESSES_HYPOTHESIS, hypothesis = it) }
-        if (p.weakness >= 0.2 && p.weakSkill != null) out += Reason(ReasonCode.WEAK_SKILL, skill = p.weakSkill)
+        if (p.weakness >= 0.2 && p.weakSkill != null && ctx.isWeak(p.weakSkill)) out += Reason(ReasonCode.WEAK_SKILL, skill = p.weakSkill)
         if (p.review >= 0.3 && p.reviewSkill != null) out += Reason(ReasonCode.NOT_PRACTISED_RECENTLY, skill = p.reviewSkill, number = p.reviewDays)
         if (p.weakness < 0.2 && p.uncertainty >= 0.5 && p.uncertainSkill != null) out += Reason(ReasonCode.NEEDS_DATA, skill = p.uncertainSkill)
         if (p.favoriteTopic) out += Reason(ReasonCode.FAVORITE_TOPIC, text = s.candidate.topic)
@@ -247,8 +256,9 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
 
         // 2. Focus: the best scored items; a gap when none is new near the level for the main focus skill.
         val focusQueue = scored.toMutableList()
-        fun nextFocus(): PlanItem? {
-            val s = focusQueue.firstOrNull { free(it.candidate) } ?: return null
+        /** The best free item, or the best that trains [skill] strongly. */
+        fun nextFocus(skill: ListeningSkill? = null): PlanItem? {
+            val s = focusQueue.firstOrNull { free(it.candidate) && (skill == null || (it.candidate.skills[skill] ?: 0.0) >= STRONG) } ?: return null
             focusQueue.remove(s)
             val substitute = s.parts.repetition >= 0.4 || s.parts.mismatch > 0.25
             return item(PlanBlock.FOCUS, s.candidate, reasons(s, ctx), s.priority, substitute)
@@ -261,7 +271,9 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
                 gaps += ContentGap(GapKind.NO_NEW_ITEM_AT_LEVEL, skill = focusSkill, practice = trains.first().item.kind, questionType = SKILL_TYPE[focusSkill], difficulty = ctx.level)
             }
         }
-        val focus1 = nextFocus()
+        // The first focus item always works on the focus skill when the bank has anything for it, even an item seen before
+        // (then marked as a substitute): new content for another skill must not crowd out the learner's weakest one.
+        val focus1 = focusSkill?.let { nextFocus(it) } ?: nextFocus()
 
         // 3. Consolidation: back to a lesson answered wrong, in another form; else a step easier on the focus skill.
         val consolidation = consolidationItem(ctx, all, scored, focusSkill, ::free, ::item)
@@ -335,7 +347,8 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
         if (focusSkill == null) return null
         val easier = scored.firstOrNull { free(it.candidate) && (it.candidate.skills[focusSkill] ?: 0.0) >= STRONG && it.candidate.difficulty < ctx.level }
             ?: return null
-        return item(PlanBlock.CONSOLIDATION, easier.candidate, listOf(Reason(ReasonCode.WEAK_SKILL, skill = focusSkill), Reason(ReasonCode.DIFFICULTY_FIT, number = easier.candidate.difficulty)), easier.priority, false)
+        val because = listOfNotNull(Reason(ReasonCode.WEAK_SKILL, skill = focusSkill).takeIf { ctx.isWeak(focusSkill) }, Reason(ReasonCode.DIFFICULTY_FIT, number = easier.candidate.difficulty))
+        return item(PlanBlock.CONSOLIDATION, easier.candidate, because, easier.priority, false)
     }
 
     private fun transferItem(
@@ -364,6 +377,9 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
     companion object {
         /** A candidate trains a skill "strongly" at this relevance. */
         const val STRONG = 0.6
+
+        /** (hours since an item was done, repetition penalty) after the first day; see repetition(). */
+        private val REPETITION_DECAY = listOf(24.0 to 0.8, 72.0 to 0.6, 168.0 to 0.4, 336.0 to 0.25)
 
         val HYPOTHESIS_SKILLS: Map<ListeningHypothesis, Set<ListeningSkill>> = mapOf(
             ListeningHypothesis.VOCABULARY_GAP to setOf(ListeningSkill.VOCABULARY_RECOGNITION),

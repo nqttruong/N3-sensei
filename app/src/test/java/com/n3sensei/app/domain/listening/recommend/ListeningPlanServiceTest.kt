@@ -67,6 +67,25 @@ class ListeningPlanServiceTest {
     }
 
     @Test
+    fun aPlanMadeBeforeAnyPackWasInstalled_isRemade_onceLessonsExist() = runTest {
+        val saved = store.lessons.toList()
+        store.lessons.clear()
+        assertTrue(service.today().items.isEmpty())
+        store.lessons.addAll(saved) // a pack is installed the same day, no answer yet
+        val plan = service.today()
+        assertTrue(plan.items.isNotEmpty())
+        assertEquals(plan, service.today())
+    }
+
+    @Test
+    fun aPlanPointingAtARemovedLesson_isRemade() = runTest {
+        val plan = service.today()
+        val gone = plan.items.first { it.item.lessonId != null }.item.lessonId!!
+        store.lessons.removeAll { it.id == gone }
+        assertTrue(service.today().items.none { it.item.lessonId == gone })
+    }
+
+    @Test
     fun afterAnItemIsDone_itStaysDone_andTheRestIsChosenAgain() = runTest {
         val plan = service.today()
         val first = plan.items.first { it.item.kind == PracticeKind.LESSON }

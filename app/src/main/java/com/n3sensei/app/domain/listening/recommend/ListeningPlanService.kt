@@ -1,6 +1,7 @@
 package com.n3sensei.app.domain.listening.recommend
 
 import com.n3sensei.app.domain.listening.ListeningAttempt
+import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.chunk.ChunkListeningRecords
 import com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisService
@@ -43,11 +44,14 @@ class ListeningPlanService(
         val date = LocalDate.now(clock)
         val count = progress.attemptCount()
         val stored = progress.storedPlan(date)
-        if (!renew && stored != null && stored.configVersion == recommender.config.version && stored.minutes == s.minutes && stored.sourceAttempts == count) return stored
+        val installed = content.lessons()
+        if (!renew && stored != null && stored.configVersion == recommender.config.version && stored.minutes == s.minutes && stored.sourceAttempts == count &&
+            !outdatedByContent(stored, installed.mapTo(HashSet()) { it.id })
+        ) return stored
         val attempts = progress.attemptsBetween(null, null)
         val kept = stored?.let { PlanProgress.mark(it, attempts).items.filter { i -> i.done } }.orEmpty()
         val remaining = s.minutes - kept.sumOf { it.minutes }
-        val lessons = content.lessons().mapNotNull { content.lesson(it.id) }
+        val lessons = fullLessons(installed.map { it.id })
         val now = clock.instant()
         val fresh = if (remaining <= 0 && kept.isNotEmpty()) null else recommender.plan(
             RecommendationInput(skills.profile(), runCatching { diagnosis.report() }.getOrNull(), lessons, attempts, now, date, s.copy(minutes = remaining.coerceAtLeast(1)), kept.map { it.item.key }.toSet()),
@@ -58,6 +62,24 @@ class ListeningPlanService(
         )
         progress.savePlan(plan)
         return plan
+    }
+
+    /**
+     * A stored plan made before the content changed: empty while lessons are now installed (the learner opened
+     * Listening before installing a pack), or pointing at a lesson that is gone (a pack was updated or removed).
+     */
+    private fun outdatedByContent(plan: DailyListeningPlan, installed: Set<String>): Boolean =
+        (plan.items.isEmpty() && installed.isNotEmpty()) || plan.items.any { it.item.lessonId != null && it.item.lessonId !in installed }
+
+    /** Full lessons, kept between plans and read again only when their content hash changed (one query for the hashes). */
+    private val lessonCache = HashMap<String, ListeningLesson>()
+
+    private suspend fun fullLessons(ids: List<String>): List<ListeningLesson> {
+        val hashes = content.contentHashes(ids)
+        lessonCache.keys.retainAll(hashes.keys)
+        return ids.mapNotNull { id ->
+            lessonCache[id]?.takeIf { it.contentHash == hashes[id] } ?: content.lesson(id)?.also { lessonCache[id] = it }
+        }
     }
 
     suspend fun setSettings(update: (ListeningPlanSettings) -> ListeningPlanSettings) = settings.save(update(settings.settings()))

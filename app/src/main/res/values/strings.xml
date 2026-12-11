@@ -819,8 +819,7 @@
     <string name="listening_mode_quick_response_description">Chọn câu đáp lại trong vài giây.</string>
     <string name="listening_mode_personalized">Luyện nghe cá nhân hóa</string>
     <string name="listening_mode_personalized_description">Chọn bài theo kỹ năng nghe còn yếu.</string>
-    <string name="listening_not_available">Chưa có</string>
-    <string name="listening_modes_not_available_note">Luyện nghe theo cụm, Nghe chép chính tả và Phản xạ tức thời dùng được khi gói nội dung có bài tương ứng. Các chế độ ghi "Chưa có" sẽ có ở bản cập nhật sau.</string>
+    <string name="listening_modes_not_available_note">Luyện nghe theo cụm, Nghe chép chính tả và Phản xạ tức thời dùng được khi gói nội dung có bài tương ứng. Luyện nghe cá nhân hóa mở bài kế tiếp trong mục "AI đề xuất hôm nay".</string>
     <string name="listening_section_progress">Tiến độ luyện nghe</string>
     <string name="listening_progress_none">Chưa có lượt luyện nghe nào. Tiến độ sẽ hiện ở đây khi bạn đã làm bài.</string>
     <string name="listening_progress_attempts">Đã trả lời %1$d lần</string>
@@ -933,6 +932,8 @@
     <string name="listening_topic_housing">Nhà ở</string>
     <string name="listening_topic_community">Khu phố</string>
     <string name="listening_topic_shopping">Mua sắm</string>
+    <string name="listening_topic_health">Sức khỏe</string>
+    <string name="listening_topic_hobby_event">Sở thích, sự kiện</string>
     <string name="listening_instruction_title">Hướng dẫn</string>
     <string name="listening_instruction_show">Xem</string>
     <string name="listening_instruction_hide">Ẩn</string>
@@ -1578,18 +1579,18 @@
     <string name="diag_supporting">Dấu hiệu ủng hộ</string>
     <string name="diag_contradicting">Dấu hiệu ngược lại</string>
     <string name="diag_evidence_line">%1$s: %2$d câu</string>
-    <string name="diag_need_words">Cần thêm câu có xem lời thoại (ví dụ ở Chunk Listening) hoặc lý do bạn tự chọn, từ ít nhất 2 bài.</string>
+    <string name="diag_need_words">Cần thêm câu có xem lời thoại (ví dụ ở Luyện nghe theo cụm) hoặc lý do bạn tự chọn, từ ít nhất 2 bài.</string>
     <string name="diag_need_sound">Cần thêm bài chép chính tả hoặc câu có xem lời thoại.</string>
     <string name="diag_need_speed">Cần ít nhất 3 câu nghe chậm và 3 câu ở tốc độ tự nhiên, cùng loại bài, để so sánh.</string>
-    <string name="diag_need_long">Cần thêm bài Chunk Listening có cả từng cụm và cả câu.</string>
+    <string name="diag_need_long">Cần thêm bài Luyện nghe theo cụm có cả từng cụm và cả câu.</string>
     <string name="diag_need_retention">Cần ít nhất 3 câu 課題理解 và 3 câu dạng khác để so sánh.</string>
     <string name="diag_need_main_idea">Cần ít nhất 3 câu 概要理解 và 3 câu ポイント・課題理解 để so sánh.</string>
     <string name="diag_need_reflex">Cần ít nhất 3 câu Phản xạ tức thời không giờ (phần lớn đúng) và vài câu có giờ.</string>
     <string name="diag_need_reduced">Cần thêm câu có cách nói rút gọn và câu chuẩn để so sánh, hoặc bài chép chính tả.</string>
     <string name="diag_exercises">Bài kiểm tra giả thuyết (bài mới, tương đương)</string>
     <string name="diag_exercises_none">Chưa có bài mới phù hợp trong các gói đã cài.</string>
-    <string name="diag_ex_chunk">Chunk Listening: %s</string>
-    <string name="diag_ex_dictation">Chép chính tả: %s</string>
+    <string name="diag_ex_chunk">Luyện nghe theo cụm: %s</string>
+    <string name="diag_ex_dictation">Nghe chép chính tả: %s</string>
     <string name="diag_ex_exam">Nghe như thi: %s</string>
     <string name="diag_ex_quick">Phản xạ tức thời, chế độ Thử thách (5 câu)</string>
     <string name="diag_sig_self_report">Bạn tự chọn lý do này sau khi trả lời</string>
@@ -1658,5 +1659,8 @@
     <string name="profile_gaps_count">%d loại bài còn thiếu trong 30 ngày qua.</string>
     <string name="profile_gaps_export">Xuất báo cáo (JSON)</string>
     <string name="profile_gaps_exported">Đã lưu: %s</string>
+    <string name="personal_home_no_plan">Cần có bài nghe</string>
+    <string name="personal_home_left">Còn %d bài hôm nay</string>
+    <string name="personal_home_done">Đã xong hôm nay</string>
     <string name="profile_gaps_export_failed">Không lưu được báo cáo.</string>
 </resources>

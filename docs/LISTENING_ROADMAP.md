@@ -18,7 +18,34 @@ Ngày 2026-12-10. Thiết kế ở [LISTENING_ARCHITECTURE.md](LISTENING_ARCHITE
 | P2 (một phần, giai đoạn 3.3) | Kiểm định hai lớp `tools/listening_ai/listening_review` + CLI `review.py`: quy tắc, AI reviewer (giải mù rồi phê bình), 5 trạng thái, ledger phê duyệt, lấy mẫu cho người, cổng production. b001: lớp 1 sạch, lớp 2 chưa chạy (chưa có reviewer độc lập), 0 bài APPROVED |
 | P1 (một phần, giai đoạn 3.2) | Pipeline sinh bản nháp `tools/listening_ai/listening_gen` + CLI `generate.py`: provider mock / manual / anthropic, retry, timeout, giới hạn sinh lại, resume, batch, log; batch thử b001 gồm 25 bài viết thủ công (chưa duyệt, chưa có audio). Chưa gọi Claude API (chưa được duyệt ngân sách) |
 | P1 (một phần, giai đoạn 3.1) | Knowledge Base `tools/listening_ai/`: trích xuất, chuẩn hóa, gộp trùng, kiểm tra; mục biên soạn cho nghe; quyền theo nguồn; cơ chế import nguồn bổ sung; 41 unit test. Chưa có bước sinh bài, chưa gọi Claude API |
-| M0, M5–M8, P2–P3 | Chưa bắt đầu |
+| M5 (giai đoạn 6.x), M6 (giai đoạn 7.1–7.3) | Xong, xem 0.12–0.17 |
+| M8 QA và hoàn thiện (giai đoạn 7.4) | Phần app xong, xem 0.18; còn ký bản release, `versionCode`, thiết bị thật |
+| M0 (chốt TTS, ngân sách, người duyệt), M7 (nội dung thật) | Chưa bắt đầu: chờ quyết định của chủ dự án |
+
+### 0.18. Giai đoạn 7.4: QA toàn module và hoàn thiện MVP (2026-12-11, chưa commit)
+
+- **QA** (chi tiết ở [LISTENING_TEST_REPORT.md](LISTENING_TEST_REPORT.md)):
+  - JVM 836/836 (debug và release), Python 143/143 + 11/11, lint 0 lỗi;
+  - bộ thiết bị đầy đủ 531 test: 2 lỗi đều do bug thật, đã sửa; các gói Nghe chạy lại đều đạt;
+  - đã kiểm tra: nâng cấp thật v21→v28 và v23→v28 giữ nguyên dữ liệu; process death; nhập gói qua bộ chọn tệp; offline; giao diện tối và cỡ chữ 1,5; bảo mật APK/repo.
+- **Bug đã sửa:**
+  - kế hoạch rỗng bị lưu cả ngày;
+  - lý do "cần cải thiện" hiện cho kỹ năng Khá;
+  - kế hoạch lặp lại qua nhiều ngày;
+  - kỹ năng yếu nhất không được luyện;
+  - ô "Luyện nghe cá nhân hóa" ghi "Chưa có";
+  - tên chế độ và chủ đề không thống nhất.
+- **Tối ưu:** lập kế hoạch 62,5 → 45,3 ms (A/B trên emulator); `opus-speech` (−25 % dung lượng audio, chờ nghe thử giọng thật).
+- **Công cụ:** `qa.py` (chỉ số độc lập + phiếu lấy mẫu theo dạng × độ khó × giọng).
+- **Tài liệu:** CONTENT_GENERATION_GUIDE, CONTENT_PACK_GUIDE, LISTENING_TEST_REPORT, LISTENING_RELEASE_NOTES.
+- **Nội dung: 0/250 bài tập đủ điều kiện phát hành.** Chặn bởi: giọng TTS thật (chờ cho phép VOICEVOX hoặc ngân sách TTS), ngân sách Claude API, người duyệt, bước sinh chunk drill / dictation. Hiện có 25 bản nháp b001, chưa duyệt.
+
+**Việc tiếp theo, theo thứ tự đề xuất:**
+1. Chốt giọng TTS và giấy phép (M0).
+2. Thêm bước sinh và kiểm định `chunkDrills` / `dictations` vào pipeline (từ chunk câu sẵn có và từ điển cách đọc của KB).
+3. Duyệt ngân sách; sinh 25×4 + 50 bài theo lô 25, chạy `qa.py` và lấy mẫu cho người sau mỗi lô.
+4. Người duyệt; build gói production `n3-listening-core`; khoảng 30 bài vào APK, phần còn lại phát hành dạng file.
+5. Keystore phát hành, `versionCode`, cân nhắc bật R8; chạy lại bộ thiết bị đầy đủ và thử trên thiết bị thật (audio focus, TalkBack).
 
 ### 0.17. Kết quả giai đoạn 7.3: Adaptive Listening Recommendation Engine (2026-12-11)
 

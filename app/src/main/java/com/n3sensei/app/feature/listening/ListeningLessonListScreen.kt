@@ -188,6 +188,8 @@ internal fun topicLabel(topic: String): String {
         "housing" -> R.string.listening_topic_housing
         "community" -> R.string.listening_topic_community
         "shop", "shopping" -> R.string.listening_topic_shopping
+        "health" -> R.string.listening_topic_health
+        "hobby-event" -> R.string.listening_topic_hobby_event
         else -> null
     }
     return res?.let { stringResource(it) } ?: topic

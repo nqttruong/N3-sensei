@@ -332,6 +332,8 @@ test_*.py         test không gọi API (fixture)
 
 ## 10. Luồng sinh audio (pipeline) — ✅ giai đoạn 4.1, chi tiết ở `tools/listening_ai/AUDIO.md`
 
+Định dạng: mặc định `opus` (32 kb/s, mono, 24 kHz, `-application audio`). Có thêm `--format opus-speech` (24 kb/s, `-application voip`, nhỏ hơn khoảng 25 %) cho kho lớn; cần nghe thử với giọng thật trước khi dùng cho bản phát hành. Kiểm tra độc lập sau khi dựng gói: `tools/listening_ai/qa.py` (xem CONTENT_GENERATION_GUIDE §5).
+
 Code: `tools/listening_ai/listening_audio/` + CLI `audio.py`. Đầu vào **chỉ** là bản xuất APPROVED (`review.py export`), hash nội dung phải khớp approval. Đầu ra: file Opus (hoặc M4A), bài theo schema pack có range, manifest, `pack.json` đã kiểm schema, báo cáo audio.
 
 1. **Provider:** interface `TTSProvider` (`synthesize(request) -> audio + units có thời gian + kana đã đọc`, `fingerprint()`). Adapter: `MockTTS` (âm tổng hợp, chỉ để test), `VoicevoxTTS` (HTTP cục bộ, mora có thời gian), `OpenJTalkTTS` (CLI). Cloud (Google `<mark>` timepoint, Azure word boundary, Polly speech marks) thêm bằng adapter, không đổi schema.
@@ -584,22 +586,25 @@ Toàn bộ nằm trong `domain/listening`, thuần Kotlin và tất định: `Ra
   - review = số ngày chưa luyện / 14.
   - uncertainty = 1 − bằng chứng / 8.
   - relevance: giả thuyết có bằng chứng (thấp 0,4 / vừa 0,7 / cao 1) hoặc kỹ năng yếu. Đúng loại bài mà giả thuyết cần thì tính đủ, khác loại tính ×0,75. Bài thuộc chủ đề yêu thích được cộng 0,25.
-  - repetition: làm trong 24 giờ = 1; trong 3 ngày = 0,7; trong 7 ngày = 0,4; lâu hơn = 0,25; mới gặp bài ở dạng khác = 0,1; chưa từng gặp = 0.
+  - repetition: làm trong 24 giờ = 1; sau đó giảm liên tục, tuyến tính từng đoạn qua các mốc 24 giờ → 0,8; 3 ngày → 0,6; 7 ngày → 0,4; 14 ngày trở lên → 0,25 (`REPETITION_DECAY`); mới gặp bài ở dạng khác = 0,1; chưa từng gặp = 0. Bản đầu dùng bậc thang, nên hai ngày liền nhau thường cho cùng điểm và cùng bài (lỗi tìm thấy khi QA, xem LISTENING_TEST_REPORT).
   - difficultyMismatch = |độ khó − mức| / 4. Mức là trung vị độ khó của 10 câu làm lần đầu gần nhất, +1 nếu đúng ≥ 80 %, −1 nếu đúng < 50 %; chưa có dữ liệu thì bắt đầu ở 2. Với kỹ năng đang ở mức "mới bắt đầu" thì hạ thêm 1 bậc.
 - **Kế hoạch ngày (`DailyListeningPlan`), theo thứ tự:**
   1. **Kiểm tra:** bài kiểm tra cho giả thuyết mức thấp/vừa hoặc "chưa rõ". Nếu không có thì là exploration: kỹ năng ít bằng chứng nhất mà có bài luyện được nó.
-  2. **Trọng tâm:** bài có điểm ưu tiên cao nhất.
+  2. **Trọng tâm:** mục đầu tiên luôn luyện kỹ năng trọng tâm (kỹ năng yếu nhất có bằng chứng) nếu có bất kỳ mục nào luyện được nó, kể cả bài đã gặp; các mục trọng tâm sau lấy theo điểm ưu tiên. Trước đây Dictation mới của kỹ năng khác có thể vượt điểm bài cũ của kỹ năng yếu nhất, nên kỹ năng yếu nhất không được luyện.
   3. **Củng cố:** bài làm sai từ ít nhất 1 ngày trước, luyện lại ở dạng khác (Chunk, rồi Dictation, rồi làm lại bài); nếu không có thì bài dễ hơn một bậc cho kỹ năng trọng tâm.
   4. **Nội dung mới:** bài chưa gặp có chung điểm ngữ pháp (`grammarTags`) với bài vừa luyện, nghe như thi, để kiểm tra khả năng chuyển giao.
   
   Phần thời gian còn lại được lấp bằng các bài trọng tâm tiếp theo. Tổng thời lượng không vượt quá thời lượng đã chọn (trừ khi chỉ có một bài). Trong một kế hoạch, mỗi bài chỉ xuất hiện một lần.
-- **Lý do đề xuất (`Reason`)** được hiển thị bằng câu dễ hiểu, ví dụ: kỹ năng cần cải thiện, bao nhiêu ngày chưa luyện, chưa đủ dữ liệu, kiểm tra giả thuyết, bài chưa gặp, độ khó vừa, ôn bài sai, cùng cấu trúc, chủ đề yêu thích, bài thay thế.
+- **Lý do đề xuất (`Reason`)**: lý do "kỹ năng cần cải thiện" chỉ hiện khi kỹ năng đang ở mức Mới bắt đầu hoặc Đang phát triển (`Context.isWeak`); kỹ năng Khá/Vững không bị gọi là yếu. Các lý do được hiển thị bằng câu dễ hiểu, ví dụ: kỹ năng cần cải thiện, bao nhiêu ngày chưa luyện, chưa đủ dữ liệu, kiểm tra giả thuyết, bài chưa gặp, độ khó vừa, ôn bài sai, cùng cấu trúc, chủ đề yêu thích, bài thay thế.
 - **Thiếu bài:** khi không có bài phù hợp, kế hoạch chọn bài gần nhất (đánh dấu là bài thay thế) và ghi lại `ContentGap`. Các trường hợp được ghi: không có bài mới ở mức của người học, không có bài nào luyện kỹ năng đó, không có bài kiểm tra cho giả thuyết, không có bài cùng cấu trúc.
   - `ContentGapReport` gộp các gap của 30 ngày thành JSON (`format: n3sensei-listening-content-gaps`).
   - Xuất từ màn Hồ sơ kỹ năng ra `Android/data/<app>/files/reports/listening-content-gaps.json`. Báo cáo chỉ chứa số ngày và ngày gặp, không có dữ liệu cá nhân.
 - **Lưu và cập nhật (`ListeningPlanService`):** `listening_daily_plans` (Room v28) lưu mỗi ngày một kế hoạch.
   - Một mục được tính là xong khi có câu trả lời cho đúng nội dung đó sau thời điểm lập kế hoạch.
   - Khi có câu trả lời mới (màn Nghe tự tải lại), khi đổi thời lượng hoặc khi bấm "Đề xuất lại": giữ các mục đã xong, chọn lại phần còn lại bằng hồ sơ và phân tích mới.
+  - Kế hoạch đã lưu cũng được lập lại khi kho bài đổi: kế hoạch rỗng trong khi nay đã có bài (mở màn Nghe trước khi cài gói), hoặc kế hoạch trỏ tới bài không còn trên máy. Không cần migration.
+  - Bài đầy đủ được giữ trong bộ nhớ của service, chỉ đọc lại bài có `contentHash` đổi (một truy vấn lấy hash thay cho N lần đọc bài). Đo A/B trên emulator: lập kế hoạch mới 62,5 → 45,3 ms (trung vị, 15 bài, 2.000 câu trả lời).
+  - Ô "Luyện nghe cá nhân hóa" ở mục chế độ mở mục kế tiếp của kế hoạch ("Còn N bài hôm nay" / "Đã xong hôm nay" / "Cần có bài nghe").
 - **Mở bài:** "Kiểm tra" và "Nội dung mới" mở ở điều kiện thi; "Trọng tâm" và "Củng cố" mở ở chế độ luyện tập. Chunk, Dictation và Phản xạ mở màn của chúng.
 - **Màn Hồ sơ kỹ năng nghe** (`ListeningSkillProfileScreen`): mỗi kỹ năng hiện mức độ, độ mạnh bằng chứng, số câu lần đầu đúng, phân bố độ khó, lần luyện cuối, số câu có trợ giúp, đường diễn biến ước lượng và bảng tiến bộ theo tuần (`SkillProgress`). Chỉ dùng dữ liệu đã lưu; kỹ năng chưa có câu trả lời thì nói rõ.
 
@@ -711,6 +716,8 @@ Chi tiết file ở APP_AUDIT §5. Thứ tự và cách làm ở LISTENING_ROADM
 | Hồi quy sau khi gỡ | `ArchitectureRulesTest`; không còn route treo; deep link `error-review` về Trang chủ; work `jlpt-web-sync` bị hủy, prefs và Keystore bị xóa; Cài đặt không còn mục đồng bộ; SRS, resume phiên ôn, Contrast, nhắc học và widget vẫn đạt; test của chức năng đã gỡ bị xóa cùng chức năng |
 | Hiệu năng | Thời gian import gói 30 MB; bộ nhớ khi phát; độ tăng APK do gói khởi đầu và Media3; truy vấn planner trên 2.000 bài và 20.000 attempt |
 | Build | `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `connectedDebugAndroidTest` trên `emulator-5554` |
+
+Kết quả chạy thật (giai đoạn 7.4) nằm ở `docs/LISTENING_TEST_REPORT.md`. Các test bổ sung lúc QA: `SimulatedLearnerProfilesTest` (JVM, người học giả lập), `ListeningAppAuditTest` (đi qua mọi màn Nghe trong app thật, kiểm nhãn và vùng chạm ≥ 48 dp, chụp màn hình sáng/tối), `ListeningPerformanceTest` (đo trên thiết bị, log `N3Perf`).
 
 ## 19. Câu hỏi còn mở
 

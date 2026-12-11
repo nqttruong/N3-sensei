@@ -214,7 +214,7 @@ object ListeningTags {
     fun quickReviewOption(id: String) = "quick_review_option_$id"
 }
 
-/** The practice modes listed on the home; PERSONALIZED is not implemented yet. */
+/** The practice modes listed on the home; PERSONALIZED is today's recommended plan. */
 enum class ListeningPracticeMode(val glyph: String, @StringRes val titleRes: Int, @StringRes val descriptionRes: Int) {
     CHUNK("句", R.string.listening_mode_chunk, R.string.listening_mode_chunk_description),
     DICTATION("書", R.string.listening_mode_dictation, R.string.listening_mode_dictation_description),
@@ -367,7 +367,7 @@ private fun HomeSections(
             }
         }
 
-        // 2–5. Practice modes beyond the question types: listed so the learner sees what is coming, plainly marked as not available.
+        // 2–5. Practice modes beyond the question types; each is usable once the installed packs have content for it.
         SectionHeader(stringResource(R.string.listening_section_modes))
         InfoBanner(stringResource(R.string.listening_modes_not_available_note))
         N3Card(contentPadding = PaddingValues(vertical = N3Spacing.xs), verticalArrangement = Arrangement.Top) {
@@ -377,7 +377,7 @@ private fun HomeSections(
                     ListeningPracticeMode.CHUNK -> ChunkModeRow(data.chunk, onOpenChunk)
                     ListeningPracticeMode.DICTATION -> DictationModeRow(data.dictation, onOpenDictation)
                     ListeningPracticeMode.QUICK_RESPONSE -> QuickModeRow(data.quick, onOpenQuick)
-                    else -> ModeRow(mode)
+                    ListeningPracticeMode.PERSONALIZED -> PersonalizedModeRow(data.plan, planActions.onOpen)
                 }
             }
         }
@@ -596,16 +596,27 @@ private fun QuickModeRow(info: QuickResponseHomeInfo, onOpen: () -> Unit) {
     )
 }
 
-/** A practice mode that is not implemented: no click action at all, tagged "Chưa có". */
+/** Personalized practice is today's plan: opens its next item; not a button without a plan or once it is done. */
 @Composable
-private fun ModeRow(mode: ListeningPracticeMode) {
+private fun PersonalizedModeRow(plan: PlanUi?, onOpen: (PlanItem) -> Unit) {
+    val mode = ListeningPracticeMode.PERSONALIZED
+    val next = plan?.plan?.next
+    val left = plan?.plan?.items?.count { !it.done } ?: 0
     ListItem(
         headlineContent = { Text(stringResource(mode.titleRes)) },
         supportingContent = { Text(stringResource(mode.descriptionRes)) },
         leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
-        trailingContent = { Tag(stringResource(R.string.listening_not_available)) },
+        trailingContent = {
+            Tag(
+                when {
+                    plan == null || plan.plan.items.isEmpty() -> stringResource(R.string.personal_home_no_plan)
+                    next == null -> stringResource(R.string.personal_home_done)
+                    else -> stringResource(R.string.personal_home_left, left)
+                },
+            )
+        },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.testTag(ListeningTags.mode(mode)),
+        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (next != null) Modifier.clickable(role = Role.Button) { onOpen(next) } else Modifier),
     )
 }
 

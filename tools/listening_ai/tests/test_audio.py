@@ -316,6 +316,15 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(rep["lessons"][0]["file"].endswith(".m4a"))
         self.assertEqual(rep["packSchemaIssues"], [])
 
+    def test_speechOpus_isSmaller_andStillAValidLesson(self):
+        rep = {}
+        for fmt in ("opus", "opus-speech"):
+            rep[fmt] = batch.run({"format": batch.APPROVED_FORMAT, "batch": "t", "lessons": self.items[:1]}, MockTTS(), self.cfg,
+                                 self.root / fmt, self.root / "cache", fmt=fmt)
+            self.assertEqual(rep[fmt]["packSchemaIssues"], [])
+        size = {f: sum(p.stat().st_size for p in (self.root / f).rglob("*.opus")) for f in rep}
+        self.assertLess(size["opus-speech"], size["opus"])
+
     def _one(self, item, provider=None, asr=None):
         b = LessonBuilder(AudioCache(provider or MockTTS(), self.root / "cache"), self.cfg, asr)
         return b.build(item, self.root / "single")

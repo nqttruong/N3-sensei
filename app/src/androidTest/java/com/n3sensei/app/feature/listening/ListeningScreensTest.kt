@@ -138,12 +138,12 @@ class ListeningScreensTest {
         assertEquals(listOf(ListeningQuestionType.TASK_BASED), opened)
         compose.onNodeWithText(s(R.string.listening_type_no_lessons)).assertIsDisplayed()
 
-        // The practice modes are visible and are not buttons: one marked "Chưa có"; Chunk Listening, Dictation and Quick Response have nothing installed here.
+        // The practice modes are visible and are not buttons: nothing installed for Chunk Listening, Dictation and Quick Response, and no plan here.
         ListeningPracticeMode.entries.forEach { mode ->
             compose.onNodeWithTag(ListeningTags.mode(mode)).performScrollTo().assertIsDisplayed().assertHasNoClickAction()
             compose.onNodeWithText(s(mode.titleRes)).assertIsDisplayed()
         }
-        compose.onAllNodesWithText(s(R.string.listening_not_available)).assertCountEquals(1)
+        compose.onNode(hasText(s(R.string.personal_home_no_plan)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.PERSONALIZED))), useUnmergedTree = true).assertExists()
         compose.onNode(hasText(s(R.string.quick_home_no_lines)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE))), useUnmergedTree = true).assertExists()
         compose.onNode(hasText(s(R.string.dictation_home_no_items)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.DICTATION))), useUnmergedTree = true).assertExists()
         compose.onNode(hasText(s(R.string.chunk_home_no_drills)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.CHUNK))), useUnmergedTree = true).assertExists()
