@@ -25,6 +25,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.speedLabel
+import com.n3sensei.app.feature.listening.ui.ListeningPrimaryButton
+import com.n3sensei.app.domain.listening.player.PlaybackSpeed
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.N3Card
 import com.n3sensei.app.core.designsystem.component.Tag
@@ -45,20 +52,25 @@ import com.n3sensei.app.domain.listening.session.SessionSetup
 @Composable
 fun ListeningLessonListScreen(
     viewModel: ListeningLessonListViewModel,
-    onStart: (lessonId: String?, setup: SessionSetup) -> Unit,
+    onStart: (lessonId: String?, setup: SessionSetup, speed: PlaybackSpeed) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val setup by viewModel.setup.collectAsStateWithLifecycle()
+    val speed by viewModel.speed.collectAsStateWithLifecycle()
     val mockPacks by viewModel.mockPackIds.collectAsStateWithLifecycle()
     val unavailable by viewModel.unavailable.collectAsStateWithLifecycle()
-    ListeningLessonListContent(viewModel.type, state, viewModel::retry, modifier, setup, viewModel::updateSetup, onStart, mockPacks, unavailable)
+    ListeningLessonListContent(
+        viewModel.type, state, viewModel::retry, modifier, setup, viewModel::updateSetup, onStart, mockPacks, unavailable,
+        speed = speed, onSpeed = viewModel::updateSpeed,
+    )
 }
 
 /**
- * The installed lessons of one question type, and the session setup: difficulty, topic, number of
- * questions and conditions (practice: replays, slower speeds, transcript; test conditions: heard
- * once, no help). One lesson can also be started on its own.
+ * Setup of a listening session of one question type, then its lessons. Only what the session engine
+ * supports is offered: practice or test conditions, difficulty band, topic, number of questions (one per
+ * lesson, never more than the ready lessons that match) and, in practice, the starting speed. A lesson
+ * that cannot be practised is listed with why and never counted. One lesson can also be started on its own.
  */
 @Composable
 fun ListeningLessonListContent(
@@ -68,9 +80,11 @@ fun ListeningLessonListContent(
     modifier: Modifier = Modifier,
     setup: SessionSetup = SessionSetup(),
     onSetup: (SessionSetup) -> Unit = {},
-    onStart: (lessonId: String?, setup: SessionSetup) -> Unit = { _, _ -> },
+    onStart: (lessonId: String?, setup: SessionSetup, speed: PlaybackSpeed) -> Unit = { _, _, _ -> },
     mockPackIds: Set<String> = emptySet(),
     unavailable: Map<String, List<LessonProblem>> = emptyMap(),
+    speed: PlaybackSpeed = PlaybackSpeed.NORMAL,
+    onSpeed: (PlaybackSpeed) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.LESSONS)) {
         when (state) {
@@ -80,7 +94,20 @@ fun ListeningLessonListContent(
                 emptyMessage = stringResource(R.string.listening_type_empty),
                 notFoundMessage = stringResource(R.string.listening_type_unknown),
                 onRetry = onRetry,
-            ) { lessons -> LessonList(checkNotNull(type), lessons, setup, onSetup, onStart, mockPackIds, unavailable) }
+            ) { lessons -> LessonList(checkNotNull(type), lessons, setup, onSetup, onStart, mockPackIds, unavailable, speed, onSpeed) }
+        }
+    }
+}
+
+/** What a setup gives with these ready lessons: the count is capped to the lessons that match. */
+internal data class SetupPlan(val matching: Int, val effective: SessionSetup) {
+    val questions: Int get() = effective.count ?: matching
+
+    companion object {
+        fun of(setup: SessionSetup, ready: List<ListeningLessonSummary>): SetupPlan {
+            val matching = setup.copy(count = null).select(ready).size
+            // A count of at least the matching lessons is "all of them".
+            return SetupPlan(matching, setup.copy(count = setup.count?.takeIf { it < matching }))
         }
     }
 }
@@ -91,38 +118,70 @@ private fun LessonList(
     lessons: List<ListeningLessonSummary>,
     setup: SessionSetup,
     onSetup: (SessionSetup) -> Unit,
-    onStart: (String?, SessionSetup) -> Unit,
+    onStart: (String?, SessionSetup, PlaybackSpeed) -> Unit,
     mockPackIds: Set<String>,
     unavailable: Map<String, List<LessonProblem>>,
+    speed: PlaybackSpeed,
+    onSpeed: (PlaybackSpeed) -> Unit,
 ) {
     // A session takes only lessons that can be practised; the others are listed with why, without a start button.
     val ready = lessons.filter { it.id !in unavailable }
-    val selected = setup.select(ready)
+    val plan = SetupPlan.of(setup, ready)
     val shown = setup.copy(count = null).select(lessons)
+    // Set on the first tap: the buttons wait (with a spinner) while the session screen opens. Reset when the
+    // learner comes back here (this screen is composed again).
+    var starting by remember { mutableStateOf(false) }
+    val start: (String?, SessionSetup) -> Unit = { id, st ->
+        if (!starting) {
+            starting = true
+            onStart(id, st, speed)
+        }
+    }
     LazyColumn(
         contentPadding = PaddingValues(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
         verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
     ) {
         item(key = "header") {
-            Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+            Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
                 Text(type.jlptName, style = MaterialTheme.typography.headlineSmall.japanese(), modifier = Modifier.semantics { heading() })
-                Caption(stringResource(listeningTypeLabel(type)))
+                Text(stringResource(listeningTypeLabel(type)), style = MaterialTheme.typography.titleMedium)
                 Caption(stringResource(instructionRes(type)))
+                Text(
+                    stringResource(R.string.listening_setup_available, ready.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.testTag(ListeningTags.SETUP_AVAILABLE),
+                )
+                if (unavailable.isNotEmpty()) Caption(stringResource(R.string.listening_setup_not_ready, lessons.count { it.id in unavailable }))
             }
         }
-        item(key = "setup") { SetupCard(ready, setup, onSetup, selected.size) { onStart(null, setup) } }
-        if (shown.isEmpty()) {
-            item(key = "none") { Caption(stringResource(R.string.listening_setup_no_match)) }
+        item(key = "setup") {
+            SetupCard(ready, setup, plan, onSetup, speed, onSpeed, starting) { start(null, plan.effective) }
         }
-        items(shown, key = { it.id }) { lesson -> LessonCard(lesson, mockAudio = lesson.packId in mockPackIds, problems = unavailable[lesson.id].orEmpty()) { onStart(lesson.id, setup.copy(conditions = it)) } }
+        if (shown.isNotEmpty()) {
+            item(key = "or") { Caption(stringResource(R.string.listening_setup_or_lesson)) }
+        }
+        items(shown, key = { it.id }) { lesson ->
+            LessonCard(lesson, mockAudio = lesson.packId in mockPackIds, problems = unavailable[lesson.id].orEmpty(), enabled = !starting) {
+                start(lesson.id, setup.copy(conditions = it))
+            }
+        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SetupCard(lessons: List<ListeningLessonSummary>, setup: SessionSetup, onSetup: (SessionSetup) -> Unit, count: Int, onStart: () -> Unit) {
+private fun SetupCard(
+    ready: List<ListeningLessonSummary>,
+    setup: SessionSetup,
+    plan: SetupPlan,
+    onSetup: (SessionSetup) -> Unit,
+    speed: PlaybackSpeed,
+    onSpeed: (PlaybackSpeed) -> Unit,
+    starting: Boolean,
+    onStart: () -> Unit,
+) {
     N3Card(modifier = Modifier.testTag(ListeningTags.SETUP)) {
-        Text(stringResource(R.string.listening_setup_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.listening_setup_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
 
         Caption(stringResource(R.string.listening_setup_conditions))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
@@ -136,25 +195,30 @@ private fun SetupCard(lessons: List<ListeningLessonSummary>, setup: SessionSetup
         }
         Caption(stringResource(if (setup.conditions == SessionConditions.EXAM) R.string.listening_conditions_exam_explained else R.string.listening_conditions_practice_explained))
 
+        // A band or topic without a ready lesson (with the other filter) cannot be chosen.
         Caption(stringResource(R.string.listening_setup_difficulty))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             DifficultyBand.entries.forEach { d ->
+                val n = setup.copy(difficulty = d, count = null).select(ready).size
                 FilterChip(
                     selected = setup.difficulty == d, onClick = { onSetup(setup.copy(difficulty = d)) },
+                    enabled = n > 0 || setup.difficulty == d,
                     label = { Text(stringResource(difficultyRes(d))) },
                     modifier = Modifier.testTag(ListeningTags.difficulty(d)),
                 )
             }
         }
 
-        val topics = lessons.map { it.topic }.distinct().sorted()
+        val topics = ready.map { it.topic }.distinct().sorted()
         if (topics.size > 1) {
             Caption(stringResource(R.string.listening_setup_topic))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
                 FilterChip(selected = setup.topic == null, onClick = { onSetup(setup.copy(topic = null)) }, label = { Text(stringResource(R.string.listening_setup_all)) })
                 topics.forEach { t ->
+                    val n = setup.copy(topic = t, count = null).select(ready).size
                     FilterChip(
                         selected = setup.topic == t, onClick = { onSetup(setup.copy(topic = t)) },
+                        enabled = n > 0 || setup.topic == t,
                         label = { Text(topicLabel(t)) },
                         modifier = Modifier.testTag(ListeningTags.topic(t)),
                     )
@@ -162,20 +226,60 @@ private fun SetupCard(lessons: List<ListeningLessonSummary>, setup: SessionSetup
             }
         }
 
-        Caption(stringResource(R.string.listening_setup_count))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-            (SessionSetup.COUNTS + listOf<Int?>(null)).forEach { n ->
+        // One question per lesson: never more than the ready lessons that match.
+        if (plan.matching > 0) {
+            Caption(stringResource(R.string.listening_setup_count))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                SessionSetup.COUNTS.filter { it < plan.matching }.forEach { n ->
+                    FilterChip(
+                        selected = plan.effective.count == n, onClick = { onSetup(setup.copy(count = n)) },
+                        label = { Text(n.toString()) },
+                        modifier = Modifier.testTag(ListeningTags.count(n)),
+                    )
+                }
                 FilterChip(
-                    selected = setup.count == n, onClick = { onSetup(setup.copy(count = n)) },
-                    label = { Text(if (n == null) stringResource(R.string.listening_setup_all) else n.toString()) },
-                    modifier = Modifier.testTag(ListeningTags.count(n)),
+                    selected = plan.effective.count == null, onClick = { onSetup(setup.copy(count = null)) },
+                    label = { Text(stringResource(R.string.listening_setup_all_count, plan.matching)) },
+                    modifier = Modifier.testTag(ListeningTags.count(null)),
                 )
             }
         }
 
-        Button(onClick = onStart, enabled = count > 0, modifier = Modifier.testTag(ListeningTags.START)) {
-            Text(if (count > 0) stringResource(R.string.listening_setup_start, count) else stringResource(R.string.listening_setup_no_match))
+        // Practice offers every speed of the engine; test conditions play at 1.0x only.
+        Caption(stringResource(R.string.listening_setup_speed))
+        if (setup.conditions == SessionConditions.PRACTICE) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                SessionConditions.PRACTICE.rules.speeds.sortedBy { it.factor }.forEach { sp ->
+                    FilterChip(
+                        selected = speed == sp, onClick = { onSpeed(sp) },
+                        label = { Text(speedLabel(sp)) },
+                        modifier = Modifier.testTag(ListeningTags.setupSpeed(sp)),
+                    )
+                }
+            }
+            Caption(stringResource(R.string.listening_setup_speed_note))
+        } else {
+            Caption(stringResource(R.string.listening_setup_speed_exam), Modifier.testTag(ListeningTags.SETUP_SPEED_EXAM))
         }
+
+        val message = when {
+            ready.isEmpty() -> stringResource(R.string.listening_setup_none_type)
+            plan.matching == 0 -> stringResource(R.string.listening_setup_none_filter)
+            else -> stringResource(R.string.listening_setup_summary, plan.questions)
+        }
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (plan.matching == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag(ListeningTags.SETUP_SUMMARY),
+        )
+        ListeningPrimaryButton(
+            stringResource(R.string.listening_setup_go),
+            onStart,
+            modifier = Modifier.fillMaxWidth().testTag(ListeningTags.START),
+            enabled = plan.matching > 0,
+            loading = starting,
+        )
     }
 }
 
@@ -215,7 +319,7 @@ internal fun topicLabelRes(topic: String): Int? = when (topic) {
 }
 
 @Composable
-private fun LessonCard(lesson: ListeningLessonSummary, mockAudio: Boolean, problems: List<LessonProblem>, onStart: (SessionConditions) -> Unit) {
+private fun LessonCard(lesson: ListeningLessonSummary, mockAudio: Boolean, problems: List<LessonProblem>, enabled: Boolean = true, onStart: (SessionConditions) -> Unit) {
     N3Card(modifier = Modifier.testTag(ListeningTags.lesson(lesson.id))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(lesson.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -233,10 +337,10 @@ private fun LessonCard(lesson: ListeningLessonSummary, mockAudio: Boolean, probl
             )
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
-                TextButton(onClick = { onStart(SessionConditions.PRACTICE) }, modifier = Modifier.testTag(ListeningTags.lessonStart(lesson.id))) {
+                TextButton(onClick = { onStart(SessionConditions.PRACTICE) }, enabled = enabled, modifier = Modifier.testTag(ListeningTags.lessonStart(lesson.id))) {
                     Text(stringResource(R.string.listening_start_practice))
                 }
-                TextButton(onClick = { onStart(SessionConditions.EXAM) }) { Text(stringResource(R.string.listening_start_exam)) }
+                TextButton(onClick = { onStart(SessionConditions.EXAM) }, enabled = enabled) { Text(stringResource(R.string.listening_start_exam)) }
             }
         }
     }

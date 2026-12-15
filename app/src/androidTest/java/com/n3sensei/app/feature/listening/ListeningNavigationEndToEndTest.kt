@@ -97,12 +97,13 @@ class ListeningNavigationEndToEndTest {
             scenario.recreate()
             compose.waitUntil(60_000) { compose.revealed(ListeningTags.type(ListeningQuestionType.TASK_BASED)) && compose.onAllNodes(hasTestTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performClick()
-            waitFor { exists("Chuẩn bị tài liệu họp") }
-            assertEquals(true, tagExists(ListeningTags.SETUP))
+            waitFor { tagExists(ListeningTags.SETUP) }
+            listedInTheList("Chuẩn bị tài liệu họp")
 
             // Recreating the activity (rotation, theme change) keeps the screen and its data.
             scenario.recreate()
-            waitFor { exists("Chuẩn bị tài liệu họp") && tagExists(ListeningTags.LESSONS) }
+            waitFor { tagExists(ListeningTags.SETUP) }
+            listedInTheList("Chuẩn bị tài liệu họp")
 
             // System back: list → Listening home → Học.
             Espresso.pressBack()
@@ -131,6 +132,12 @@ class ListeningNavigationEndToEndTest {
             waitFor { exists(s(R.string.level_feature_unavailable, "N2")) }
             compose.onNode(hasText(s(R.string.learn_listening_title))).performScrollTo().assertIsNotEnabled()
         }
+    }
+
+    /** A lesson card of the lesson list (a lazy list: scrolled to). */
+    private fun listedInTheList(text: String) {
+        compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasText(text))
+        assertEquals(true, exists(text))
     }
 
     private fun homeTab(t: ListeningHomeTab) = compose.onNodeWithTag(ListeningTags.homeTab(t))
@@ -204,8 +211,20 @@ class ListeningNavigationEndToEndTest {
             // bottom bar and the home's tabs; leaving it returns to the list.
             compose.scrolledToTag(ListeningTags.LIBRARY_TYPE_SESSION).performClick()
             waitFor { tagExists(ListeningTags.LESSONS) }
+            // Setup: the ready 課題理解 lessons, practice at 0.8x. A double tap plans one session.
+            val ready = runBlocking {
+                val c = container.listeningContentRepository
+                val notReady = c.unavailableLessons(com.n3sensei.app.domain.listening.LessonScope.JLPT)
+                c.lessons(com.n3sensei.app.domain.listening.ListeningLessonFilter(questionType = ListeningQuestionType.TASK_BASED)).count { it.id !in notReady }
+            }
+            compose.scrolledToTag(ListeningTags.SETUP_AVAILABLE).assertTextContains(s(R.string.listening_setup_available, ready))
+            compose.scrolledToTag(ListeningTags.setupSpeed(com.n3sensei.app.domain.listening.player.PlaybackSpeed.X0_8)).performClick()
+            val sessionsBefore = db.countRows("listening_sessions")
             compose.scrolledToTag(ListeningTags.START).performClick()
-            waitFor { tagExists(ListeningTags.SESSION) }
+            runCatching { compose.onNodeWithTag(ListeningTags.START).performClick() }
+            waitFor { tagExists(ListeningTags.SESSION) && tagExists(ListeningTags.PLAY) }
+            assertEquals(sessionsBefore + 1, db.countRows("listening_sessions"))
+            compose.scrolledToTag(ListeningTags.speed(com.n3sensei.app.domain.listening.player.PlaybackSpeed.X0_8)).assertIsSelected()
             assertEquals(false, bottomBar)
             assertEquals(false, tagExists(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)))
             Espresso.pressBack()

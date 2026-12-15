@@ -77,6 +77,17 @@ Trạng thái: **kế hoạch, chưa triển khai.**
   - Lọc một dạng bài hiện nút mở màn tạo phiên nhiều bài có sẵn (`ListeningLessonsRoute`).
   - Test: `ListeningLibraryTest` (unit), `ListeningLibraryScreenTest`, `ListeningNavigationEndToEndTest`.
 
+- GĐ 4 (phần Session Setup cho phiên JLPT nhiều bài): **xong** (2026-12-15, chưa commit).
+  - Màn `ListeningLessonListScreen`: tên dạng bài (tiếng Nhật + tiếng Việt), mô tả kỹ năng, số bài luyện được (và số bài chưa đủ điều kiện), rồi thẻ thiết lập: Chế độ (Luyện tập / Như đề thi), Độ khó (`DifficultyBand`), Chủ đề (khi có từ 2 chủ đề), Số câu, Tốc độ phát ban đầu, tóm tắt "Phiên gồm n câu", nút "Bắt đầu luyện nghe". Bên dưới vẫn có danh sách bài để luyện riêng một bài.
+  - Chỉ có lựa chọn engine hỗ trợ: không thêm chế độ, độ khó hay tốc độ mới. Tốc độ = `PlaybackSpeed` mà `ListeningSessionRules.PRACTICE` cho phép; ở Như đề thi chỉ ghi "1.0x, không đổi được".
+  - Số câu: chỉ hiện các mốc `SessionSetup.COUNTS` nhỏ hơn số bài luyện được khớp bộ lọc, cộng "Tất cả (n)". Đổi bộ lọc thì số bài, các mốc và tóm tắt cập nhật; mốc đã chọn mà vượt số bài thì thành "Tất cả" (`SetupPlan`). Độ khó/chủ đề không còn bài luyện được thì bị khóa.
+  - Không đủ bài: hai thông báo riêng (dạng bài chưa có bài luyện được / bộ lọc không khớp bài nào), nút Bắt đầu bị khóa.
+  - Bắt đầu: vẫn là `ListeningSessionRoute` → `ListeningSessionViewModel.openOrPlan()` như trước. Chạm lần đầu khóa mọi nút bắt đầu và hiện vòng chờ; NavHost chỉ điều hướng khi màn đang `RESUMED` (chặn chạm đôi cả ở Home/Thư viện).
+  - Tốc độ ban đầu: tham số `speed` (tùy chọn) của `ListeningSessionRoute`; ViewModel phát `SessionEvent.SpeedChanged` một lần khi vừa lập phiên mới (không áp dụng khi mở lại phiên dở; luật Như đề thi từ chối). Cách ghi tốc độ vào câu trả lời không đổi.
+  - Sửa lỗi lập phiên: trước đây bài chưa đủ điều kiện vẫn chiếm chỗ trong `take(count)` rồi mới bị loại, nên phiên có thể ít câu hơn số đã chọn dù còn bài tốt. Nay lọc bài chưa đủ điều kiện trước khi lấy số câu.
+  - Không đổi chấm điểm, lưu phiên hay database. Tốc độ đã chọn lưu trong `SavedStateHandle`.
+  - Test: `ListeningSessionSetupTest` (unit), `ListeningSessionSetupScreenTest`, `ListeningScreensTest`, `ListeningNavigationEndToEndTest` (chạm đôi chỉ tạo 1 phiên, tốc độ 0.8x được áp dụng).
+
 ### GĐ 2: Khung điều hướng ba tab
 
 - Thêm `ListeningTab` và tham số tùy chọn `tab` (mặc định OVERVIEW) cho `ListeningHomeRoute`. Route cũ vẫn chạy.

@@ -78,6 +78,8 @@ import kotlinx.serialization.Serializable
     val difficulty: String = "ALL",
     val topic: String? = null,
     val count: Int? = null,
+    /** Speed chosen on the setup screen (practice only); null: 1.0x. */
+    val speed: Float? = null,
 )
 
 /** Chunk Listening: the installed drills. */

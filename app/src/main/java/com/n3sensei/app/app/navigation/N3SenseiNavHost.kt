@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
+import com.n3sensei.app.domain.listening.player.PlaybackSpeed
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -219,7 +220,7 @@ fun N3SenseiNavHost(
                     studyLevelViewModel = appViewModel { StudyLevelViewModel(userPreferencesRepository, contentRepository) },
                 )
             }
-            composable<ListeningHomeRoute> {
+            composable<ListeningHomeRoute> { homeEntry ->
                 ListeningHomeScreen(
                     viewModel = appViewModel {
                         val tracker = ListeningSkillTracker(listeningContentRepository, listeningProgressRepository)
@@ -240,7 +241,9 @@ fun N3SenseiNavHost(
                     onOpenProfile = { navController.navigate(ListeningSkillProfileRoute) },
                     libraryViewModel = appSavedStateViewModel { saved -> ListeningLibraryViewModel(listeningContentRepository, listeningProgressRepository, saved) },
                     onStartLesson = { lesson, conditions ->
-                        navController.navigate(ListeningSessionRoute(type = lesson.questionType.name, lessonId = lesson.id, conditions = conditions.name))
+                        if (homeEntry.isResumed()) {
+                            navController.navigate(ListeningSessionRoute(type = lesson.questionType.name, lessonId = lesson.id, conditions = conditions.name))
+                        }
                     },
                 )
             }
@@ -324,13 +327,17 @@ fun N3SenseiNavHost(
                 val typeName = entry.toRoute<ListeningLessonsRoute>().type
                 ListeningLessonListScreen(
                     appSavedStateViewModel { saved -> ListeningLessonListViewModel(listeningContentRepository, ListeningQuestionType.entries.firstOrNull { it.name == typeName }, saved) },
-                    onStart = { lessonId, setup ->
-                        navController.navigate(
-                            ListeningSessionRoute(
-                                type = typeName, lessonId = lessonId, conditions = setup.conditions.name,
-                                difficulty = setup.difficulty.name, topic = setup.topic, count = setup.count,
-                            ),
-                        )
+                    onStart = { lessonId, setup, speed ->
+                        // Once: a second tap while the session screen opens would plan a second session.
+                        if (entry.isResumed()) {
+                            navController.navigate(
+                                ListeningSessionRoute(
+                                    type = typeName, lessonId = lessonId, conditions = setup.conditions.name,
+                                    difficulty = setup.difficulty.name, topic = setup.topic, count = setup.count,
+                                    speed = speed.factor.takeIf { setup.conditions == SessionConditions.PRACTICE && speed != PlaybackSpeed.NORMAL },
+                                ),
+                            )
+                        }
                     },
                 )
             }
@@ -350,6 +357,7 @@ fun N3SenseiNavHost(
                             ),
                             resume = route.resume,
                             dictionary = contentRepository, userContent = userContentRepository, selfReports = listeningSelfReportRepository,
+                            initialSpeed = route.speed?.let(PlaybackSpeed::of),
                         )
                     },
                     // Leaving keeps the session open (answers are stored); the Listening home offers to resume it.
@@ -825,3 +833,6 @@ private fun NavHostController.openPractice(item: PracticeItem) {
         PracticeKind.QUICK_SESSION -> navigate(QuickResponseSessionRoute((item.quickMode ?: QuickResponseMode.STANDARD).name, item.count.coerceAtLeast(1)))
     }
 }
+
+/** The entry is the screen on top and not leaving: a second tap during a navigation is ignored. */
+private fun NavBackStackEntry.isResumed(): Boolean = lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED

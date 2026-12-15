@@ -150,6 +150,11 @@ class ListeningSessionViewModel(
     dictionary: ContentRepository? = null,
     userContent: UserContentRepository? = null,
     selfReports: ListeningSelfReportRepository? = null,
+    /**
+     * Speed chosen on the setup screen, applied once when a new session starts, as if the learner chose it on the
+     * first question (the same SpeedChanged event: refused under exam conditions, recorded with the answer).
+     */
+    private val initialSpeed: PlaybackSpeed? = null,
 ) : ViewModel() {
 
     private val player = createPlayer()
@@ -305,7 +310,12 @@ class ListeningSessionViewModel(
                     startSlot(restoredIndex, ListeningSessionState.restore(conditions(current), restoredIndex, slots.size, restored.phase, restored.progress, PlaybackSpeed.of(restored.speed)))
                 else -> {
                     val index = slots.indexOfFirst { it.state == ListeningSlotState.PENDING }
-                    if (index < 0) complete() else startSlot(index, ListeningSessionState.start(conditions(current), index, slots.size))
+                    if (index < 0) {
+                        complete()
+                    } else {
+                        startSlot(index, ListeningSessionState.start(conditions(current), index, slots.size))
+                        if (plannedNow) initialSpeed?.takeIf { it != PlaybackSpeed.NORMAL }?.let { dispatch(SessionEvent.SpeedChanged(it)) }
+                    }
                 }
             }
         } catch (e: CancellationException) {
@@ -317,6 +327,9 @@ class ListeningSessionViewModel(
 
     private fun conditions(s: ListeningSession) = SessionConditions.fromOptions(s.options)
 
+    /** True when [openOrPlan] created the session now (not reopened): only then is [initialSpeed] applied. */
+    private var plannedNow = false
+
     private suspend fun openOrPlan(): ListeningSession? {
         saved.get<String>(KEY_SESSION)?.let { id -> progress.session(id)?.let { return it } }
         if (resume) {
@@ -325,14 +338,15 @@ class ListeningSessionViewModel(
                 null
             }
         }
+        // A lesson without a question cannot be planned (a slot needs its question id); neither can a lesson that is not
+        // ready (content of its type incomplete, files missing on the device, a practice lesson): they are left out
+        // before the count is taken, so a session of n questions has n ready lessons when there are that many.
+        val notReady = content.unavailableLessons(LessonScope.JLPT)
         val lessons = when {
             lessonId != null -> listOfNotNull(content.lesson(lessonId))
-            type != null -> setup.select(content.lessons(ListeningLessonFilter(questionType = type))).mapNotNull { content.lesson(it.id) }
+            type != null -> setup.select(content.lessons(ListeningLessonFilter(questionType = type)).filter { it.id !in notReady }).mapNotNull { content.lesson(it.id) }
             else -> emptyList()
         }
-        // A lesson without a question cannot be planned (a slot needs its question id); neither can a lesson that is not
-        // ready (content of its type incomplete, files missing on the device, a practice lesson): they are left out.
-        val notReady = content.unavailableLessons(LessonScope.JLPT)
         val usable = lessons.filter { it.questions.isNotEmpty() && it.practice == null && it.id !in notReady }
         if (usable.isEmpty()) {
             _ui.value = ListeningSessionUi.Failed(ListeningSessionUi.Failed.Reason.NO_LESSONS)
@@ -349,6 +363,7 @@ class ListeningSessionViewModel(
             },
         )
         progress.createSession(planned)
+        plannedNow = true
         return planned
     }
 

@@ -26,6 +26,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -255,12 +256,12 @@ class ListeningScreensTest {
     )
 
     @Test
-    fun lessonList_setup_filtersByDifficultyTopicAndCount_andStartsSessions() {
+    fun lessonList_setup_filtersByDifficultyAndTopic_andStartsOneSession() {
         val started = mutableListOf<Pair<String?, SessionSetup>>()
         var setup by mutableStateOf(SessionSetup())
         compose.setContent {
             N3SenseiTheme {
-                ListeningLessonListContent(ListeningQuestionType.TASK_BASED, UiState.Success(lessons), {}, setup = setup, onSetup = { setup = it }, onStart = { id, st -> started += id to st })
+                ListeningLessonListContent(ListeningQuestionType.TASK_BASED, UiState.Success(lessons), {}, setup = setup, onSetup = { setup = it }, onStart = { id, st, _ -> started += id to st })
             }
         }
         compose.onNodeWithText("課題理解").assertIsDisplayed()
@@ -268,21 +269,20 @@ class ListeningScreensTest {
         compose.onNodeWithText(s(R.string.listening_lesson_meta, 2, "0:32", 1), substring = true).assertExists()
         // Only the draft carries the "not reviewed" tag.
         compose.onAllNodesWithText(s(R.string.listening_lesson_unreviewed)).assertCountEquals(1)
-        compose.onNodeWithText(s(R.string.listening_setup_start, 2)).assertExists()
+        compose.scrolledToTag(ListeningTags.SETUP_SUMMARY).assertTextEquals(s(R.string.listening_setup_summary, 2))
 
         compose.scrolledToTag(ListeningTags.difficulty(DifficultyBand.HARD)).performClick()
         compose.onNodeWithText("Chuẩn bị tài liệu họp").assertDoesNotExist()
-        compose.onNodeWithText(s(R.string.listening_setup_start, 1)).assertExists()
-        compose.scrolledToTag(ListeningTags.topic("office")).performClick()
-        compose.scrolledToTag(ListeningTags.START).assertIsNotEnabled()
+        compose.scrolledToTag(ListeningTags.SETUP_SUMMARY).assertTextEquals(s(R.string.listening_setup_summary, 1))
+        // The only hard lesson is about shopping: the office topic cannot be chosen with it.
+        compose.scrolledToTag(ListeningTags.topic("office")).assertIsNotEnabled()
         compose.scrolledToTag(ListeningTags.topic("shop")).performClick()
         compose.scrolledToTag(ListeningTags.conditions(SessionConditions.EXAM)).performClick()
-        compose.scrolledToTag(ListeningTags.count(5)).performClick()
         compose.scrolledToTag(ListeningTags.START).performClick()
-        compose.onNode(hasText(s(R.string.listening_start_practice)) and hasAnyAncestor(hasTestTag(ListeningTags.lesson("b")))).performScrollTo().performClick()
+        // A second tap (the setup's or a lesson's) while the session opens starts nothing more.
+        compose.onNode(hasText(s(R.string.listening_start_practice)) and hasAnyAncestor(hasTestTag(ListeningTags.lesson("b")))).performScrollTo().assertIsNotEnabled()
 
-        val chosen = SessionSetup(DifficultyBand.HARD, "shop", 5, SessionConditions.EXAM)
-        assertEquals(listOf<Pair<String?, SessionSetup>>(null to chosen, "b" to chosen.copy(conditions = SessionConditions.PRACTICE)), started)
+        assertEquals(listOf<Pair<String?, SessionSetup>>(null to SessionSetup(DifficultyBand.HARD, "shop", null, SessionConditions.EXAM)), started)
     }
 
     // ---- Session ----

@@ -12,6 +12,7 @@ import com.n3sensei.app.domain.listening.session.LessonProblem
 import com.n3sensei.app.domain.listening.session.DifficultyBand
 import com.n3sensei.app.domain.listening.session.SessionConditions
 import com.n3sensei.app.domain.listening.session.SessionSetup
+import com.n3sensei.app.domain.listening.player.PlaybackSpeed
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,6 +70,16 @@ class ListeningLessonListViewModel(
 
     private val _setup = MutableStateFlow(saved?.let(::restoreSetup) ?: SessionSetup())
 
+    private val _speed = MutableStateFlow(saved?.get<Float>(KEY_SPEED)?.let(PlaybackSpeed::of) ?: PlaybackSpeed.NORMAL)
+
+    /** Speed the next practice session starts at (any speed the session engine offers in practice). */
+    val speed: StateFlow<PlaybackSpeed> = _speed
+
+    fun updateSpeed(speed: PlaybackSpeed) {
+        _speed.value = speed
+        saved?.set(KEY_SPEED, speed.factor)
+    }
+
     /** Difficulty, topic, count and conditions of the next session of this type. */
     val setup: StateFlow<SessionSetup> = _setup
 
@@ -97,6 +108,7 @@ class ListeningLessonListViewModel(
         const val KEY_TOPIC = "setup_topic"
         const val KEY_COUNT = "setup_count"
         const val KEY_CONDITIONS = "setup_conditions"
+        const val KEY_SPEED = "setup_speed"
     }
 
     fun retry() {
