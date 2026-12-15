@@ -3,7 +3,9 @@ package com.n3sensei.app.feature.listening
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningAnswer
+import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningMode
@@ -30,12 +32,14 @@ import com.n3sensei.app.domain.listening.session.SessionEvent
 import com.n3sensei.app.domain.listening.session.SessionPhase
 import com.n3sensei.app.domain.listening.session.SessionSetup
 import com.n3sensei.app.domain.listening.session.SlotProgress
-import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.repository.ContentRepository
 import com.n3sensei.app.domain.repository.ListeningContentRepository
+import com.n3sensei.app.domain.repository.ListeningProgressRepository
 import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
 import com.n3sensei.app.domain.repository.UserContentRepository
-import com.n3sensei.app.domain.repository.ListeningProgressRepository
+import java.time.Clock
+import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,9 +47,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.time.Clock
-import java.time.Instant
-import java.util.UUID
 
 /** What the session screen shows. */
 sealed interface ListeningSessionUi {
@@ -72,6 +73,10 @@ sealed interface ListeningSessionUi {
         /** Review phase: key words and grammar, self-report. */
         val extras: ReviewExtras = ReviewExtras(),
         val hasChunkAudio: Boolean = false,
+        /** Review: the whole question was paused from its button (which then continues it). */
+        val reviewLessonPaused: Boolean = false,
+        /** The lesson's audio is mock tones (test pack), not speech. */
+        val mockAudio: Boolean = false,
     ) : ListeningSessionUi {
         /** The queue item playing (null while a segment plays or nothing is loaded). */
         val currentClip: PlannedClip?
@@ -102,6 +107,8 @@ sealed interface ListeningSessionUi {
             speed = machine.speed,
             extras = extras,
             canReport = machine.phase == SessionPhase.REVIEW,
+            playingSegment = playingSegment,
+            lessonPaused = reviewLessonPaused,
         )
     }
 
@@ -163,6 +170,9 @@ class ListeningSessionViewModel(
     private var lessonLoaded = false
     private var playingSegment: String? = null
     private var lastSaved = -1L to -1
+    private var reviewLessonPaused = false
+    private val lessonPausedInReview: Boolean
+        get() = reviewLessonPaused && playingSegment == null && player.state.value.status == PlaybackStatus.READY
     private var skipped: Int
         get() = saved[KEY_SKIPPED] ?: 0
         set(value) { saved[KEY_SKIPPED] = value }
@@ -183,9 +193,28 @@ class ListeningSessionViewModel(
         if (m.phase == SessionPhase.IDLE || m.phase == SessionPhase.REVIEW || (m.phase == SessionPhase.PLAYING && lessonPaused)) dispatch(SessionEvent.Play)
     }
 
-    fun pause() = player.pause()
+    fun pause() {
+        val m = machine
+        // Paused from the review's "Nghe lại toàn bài": the same button continues it.
+        if (m?.phase == SessionPhase.REVIEW && playingSegment == null && player.state.value.isPlaying) reviewLessonPaused = true
+        player.pause()
+    }
 
     fun replay() = dispatch(SessionEvent.Replay)
+
+    /** Review: the whole question from its start, or on from where the learner paused it here. */
+    fun replayAll() {
+        val m = machine ?: return
+        if (m.phase != SessionPhase.REVIEW) return play()
+        val s = player.state.value
+        if (reviewLessonPaused && lessonLoaded && playingSegment == null && s.status == PlaybackStatus.READY) {
+            reviewLessonPaused = false
+            player.play()
+        } else {
+            reviewLessonPaused = false
+            dispatch(SessionEvent.Replay)
+        }
+    }
 
     fun seekTo(positionMs: Long) {
         val m = machine ?: return
@@ -200,7 +229,12 @@ class ListeningSessionViewModel(
 
     fun showTranscript() = dispatch(SessionEvent.ShowTranscript)
 
-    fun playSegment(segmentId: String) = dispatch(SessionEvent.PlaySegment(segmentId))
+    /** A line, chunk or option: tapping the one loaded pauses or resumes it, any other starts it. */
+    fun playSegment(segmentId: String) {
+        if (player.toggleCurrent(playingSegment, segmentId)) return publish()
+        reviewLessonPaused = false
+        dispatch(SessionEvent.PlaySegment(segmentId))
+    }
 
     fun submit() {
         val m = machine ?: return
@@ -296,8 +330,10 @@ class ListeningSessionViewModel(
             type != null -> setup.select(content.lessons(ListeningLessonFilter(questionType = type))).mapNotNull { content.lesson(it.id) }
             else -> emptyList()
         }
-        // A lesson without a question cannot be planned (a slot needs its question id); it is left out.
-        val usable = lessons.filter { it.questions.isNotEmpty() }
+        // A lesson without a question cannot be planned (a slot needs its question id); neither can a lesson that is not
+        // ready (content of its type incomplete, files missing on the device, a practice lesson): they are left out.
+        val notReady = content.unavailableLessons(LessonScope.JLPT)
+        val usable = lessons.filter { it.questions.isNotEmpty() && it.practice == null && it.id !in notReady }
         if (usable.isEmpty()) {
             _ui.value = ListeningSessionUi.Failed(ListeningSessionUi.Failed.Reason.NO_LESSONS)
             return null
@@ -320,6 +356,7 @@ class ListeningSessionViewModel(
         val slot = slots[index]
         val l = content.lesson(slot.lessonId) ?: return run { _ui.value = ListeningSessionUi.Failed(ListeningSessionUi.Failed.Reason.LOAD_FAILED) }
         lesson = l
+        reviewLessonPaused = false
         audio = ListeningLessonAudio(l, content.pack(l.packId))
         machine = state
         playingSegment = null
@@ -327,6 +364,7 @@ class ListeningSessionViewModel(
         problems = ListeningLessonCheck.problems(l)
         if (state.phase == SessionPhase.REVIEW) review.load(l, slot.requestId)
         if (queue.isEmpty() && LessonProblem.NO_MAIN_AUDIO !in problems) problems = problems + LessonProblem.NO_MAIN_AUDIO
+        if (problems.isEmpty() && audio?.filesMissing(player) == true) problems = problems + LessonProblem.AUDIO_FILE_MISSING
         player.setSpeed(state.speed)
         if (problems.isEmpty()) {
             lessonLoaded = true
@@ -465,6 +503,8 @@ class ListeningSessionViewModel(
             imageUri = audio?.imageUri, imageAlt = audio?.imageAlt,
             extras = if (m.phase == SessionPhase.REVIEW) review.extras.value else ReviewExtras(),
             hasChunkAudio = audio?.hasChunkAudio == true,
+            reviewLessonPaused = lessonPausedInReview,
+            mockAudio = audio?.mockAudio == true,
         )
     }
 

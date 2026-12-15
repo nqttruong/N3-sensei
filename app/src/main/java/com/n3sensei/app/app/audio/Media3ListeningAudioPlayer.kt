@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.annotation.OptIn
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -22,10 +24,13 @@ import com.n3sensei.app.domain.listening.player.PlaybackItem
 import com.n3sensei.app.domain.listening.player.PlaybackSpeed
 import com.n3sensei.app.domain.listening.player.PlaybackState
 import com.n3sensei.app.domain.listening.player.PlaybackStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * [ListeningAudioPlayer] on Media3 ExoPlayer (docs/LISTENING_ARCHITECTURE.md §8):
@@ -36,12 +41,16 @@ import kotlinx.coroutines.flow.update
  * - utterances, chunks and spoken options are clips of the lesson file (`ClippingConfiguration`), so a
  *   queue of clips plays seamlessly; silence items (`SilenceMediaSource`) give reading time and pauses;
  * - speed through `PlaybackParameters` (pitch kept);
- * - position published every [TICK_MS] while playing (ExoPlayer has no position callback).
+ * - position published every [TICK_MS] while playing (ExoPlayer has no position callback);
+ * - logcat tag [TAG]: each queue (item ids, URIs, clip ranges), each status change (item, position,
+ *   duration) and each error (Media3 error code, the item and its URI), to trace a silent button.
  *
  * Created on and called from the main thread. [release] frees the decoder and the audio focus.
  */
 @OptIn(UnstableApi::class)
 class Media3ListeningAudioPlayer(context: Context) : ListeningAudioPlayer {
+
+    private val appContext = context.applicationContext
 
     private val player: ExoPlayer = ExoPlayer.Builder(context.applicationContext)
         .setAudioAttributes(
@@ -84,6 +93,8 @@ class Media3ListeningAudioPlayer(context: Context) : ListeningAudioPlayer {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            val item = items.getOrNull(player.currentMediaItemIndex)
+            Log.e(TAG, "error ${error.errorCodeName} on ${item?.id} ${item?.uri}: ${error.cause?.message ?: error.message}")
             _state.update { it.copy(status = PlaybackStatus.ERROR, error = error.errorCodeName) }
         }
     }
@@ -95,6 +106,7 @@ class Media3ListeningAudioPlayer(context: Context) : ListeningAudioPlayer {
     override fun setQueue(items: List<PlaybackItem>, playWhenReady: Boolean, startPositionMs: Long, startIndex: Int) {
         if (released) return
         this.items = items
+        Log.i(TAG, "queue ${items.size} item(s) from #$startIndex at ${startPositionMs}ms play=$playWhenReady: " + items.joinToString(limit = 6) { it.describe() })
         _state.update { it.copy(error = null, interruption = null) }
         val index = startIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
         player.setMediaSources(items.map(::mediaSource), index, startPositionMs.coerceAtLeast(0))
@@ -153,6 +165,26 @@ class Media3ListeningAudioPlayer(context: Context) : ListeningAudioPlayer {
         _state.value = PlaybackState(speed = _state.value.speed)
     }
 
+    override suspend fun missingSources(items: List<PlaybackItem>): Set<String> = withContext(Dispatchers.IO) {
+        items.filterNot { it.isSilence }.map { it.uri }.distinct().filterNot(::readable).toSet()
+            .also { if (it.isNotEmpty()) Log.w(TAG, "missing audio: ${it.joinToString()}") }
+    }
+
+    /** The file behind a pack URI exists and is not empty (asset:/// from the APK, file: from the app's storage). */
+    private fun readable(uri: String): Boolean = runCatching {
+        val parsed = uri.toUri()
+        when (parsed.scheme) {
+            "asset" -> appContext.assets.open(parsed.path.orEmpty().trimStart('/')).use { it.read() >= 0 }
+            "file" -> File(parsed.path.orEmpty()).let { it.isFile && it.length() > 0 }
+            else -> false
+        }
+    }.getOrDefault(false)
+
+    private var lastLogged: Pair<PlaybackStatus, String?>? = null
+
+    private fun PlaybackItem.describe(): String =
+        if (isSilence) "$id(silence ${silenceMs}ms)" else "$id(${uri.substringAfterLast('/')} ${startMs ?: 0}-${endMs ?: "end"}ms)"
+
     private fun publish() {
         if (released) return
         val status = when {
@@ -177,6 +209,11 @@ class Media3ListeningAudioPlayer(context: Context) : ListeningAudioPlayer {
                 error = if (status == PlaybackStatus.ERROR) it.error ?: player.playerError?.errorCodeName else null,
             )
         }
+        val s = _state.value
+        if (lastLogged != s.status to s.itemId) {
+            lastLogged = s.status to s.itemId
+            Log.i(TAG, "${s.status} ${s.itemId ?: "-"} #${s.itemIndex}/${s.queueSize} at ${s.positionMs}/${s.durationMs ?: "?"}ms x${s.speed.factor}" + (s.error?.let { " $it" } ?: ""))
+        }
     }
 
     private fun mediaSource(item: PlaybackItem): MediaSource =
@@ -196,7 +233,8 @@ class Media3ListeningAudioPlayer(context: Context) : ListeningAudioPlayer {
         return builder.build()
     }
 
-    private companion object {
-        const val TICK_MS = 100L
+    companion object {
+        const val TAG = "N3Audio"
+        private const val TICK_MS = 100L
     }
 }

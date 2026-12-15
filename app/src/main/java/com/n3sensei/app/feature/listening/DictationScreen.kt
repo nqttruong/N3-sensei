@@ -184,13 +184,24 @@ private fun ListenCard(ui: DictationUi.Ready, actions: DictationActions) {
     val current = m.current
     N3Card {
         val playingThis = ui.playing && ui.playingLine == m.stage
+        val pausedThis = ui.playingLine == m.stage && ui.playback.status == com.n3sensei.app.domain.listening.player.PlaybackStatus.READY
         Button(
             onClick = if (playingThis) actions.pause else actions.play,
-            enabled = playingThis || m.canPlay,
+            enabled = playingThis || pausedThis || m.canPlay,
             modifier = Modifier.testTag(ListeningTags.DICTATION_PLAY),
         ) {
-            Text(stringResource(if (playingThis) R.string.listening_pause else if (current.heard) R.string.dictation_play_again else R.string.dictation_play))
+            Text(
+                stringResource(
+                    when {
+                        playingThis -> R.string.listening_pause
+                        pausedThis -> R.string.listening_segment_resume
+                        current.heard -> R.string.dictation_play_again
+                        else -> R.string.dictation_play
+                    },
+                ),
+            )
         }
+        if (ui.playingLine == m.stage) PlaybackProgress(ui.playback)
         val max = m.conditions.maxListens
         Text(
             if (max == null) stringResource(R.string.dictation_listens, current.listens) else stringResource(R.string.dictation_listens_left, current.listens, max),
@@ -395,6 +406,7 @@ private fun sourceRes(source: DictationErrorSource): Int = when (source) {
 private fun problemRes(p: DictationProblem): Int = when (p) {
     DictationProblem.NO_UTTERANCE -> R.string.dictation_problem_utterance
     DictationProblem.NO_AUDIO -> R.string.dictation_problem_audio
+    DictationProblem.AUDIO_FILE_MISSING -> R.string.listening_audio_file_missing
     DictationProblem.EMPTY_LINE -> R.string.dictation_problem_empty
     else -> R.string.dictation_problem_other
 }

@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.R
 import com.n3sensei.app.core.designsystem.component.CardTone
 import com.n3sensei.app.core.designsystem.component.Caption
+import com.n3sensei.app.domain.listening.player.PlaybackStatus
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
 import com.n3sensei.app.core.designsystem.component.Tag
@@ -123,6 +124,8 @@ private fun Active(ui: QuickResponseUi.Active, actions: QuickResponseActions) {
         if (ui.unusable) {
             N3Card(modifier = Modifier.testTag(ListeningTags.CONTENT_PROBLEM)) {
                 Text(stringResource(R.string.quick_unusable))
+                ui.problems.forEach { Caption("• " + stringResource(problemRes(it))) }
+                if (ui.playback.status == PlaybackStatus.ERROR) AudioErrorText(ui.playback)
                 OutlinedButton(onClick = actions.skip, modifier = Modifier.testTag(ListeningTags.QUICK_SKIP)) { Text(stringResource(R.string.quick_skip)) }
             }
             return@Column
@@ -164,6 +167,8 @@ private fun ListenCard(ui: QuickResponseUi.Active, actions: QuickResponseActions
                 else -> Unit
             }
         }
+        // The real position in the line and the options read out (not while answering: no clip loaded then).
+        if (m.phase == SessionPhase.PLAYING) PlaybackProgress(ui.playback)
         val max = m.rules.maxListens
         Text(
             if (max == null) stringResource(R.string.quick_listens, m.progress.listenCount) else stringResource(R.string.quick_listens_left, m.progress.listenCount, max),
@@ -270,14 +275,21 @@ private fun ReviewBlock(ui: QuickResponseUi.Active, actions: QuickResponseAction
         ui.lesson.utterances.forEachIndexed { i, u ->
             Text(japaneseText(u.text), style = MaterialTheme.typography.bodyLarge.japanese(), modifier = Modifier.testTag(ListeningTags.QUICK_TRANSCRIPT))
             u.translationVi?.let { Caption(it) }
-            if (u.audio != null) TextButton(onClick = { actions.playSegment(ListeningLessonAudio.utteranceSegment(i)) }) { Text(stringResource(R.string.quick_play_line)) }
+            if (u.audio != null) {
+                val id = ListeningLessonAudio.utteranceSegment(i)
+                SegmentButton(segmentPlayState(id, ui.playingSegment, ui.playback), R.string.quick_play_line, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
+            }
         }
         q.explanationVi?.let { Text(it) }
     }
 
     N3Card {
         Text(stringResource(R.string.quick_options_title), style = MaterialTheme.typography.titleSmall)
-        q.options.forEach { o -> OptionReview(o, correct = o.id == q.correctOptionId, chosen = o.id == p.selectedOptionId, actions) }
+        q.options.forEach { o ->
+            val id = ListeningLessonAudio.optionSegment(o.id)
+            OptionReview(o, correct = o.id == q.correctOptionId, chosen = o.id == p.selectedOptionId, segmentPlayState(id, ui.playingSegment, ui.playback), actions)
+        }
+        PlaybackProgress(ui.playback)
     }
 
     if (m.phase == SessionPhase.REVIEW) {
@@ -288,7 +300,7 @@ private fun ReviewBlock(ui: QuickResponseUi.Active, actions: QuickResponseAction
 }
 
 @Composable
-private fun OptionReview(o: ListeningOption, correct: Boolean, chosen: Boolean, actions: QuickResponseActions) {
+private fun OptionReview(o: ListeningOption, correct: Boolean, chosen: Boolean, playState: SegmentPlayState, actions: QuickResponseActions) {
     Column(Modifier.fillMaxWidth().testTag(ListeningTags.quickReviewOption(o.id)), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
         Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             Text(o.id, style = MaterialTheme.typography.labelLarge)
@@ -298,7 +310,10 @@ private fun OptionReview(o: ListeningOption, correct: Boolean, chosen: Boolean, 
         Text(japaneseText(o.text), style = MaterialTheme.typography.bodyLarge.japanese())
         o.translationVi?.let { Caption(it) }
         o.feedbackVi?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (o.audio != null) TextButton(onClick = { actions.playSegment(ListeningLessonAudio.optionSegment(o.id)) }) { Text(stringResource(R.string.quick_play_option)) }
+        if (o.audio != null) {
+            val id = ListeningLessonAudio.optionSegment(o.id)
+            SegmentButton(playState, R.string.quick_play_option, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
+        }
     }
 }
 

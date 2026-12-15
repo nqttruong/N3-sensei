@@ -2,19 +2,20 @@ package com.n3sensei.app.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.n3sensei.app.data.importing.BundledListeningPacks
+import com.n3sensei.app.domain.importing.ImportOutcome
+import com.n3sensei.app.domain.importing.ImportReport
 import com.n3sensei.app.domain.integrity.DatabaseRecoveryRepository
 import com.n3sensei.app.domain.integrity.DatabaseResetNotice
 import com.n3sensei.app.domain.model.UserPreferences
 import com.n3sensei.app.domain.reminder.ReminderScheduler
 import com.n3sensei.app.domain.repository.ContentImportRepository
 import com.n3sensei.app.domain.repository.UserPreferencesRepository
-import com.n3sensei.app.domain.importing.ImportOutcome
-import com.n3sensei.app.domain.importing.ImportReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -25,6 +26,8 @@ class MainViewModel(
     contentImportRepository: ContentImportRepository,
     reminderScheduler: ReminderScheduler,
     private val databaseRecovery: DatabaseRecoveryRepository,
+    /** Installs the listening packs shipped in the APK (offline; a no-op when they are current). */
+    private val installBundledListening: (suspend () -> Unit)? = null,
 ) : ViewModel() {
 
     private val importRepository = contentImportRepository
@@ -62,6 +65,19 @@ class MainViewModel(
 
     init {
         installBundledContent()
+        // Listening packs shipped in the APK: installed, updated or repaired without an import by hand. A failure
+        // changes nothing (the installer is transactional) and is tried again at the next start.
+        installBundledListening?.let { install ->
+            viewModelScope.launch {
+                try {
+                    install()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w(BundledListeningPacks.TAG, "bundled listening packs: ${e.javaClass.simpleName}")
+                }
+            }
+        }
         // Re-applies the reminder schedule (e.g. after an app update or restored data).
         viewModelScope.launch { reminderScheduler.apply(preferencesRepository.preferences.first().reminderSettings) }
     }

@@ -25,6 +25,26 @@ enum class ListeningQuestionType(
     QUICK_RESPONSE("即時応答", 3, OptionPresentation.SPOKEN, 9),
 }
 
+/**
+ * A practice lesson: an item of the Chunk Listening or dictation bank that is not a JLPT question. It has no JLPT
+ * question and is never listed, planned or recommended as one: only its drills or dictation items are practised.
+ */
+enum class ListeningPracticeKind {
+    CHUNK_LISTENING,
+    DICTATION,
+    ;
+
+    companion object {
+        /**
+         * What a practice lesson stores in the lesson's question-type column, which is NOT NULL (it predates practice
+         * lessons; making it nullable would rebuild the table). Nothing reads it for a practice lesson: every JLPT query
+         * and planner leaves practice lessons out ([ListeningLessonFilter.scope], [ListeningLesson.practice]).
+         */
+        val STORED_TYPE = ListeningQuestionType.POINT_COMPREHENSION
+        val STORED_PRESENTATION = OptionPresentation.PRINTED
+    }
+}
+
 /** PRINTED: the options are shown as text. SPOKEN: they are only heard (text revealed after answering). */
 enum class OptionPresentation { PRINTED, SPOKEN }
 
@@ -175,8 +195,13 @@ data class ListeningLesson(
     val dictations: List<ListeningDictation> = emptyList(),
     /** QUICK_RESPONSE only: what the line does (optional in the pack). */
     val responseFunctions: Set<ListeningResponseFunction> = emptySet(),
+    /** Set for a practice lesson: not a JLPT question ([questionType] is then [ListeningPracticeKind.STORED_TYPE], unused). */
+    val practice: ListeningPracticeKind? = null,
 ) {
     val mainAudio: ListeningAudio? get() = audio.firstOrNull { it.role == AudioRole.MAIN }
+
+    /** The JLPT type, null for a practice lesson. */
+    val jlptType: ListeningQuestionType? get() = questionType.takeIf { practice == null }
 }
 
 /** A lesson without its script, for lists and planning. */
@@ -192,6 +217,8 @@ data class ListeningLessonSummary(
     val questionCount: Int,
     val reviewStatus: ContentReviewStatus,
     val contentHash: String,
+    /** Set for a practice lesson (listed only with [LessonScope.PRACTICE] or [LessonScope.ALL]). */
+    val practice: ListeningPracticeKind? = null,
 )
 
 /** Pack metadata, as stated in pack.json. */
@@ -207,7 +234,20 @@ data class ListeningPackInfo(
     val aiGenerated: Boolean,
     /** The generator section (models, prompt version, TTS) kept verbatim as JSON, for provenance. */
     val generatorJson: String,
-)
+) {
+    /**
+     * The pipeline's mock provider made this pack's audio (synthetic tones, not speech). Only test packs can
+     * have it (the pipeline refuses it in a production pack, release builds refuse test packs): the screens say so.
+     */
+    val mockAudio: Boolean get() = mockGenerator(generatorJson)
+
+    companion object {
+        private val MOCK_TTS = Regex("\"provider\"\\s*:\\s*\"mock\"")
+
+        /** Whether a pack's generator record (JSON text) says its audio came from the mock provider. */
+        fun mockGenerator(generatorJson: String): Boolean = MOCK_TTS.containsMatchIn(generatorJson)
+    }
+}
 
 /** An installed pack ("phiên bản ngân hàng nội dung"). */
 data class ListeningContentPack(
@@ -233,4 +273,18 @@ data class ListeningLessonFilter(
     val grammarTag: String? = null,
     val vocabularyTag: String? = null,
     val packId: String? = null,
+    /** JLPT lessons only by default: type lists, sessions and exams never see practice lessons. */
+    val scope: LessonScope = LessonScope.JLPT,
 )
+
+/** Which lessons a query returns: JLPT questions, practice lessons (Chunk Listening / dictation bank), or both. */
+enum class LessonScope {
+    JLPT, PRACTICE, ALL;
+
+    /** Whether a lesson that is [practice] (null: a JLPT question) is in this scope. */
+    fun includes(practice: ListeningPracticeKind?): Boolean = when (this) {
+        JLPT -> practice == null
+        PRACTICE -> practice != null
+        ALL -> true
+    }
+}

@@ -38,7 +38,8 @@ object ListeningTestData {
                 ListeningAudio("main", AudioRole.MAIN, "audio/$id.opus", duration, 80_000, HASH),
                 ListeningAudio("slow", AudioRole.SLOW, "audio/$id-slow.opus", 26_000, 100_000, HASH),
             ),
-            images = emptyList(),
+            // 発話表現 is practised with its picture (ListeningLessonCheck): the test lesson has one.
+            images = if (type == ListeningQuestionType.EXPRESSION) listOf(ListeningImage("scene", "images/$id.png", "c".repeat(64), "Một người muốn mượn bút.")) else emptyList(),
             utterances = listOf(
                 ListeningUtterance(
                     0, "f", "明日、何時に来ますか。", "{明日|あした}、{何時|なんじ}に{来|き}ますか。", "あした、なんじにきますか。", "Mai mấy giờ anh đến?",

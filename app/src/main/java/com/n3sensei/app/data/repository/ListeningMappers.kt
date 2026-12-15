@@ -229,7 +229,7 @@ internal object ListeningMappers {
         imagesJson = json.encodeToString(ListSerializer(ImageJson.serializer()), l.images.map { ImageJson(it.id, it.path, it.sha256, it.altVi) }),
         reviewStatus = l.reviewStatus, reviewedBy = l.approval?.reviewedBy, approvedAt = l.approval?.approvedAt,
         contentHash = l.contentHash, sortOrder = l.sortOrder, chunkDrillsJson = encodeDrills(l.chunkDrills),
-        dictationsJson = encodeDictations(l.dictations),
+        dictationsJson = encodeDictations(l.dictations), practiceKind = l.practice,
     )
 
     private fun questionEntity(lessonId: String, sortOrder: Int, q: ListeningQuestion) = ListeningQuestionEntity(
@@ -256,6 +256,7 @@ internal object ListeningMappers {
 
     fun summary(r: ListeningLessonSummaryRow) = ListeningLessonSummary(
         r.id, r.packId, r.revision, r.questionType, r.difficulty, r.topic, r.title, r.durationMs, r.questionCount, r.reviewStatus, r.contentHash,
+        r.practiceKind,
     )
 
     private fun range(audioId: String?, start: Long?, end: Long?): AudioRange? =
@@ -309,6 +310,7 @@ internal object ListeningMappers {
             contentHash = l.contentHash, sortOrder = l.sortOrder,
             chunkDrills = decodeDrills(l.chunkDrillsJson),
             dictations = decodeDictations(l.dictationsJson),
+            practice = l.practiceKind,
         )
     }
 

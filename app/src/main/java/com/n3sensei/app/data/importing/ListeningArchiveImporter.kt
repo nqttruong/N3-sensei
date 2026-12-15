@@ -82,7 +82,11 @@ class ListeningArchiveImporter(
             fun report(outcome: ListeningImportReport.Outcome) =
                 ListeningImportReport(outcome, prepared.packId, prepared.version, installed?.contentVersion, emptyList())
             if (installed != null && !allowSameOrOlderVersion) {
-                if (prepared.version == installed.contentVersion) return@withLock report(ListeningImportReport.Outcome.UP_TO_DATE)
+                if (prepared.version == installed.contentVersion) {
+                    // Installing the same archive again repairs it: files deleted or damaged since are copied back.
+                    val restored = if (installed.storage == PackStorage.FILE) withContext(io) { restoreFiles(staging, File(installed.rootPath)) } else 0
+                    return@withLock report(if (restored > 0) ListeningImportReport.Outcome.REPAIRED else ListeningImportReport.Outcome.UP_TO_DATE)
+                }
                 if (prepared.version < installed.contentVersion) return@withLock report(ListeningImportReport.Outcome.OLDER_VERSION)
             }
 
@@ -118,6 +122,29 @@ class ListeningArchiveImporter(
         } finally {
             if (!keepStaging) withContext(io) { staging.deleteRecursively() }
         }
+    }
+
+    /**
+     * Same version again: when the archive's pack.json is the installed one (byte for byte), copies each of its
+     * files that is missing or of another size in [installed]; returns how many. A different pack.json under the
+     * same version is left alone (its files might not match the stored rows).
+     */
+    private fun restoreFiles(staging: File, installed: File): Int {
+        val packJson = File(installed, "pack.json")
+        if (!installed.isDirectory || !packJson.isFile || !packJson.readBytes().contentEquals(File(staging, "pack.json").readBytes())) return 0
+        var restored = 0
+        staging.walkTopDown().filter { it.isFile }.forEach { src ->
+            val rel = src.relativeTo(staging).path
+            val dst = File(installed, rel)
+            if (!dst.canonicalPath.startsWith(installed.canonicalPath + File.separator)) return@forEach
+            if (dst.isFile && dst.length() == src.length()) return@forEach
+            dst.parentFile?.mkdirs()
+            val tmp = File(dst.parentFile, dst.name + ".restore")
+            src.copyTo(tmp, overwrite = true)
+            Files.move(tmp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            restored++
+        }
+        return restored
     }
 
     /** Removes interrupted imports and pack directories no installed pack points to. */

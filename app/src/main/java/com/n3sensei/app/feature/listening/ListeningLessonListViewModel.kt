@@ -3,9 +3,11 @@ package com.n3sensei.app.feature.listening
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.core.ui.state.UiState
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningLessonSummary
 import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.session.LessonProblem
 import com.n3sensei.app.domain.listening.session.SessionSetup
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -46,6 +49,18 @@ class ListeningLessonListViewModel(
                 .catch { emit(UiState.Error(it)) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)
+
+    /** Lessons of this type that cannot be practised, with why: shown without a start button, never in a session. */
+    val unavailable: StateFlow<Map<String, List<LessonProblem>>> = reload
+        .flatMapLatest { content.observePacks().mapLatest { content.unavailableLessons(LessonScope.JLPT) } }
+        .catch { emit(emptyMap()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Packs whose audio is mock tones (test packs): their lessons are labelled. */
+    val mockPackIds: StateFlow<Set<String>> = content.observePacks()
+        .map { packs -> packs.filter { it.info.mockAudio }.map { it.id }.toSet() }
+        .catch { emit(emptySet()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     private val _setup = MutableStateFlow(SessionSetup())
 

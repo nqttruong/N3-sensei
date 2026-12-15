@@ -1,19 +1,23 @@
 package com.n3sensei.app.feature.listening
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.n3sensei.app.core.ui.state.UiState
+import com.n3sensei.app.domain.listening.ContentReviewStatus
+import com.n3sensei.app.domain.listening.LessonScope
+import com.n3sensei.app.domain.listening.ListeningLessonFilter
+import com.n3sensei.app.domain.listening.ListeningMode
+import com.n3sensei.app.domain.listening.ListeningQuestionType
+import com.n3sensei.app.domain.listening.ListeningResultSummary
+import com.n3sensei.app.domain.listening.chunk.ChunkDrillPlan
+import com.n3sensei.app.domain.listening.chunk.ChunkListeningStats
+import com.n3sensei.app.domain.listening.dictation.DictationPlan
 import com.n3sensei.app.domain.listening.dictation.DictationStats
 import com.n3sensei.app.domain.listening.quick.QuickTally
 import com.n3sensei.app.domain.listening.recommend.ListeningPlanService
 import com.n3sensei.app.domain.listening.recommend.ListeningPlanSettings
 import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
 import com.n3sensei.app.domain.listening.skill.SkillProfile
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.n3sensei.app.core.ui.state.UiState
-import com.n3sensei.app.domain.listening.ContentReviewStatus
-import com.n3sensei.app.domain.listening.ListeningMode
-import com.n3sensei.app.domain.listening.ListeningQuestionType
-import com.n3sensei.app.domain.listening.chunk.ChunkListeningStats
-import com.n3sensei.app.domain.listening.ListeningResultSummary
 import com.n3sensei.app.domain.repository.ListeningArchiveInstaller
 import com.n3sensei.app.domain.repository.ListeningArchiveSource
 import com.n3sensei.app.domain.repository.ListeningContentRepository
@@ -54,12 +58,26 @@ data class ListeningHomeUiState(
     val plan: PlanUi? = null,
     /** Installed packs with their source and license text (voice credits such as "VOICEVOX Nemo" are part of it). */
     val packs: List<InstalledPackInfo> = emptyList(),
+    /** Lessons installed, ready or not (null: same as [totalLessons]); the empty state is for "nothing installed". */
+    val installedLessons: Int? = null,
 ) {
+    /** Lessons that can be practised now (content complete, files on the device). */
     val totalLessons: Int get() = lessonsByType.values.sum()
+
+    val hasInstalledLessons: Boolean get() = (installedLessons ?: totalLessons) > 0
 }
 
 /** An installed pack as listed on the home: the license text is shown as written in pack.json. */
-data class InstalledPackInfo(val id: String, val title: String, val contentVersion: Int, val lessonCount: Int, val license: String, val licenseVerified: Boolean)
+data class InstalledPackInfo(
+    val id: String,
+    val title: String,
+    val contentVersion: Int,
+    val lessonCount: Int,
+    val license: String,
+    val licenseVerified: Boolean,
+    /** Synthetic tones instead of speech (test pack). */
+    val mockAudio: Boolean = false,
+)
 
 /** Chunk Listening on the home: installed drills and what was practised. */
 data class ChunkHomeInfo(val drillCount: Int, val stats: ChunkListeningStats)
@@ -192,13 +210,19 @@ class ListeningHomeViewModel(
 
     private suspend fun build(attempts: Int): ListeningHomeUiState {
         val lessons = content.lessons()
-        val byType = lessons.groupingBy { it.questionType }.eachCount()
+        val all = content.lessons(ListeningLessonFilter(scope = LessonScope.ALL))
+        // Counts are of what can be practised now: a lesson whose content or files are incomplete is not offered.
+        val notReady = content.unavailableLessons()
+        val byType = lessons.filter { it.id !in notReady }.groupingBy { it.questionType }.eachCount()
+        val known = (content.chunkDrillLessons() + content.dictationLessons()).associateBy { it.id }
+        val mediaOk = known.values.filter { content.missingMedia(it).isEmpty() }.mapTo(HashSet()) { it.id }
         val chunkAttempts = progress.attemptsOfMode(ListeningMode.CHUNK)
         val dictationAttempts = progress.attemptsOfMode(ListeningMode.DICTATION)
         val quickAttempts = progress.attemptsOfMode(ListeningMode.QUICK_RESPONSE)
         return ListeningHomeUiState(
             lessonsByType = ListeningQuestionType.entries.associateWith { byType[it] ?: 0 },
-            hasUnreviewedContent = lessons.any { it.reviewStatus != ContentReviewStatus.APPROVED },
+            hasUnreviewedContent = all.any { it.reviewStatus != ContentReviewStatus.APPROVED },
+            installedLessons = all.size,
             // Answered questions only: Chunk Listening, dictation and quick response are counted in their own rows.
             attemptCount = attempts - chunkAttempts.size - dictationAttempts.size - quickAttempts.size,
             results = progress.resultSummary(),
@@ -210,18 +234,21 @@ class ListeningHomeViewModel(
                     examConditions = com.n3sensei.app.domain.listening.session.SessionConditions.fromOptions(s.options) == com.n3sensei.app.domain.listening.session.SessionConditions.EXAM,
                 )
             }?.takeIf { it.answered < it.total },
-            chunk = ChunkHomeInfo(content.chunkDrillLessons().sumOf { it.chunkDrills.size }, ChunkListeningStats.of(chunkAttempts)),
+            chunk = ChunkHomeInfo(
+                known.values.filter { it.id in mediaOk }.sumOf { l -> l.chunkDrills.count { ChunkDrillPlan.of(l, it, known).usable } },
+                ChunkListeningStats.of(chunkAttempts),
+            ),
             dictation = DictationHomeInfo(
-                content.dictationLessons().sumOf { it.dictations.size },
+                known.values.filter { it.id in mediaOk }.sumOf { l -> l.dictations.count { DictationPlan.of(l, it, known).usable } },
                 DictationStats.of(dictationAttempts, if (dictationAttempts.isEmpty()) emptyList() else progress.dictationRecords()),
             ),
             skills = skills?.let { runCatching { it.profile() }.getOrNull() },
             plan = planner?.let { p ->
                 val renew = renewPlanNext.also { renewPlanNext = false }
-                runCatching { PlanUi(p.today(renew), lessons.associate { it.id to it.title }, lessons.map { it.topic }.distinct().sorted(), p.settings()) }.getOrNull()
+                runCatching { PlanUi(p.today(renew), all.associate { it.id to it.title }, all.map { it.topic }.distinct().sorted(), p.settings()) }.getOrNull()
             },
             packs = content.observePacks().first().sortedBy { it.info.title }.map {
-                InstalledPackInfo(it.id, it.info.title, it.contentVersion, it.lessonCount, it.info.license, it.info.licenseVerified)
+                InstalledPackInfo(it.id, it.info.title, it.contentVersion, it.lessonCount, it.info.license, it.info.licenseVerified, it.info.mockAudio)
             },
             quick = QuickResponseHomeInfo(
                 byType[ListeningQuestionType.QUICK_RESPONSE] ?: 0,

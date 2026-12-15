@@ -75,6 +75,7 @@ class ListeningAnswerReviewViewModel(
     private var audio: ListeningLessonAudio? = null
     private var segment: String? = null
     private var speed = PlaybackSpeed.NORMAL
+    private var audioMissing = false
 
     init {
         viewModelScope.launch { load() }
@@ -95,7 +96,7 @@ class ListeningAnswerReviewViewModel(
                 return
             }
             attempt = a
-            audio = ListeningLessonAudio(lesson, content.pack(lesson.packId))
+            audio = ListeningLessonAudio(lesson, content.pack(lesson.packId)).also { audioMissing = it.filesMissing(player) }
             support.load(lesson, requestId)
             publish()
         } catch (e: CancellationException) {
@@ -107,6 +108,7 @@ class ListeningAnswerReviewViewModel(
 
     /** The whole question again from its start (or continue it after a pause). */
     fun playLesson() {
+        if (audioMissing) return
         val queue = audio?.queue?.takeIf { it.isNotEmpty() } ?: return
         val state = player.state.value
         if (segment == null && state.queueSize == queue.size && state.status == PlaybackStatus.READY) {
@@ -121,6 +123,9 @@ class ListeningAnswerReviewViewModel(
     fun pause() = player.pause()
 
     fun playSegment(id: String) {
+        if (audioMissing) return
+        // The clip loaded now: pause it, or resume it where it was paused.
+        if (player.toggleCurrent(segment, id)) return publish()
         val items = audio?.segment(id)?.takeIf { it.isNotEmpty() } ?: return
         segment = id
         player.setQueue(items, playWhenReady = true)
@@ -166,6 +171,9 @@ class ListeningAnswerReviewViewModel(
                 extras = support.extras.value,
                 canReport = true,
                 contentChanged = au.lesson.contentHash != a.contentHash,
+                playingSegment = segment,
+                lessonPaused = segment == null && playback.status == PlaybackStatus.READY && playback.queueSize == au.queue.size && au.queue.isNotEmpty() && playback.positionMs > 0,
+                audioMissing = audioMissing,
             ),
         )
     }

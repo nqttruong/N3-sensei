@@ -3,57 +3,48 @@ package com.n3sensei.app.app.di
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.n3sensei.app.app.audio.Media3ListeningAudioPlayer
 import com.n3sensei.app.app.reminder.AndroidReminderNotifier
 import com.n3sensei.app.app.reminder.WorkManagerReminderScheduler
 import com.n3sensei.app.app.widget.GlanceWidgetUpdater
 import com.n3sensei.app.data.backup.AndroidBackupRepository
 import com.n3sensei.app.data.importing.AndroidContentImportRepository
+import com.n3sensei.app.data.importing.AndroidListeningArchiveInstaller
+import com.n3sensei.app.data.importing.AndroidListeningMediaFiles
+import com.n3sensei.app.data.importing.BundledListeningPacks
 import com.n3sensei.app.data.importing.ContentPackImporter
 import com.n3sensei.app.data.importing.ContrastContentImporter
-import com.n3sensei.app.app.audio.Media3ListeningAudioPlayer
-import com.n3sensei.app.data.importing.AndroidListeningArchiveInstaller
-import com.n3sensei.app.domain.listening.player.ListeningAudioPlayer
+import com.n3sensei.app.data.importing.ContrastPreviewAssets
 import com.n3sensei.app.data.importing.ListeningArchiveImporter
 import com.n3sensei.app.data.importing.ListeningFixtureAssets
-import com.n3sensei.app.domain.repository.ListeningArchiveInstaller
 import com.n3sensei.app.data.importing.ListeningPackImporter
-import com.n3sensei.app.domain.listening.PackStorage
-import com.n3sensei.app.domain.repository.ListeningImportOptions
-import com.n3sensei.app.domain.repository.ListeningImportReport
-import com.n3sensei.app.domain.repository.ListeningPackSource
-import com.n3sensei.app.data.repository.OfflineListeningContentRepository
-import com.n3sensei.app.data.repository.OfflineListeningProgressRepository
-import com.n3sensei.app.domain.repository.ListeningContentRepository
-import com.n3sensei.app.domain.repository.ListeningPackInstaller
-import com.n3sensei.app.domain.repository.ListeningProgressRepository
-import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
-import com.n3sensei.app.data.importing.ContrastPreviewAssets
-import com.n3sensei.app.data.repository.OfflineContrastAnalyticsRepository
-import com.n3sensei.app.data.repository.OfflineContrastContentRepository
-import com.n3sensei.app.data.repository.OfflineContrastPracticeRepository
-import com.n3sensei.app.data.repository.OfflineContrastProgressRepository
-import com.n3sensei.app.data.repository.RoomContrastSourceResolver
-import com.n3sensei.app.domain.repository.ContrastAnalyticsRepository
-import com.n3sensei.app.domain.repository.ContrastContentRepository
-import com.n3sensei.app.domain.repository.ContrastPracticeRepository
-import com.n3sensei.app.domain.repository.ContrastProgressRepository
-import com.n3sensei.app.domain.repository.ContrastSourceResolver
 import com.n3sensei.app.data.local.DatabaseCorruptionRecorder
 import com.n3sensei.app.data.local.N3Database
 import com.n3sensei.app.data.preferences.DataStoreReminderStateStore
 import com.n3sensei.app.data.preferences.DataStoreUserPreferencesRepository
 import com.n3sensei.app.data.proverb.AssetProverbRepository
+import com.n3sensei.app.data.repository.ContentPinResolver
 import com.n3sensei.app.data.repository.OfflineAnalyticsRepository
 import com.n3sensei.app.data.repository.OfflineContentRepository
+import com.n3sensei.app.data.repository.OfflineContrastAnalyticsRepository
+import com.n3sensei.app.data.repository.OfflineContrastContentRepository
+import com.n3sensei.app.data.repository.OfflineContrastPracticeRepository
+import com.n3sensei.app.data.repository.OfflineContrastProgressRepository
+import com.n3sensei.app.data.repository.OfflineListeningContentRepository
+import com.n3sensei.app.data.repository.OfflineListeningProgressRepository
 import com.n3sensei.app.data.repository.OfflineProgressRepository
-import com.n3sensei.app.data.repository.ContentPinResolver
 import com.n3sensei.app.data.repository.OfflineReviewSessionRepository
-import com.n3sensei.app.data.sync.ContentPins
 import com.n3sensei.app.data.repository.OfflineUserContentRepository
+import com.n3sensei.app.data.repository.RoomContrastSourceResolver
 import com.n3sensei.app.data.repository.RoomReminderHistory
+import com.n3sensei.app.data.sync.ContentPins
+import com.n3sensei.app.data.translate.ContentDictionaryProvider
+import com.n3sensei.app.data.translate.MlKitMachineTranslator
 import com.n3sensei.app.domain.backup.BackupRepository
 import com.n3sensei.app.domain.forecast.ReviewSessionRepository
 import com.n3sensei.app.domain.integrity.DatabaseRecoveryRepository
+import com.n3sensei.app.domain.listening.PackStorage
+import com.n3sensei.app.domain.listening.player.ListeningAudioPlayer
 import com.n3sensei.app.domain.proverb.ProverbRepository
 import com.n3sensei.app.domain.reminder.ReminderNotifier
 import com.n3sensei.app.domain.reminder.ReminderRunner
@@ -61,9 +52,27 @@ import com.n3sensei.app.domain.reminder.ReminderScheduler
 import com.n3sensei.app.domain.repository.AnalyticsRepository
 import com.n3sensei.app.domain.repository.ContentImportRepository
 import com.n3sensei.app.domain.repository.ContentRepository
+import com.n3sensei.app.domain.repository.ContrastAnalyticsRepository
+import com.n3sensei.app.domain.repository.ContrastContentRepository
+import com.n3sensei.app.domain.repository.ContrastPracticeRepository
+import com.n3sensei.app.domain.repository.ContrastProgressRepository
+import com.n3sensei.app.domain.repository.ContrastSourceResolver
+import com.n3sensei.app.domain.repository.ListeningArchiveInstaller
+import com.n3sensei.app.domain.repository.ListeningContentRepository
+import com.n3sensei.app.domain.repository.ListeningImportOptions
+import com.n3sensei.app.domain.repository.ListeningImportReport
+import com.n3sensei.app.domain.repository.ListeningPackInstaller
+import com.n3sensei.app.domain.repository.ListeningPackSource
+import com.n3sensei.app.domain.repository.ListeningProgressRepository
+import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
 import com.n3sensei.app.domain.repository.ProgressRepository
 import com.n3sensei.app.domain.repository.UserContentRepository
 import com.n3sensei.app.domain.repository.UserPreferencesRepository
+import com.n3sensei.app.domain.srs.KanjiReviewLessons
+import com.n3sensei.app.domain.translate.LanguageDetector
+import com.n3sensei.app.domain.translate.ScriptLanguageDetector
+import com.n3sensei.app.domain.translate.TranslationOrchestrator
+import com.n3sensei.app.domain.translate.TranslationRepository
 import com.n3sensei.app.domain.widget.WidgetContentPicker
 import com.n3sensei.app.domain.widget.WidgetUpdater
 import java.io.File
@@ -73,13 +82,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.n3sensei.app.domain.translate.LanguageDetector
-import com.n3sensei.app.domain.translate.ScriptLanguageDetector
-import com.n3sensei.app.data.translate.ContentDictionaryProvider
-import com.n3sensei.app.data.translate.MlKitMachineTranslator
-import com.n3sensei.app.domain.translate.TranslationOrchestrator
-import com.n3sensei.app.domain.translate.TranslationRepository
-import com.n3sensei.app.domain.srs.KanjiReviewLessons
 
 /**
  * Manual dependency container, created once in [com.n3sensei.app.N3SenseiApplication] and
@@ -124,6 +126,9 @@ interface AppContainer {
 
     /** Debug builds: installs the development fixture pack (data.importing.ListeningFixtureAssets). Null in release. */
     val listeningFixtureLoader: (suspend () -> ListeningImportReport)?
+
+    /** The listening packs shipped in the APK, installed at start without the learner importing them. */
+    val bundledListeningPacks: BundledListeningPacks
     val clock: Clock
 }
 
@@ -199,12 +204,15 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val contrastAnalyticsRepository: ContrastAnalyticsRepository by lazy { OfflineContrastAnalyticsRepository(database.contrastDao()) }
 
     // Listening (Room v22, docs/LISTENING_ARCHITECTURE.md).
-    override val listeningContentRepository: ListeningContentRepository by lazy { OfflineListeningContentRepository(database.listeningDao()) }
+    override val listeningContentRepository: ListeningContentRepository by lazy { OfflineListeningContentRepository(database.listeningDao(), AndroidListeningMediaFiles(appContext)) }
     private val offlineListeningProgress by lazy { OfflineListeningProgressRepository(database.listeningDao(), clock) }
     override val listeningProgressRepository: ListeningProgressRepository get() = offlineListeningProgress
     override val listeningSelfReportRepository: ListeningSelfReportRepository get() = offlineListeningProgress
     override val listeningPackInstaller: ListeningPackInstaller by lazy { ListeningPackImporter(database.listeningDao(), clock) }
     override val listeningAudioPlayerFactory: () -> ListeningAudioPlayer = { Media3ListeningAudioPlayer(appContext) }
+    override val bundledListeningPacks: BundledListeningPacks by lazy {
+        BundledListeningPacks(appContext, listeningArchiveInstaller, listeningContentRepository)
+    }
     override val listeningArchiveInstaller: ListeningArchiveInstaller by lazy {
         AndroidListeningArchiveInstaller(
             appContext,

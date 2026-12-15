@@ -81,7 +81,7 @@ fun ListeningSessionScreen(
             showTranscript = viewModel::showTranscript, playSegment = viewModel::playSegment, submit = viewModel::submit,
             retrySave = viewModel::retrySave, next = viewModel::next, retryAudio = viewModel::retryAudio, skip = viewModel::skip, exit = onExit,
             review = ReviewActions(
-                playLesson = viewModel::play, pause = viewModel::pause, playSegment = viewModel::playSegment,
+                playLesson = viewModel::replayAll, pause = viewModel::pause, playSegment = viewModel::playSegment,
                 practiceChunks = viewModel::practiceChunks, setSpeed = viewModel::setSpeed,
                 toggleReason = viewModel::toggleReason, saveWord = viewModel::saveWord,
                 openVocabulary = onOpenVocabulary, openGrammar = onOpenGrammar,

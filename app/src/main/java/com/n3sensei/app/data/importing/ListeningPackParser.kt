@@ -20,6 +20,7 @@ import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningOption
 import com.n3sensei.app.domain.listening.ListeningPackInfo
 import com.n3sensei.app.domain.listening.ListeningQuestion
+import com.n3sensei.app.domain.listening.ListeningPracticeKind
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningResponseFunction
 import com.n3sensei.app.domain.listening.ListeningSkill
@@ -79,6 +80,14 @@ object ListeningPackParser {
         } catch (e: IllegalArgumentException) {
             return fail(ListeningIssueCode.SCHEMA_VIOLATION, "", e.message)
         }
+        // A JLPT lesson has a question type and an option presentation; a practice lesson has neither (schema if/then/else).
+        dto.lessons.forEachIndexed { i, l ->
+            val jlpt = l.questionType != null && l.optionPresentation != null
+            val practice = l.practice != null && l.questionType == null && l.optionPresentation == null
+            if (!jlpt && !practice) {
+                return fail(ListeningIssueCode.SCHEMA_VIOLATION, "lessons[$i]", "a lesson has questionType and optionPresentation, or is a practice lesson without them")
+            }
+        }
         return Parsed(toDraft(dto), emptyList())
     }
 
@@ -90,9 +99,10 @@ object ListeningPackParser {
         )
         val lessons = dto.lessons.mapIndexed { index, l ->
             val lesson = ListeningLesson(
-                id = l.id, packId = info.id, revision = l.revision, questionType = l.questionType, jlptLevel = l.jlptLevel,
+                id = l.id, packId = info.id, revision = l.revision,
+                questionType = l.questionType ?: ListeningPracticeKind.STORED_TYPE, jlptLevel = l.jlptLevel,
                 difficulty = l.difficulty, topic = l.topic, title = l.title, situationVi = l.situationVi,
-                optionPresentation = l.optionPresentation, durationMs = l.durationMs,
+                optionPresentation = l.optionPresentation ?: ListeningPracticeKind.STORED_PRESENTATION, durationMs = l.durationMs,
                 speakers = l.speakers.map { ListeningSpeaker(it.id, it.label, it.gender, it.voice) },
                 audio = l.audio.map { ListeningAudio(it.id, it.role, it.path, it.durationMs, it.bytes, it.sha256) },
                 images = l.images.map { ListeningImage(it.id, it.path, it.sha256, it.altVi) },
@@ -122,6 +132,7 @@ object ListeningPackParser {
                 approval = l.review.reviewedBy?.let { ContentApproval(it, l.review.approvedAt.orEmpty()) },
                 contentHash = "",
                 sortOrder = index,
+                practice = l.practice,
             )
             lesson.copy(contentHash = ListeningContentHash.of(lesson))
         }
@@ -171,13 +182,14 @@ object ListeningPackParser {
     private data class LessonJson(
         val id: String,
         val revision: Int,
-        val questionType: ListeningQuestionType,
+        val questionType: ListeningQuestionType? = null,
+        val practice: ListeningPracticeKind? = null,
         val jlptLevel: String,
         val difficulty: Int,
         val topic: String,
         val title: String,
         val situationVi: String? = null,
-        val optionPresentation: OptionPresentation,
+        val optionPresentation: OptionPresentation? = null,
         val durationMs: Long,
         val speakers: List<SpeakerJson>,
         val audio: List<AudioJson>,

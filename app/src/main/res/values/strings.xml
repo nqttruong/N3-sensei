@@ -830,7 +830,7 @@
     <string name="listening_empty_message">Chưa có gói bài nghe nào trên máy. Bạn có thể nhập gói bài nghe từ tệp ở mục bên dưới.</string>
     <string name="listening_error">Không đọc được dữ liệu bài nghe.</string>
     <string name="listening_unreviewed_banner">Có bài nghe chưa kiểm duyệt (dữ liệu mẫu để phát triển), không phải nội dung chính thức.</string>
-    <string name="listening_fixture_load">Nạp bộ bài mẫu (chỉ bản debug)</string>
+    <string name="listening_fixture_load">Nạp bộ bài mẫu không có audio (chỉ bản debug, để thử giao diện)</string>
     <string name="listening_fixture_loading">Đang nạp bộ bài mẫu…</string>
     <string name="listening_fixture_failed">Không nạp được bộ bài mẫu.</string>
     <string name="listening_type_empty">Chưa có bài nào thuộc dạng này.</string>
@@ -848,6 +848,7 @@
     <string name="listening_import_saving">Đang lưu vào máy…</string>
     <string name="listening_import_done">Đã cài gói %1$s, phiên bản %2$d: %3$d bài.</string>
     <string name="listening_import_up_to_date">Gói %1$s phiên bản %2$d đã có trên máy. Không có gì thay đổi.</string>
+    <string name="listening_import_repaired">Gói %1$s phiên bản %2$d đã có trên máy; đã khôi phục các file audio bị thiếu. Lịch sử luyện nghe giữ nguyên.</string>
     <string name="listening_import_older">Máy đang có phiên bản mới hơn (%2$d) của gói %1$s, nên không cài phiên bản %3$d.</string>
     <string name="listening_import_failed">Không cài được gói. Bài nghe và lịch sử luyện nghe trên máy không thay đổi.</string>
     <string name="listening_import_more_issues">… và %1$d lỗi khác</string>
@@ -889,7 +890,6 @@
     <string name="listening_phase_answering">Chọn câu trả lời.</string>
     <string name="listening_paused_noisy">Đã tạm dừng vì tai nghe bị ngắt.</string>
     <string name="listening_paused_focus">Đã tạm dừng vì ứng dụng khác đang dùng âm thanh.</string>
-    <string name="listening_audio_error">Không phát được audio của bài này.</string>
     <string name="listening_audio_loading">Đang tải…</string>
     <string name="listening_playing_segment">Đang phát một câu hoặc cụm. Nhấn Phát để nghe lại cả bài.</string>
     <string name="listening_play">Phát</string>
@@ -914,6 +914,17 @@
     <string name="listening_transcript_counts_as_help">Đã xem lời thoại trước khi trả lời: câu trả lời được tính là có trợ giúp.</string>
     <string name="listening_play_line">Nghe câu</string>
     <string name="listening_segment_playing">Đang phát</string>
+    <string name="listening_segment_resume">Nghe tiếp</string>
+    <string name="listening_segment_retry">Thử phát lại</string>
+    <string name="listening_state_ready">Sẵn sàng phát</string>
+    <string name="listening_state_paused">Đã tạm dừng</string>
+    <string name="listening_state_ended">Đã phát xong</string>
+    <string name="listening_state_error">Lỗi audio</string>
+    <string name="listening_play_again">Phát lại từ đầu</string>
+    <string name="listening_whole_question">Cả câu hỏi</string>
+    <string name="listening_mock_audio">Audio mock: âm tổng hợp để thử app, không phải giọng nói tiếng Nhật.</string>
+    <string name="listening_audio_file_missing">Không tìm thấy file audio trên máy. Hãy cài lại gói bài nghe.</string>
+    <string name="listening_audio_error_code">Không phát được audio (mã lỗi: %1$s).</string>
     <string name="listening_conditions_practice_explained">Luyện tập: được nghe lại, giảm tốc độ, tua, nghe lại từng phương án và xem lời thoại (lời thoại được ghi là trợ giúp).</string>
     <string name="listening_conditions_exam_explained">Như đề thi: nghe một lần ở tốc độ 1.0x, không tua, không xem lời thoại hay đáp án trước khi trả lời.</string>
     <string name="listening_setup_title">Thiết lập phiên luyện</string>
@@ -952,8 +963,13 @@
     <string name="listening_problem_no_question">Không có câu hỏi hoặc đáp án hợp lệ.</string>
     <string name="listening_problem_option_count">Số phương án không đúng với dạng đề.</string>
     <string name="listening_problem_no_audio">Không có audio dùng được.</string>
+    <string name="listening_problem_file_missing">File audio của bài không có trên máy (gói chưa có audio, hoặc file đã bị xóa). Cài lại đúng gói bài nghe này để khôi phục.</string>
     <string name="listening_problem_option_audio">Có phương án cần đọc nhưng không có audio.</string>
-    <string name="listening_problem_no_situation">Thiếu hình hoặc mô tả tình huống.</string>
+    <string name="listening_problem_no_situation">Bài 発話表現 thiếu hình minh họa tình huống.</string>
+    <string name="listening_problem_image_missing">File hình minh họa của bài không có trên máy. Cài lại đúng gói bài nghe này để khôi phục.</string>
+    <string name="listening_problem_not_jlpt">Đây là bài luyện riêng (Luyện cụm / Chép chính tả), không phải câu hỏi JLPT.</string>
+    <string name="listening_problem_practice_item">Bài luyện thiếu cụm, audio hoặc câu để chép nên không luyện được.</string>
+    <string name="listening_lesson_unavailable">Chưa luyện được: %1$s</string>
     <string name="listening_skip">Bỏ qua bài này</string>
     <string name="listening_session_skipped">Đã bỏ qua %1$d bài do thiếu nội dung hoặc audio.</string>
     <string name="listening_part_of">Phần %1$d/%2$d · %3$s</string>
@@ -971,6 +987,7 @@
     <string name="chunk_list_empty">Gói nội dung đã cài chưa có bài luyện theo cụm.</string>
     <string name="chunk_list_intro">Nghe từng cụm ý nghĩa, ghép dần thành câu, rồi thử hiểu một câu mới cùng cấu trúc. Chữ và nghĩa tiếng Việt chỉ hiện khi bạn cần.</string>
     <string name="chunk_list_drills">Bài luyện</string>
+    <string name="listening_practice_lesson">Bài luyện riêng</string>
     <string name="chunk_drill_meta">%1$s · %2$d cụm · độ khó %3$d</string>
     <string name="chunk_drill_new">Chưa luyện</string>
     <string name="chunk_drill_done">Đã luyện %1$d lần</string>

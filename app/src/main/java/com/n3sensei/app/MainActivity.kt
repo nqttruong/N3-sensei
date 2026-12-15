@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            N3SenseiRoot(viewModel = appViewModel { MainViewModel(userPreferencesRepository, contentImportRepository, reminderScheduler, databaseRecoveryRepository) })
+            N3SenseiRoot(viewModel = appViewModel { MainViewModel(userPreferencesRepository, contentImportRepository, reminderScheduler, databaseRecoveryRepository) { bundledListeningPacks.sync() } })
         }
     }
 

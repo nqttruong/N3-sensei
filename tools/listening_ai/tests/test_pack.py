@@ -105,6 +105,29 @@ class PackTest(unittest.TestCase):
                 archive.build(spec(), [self.real], self.out(f"p6-{len(reviewers)}"), reviewers=reviewers)
             self.assertIn("not a registered reviewer allowed to approve", "\n".join(e.exception.problems))
 
+    def test_qa_practice_items_onlyInTestPacks_onLinesWithAudio(self):
+        with self.assertRaises(archive.PackError) as e:
+            archive.build(spec(), [self.real], self.out("p7"), reviewers=REVIEWERS, qa_practice=True)
+        self.assertIn("only a --test-only pack", "\n".join(e.exception.problems))
+        built = archive.build(spec(), [self.real], self.out("p8"), test_only=True, qa_practice=True)
+        self.assertEqual(archive.verify(built.path, production=False), [])
+        for les in built.pack["lessons"]:
+            utts = les["utterances"]
+            self.assertEqual([d["utteranceIndex"] for d in les.get("dictations", [])], [i for i, u in enumerate(utts) if u.get("audio")])
+            for d in les.get("chunkDrills", []):
+                self.assertGreaterEqual(len(utts[d["utteranceIndex"]]["chunks"]), 2)
+        self.assertTrue(any(les.get("dictations") for les in built.pack["lessons"]))
+
+    def test_id_suffix_onlyInTestPacks_renamesLessonsAndQuestions(self):
+        with self.assertRaises(archive.PackError) as e:
+            archive.build(spec(), [self.real], self.out("p9"), reviewers=REVIEWERS, id_suffix="-nemo")
+        self.assertIn("only a --test-only pack", "\n".join(e.exception.problems))
+        plain = archive.build(spec(), [self.real], self.out("p10"), test_only=True)
+        built = archive.build(spec(), [self.real], self.out("p11"), test_only=True, id_suffix="-nemo")
+        self.assertEqual(archive.verify(built.path, production=False), [])
+        self.assertEqual([les["id"] + "-nemo" for les in plain.pack["lessons"]], [les["id"] for les in built.pack["lessons"]])
+        self.assertTrue(all(q["id"].endswith("-nemo") for les in built.pack["lessons"] for q in les["questions"]))
+
     def test_verifier_catches_tampering(self):
         built = archive.build(spec(), [self.real], self.out("p5"), reviewers=REVIEWERS)
         entries = {}

@@ -1,6 +1,8 @@
 package com.n3sensei.app.domain.listening.diagnosis
 
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningLesson
+import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningLessonSummary
 import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.ListeningSelfReport
@@ -20,7 +22,9 @@ class ListeningDiagnosisService(
     private val reports: ListeningSelfReportRepository,
 ) {
     suspend fun report(): DiagnosisReport {
-        val summaries = content.lessons()
+        // Practice lessons too: their drills and dictation items are exercises (never exams, see DiagnosticExercisePlanner).
+        val notReady = content.unavailableLessons()
+        val summaries = content.lessons(ListeningLessonFilter(scope = LessonScope.ALL)).filter { it.id !in notReady }
         val selfReports = reports.allSelfReports()
         val count = progress.attemptCount()
         val key = sourceKey(count, selfReports, summaries)

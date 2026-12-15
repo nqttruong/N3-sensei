@@ -27,6 +27,8 @@ object AppTestState {
      *   default so tests see only the data they set up.
      * @param contrastPreview whether the debug-build Contrast preview pack (unreviewed drafts) may be
      *   installed with the bundled content; off by default so Contrast tests see only their own pack.
+     * @param bundledListening whether MainActivity may install the listening packs of assets/listening-packs; off by
+     *   default so Listening tests see only the packs they install.
      */
     fun reset(
         seedContent: Boolean,
@@ -34,7 +36,9 @@ object AppTestState {
         bundledContent: Boolean = false,
         seedCountsAsRealContent: Boolean = false,
         contrastPreview: Boolean = false,
+        bundledListening: Boolean = false,
     ) = runBlocking {
+        container.bundledListeningPacks.enabled = bundledListening
         container.androidContentImportRepository.bundledContentEnabled = bundledContent
         container.androidContentImportRepository.contrastPreviewEnabled = contrastPreview
         container.database.clearAllTables()

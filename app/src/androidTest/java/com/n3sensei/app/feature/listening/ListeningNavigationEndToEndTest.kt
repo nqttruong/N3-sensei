@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -72,8 +73,16 @@ class ListeningNavigationEndToEndTest {
             assertEquals(5, db.countRows("listening_lessons"))
             assertEquals(0, db.countRows("listening_attempts"))
             ListeningQuestionType.entries.forEach { waitFor { tagExists(ListeningTags.type(it)) } }
+            // The fixture declares audio files it does not ship: no type offers a lesson to start.
+            compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().assertIsNotEnabled()
 
-            // A type opens its lesson list, with practice / test-condition starts.
+            // With the bundled 35-lesson bank (real audio) installed, the type opens its list: the bank's lessons can be
+            // started, the fixture lesson is listed with why it cannot.
+            container.bundledListeningPacks.enabled = true
+            runBlocking { container.bundledListeningPacks.sync() }
+            container.bundledListeningPacks.enabled = false
+            scenario.recreate()
+            compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().performClick()
             waitFor { exists("Chuẩn bị tài liệu họp") }
             assertEquals(true, tagExists(ListeningTags.SETUP))
@@ -90,6 +99,7 @@ class ListeningNavigationEndToEndTest {
 
             // The Up button does the same.
             openListeningFromLearn()
+            waitFor { tagExists(ListeningTags.type(ListeningQuestionType.QUICK_RESPONSE)) }
             compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.QUICK_RESPONSE)).performScrollTo().performClick()
             waitFor { tagExists(ListeningTags.LESSONS) && exists("即時応答") }
             compose.onNode(hasContentDescription(s(R.string.common_navigate_up))).performClick()

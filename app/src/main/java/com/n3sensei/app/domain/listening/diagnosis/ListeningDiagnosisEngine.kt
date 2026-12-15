@@ -90,14 +90,15 @@ object DiagnosticExercisePlanner {
         val lessons = input.lessons.values
         val attempts = input.attempts
         if (h == ListeningHypothesis.CONVERSATIONAL_REFLEX) {
-            return if (lessons.any { it.questionType == ListeningQuestionType.QUICK_RESPONSE }) listOf(DiagnosticExercise(ExerciseKind.QUICK_CHALLENGE)) else emptyList()
+            return if (lessons.any { it.jlptType == ListeningQuestionType.QUICK_RESPONSE }) listOf(DiagnosticExercise(ExerciseKind.QUICK_CHALLENGE)) else emptyList()
         }
         val chunkDone = attempts.filter { it.answer.mode == ListeningMode.CHUNK }.mapNotNull { a -> ChunkListeningRecords.parse(a.questionId)?.let { a.lessonId to it.drillId } }.toSet()
         val dictationDone = attempts.filter { it.answer.mode == ListeningMode.DICTATION }.mapNotNull { a -> DictationRecords.itemOf(a.questionId)?.let { a.lessonId to it } }.toSet()
         val examDone = attempts.filter { it.answer.mode == ListeningMode.EXAM }.map { it.lessonId }.toSet()
         val seen = attempts.map { it.lessonId }.toSet()
         fun tagged(l: ListeningLesson, s: ListeningSkill) = s in l.skillTags || l.questions.any { s in it.skillTags }
-        val exam = { l: ListeningLesson, preferred: Boolean -> listOf(Candidate(l, DiagnosticExercise(ExerciseKind.EXAM_LESSON, l.id), preferred)).filter { l.id !in examDone } }
+        // A practice lesson has no JLPT question: never an exam exercise.
+        val exam = { l: ListeningLesson, preferred: Boolean -> listOf(Candidate(l, DiagnosticExercise(ExerciseKind.EXAM_LESSON, l.id), preferred)).filter { l.id !in examDone && l.practice == null } }
         val drills = { l: ListeningLesson, preferred: Boolean ->
             l.chunkDrills.filter { (l.id to it.id) !in chunkDone }.map { Candidate(l, DiagnosticExercise(ExerciseKind.CHUNK_DRILL, l.id, it.id), preferred) }
         }

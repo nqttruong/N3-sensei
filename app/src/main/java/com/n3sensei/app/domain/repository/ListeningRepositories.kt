@@ -1,12 +1,10 @@
 package com.n3sensei.app.domain.repository
 
-import com.n3sensei.app.domain.listening.dictation.DictationRecord
-import com.n3sensei.app.domain.listening.ListeningDifficultyReason
-import com.n3sensei.app.domain.listening.ListeningSelfReport
-
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningAnswer
 import com.n3sensei.app.domain.listening.ListeningAttempt
 import com.n3sensei.app.domain.listening.ListeningContentPack
+import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningLessonState
@@ -14,19 +12,23 @@ import com.n3sensei.app.domain.listening.ListeningLessonSummary
 import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningResultSummary
+import com.n3sensei.app.domain.listening.ListeningSelfReport
 import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
-import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
-import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
-import java.time.LocalDate
-import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
 import com.n3sensei.app.domain.listening.PackStorage
 import com.n3sensei.app.domain.listening.RecordListeningAttemptResult
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
+import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
+import com.n3sensei.app.domain.listening.session.LessonProblem
+import com.n3sensei.app.domain.listening.session.ListeningLessonCheck
+import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.validation.ListeningIssue
-import kotlinx.coroutines.flow.Flow
 import java.time.Instant
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 
 /** Listening content: installed packs and their lessons. Read-only apart from install / delete. */
 interface ListeningContentRepository {
@@ -39,14 +41,28 @@ interface ListeningContentRepository {
 
     /** Installed lessons that have Chunk Listening drills, whole (pack order). */
     suspend fun chunkDrillLessons(): List<ListeningLesson> =
-        lessons().mapNotNull { lesson(it.id) }.filter { it.chunkDrills.isNotEmpty() }
+        lessons(ListeningLessonFilter(scope = LessonScope.ALL)).mapNotNull { lesson(it.id) }.filter { it.chunkDrills.isNotEmpty() }
 
     /** Installed lessons that have dictation items, whole (pack order). */
     suspend fun dictationLessons(): List<ListeningLesson> =
-        lessons().mapNotNull { lesson(it.id) }.filter { it.dictations.isNotEmpty() }
+        lessons(ListeningLessonFilter(scope = LessonScope.ALL)).mapNotNull { lesson(it.id) }.filter { it.dictations.isNotEmpty() }
 
     /** The full lesson (script, audio, questions), or null if no installed pack has it. */
     suspend fun lesson(lessonId: String): ListeningLesson?
+
+    /** The lesson's audio and picture files that are not on the device, as problems (none known without a file check). */
+    suspend fun missingMedia(lesson: ListeningLesson): List<LessonProblem> = emptyList()
+
+    /**
+     * Every installed lesson of [scope] that cannot be practised in its own mode, with why ([ListeningLessonCheck.readiness]
+     * and [missingMedia]); a lesson that is absent is ready. Screens show no start button for these, and sessions,
+     * plans and exercises never pick them. Their learner history stays.
+     */
+    suspend fun unavailableLessons(scope: LessonScope = LessonScope.ALL): Map<String, List<LessonProblem>> {
+        val lessons = lessons(ListeningLessonFilter(scope = scope)).mapNotNull { lesson(it.id) }
+        val known = lessons.associateBy { it.id }
+        return lessons.associate { it.id to (ListeningLessonCheck.readiness(it, known) + missingMedia(it)).distinct() }.filterValues { it.isNotEmpty() }
+    }
 
     /** Content hash of each id that is installed (absent ids: not installed). */
     suspend fun contentHashes(lessonIds: Collection<String>): Map<String, String>
@@ -81,6 +97,9 @@ data class ListeningImportReport(
 
         /** Nothing written: the same version is installed. */
         UP_TO_DATE,
+
+        /** The same version is installed, but some of its files were missing or damaged: copied again from the archive (no database change). */
+        REPAIRED,
 
         /** Nothing written: a newer version is installed. */
         OLDER_VERSION,

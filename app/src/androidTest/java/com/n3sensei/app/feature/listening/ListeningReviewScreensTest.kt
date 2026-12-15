@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
@@ -72,8 +73,9 @@ class ListeningReviewScreensTest {
         playingClipId: String? = null,
     ) = AnswerReviewUi(
         lesson = lesson, selectedOptionId = "2", correct = false, assistance = ListeningAssistance(2, 0.8f, true, 0), responseTimeMs = 6_000,
-        playback = PlaybackState(), lessonPlaying = false, playingClipId = playingClipId, chunkPracticeOn = false, hasChunkAudio = true,
-        speed = PlaybackSpeed.NORMAL, extras = extras, canReport = true,
+        playback = if (playingClipId != null) PlaybackState(status = PlaybackStatus.PLAYING, itemId = playingClipId, queueSize = 1, durationMs = 2_000) else PlaybackState(),
+        lessonPlaying = false, playingClipId = playingClipId, chunkPracticeOn = false, hasChunkAudio = true,
+        speed = PlaybackSpeed.NORMAL, extras = extras, canReport = true, playingSegment = playingClipId,
     )
 
     @Test
@@ -133,7 +135,9 @@ class ListeningReviewScreensTest {
         ui = review(extras = ui.extras.copy(reasons = setOf(ListeningDifficultyReason.SOUND_RECOGNITION), reasonsSaved = true), playingClipId = "u0")
         compose.onNodeWithTag(ListeningTags.reason(ListeningDifficultyReason.SOUND_RECOGNITION)).assertIsSelected()
         compose.onNodeWithTag(ListeningTags.REASON_SAVED).assertExists()
-        compose.onNode(hasText(s(R.string.listening_segment_playing)) and hasAnyAncestor(hasTestTag(ListeningTags.utterance(0)))).assertExists()
+        // The line playing offers to pause it (and says it is playing to TalkBack).
+        compose.onNode(hasText(s(R.string.listening_pause)) and hasAnyAncestor(hasTestTag(ListeningTags.utterance(0)))).assertExists()
+        compose.onNodeWithTag(ListeningTags.segment("u0")).assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, s(R.string.listening_segment_playing)))
 
         assertEquals(
             listOf("lesson", "seg:u0", "seg:c0-0", "chunks", "speed:0.75", "vocab:v-nanji", "save:明日", "grammar:g-masu", "reason:SOUND_RECOGNITION"),

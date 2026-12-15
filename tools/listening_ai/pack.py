@@ -34,6 +34,10 @@ def main(argv=None) -> int:
     b.add_argument("--previous", type=Path, help="the previous archive of this pack: stable ids and revisions are checked")
     b.add_argument("--allow-removal", action="store_true")
     b.add_argument("--test-only", action="store_true")
+    b.add_argument("--qa-practice", action="store_true",
+                   help="test packs only: add id-only dictation and Chunk Listening items on every line with audio, to try those screens")
+    b.add_argument("--id-suffix", help="test packs only: append this to every lesson and question id (e.g. -nemo), "
+                   "so the pack can sit next to another test pack built from the same drafts")
     b.add_argument("--out", type=Path, default=REPO / "local-content/listening-packs")
     v = sub.add_parser("verify")
     v.add_argument("file", type=Path)
@@ -55,7 +59,8 @@ def main(argv=None) -> int:
             generator.setdefault("tts", []).append({"provider": r.get("provider"), "engine": r.get("engine"), "credits": r.get("credits", [])})
     spec = PackSpec(args.id, args.title, args.content_version, args.license, args.license_verified, args.description)
     try:
-        built = build(spec, args.audio, args.out, args.test_only, args.previous, args.allow_removal, generator or None)
+        built = build(spec, args.audio, args.out, args.test_only, args.previous, args.allow_removal, generator or None,
+                      qa_practice=args.qa_practice, id_suffix=args.id_suffix)
     except PackError as e:
         for p in e.problems:
             print(f"error: {p}", file=sys.stderr)

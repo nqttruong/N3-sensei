@@ -48,6 +48,7 @@ import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.player.PauseReason
 import com.n3sensei.app.domain.listening.player.PlaybackSpeed
+import com.n3sensei.app.domain.listening.player.PlaybackState
 import com.n3sensei.app.domain.listening.player.PlaybackStatus
 import com.n3sensei.app.domain.listening.session.LessonProblem
 import com.n3sensei.app.domain.listening.session.ListeningTypeSpec
@@ -143,12 +144,16 @@ internal fun ContentProblemCard(problems: List<LessonProblem>, onSkip: () -> Uni
     }
 }
 
-private fun problemRes(p: LessonProblem) = when (p) {
+internal fun problemRes(p: LessonProblem) = when (p) {
     LessonProblem.NO_QUESTION -> R.string.listening_problem_no_question
     LessonProblem.WRONG_OPTION_COUNT -> R.string.listening_problem_option_count
     LessonProblem.NO_MAIN_AUDIO -> R.string.listening_problem_no_audio
     LessonProblem.SPOKEN_OPTION_WITHOUT_AUDIO -> R.string.listening_problem_option_audio
     LessonProblem.NO_SITUATION -> R.string.listening_problem_no_situation
+    LessonProblem.AUDIO_FILE_MISSING -> R.string.listening_problem_file_missing
+    LessonProblem.IMAGE_FILE_MISSING -> R.string.listening_problem_image_missing
+    LessonProblem.NOT_A_JLPT_QUESTION -> R.string.listening_problem_not_jlpt
+    LessonProblem.PRACTICE_ITEM_UNUSABLE -> R.string.listening_problem_practice_item
 }
 
 private fun partRes(part: PlaybackPart?) = when (part) {
@@ -166,55 +171,78 @@ internal fun PlayerCard(ui: ListeningSessionUi.Active, actions: SessionActions) 
     val p = ui.playback
     N3Card(modifier = Modifier.testTag(ListeningTags.PLAYER)) {
         when (m.phase) {
-            SessionPhase.IDLE -> Caption(stringResource(R.string.listening_phase_idle))
+            SessionPhase.IDLE -> if (p.status != PlaybackStatus.ERROR) Caption(stringResource(R.string.listening_phase_idle))
             SessionPhase.PLAYING -> Caption(stringResource(R.string.listening_phase_playing))
             SessionPhase.ANSWERING -> Caption(stringResource(R.string.listening_phase_answering))
             else -> Unit
         }
+        if (ui.mockAudio) Text(stringResource(R.string.listening_mock_audio), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag(ListeningTags.MOCK_AUDIO))
         p.interruption?.let {
             InfoBanner(stringResource(if (it == PauseReason.AUDIO_BECOMING_NOISY) R.string.listening_paused_noisy else R.string.listening_paused_focus))
         }
         if (p.status == PlaybackStatus.ERROR) {
-            Text(stringResource(R.string.listening_audio_error), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(ListeningTags.AUDIO_ERROR))
+            // No Play button that cannot work: why, retry, or leave the question.
+            AudioErrorText(p)
             Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
-                OutlinedButton(onClick = actions.retryAudio) { Text(stringResource(R.string.listening_retry)) }
+                OutlinedButton(onClick = actions.retryAudio, modifier = Modifier.testTag(ListeningTags.RETRY_AUDIO)) { Text(stringResource(R.string.listening_retry)) }
                 if (!m.answered) TextButton(onClick = actions.skip, modifier = Modifier.testTag(ListeningTags.SKIP)) { Text(stringResource(R.string.listening_skip)) }
             }
+            return@N3Card
         }
-        if (ui.playingSegment == null) {
-            // Which part of the question is playing, e.g. "Phần 2/5 · Hội thoại".
-            val clip = ui.currentClip
-            if (clip != null && ui.plan.size > 1 && (m.phase == SessionPhase.PLAYING || p.isPlaying)) {
+        // One layout for the whole question and for a clip (a line, a chunk, an option): the transcript
+        // below must not move under the finger when a line starts or ends.
+        val segment = ui.playingSegment != null
+        val clip = ui.currentClip
+        when {
+            segment -> Caption(stringResource(R.string.listening_playing_segment))
+            // The bar is the part's: name the part whenever one is loaded (also once it ended).
+            clip != null && ui.plan.size > 1 -> {
+                // Which part of the question is playing, e.g. "Phần 2/5 · Hội thoại".
                 val optionNo = clip.optionId?.let { id -> ui.lesson.questions.first().options.indexOfFirst { it.id == id } + 1 }
                 val label = if (optionNo != null) stringResource(R.string.listening_part_option_n, optionNo) else stringResource(partRes(clip.part))
                 Caption(stringResource(R.string.listening_part_of, p.itemIndex + 1, ui.plan.size, label), Modifier.testTag(ListeningTags.PART))
             }
-            val duration = p.durationMs ?: ui.lesson.durationMs
-            var dragging by remember { mutableStateOf<Float?>(null) }
-            Slider(
-                value = dragging ?: (p.positionMs.toFloat() / duration.coerceAtLeast(1)).coerceIn(0f, 1f),
-                onValueChange = { dragging = it },
-                onValueChangeFinished = {
-                    dragging?.let { actions.seekTo((it * duration).toLong()) }
-                    dragging = null
-                },
-                enabled = m.canSeek,
-                modifier = Modifier.fillMaxWidth().testTag(ListeningTags.SEEK),
-            )
-            Row {
-                Caption(formatDuration(p.positionMs) + " / " + formatDuration(duration), Modifier.weight(1f))
-                if (p.status == PlaybackStatus.LOADING) Caption(stringResource(R.string.listening_audio_loading))
+            else -> Caption(stringResource(R.string.listening_whole_question))
+        }
+        // Position and duration are the player's: of the question item, or of the clip.
+        val duration = p.durationMs ?: if (segment) 0L else ui.lesson.durationMs
+        var dragging by remember { mutableStateOf<Float?>(null) }
+        Slider(
+            value = dragging ?: (p.positionMs.toFloat() / duration.coerceAtLeast(1)).coerceIn(0f, 1f),
+            onValueChange = { dragging = it },
+            onValueChangeFinished = {
+                dragging?.let { actions.seekTo((it * duration).toLong()) }
+                dragging = null
+            },
+            enabled = m.canSeek && !segment,
+            modifier = Modifier.fillMaxWidth().testTag(ListeningTags.SEEK),
+        )
+        Row {
+            Caption(formatDuration(p.positionMs) + " / " + formatDuration(duration), Modifier.weight(1f))
+            when (p.status) {
+                PlaybackStatus.LOADING -> Caption(stringResource(R.string.listening_audio_loading))
+                PlaybackStatus.ENDED -> Caption(stringResource(R.string.listening_state_ended))
+                else -> Unit
             }
-        } else {
-            Caption(stringResource(R.string.listening_playing_segment))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s), verticalAlignment = Alignment.CenterVertically) {
             val canPlay = m.phase == SessionPhase.IDLE || m.phase == SessionPhase.PLAYING || m.phase == SessionPhase.REVIEW
             if (p.isPlaying) {
                 Button(onClick = actions.pause, modifier = Modifier.testTag(ListeningTags.PLAY)) { Text(stringResource(R.string.listening_pause)) }
-            } else {
-                Button(onClick = actions.play, enabled = canPlay && p.status != PlaybackStatus.ERROR, modifier = Modifier.testTag(ListeningTags.PLAY)) {
-                    Text(stringResource(if (m.phase == SessionPhase.IDLE) R.string.listening_play else R.string.listening_resume_play))
+            } else if (canPlay) {
+                // No greyed Play while answering: "Nghe lại" is the way to hear it again then.
+                val loading = p.status == PlaybackStatus.LOADING && ui.playingSegment == null && m.phase == SessionPhase.PLAYING
+                Button(onClick = actions.play, enabled = !loading, modifier = Modifier.testTag(ListeningTags.PLAY)) {
+                    Text(
+                        stringResource(
+                            when {
+                                loading -> R.string.listening_audio_loading
+                                m.phase == SessionPhase.IDLE -> R.string.listening_play
+                                p.status == PlaybackStatus.ENDED && ui.playingSegment == null -> R.string.listening_play_again
+                                else -> R.string.listening_resume_play
+                            },
+                        ),
+                    )
                 }
             }
             OutlinedButton(onClick = actions.replay, enabled = m.canReplay, modifier = Modifier.testTag(ListeningTags.REPLAY)) { Text(stringResource(R.string.listening_replay)) }
@@ -279,10 +307,11 @@ internal fun QuestionCard(ui: ListeningSessionUi.Active, actions: SessionActions
                 val canHear = option.audio != null && (m.phase == SessionPhase.REVIEW || (practice && m.phase == SessionPhase.ANSWERING))
                 if (canHear) {
                     val id = ListeningSessionViewModel.optionSegment(option.id)
-                    TextButton(
+                    SegmentButton(
+                        segmentPlayState(id, ui.playingSegment, ui.playback), R.string.listening_hear_option,
                         onClick = { actions.playSegment(id) },
                         modifier = Modifier.testTag(ListeningTags.segment(id)).semantics { contentDescription = "${i + 1}" },
-                    ) { Text(stringResource(R.string.listening_hear_option)) }
+                    )
                 }
             }
         }
@@ -309,13 +338,13 @@ internal fun TranscriptCard(ui: ListeningSessionUi.Active, actions: SessionActio
     N3Card(modifier = Modifier.testTag(ListeningTags.TRANSCRIPT)) {
         Text(stringResource(R.string.listening_transcript), style = MaterialTheme.typography.titleMedium)
         if (!m.answered) Caption(stringResource(R.string.listening_transcript_counts_as_help))
-        ui.lesson.utterances.forEach { u -> UtteranceRow(ui.lesson, u.index, m.answered, ui.playingSegment, actions) }
+        ui.lesson.utterances.forEach { u -> UtteranceRow(ui.lesson, u.index, m.answered, ui.playingSegment, ui.playback, actions) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun UtteranceRow(lesson: ListeningLesson, index: Int, answered: Boolean, playing: String?, actions: SessionActions) {
+private fun UtteranceRow(lesson: ListeningLesson, index: Int, answered: Boolean, playing: String?, playback: PlaybackState, actions: SessionActions) {
     val u = lesson.utterances[index]
     val speaker = lesson.speakers.firstOrNull { it.id == u.speakerId }?.label
     Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
@@ -323,9 +352,7 @@ private fun UtteranceRow(lesson: ListeningLesson, index: Int, answered: Boolean,
             Text((speaker?.let { "$it：" } ?: "") + u.text, style = MaterialTheme.typography.bodyLarge.japanese(), modifier = Modifier.weight(1f))
             if (u.audio != null) {
                 val id = ListeningSessionViewModel.utteranceSegment(index)
-                TextButton(onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id))) {
-                    Text(stringResource(if (playing == id) R.string.listening_segment_playing else R.string.listening_play_line))
-                }
+                SegmentButton(segmentPlayState(id, playing, playback), R.string.listening_play_line, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
             }
         }
         if (answered) u.translationVi?.let { Caption(it) }
@@ -334,12 +361,7 @@ private fun UtteranceRow(lesson: ListeningLesson, index: Int, answered: Boolean,
             FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
                 chunks.forEach { (c, chunk) ->
                     val id = ListeningSessionViewModel.chunkSegment(index, c)
-                    FilterChip(
-                        selected = playing == id,
-                        onClick = { actions.playSegment(id) },
-                        label = { Text(chunk.text, style = MaterialTheme.typography.labelLarge.japanese()) },
-                        modifier = Modifier.testTag(ListeningTags.segment(id)),
-                    )
+                    ChunkChip(chunk.text, segmentPlayState(id, playing, playback), onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
                 }
             }
         }

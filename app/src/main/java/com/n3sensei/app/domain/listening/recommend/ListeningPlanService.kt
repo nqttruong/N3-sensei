@@ -1,7 +1,9 @@
 package com.n3sensei.app.domain.listening.recommend
 
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningAttempt
 import com.n3sensei.app.domain.listening.ListeningLesson
+import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.chunk.ChunkListeningRecords
 import com.n3sensei.app.domain.listening.diagnosis.ListeningDiagnosisService
@@ -10,9 +12,9 @@ import com.n3sensei.app.domain.listening.skill.ListeningSkillTracker
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import com.n3sensei.app.domain.repository.ListeningProgressRepository
 import com.n3sensei.app.domain.repository.UserPreferencesRepository
-import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.LocalDate
+import kotlinx.coroutines.flow.first
 
 /** Where the plan settings live (the user preferences in the app; a field in tests). */
 interface ListeningPlanSettingsStore {
@@ -44,7 +46,11 @@ class ListeningPlanService(
         val date = LocalDate.now(clock)
         val count = progress.attemptCount()
         val stored = progress.storedPlan(date)
-        val installed = content.lessons()
+        // Practice lessons too: their drills and dictation items are candidates (never exam lessons, see ListeningRecommender).
+        // Only what can be practised now (content complete for its kind, files on the device): a plan never offers an
+        // item that would open on "missing content", and a stored plan pointing at one is made again.
+        val notReady = content.unavailableLessons()
+        val installed = content.lessons(ListeningLessonFilter(scope = LessonScope.ALL)).filter { it.id !in notReady }
         if (!renew && stored != null && stored.configVersion == recommender.config.version && stored.minutes == s.minutes && stored.sourceAttempts == count &&
             !outdatedByContent(stored, installed.mapTo(HashSet()) { it.id })
         ) return stored

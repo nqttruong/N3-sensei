@@ -5,6 +5,7 @@ import com.n3sensei.app.domain.listening.AudioRange
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningPackInfo
+import com.n3sensei.app.domain.listening.ListeningPracticeKind
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.OptionPresentation
 
@@ -33,6 +34,9 @@ enum class ListeningIssueCode {
     WRONG_OPTION_PRESENTATION,
     NO_UTTERANCE,
     NO_QUESTION,
+
+    /** A practice lesson with a JLPT question, or without the drill / dictation item it is made of. */
+    BAD_PRACTICE_LESSON,
     NO_MAIN_AUDIO,
     BAD_MEDIA_FILE,
     DURATION_MISMATCH,
@@ -161,7 +165,7 @@ object ListeningPackValidator {
             installed.lessonOwners[lesson.id]?.takeIf { it != info.id }?.let { error(ListeningIssueCode.ID_OF_ANOTHER_PACK, "$lp.id", "${lesson.id} ∈ $it") }
             if (lesson.jlptLevel != info.jlptLevel) error(ListeningIssueCode.LEVEL_MISMATCH, "$lp.jlptLevel", lesson.jlptLevel)
             if (lesson.difficulty !in 1..5) error(ListeningIssueCode.DIFFICULTY_OUT_OF_RANGE, "$lp.difficulty", lesson.difficulty.toString())
-            if (lesson.optionPresentation != lesson.questionType.optionPresentation) {
+            if (lesson.practice == null && lesson.optionPresentation != lesson.questionType.optionPresentation) {
                 error(ListeningIssueCode.WRONG_OPTION_PRESENTATION, "$lp.optionPresentation", "${lesson.questionType} → ${lesson.questionType.optionPresentation}")
             }
             text(lesson.topic, "$lp.topic"); text(lesson.title, "$lp.title"); text(lesson.situationVi, "$lp.situationVi")
@@ -214,7 +218,11 @@ object ListeningPackValidator {
             }
 
             // Questions
-            if (lesson.questions.isEmpty()) error(ListeningIssueCode.NO_QUESTION, "$lp.questions")
+            when (lesson.practice) {
+                null -> if (lesson.questions.isEmpty()) error(ListeningIssueCode.NO_QUESTION, "$lp.questions")
+                ListeningPracticeKind.CHUNK_LISTENING -> if (lesson.questions.isNotEmpty() || lesson.chunkDrills.isEmpty()) error(ListeningIssueCode.BAD_PRACTICE_LESSON, "$lp.practice", "CHUNK_LISTENING: drills, no question")
+                ListeningPracticeKind.DICTATION -> if (lesson.questions.isNotEmpty() || lesson.dictations.isEmpty()) error(ListeningIssueCode.BAD_PRACTICE_LESSON, "$lp.practice", "DICTATION: dictation items, no question")
+            }
             lesson.questions.forEachIndexed { qi, q ->
                 val qp = "$lp.questions[$qi]"
                 if (!ID.matches(q.id)) error(ListeningIssueCode.INVALID_ID, "$qp.id", q.id)

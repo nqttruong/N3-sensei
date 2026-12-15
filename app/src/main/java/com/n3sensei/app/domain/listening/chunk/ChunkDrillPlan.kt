@@ -10,6 +10,9 @@ import com.n3sensei.app.domain.listening.ListeningUtterance
 /** Why a drill (or one of its parts) cannot be played as written. */
 enum class DrillProblem(val blocking: Boolean) {
     NO_UTTERANCE(true),
+
+    /** The audio file is not on the device (set by the screen, which can check files). */
+    AUDIO_FILE_MISSING(true),
     TOO_FEW_CHUNKS(true),
     NO_SENTENCE_AUDIO(true),
     CHUNK_WITHOUT_AUDIO(true),

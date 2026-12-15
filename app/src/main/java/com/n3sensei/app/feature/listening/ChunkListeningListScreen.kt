@@ -59,7 +59,8 @@ data class ChunkDrillEntry(
     val lessonId: String,
     val drillId: String,
     val lessonTitle: String,
-    val questionType: ListeningQuestionType,
+    /** Null for a practice lesson (not a JLPT question). */
+    val questionType: ListeningQuestionType?,
     val difficulty: Int,
     val chunkCount: Int,
     val hasTransfer: Boolean,
@@ -97,6 +98,8 @@ class ChunkListeningListViewModel(
         val known = lessons.associateBy { it.id }.toMutableMap<String, ListeningLesson>()
         lessons.flatMap { l -> l.chunkDrills.mapNotNull { it.transfer?.lessonId } }.distinct().filter { it !in known }
             .forEach { id -> content.lesson(id)?.let { known[id] = it } }
+        // Files on the device: a drill whose audio is missing cannot be started.
+        val mediaOk = lessons.filter { content.missingMedia(it).isEmpty() }.mapTo(HashSet()) { it.id }
         val attempts = progress.attemptsOfMode(ListeningMode.CHUNK)
         val counted = ChunkListeningEvidence.countable(attempts)
         val byDrill: Map<Pair<String, String>, List<Pair<ListeningAttempt, ChunkListeningRecords.ItemRef>>> = attempts
@@ -107,8 +110,8 @@ class ChunkListeningListViewModel(
                 val plan = ChunkDrillPlan.of(l, d, known)
                 val done = byDrill[l.id to d.id].orEmpty()
                 ChunkDrillEntry(
-                    lessonId = l.id, drillId = d.id, lessonTitle = l.title, questionType = l.questionType, difficulty = l.difficulty,
-                    chunkCount = plan.map?.chunks?.size ?: 0, hasTransfer = plan.transfer != null, usable = plan.usable,
+                    lessonId = l.id, drillId = d.id, lessonTitle = l.title, questionType = l.jlptType, difficulty = l.difficulty,
+                    chunkCount = plan.map?.chunks?.size ?: 0, hasTransfer = plan.transfer != null, usable = plan.usable && l.id in mediaOk,
                     finishedRuns = done.count { it.second.kind == ChunkItem.Kind.SENTENCE },
                     newSentenceResult = done.firstOrNull { it.second.kind == ChunkItem.Kind.TRANSFER && it.first.requestId in counted }?.first?.correct,
                 )
@@ -176,7 +179,7 @@ private fun DrillCard(d: ChunkDrillEntry, onClick: () -> Unit) {
             .clickable(enabled = d.usable, role = Role.Button, onClick = onClick),
     ) {
         Text(d.lessonTitle, style = MaterialTheme.typography.titleMedium)
-        Caption(stringResource(R.string.chunk_drill_meta, stringResource(listeningTypeLabel(d.questionType)), d.chunkCount, d.difficulty))
+        Caption(stringResource(R.string.chunk_drill_meta, stringResource(d.questionType?.let(::listeningTypeLabel) ?: R.string.listening_practice_lesson), d.chunkCount, d.difficulty))
         androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             when {
                 !d.usable -> Tag(stringResource(R.string.chunk_drill_unusable))

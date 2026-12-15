@@ -42,7 +42,8 @@ class ListeningTypeSpecTest {
             assertTrue("$t", LessonProblem.NO_MAIN_AUDIO in ListeningLessonCheck.problems(lesson.copy(audio = emptyList())))
             assertTrue("$t", ListeningPlaybackPlan.of(lesson.copy(audio = emptyList())).isEmpty())
         }
-        val expression = ListeningTestData.lesson("e", ListeningQuestionType.EXPRESSION).copy(situationVi = null)
+        // 発話表現 needs its picture: a written situation alone is not the item.
+        val expression = ListeningTestData.lesson("e", ListeningQuestionType.EXPRESSION).copy(images = emptyList())
         assertTrue(LessonProblem.NO_SITUATION in ListeningLessonCheck.problems(expression))
         val spoken = ListeningTestData.lesson("s", ListeningQuestionType.QUICK_RESPONSE)
         val q = spoken.questions.first()

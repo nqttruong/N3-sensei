@@ -298,6 +298,26 @@ class ListeningMigrationTest {
         }
     }
 
+    /** 28 → 29: one nullable column (practice lessons); every installed lesson stays a JLPT question, every row unchanged. */
+    @Test
+    fun v28ToV29_addsThePracticeKindColumn_nullForEveryLesson_andEveryV28RowIsUnchanged() {
+        val v28 = schema(28)
+        val before = helper.createDatabase(name, 28).use { db ->
+            db.execSQL("PRAGMA foreign_keys = ON")
+            fill(db, v28)
+            digests(db, v28)
+        }
+        assertTrue("every v28 table holds rows", before.filterKeys { it != "listening_daily_plans" }.values.none { it.startsWith("0:") })
+        helper.runMigrationsAndValidate(name, 29, true, N3Migrations.MIGRATION_28_29).use { db ->
+            assertEquals(before, digests(db, v28))
+            assertEquals(v28.map { it.name }.toSet(), schema(29).map { it.name }.toSet())
+            assertTrue(count(db, "SELECT COUNT(*) FROM listening_lessons") > 0)
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM listening_lessons WHERE practice_kind IS NOT NULL"))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM pragma_foreign_key_check"))
+            db.query("PRAGMA integrity_check").use { c -> c.moveToFirst(); assertEquals("ok", c.getString(0)) }
+        }
+    }
+
     @Test
     fun v16ToV22_theWholeChainRuns_andKeepsTheV16Rows() {
         val v16 = schema(16)

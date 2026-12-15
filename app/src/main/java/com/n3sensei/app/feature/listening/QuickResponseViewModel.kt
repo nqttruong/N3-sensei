@@ -3,6 +3,7 @@ package com.n3sensei.app.feature.listening
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningAnswer
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningLessonFilter
@@ -37,6 +38,9 @@ import com.n3sensei.app.domain.listening.session.SessionPhase
 import com.n3sensei.app.domain.listening.session.SlotProgress
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import com.n3sensei.app.domain.repository.ListeningProgressRepository
+import java.time.Clock
+import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -47,9 +51,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.time.Clock
-import java.time.Instant
-import java.util.UUID
 
 /** What the quick-response screen shows. */
 sealed interface QuickResponseUi {
@@ -190,7 +191,11 @@ class QuickResponseViewModel(
     fun retrySave() = dispatch(SessionEvent.RetrySave)
 
     /** Review: one line or one option again ("u0", "o2"…). */
-    fun playSegment(segmentId: String) = dispatch(SessionEvent.PlaySegment(segmentId))
+    /** A line or option: tapping the one loaded pauses or resumes it, any other starts it. */
+    fun playSegment(segmentId: String) {
+        if (player.toggleCurrent(playingSegment, segmentId)) return publish()
+        dispatch(SessionEvent.PlaySegment(segmentId))
+    }
 
     /** Leave a line whose content or audio is unusable (only offered then). */
     fun skip() {
@@ -284,7 +289,10 @@ class QuickResponseViewModel(
                 null
             }
         }
-        val lessons = content.lessons(ListeningLessonFilter(questionType = ListeningQuestionType.QUICK_RESPONSE)).mapNotNull { content.lesson(it.id) }
+        // Only lines that can be practised: content complete and files on the device.
+        val notReady = content.unavailableLessons(LessonScope.JLPT)
+        val lessons = content.lessons(ListeningLessonFilter(questionType = ListeningQuestionType.QUICK_RESPONSE))
+            .filter { it.id !in notReady }.mapNotNull { content.lesson(it.id) }
         val history = progress.attemptsOfMode(ListeningMode.QUICK_RESPONSE).groupBy { it.lessonId }
             .mapValues { (_, list) -> QuickResponseHistory(list.size, list.last().correct) }
         val chosen = QuickResponsePlanner.select(lessons, requested, history)
@@ -313,6 +321,7 @@ class QuickResponseViewModel(
         lastSaved = -1L to -1
         problems = ListeningLessonCheck.problems(l)
         if (queue.isEmpty() && LessonProblem.NO_MAIN_AUDIO !in problems) problems = problems + LessonProblem.NO_MAIN_AUDIO
+        if (problems.isEmpty() && audio?.filesMissing(player) == true) problems = problems + LessonProblem.AUDIO_FILE_MISSING
         player.setSpeed(state.speed)
         if (problems.isEmpty()) {
             lessonLoaded = true

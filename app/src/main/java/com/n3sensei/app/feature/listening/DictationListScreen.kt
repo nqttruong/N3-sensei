@@ -56,7 +56,8 @@ data class DictationEntry(
     val lessonId: String,
     val itemId: String,
     val lessonTitle: String,
-    val questionType: ListeningQuestionType,
+    /** Null for a practice lesson (not a JLPT question). */
+    val questionType: ListeningQuestionType?,
     val difficulty: Int,
     val hasSimilar: Boolean,
     val usable: Boolean,
@@ -93,6 +94,8 @@ class DictationListViewModel(
         val known = lessons.associateBy { it.id }.toMutableMap<String, ListeningLesson>()
         lessons.flatMap { l -> l.dictations.mapNotNull { it.similarLessonId } }.distinct().filter { it !in known }
             .forEach { id -> content.lesson(id)?.let { known[id] = it } }
+        // Files on the device: an item whose audio is missing cannot be started.
+        val mediaOk = lessons.filter { content.missingMedia(it).isEmpty() }.mapTo(HashSet()) { it.id }
         val attempts = progress.attemptsOfMode(ListeningMode.DICTATION)
         val records = progress.dictationRecords().associateBy { it.requestId }
         val byItem = attempts.groupBy { it.lessonId to DictationRecords.itemOf(it.questionId) }
@@ -101,8 +104,8 @@ class DictationListViewModel(
                 val plan = DictationPlan.of(l, d, known)
                 val done = byItem[l.id to d.id].orEmpty()
                 DictationEntry(
-                    lessonId = l.id, itemId = d.id, lessonTitle = l.title, questionType = l.questionType, difficulty = l.difficulty,
-                    hasSimilar = plan.similar != null, usable = plan.usable, attempts = done.size,
+                    lessonId = l.id, itemId = d.id, lessonTitle = l.title, questionType = l.jlptType, difficulty = l.difficulty,
+                    hasSimilar = plan.similar != null, usable = plan.usable && l.id in mediaOk, attempts = done.size,
                     firstListening = done.firstOrNull { it.attemptNumber == 1 }?.let { records[it.requestId]?.listeningAccuracy },
                 )
             }
@@ -169,7 +172,7 @@ private fun ItemCard(d: DictationEntry, onClick: () -> Unit) {
             .clickable(enabled = d.usable, role = Role.Button, onClick = onClick),
     ) {
         Text(d.lessonTitle, style = MaterialTheme.typography.titleMedium)
-        Caption(stringResource(R.string.dictation_item_meta, stringResource(listeningTypeLabel(d.questionType)), d.difficulty))
+        Caption(stringResource(R.string.dictation_item_meta, stringResource(d.questionType?.let(::listeningTypeLabel) ?: R.string.listening_practice_lesson), d.difficulty))
         Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             when {
                 !d.usable -> Tag(stringResource(R.string.dictation_item_unusable))

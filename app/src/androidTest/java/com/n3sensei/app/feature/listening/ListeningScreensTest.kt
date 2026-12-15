@@ -334,6 +334,32 @@ class ListeningScreensTest {
     }
 
     @Test
+    fun session_lineButton_pausesAndResumes_mockAudioIsSaid_andAMissingFileReplacesPlay() {
+        val m = ListeningSessionState(SessionConditions.PRACTICE, 0, 1, SessionPhase.PLAYING, SlotProgress(listenCount = 1, transcriptShown = true))
+        val playing = PlaybackState(status = PlaybackStatus.PLAYING, itemId = "u1", queueSize = 1, positionMs = 1_000, durationMs = 2_500)
+        var ui by mutableStateOf<ListeningSessionUi>(active(m, playing, segment = "u1"))
+        val calls = mutableListOf<String>()
+        compose.setContent { N3SenseiTheme { ListeningSessionContent(ui, SessionActions(playSegment = { calls += it })) } }
+        // Playing: the line's own button pauses it; the bar shows the clip's real time.
+        compose.onNodeWithTag(ListeningTags.segment("u1")).performScrollTo().assertTextContains(s(R.string.listening_pause)).performClick()
+        assertEquals(listOf("u1"), calls)
+        compose.onNodeWithText("0:01 / 0:03").assertExists()
+        // Paused: "Nghe tiếp".
+        ui = active(m, playing.copy(status = PlaybackStatus.READY), segment = "u1")
+        compose.onNodeWithTag(ListeningTags.segment("u1")).performScrollTo().assertTextContains(s(R.string.listening_segment_resume))
+        // Another line is still ready to start.
+        compose.onNodeWithTag(ListeningTags.segment("u0")).assertTextContains(s(R.string.listening_play_line))
+        // Mock tones are said, on the player.
+        ui = (active(m) as ListeningSessionUi.Active).copy(mockAudio = true)
+        compose.onNodeWithTag(ListeningTags.MOCK_AUDIO).performScrollTo().assertIsDisplayed()
+        // A missing file: the reason and Skip, no player.
+        ui = (active(m) as ListeningSessionUi.Active).copy(problems = listOf(com.n3sensei.app.domain.listening.session.LessonProblem.AUDIO_FILE_MISSING))
+        compose.onNodeWithText(s(R.string.listening_problem_file_missing), substring = true).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.SKIP).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.PLAY).assertDoesNotExist()
+    }
+
+    @Test
     fun session_showsInterruptionsErrorsSavingFailuresAndCompletion() {
         val m = ListeningSessionState(SessionConditions.PRACTICE, 0, 1, SessionPhase.PLAYING, SlotProgress(listenCount = 1))
         var ui by mutableStateOf<ListeningSessionUi>(active(m, PlaybackState(status = PlaybackStatus.READY, itemId = "main", interruption = PauseReason.AUDIO_BECOMING_NOISY)))
@@ -342,9 +368,10 @@ class ListeningScreensTest {
         compose.onNodeWithText(s(R.string.listening_paused_noisy)).assertIsDisplayed()
 
         ui = active(m, PlaybackState(status = PlaybackStatus.ERROR, itemId = "main", error = "ERROR_CODE_IO_FILE_NOT_FOUND"))
-        compose.onNodeWithText(s(R.string.listening_audio_error)).assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.PLAY).assertIsNotEnabled()
-        compose.onNodeWithText(s(R.string.listening_retry)).performClick()
+        // Why (the file is missing), retry or skip: no Play button that cannot work.
+        compose.onNodeWithText(s(R.string.listening_audio_file_missing)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.PLAY).assertDoesNotExist()
+        compose.onNodeWithTag(ListeningTags.RETRY_AUDIO).performClick()
 
         ui = active(m.copy(phase = SessionPhase.SUBMITTED, progress = m.progress.copy(selectedOptionId = "1", correct = true, saveFailed = true)))
         compose.onNodeWithText(s(R.string.listening_save_failed)).performScrollTo().assertIsDisplayed()

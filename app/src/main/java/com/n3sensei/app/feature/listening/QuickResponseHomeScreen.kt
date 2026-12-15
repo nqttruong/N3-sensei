@@ -34,6 +34,7 @@ import com.n3sensei.app.core.designsystem.component.Tag
 import com.n3sensei.app.core.designsystem.component.TagTone
 import com.n3sensei.app.core.designsystem.theme.N3Spacing
 import com.n3sensei.app.core.ui.state.LoadingContent
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningMode
@@ -48,11 +49,11 @@ import com.n3sensei.app.domain.listening.quick.QuickTally
 import com.n3sensei.app.domain.listening.quick.ReflexVerdict
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import com.n3sensei.app.domain.repository.ListeningProgressRepository
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /** The quick-response session left open: [answered] of [total] lines done. */
 data class OpenQuickSession(val answered: Int, val total: Int, val setup: QuickResponseSetup)
@@ -72,8 +73,10 @@ data class QuickResponseHomeData(
 /** Loads what the quick-response screens show: installed lines, every quick answer stored (with its session's mode), the open session. */
 object QuickResponseData {
     suspend fun load(content: ListeningContentRepository, progress: ListeningProgressRepository): QuickResponseHomeData {
+        // Lines that can be practised (content complete, files on the device): what a session can take.
+        val notReady = content.unavailableLessons(LessonScope.JLPT)
         val lines = content.lessons(ListeningLessonFilter(questionType = ListeningQuestionType.QUICK_RESPONSE))
-            .mapNotNull { content.lesson(it.id) }.filter { it.questions.isNotEmpty() }
+            .filter { it.id !in notReady }.mapNotNull { content.lesson(it.id) }.filter { it.questions.isNotEmpty() }
         val byId = lines.associateBy { it.id }
         val attempts = progress.attemptsOfMode(ListeningMode.QUICK_RESPONSE)
         val modes = attempts.mapNotNull { it.answer.sessionId }.distinct()

@@ -205,7 +205,7 @@ abstract class N3Database : RoomDatabase() {
     abstract fun listeningDao(): ListeningDao
 
     companion object {
-        const val VERSION = 28
+        const val VERSION = 29
         const val NAME = "n3sensei.db"
 
         /**

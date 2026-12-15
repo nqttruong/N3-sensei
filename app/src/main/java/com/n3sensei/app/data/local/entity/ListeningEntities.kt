@@ -9,6 +9,7 @@ import com.n3sensei.app.domain.listening.AudioRole
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.listening.ListeningMode
+import com.n3sensei.app.domain.listening.ListeningPracticeKind
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkill
@@ -73,6 +74,8 @@ data class ListeningLessonEntity(
     @ColumnInfo(name = "chunk_drills_json", defaultValue = "[]") val chunkDrillsJson: String = "[]",
     /** The lesson's dictation items (v24 → v25; "[]" for none). */
     @ColumnInfo(name = "dictations_json", defaultValue = "[]") val dictationsJson: String = "[]",
+    /** Set for a practice lesson (v28 → v29): not a JLPT question, only its drills or dictation items are practised. */
+    @ColumnInfo(name = "practice_kind") val practiceKind: ListeningPracticeKind? = null,
 )
 
 /**

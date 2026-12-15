@@ -331,8 +331,8 @@ class ListeningSessionViewModelTest {
         override fun observePacks(): Flow<List<ListeningContentPack>> = flowOf(listOf(pack))
         override suspend fun pack(packId: String): ListeningContentPack? = pack.takeIf { it.id == packId }
         override suspend fun lessons(filter: ListeningLessonFilter): List<ListeningLessonSummary> =
-            lessons.filter { filter.questionType == null || it.questionType == filter.questionType }.map {
-                ListeningLessonSummary(it.id, it.packId, it.revision, it.questionType, it.difficulty, it.topic, it.title, it.durationMs, 1, it.reviewStatus, it.contentHash)
+            lessons.filter { filter.scope.includes(it.practice) && (filter.questionType == null || it.questionType == filter.questionType) }.map {
+                ListeningLessonSummary(it.id, it.packId, it.revision, it.questionType, it.difficulty, it.topic, it.title, it.durationMs, 1, it.reviewStatus, it.contentHash, it.practice)
             }
         override suspend fun lesson(lessonId: String): ListeningLesson? = lessons.firstOrNull { it.id == lessonId }
         override suspend fun contentHashes(lessonIds: Collection<String>): Map<String, String> = hashes.filterKeys { it in lessonIds }

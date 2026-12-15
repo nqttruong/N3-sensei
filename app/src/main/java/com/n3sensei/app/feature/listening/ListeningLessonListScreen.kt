@@ -2,18 +2,18 @@ package com.n3sensei.app.feature.listening
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -38,6 +38,7 @@ import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningLessonSummary
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.session.DifficultyBand
+import com.n3sensei.app.domain.listening.session.LessonProblem
 import com.n3sensei.app.domain.listening.session.SessionConditions
 import com.n3sensei.app.domain.listening.session.SessionSetup
 
@@ -49,7 +50,9 @@ fun ListeningLessonListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val setup by viewModel.setup.collectAsStateWithLifecycle()
-    ListeningLessonListContent(viewModel.type, state, viewModel::retry, modifier, setup, viewModel::updateSetup, onStart)
+    val mockPacks by viewModel.mockPackIds.collectAsStateWithLifecycle()
+    val unavailable by viewModel.unavailable.collectAsStateWithLifecycle()
+    ListeningLessonListContent(viewModel.type, state, viewModel::retry, modifier, setup, viewModel::updateSetup, onStart, mockPacks, unavailable)
 }
 
 /**
@@ -66,6 +69,8 @@ fun ListeningLessonListContent(
     setup: SessionSetup = SessionSetup(),
     onSetup: (SessionSetup) -> Unit = {},
     onStart: (lessonId: String?, setup: SessionSetup) -> Unit = { _, _ -> },
+    mockPackIds: Set<String> = emptySet(),
+    unavailable: Map<String, List<LessonProblem>> = emptyMap(),
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.LESSONS)) {
         when (state) {
@@ -75,7 +80,7 @@ fun ListeningLessonListContent(
                 emptyMessage = stringResource(R.string.listening_type_empty),
                 notFoundMessage = stringResource(R.string.listening_type_unknown),
                 onRetry = onRetry,
-            ) { lessons -> LessonList(checkNotNull(type), lessons, setup, onSetup, onStart) }
+            ) { lessons -> LessonList(checkNotNull(type), lessons, setup, onSetup, onStart, mockPackIds, unavailable) }
         }
     }
 }
@@ -87,8 +92,12 @@ private fun LessonList(
     setup: SessionSetup,
     onSetup: (SessionSetup) -> Unit,
     onStart: (String?, SessionSetup) -> Unit,
+    mockPackIds: Set<String>,
+    unavailable: Map<String, List<LessonProblem>>,
 ) {
-    val selected = setup.select(lessons)
+    // A session takes only lessons that can be practised; the others are listed with why, without a start button.
+    val ready = lessons.filter { it.id !in unavailable }
+    val selected = setup.select(ready)
     val shown = setup.copy(count = null).select(lessons)
     LazyColumn(
         contentPadding = PaddingValues(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
@@ -101,11 +110,11 @@ private fun LessonList(
                 Caption(stringResource(instructionRes(type)))
             }
         }
-        item(key = "setup") { SetupCard(lessons, setup, onSetup, selected.size) { onStart(null, setup) } }
+        item(key = "setup") { SetupCard(ready, setup, onSetup, selected.size) { onStart(null, setup) } }
         if (shown.isEmpty()) {
             item(key = "none") { Caption(stringResource(R.string.listening_setup_no_match)) }
         }
-        items(shown, key = { it.id }) { lesson -> LessonCard(lesson) { onStart(lesson.id, setup.copy(conditions = it)) } }
+        items(shown, key = { it.id }) { lesson -> LessonCard(lesson, mockAudio = lesson.packId in mockPackIds, problems = unavailable[lesson.id].orEmpty()) { onStart(lesson.id, setup.copy(conditions = it)) } }
     }
 }
 
@@ -196,16 +205,29 @@ internal fun topicLabel(topic: String): String {
 }
 
 @Composable
-private fun LessonCard(lesson: ListeningLessonSummary, onStart: (SessionConditions) -> Unit) {
+private fun LessonCard(lesson: ListeningLessonSummary, mockAudio: Boolean, problems: List<LessonProblem>, onStart: (SessionConditions) -> Unit) {
     N3Card(modifier = Modifier.testTag(ListeningTags.lesson(lesson.id))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(lesson.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             if (lesson.reviewStatus != ContentReviewStatus.APPROVED) Tag(stringResource(R.string.listening_lesson_unreviewed))
         }
+        // Same drafts can exist with mock tones and with a real voice: say which one this is.
+        if (mockAudio) Caption(stringResource(R.string.listening_mock_audio), Modifier.testTag(ListeningTags.MOCK_AUDIO))
         Caption(stringResource(R.string.listening_lesson_meta, lesson.difficulty, formatDuration(lesson.durationMs), lesson.questionCount) + " · " + topicLabel(lesson.topic))
-        Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
-            TextButton(onClick = { onStart(SessionConditions.PRACTICE) }) { Text(stringResource(R.string.listening_start_practice)) }
-            TextButton(onClick = { onStart(SessionConditions.EXAM) }) { Text(stringResource(R.string.listening_start_exam)) }
+        if (problems.isNotEmpty()) {
+            val reasons = problems.map { stringResource(problemRes(it)) }
+            Text(
+                stringResource(R.string.listening_lesson_unavailable, reasons.joinToString(" ")),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag(ListeningTags.lessonUnavailable(lesson.id)),
+            )
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+                TextButton(onClick = { onStart(SessionConditions.PRACTICE) }, modifier = Modifier.testTag(ListeningTags.lessonStart(lesson.id))) {
+                    Text(stringResource(R.string.listening_start_practice))
+                }
+                TextButton(onClick = { onStart(SessionConditions.EXAM) }) { Text(stringResource(R.string.listening_start_exam)) }
+            }
         }
     }
 }

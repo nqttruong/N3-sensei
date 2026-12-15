@@ -1,15 +1,14 @@
 package com.n3sensei.app.data.repository
 
-import com.n3sensei.app.domain.listening.dictation.DictationRecord
-import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
-import com.n3sensei.app.domain.listening.ListeningDifficultyReason
-import com.n3sensei.app.domain.listening.ListeningSelfReport
-import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
+import com.n3sensei.app.data.importing.ListeningMediaFiles
 import com.n3sensei.app.data.local.dao.ListeningDao
 import com.n3sensei.app.data.local.dao.ListeningRecordRow
+import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
+import com.n3sensei.app.domain.listening.LessonScope
 import com.n3sensei.app.domain.listening.ListeningAnswer
 import com.n3sensei.app.domain.listening.ListeningAttempt
 import com.n3sensei.app.domain.listening.ListeningContentPack
+import com.n3sensei.app.domain.listening.ListeningDifficultyReason
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningLessonState
@@ -18,27 +17,45 @@ import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.ListeningPackInfo
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningResultSummary
+import com.n3sensei.app.domain.listening.ListeningSelfReport
 import com.n3sensei.app.domain.listening.ListeningSession
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
 import com.n3sensei.app.domain.listening.ListeningSkillEstimate
 import com.n3sensei.app.domain.listening.ListeningSkillProfile
-import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
-import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
-import java.time.LocalDate
-import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.ListeningSlotState
 import com.n3sensei.app.domain.listening.ListeningTally
 import com.n3sensei.app.domain.listening.PackStorage
 import com.n3sensei.app.domain.listening.RecordListeningAttemptResult
+import com.n3sensei.app.domain.listening.diagnosis.DiagnosisReport
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
+import com.n3sensei.app.domain.listening.recommend.DailyListeningPlan
+import com.n3sensei.app.domain.listening.session.LessonProblem
+import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import com.n3sensei.app.domain.repository.ListeningProgressRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Listening content in Room (docs/LISTENING_ARCHITECTURE.md §6). */
-class OfflineListeningContentRepository(private val dao: ListeningDao) : ListeningContentRepository {
+class OfflineListeningContentRepository(
+    private val dao: ListeningDao,
+    /** Checks files on the device; null (importer, tests): no file check. */
+    private val media: ListeningMediaFiles? = null,
+) : ListeningContentRepository {
+
+    override suspend fun missingMedia(lesson: ListeningLesson): List<LessonProblem> {
+        val files = media ?: return emptyList()
+        val pack = pack(lesson.packId) ?: return listOf(LessonProblem.AUDIO_FILE_MISSING)
+        val missing = files.missing(pack, lesson.audio.map { it.path } + lesson.images.map { it.path })
+        return listOfNotNull(
+            LessonProblem.AUDIO_FILE_MISSING.takeIf { lesson.audio.any { it.path in missing } },
+            LessonProblem.IMAGE_FILE_MISSING.takeIf { lesson.images.any { it.path in missing } },
+        )
+    }
 
     override fun observePacks(): Flow<List<ListeningContentPack>> = dao.observePacks().map { rows -> rows.map(ListeningMappers::pack) }
 
@@ -52,6 +69,9 @@ class OfflineListeningContentRepository(private val dao: ListeningDao) : Listeni
         skill = filter.skill?.name,
         grammar = filter.grammarTag,
         vocabulary = filter.vocabularyTag,
+        jlpt = filter.scope != LessonScope.PRACTICE,
+        // A question type is a JLPT type: it never matches a practice lesson (whose stored type is unused).
+        practice = filter.scope != LessonScope.JLPT && filter.questionType == null,
     ).map(ListeningMappers::summary)
 
     override suspend fun chunkDrillLessons(): List<ListeningLesson> = dao.lessonIdsWithChunkDrills().mapNotNull { lesson(it) }

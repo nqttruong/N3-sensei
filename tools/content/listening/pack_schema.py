@@ -62,6 +62,18 @@ def rule_issues(pack: dict) -> list[str]:
     """Per-question-type rules the app also checks (option count, printed vs spoken, answer is an option)."""
     out = []
     for li, lesson in enumerate(pack.get("lessons", [])):
+        practice = lesson.get("practice")
+        if practice is not None:
+            # A practice lesson is its drills or its dictation items: no JLPT question.
+            if practice == "CHUNK_LISTENING" and not lesson.get("chunkDrills"):
+                out.append(f"lessons/{li}/chunkDrills: a CHUNK_LISTENING practice lesson needs a drill")
+            if practice == "DICTATION" and not lesson.get("dictations"):
+                out.append(f"lessons/{li}/dictations: a DICTATION practice lesson needs a dictation item")
+            if lesson.get("questions"):
+                out.append(f"lessons/{li}/questions: a practice lesson has no JLPT question")
+            out += drill_issues(pack, li, lesson)
+            out += dictation_issues(pack, li, lesson)
+            continue
         rules = QUESTION_TYPES.get(lesson.get("questionType"))
         if rules is None:
             continue

@@ -141,19 +141,20 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
         input.lessons.forEach { l ->
             val questionSkills = l.questions.flatMap { it.skillTags }.toSet()
             fun skills(mode: ListeningMode, timed: Boolean = false): Map<ListeningSkill, Double> {
-                val w = SkillWeights.of(SkillEvidence("", "", input.now, mode, l.questionType, l.difficulty, questionSkills, l.skillTags, 1.0, timed = timed)).toMutableMap()
-                if (mode == ListeningMode.EXAM) SkillWeights.primary[l.questionType].orEmpty().forEach { w[it] = maxOf(w[it] ?: 0.0, SkillWeights.PRIMARY) }
+                val w = SkillWeights.of(SkillEvidence("", "", input.now, mode, l.jlptType, l.difficulty, questionSkills, l.skillTags, 1.0, timed = timed)).toMutableMap()
+                if (mode == ListeningMode.EXAM) SkillWeights.primary[l.jlptType].orEmpty().forEach { w[it] = maxOf(w[it] ?: 0.0, SkillWeights.PRIMARY) }
                 val max = w.values.maxOrNull() ?: return emptyMap()
                 return w.mapValues { it.value / max }
             }
-            if (l.questionType != ListeningQuestionType.QUICK_RESPONSE) {
+            // A practice lesson is never an exam lesson: only its drills and dictation items are candidates.
+            if (l.practice == null && l.questionType != ListeningQuestionType.QUICK_RESPONSE) {
                 val minutes = ceil((l.durationMs * 2 + 45_000.0 * l.questions.size) / 60_000).toInt().coerceAtLeast(2)
                 out += Candidate(PracticeItem(PracticeKind.LESSON, l.id), l, l.difficulty, l.topic, skills(ListeningMode.EXAM), minutes, l.grammarTags)
             }
             l.chunkDrills.forEach { d -> out += Candidate(PracticeItem(PracticeKind.CHUNK_DRILL, l.id, d.id), l, l.difficulty, l.topic, skills(ListeningMode.CHUNK), config.chunkMinutes, l.grammarTags) }
             l.dictations.forEach { d -> out += Candidate(PracticeItem(PracticeKind.DICTATION, l.id, d.id), l, l.difficulty, l.topic, skills(ListeningMode.DICTATION), config.dictationMinutes, l.grammarTags) }
         }
-        val quick = input.lessons.filter { it.questionType == ListeningQuestionType.QUICK_RESPONSE }
+        val quick = input.lessons.filter { it.jlptType == ListeningQuestionType.QUICK_RESPONSE }
         if (quick.isNotEmpty()) {
             val difficulty = quick.map { it.difficulty }.sorted()[quick.size / 2]
             listOf(QuickResponseMode.STANDARD to 0.3, QuickResponseMode.CHALLENGE to 1.0).forEach { (mode, speed) ->
@@ -366,10 +367,10 @@ class ListeningRecommender(val config: RecommendationConfig = RecommendationConf
                 return item(PlanBlock.TRANSFER, best.first, listOf(Reason(ReasonCode.SIMILAR_STRUCTURE, text = best.second.sorted().first()), Reason(ReasonCode.NEW_CONTENT)), null, false)
             }
         }
-        recent.firstOrNull()?.let { gaps += ContentGap(GapKind.NO_TRANSFER_ITEM, practice = PracticeKind.LESSON, questionType = it.questionType, difficulty = it.difficulty, grammarTag = it.grammarTags.sorted().first()) }
+        recent.firstOrNull()?.let { gaps += ContentGap(GapKind.NO_TRANSFER_ITEM, practice = PracticeKind.LESSON, questionType = it.jlptType, difficulty = it.difficulty, grammarTag = it.grammarTags.sorted().first()) }
         // No shared structure: new content near the level, same kind of question as the latest practised.
-        val type = recent.firstOrNull()?.questionType
-        val c = fresh.sortedWith(compareBy<Candidate> { if (type != null && it.lesson?.questionType == type) 0 else 1 }.thenBy { abs(it.difficulty - ctx.level) }.thenBy { it.item.key }).firstOrNull()
+        val type = recent.firstOrNull()?.jlptType
+        val c = fresh.sortedWith(compareBy<Candidate> { if (type != null && it.lesson?.jlptType == type) 0 else 1 }.thenBy { abs(it.difficulty - ctx.level) }.thenBy { it.item.key }).firstOrNull()
             ?: return null
         return item(PlanBlock.TRANSFER, c, listOf(Reason(ReasonCode.NEW_CONTENT), Reason(ReasonCode.DIFFICULTY_FIT, number = c.difficulty)), null, recent.isNotEmpty())
     }

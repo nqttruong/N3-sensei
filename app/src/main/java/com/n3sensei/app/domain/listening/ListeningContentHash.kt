@@ -47,6 +47,8 @@ object ListeningContentHash {
         f(lesson.grammarTags.sorted().joinToString("\u001F"))
         f(lesson.vocabularyTags.sorted().joinToString("\u001F"))
         f(lesson.skillTags.map { it.name }.sorted().joinToString(","))
+        // Only for a practice lesson, so every other lesson keeps its hash.
+        lesson.practice?.let { f("practice"); f(it.name) }
         // Only when present, so lessons without them keep their hash.
         if (lesson.responseFunctions.isNotEmpty()) { f("functions"); f(lesson.responseFunctions.map { it.name }.sorted().joinToString(",")) }
         // Drills only when present: a lesson without drills keeps the hash it had before drills existed.

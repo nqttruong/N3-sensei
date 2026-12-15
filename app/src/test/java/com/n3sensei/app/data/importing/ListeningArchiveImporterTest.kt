@@ -228,6 +228,24 @@ class ListeningArchiveImporterTest {
     }
 
     @Test
+    fun sameVersionAgain_restoresAudioFilesDeletedSince_withoutTouchingTheDatabase() = runTest {
+        install(sampleFile.readBytes())
+        val root = File(installer.lastSource!!.rootPath)
+        val audio = File(root, "audio").listFiles()!!.sortedBy { it.name }
+        val bytes = audio[0].readBytes()
+        assertTrue(audio[0].delete())
+        audio[1].writeBytes(ByteArray(10)) // damaged: another size
+        val again = install(sampleFile.readBytes())
+        assertEquals(Outcome.REPAIRED, again.outcome)
+        assertEquals("the rows are not imported again", 1, installer.calls)
+        assertTrue(bytes.contentEquals(audio[0].readBytes()))
+        assertTrue(audio[1].length() > 10)
+        assertEquals(listOf(root.name), File(base, "packs/sample-listening-mock").list()!!.toList())
+        assertEquals(Outcome.UP_TO_DATE, install(sampleFile.readBytes()).outcome)
+        assertTrue(File(base, "staging").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
     fun reinstallSameVersion_whenAllowed_replacesTheDirectory() = runTest {
         install(sampleFile.readBytes())
         val first = installer.lastSource!!.rootPath

@@ -79,6 +79,14 @@ data class PlaybackState(
     val error: String? = null,
 ) {
     val isPlaying: Boolean get() = status == PlaybackStatus.PLAYING
+
+    /** The error says the file is not there (deleted pack, file missing from the pack). */
+    val fileMissing: Boolean get() = status == PlaybackStatus.ERROR && error in FILE_MISSING_ERRORS
+
+    companion object {
+        /** Media3 error code names (and [ListeningAudioPlayer.missingSources]) meaning "no such file". */
+        val FILE_MISSING_ERRORS = setOf("ERROR_CODE_IO_FILE_NOT_FOUND", "ERROR_CODE_IO_NO_PERMISSION", "FILE_MISSING")
+    }
 }
 
 /**
@@ -114,4 +122,10 @@ interface ListeningAudioPlayer {
 
     /** Frees the decoder and the audio focus; the player is unusable afterwards. */
     fun release()
+
+    /**
+     * URIs among [items] (silence excluded) whose file cannot be read, or is empty: checked before a lesson
+     * is offered, so a missing file shows why instead of a Play button that fails. Off the main thread.
+     */
+    suspend fun missingSources(items: List<PlaybackItem>): Set<String> = emptySet()
 }

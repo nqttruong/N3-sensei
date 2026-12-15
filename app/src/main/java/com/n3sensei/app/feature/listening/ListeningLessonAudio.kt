@@ -25,6 +25,16 @@ class ListeningLessonAudio(val lesson: ListeningLesson, private val pack: Listen
 
     val hasChunkAudio: Boolean get() = chunkClips().isNotEmpty()
 
+    /** The pack's audio is the pipeline's mock tones, not speech. */
+    val mockAudio: Boolean get() = pack?.info?.mockAudio == true
+
+    /** Every audio file of the lesson as a whole-file item (for [com.n3sensei.app.domain.listening.player.ListeningAudioPlayer.missingSources]); empty without a pack. */
+    val files: List<PlaybackItem> get() = lesson.audio.mapNotNull { a -> uriOf(a.path)?.let { PlaybackItem(a.id, it) } }
+
+    /** No pack, or a declared file that does not resolve, counts as missing. */
+    suspend fun filesMissing(player: com.n3sensei.app.domain.listening.player.ListeningAudioPlayer): Boolean =
+        lesson.audio.isNotEmpty() && (files.size != lesson.audio.size || player.missingSources(files).isNotEmpty())
+
     /** The picture of the situation (from the pack only), as a file:// or asset:/// URI. */
     val imageUri: String? get() = lesson.images.firstOrNull()?.let { uriOf(it.path) }
     val imageAlt: String? get() = lesson.images.firstOrNull()?.altVi

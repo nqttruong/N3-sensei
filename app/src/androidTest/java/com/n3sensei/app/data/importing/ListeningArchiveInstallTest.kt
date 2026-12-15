@@ -94,7 +94,8 @@ class ListeningArchiveInstallTest {
 
     @Test
     fun bundledSample_installs_withPlayableAudioOnDisk() = runTest {
-        assertEquals(listOf(sampleName), installer.bundledArchives())
+        // Debug builds ship the mock sample and the real-voice QA pack.
+        assertTrue(sampleName in installer.bundledArchives())
         val r = installer.install(ListeningArchiveSource.Bundled(sampleName))
         assertEquals(r.issues.toString(), Outcome.IMPORTED, r.outcome)
         assertEquals(15, r.lessonCount)

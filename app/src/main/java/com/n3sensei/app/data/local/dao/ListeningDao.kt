@@ -9,28 +9,29 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.n3sensei.app.data.local.entity.ListeningAttemptEntity
-import com.n3sensei.app.data.local.entity.ListeningDictationResultEntity
-import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
 import com.n3sensei.app.data.local.entity.ListeningAudioEntity
+import com.n3sensei.app.data.local.entity.ListeningDailyPlanEntity
+import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
+import com.n3sensei.app.data.local.entity.ListeningDictationResultEntity
 import com.n3sensei.app.data.local.entity.ListeningLessonEntity
 import com.n3sensei.app.data.local.entity.ListeningLessonStateEntity
 import com.n3sensei.app.data.local.entity.ListeningLessonTagEntity
 import com.n3sensei.app.data.local.entity.ListeningOptionEntity
 import com.n3sensei.app.data.local.entity.ListeningPackEntity
 import com.n3sensei.app.data.local.entity.ListeningQuestionEntity
+import com.n3sensei.app.data.local.entity.ListeningSelfReportEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionEntity
 import com.n3sensei.app.data.local.entity.ListeningSessionSlotEntity
-import com.n3sensei.app.data.local.entity.ListeningDailyPlanEntity
-import com.n3sensei.app.data.local.entity.ListeningDiagnosisEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillHistoryEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillProfileEntity
 import com.n3sensei.app.data.local.entity.ListeningSkillStateEntity
 import com.n3sensei.app.data.local.entity.ListeningUtteranceEntity
 import com.n3sensei.app.domain.listening.ContentReviewStatus
 import com.n3sensei.app.domain.listening.ListeningMode
-import com.n3sensei.app.domain.listening.ListeningSkill
+import com.n3sensei.app.domain.listening.ListeningPracticeKind
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningSessionStatus
+import com.n3sensei.app.domain.listening.ListeningSkill
 import com.n3sensei.app.domain.listening.ListeningSlotState
 import kotlinx.coroutines.flow.Flow
 
@@ -62,6 +63,7 @@ data class ListeningLessonSummaryRow(
     @ColumnInfo(name = "question_count") val questionCount: Int,
     @ColumnInfo(name = "review_status") val reviewStatus: ContentReviewStatus,
     @ColumnInfo(name = "content_hash") val contentHash: String,
+    @ColumnInfo(name = "practice_kind") val practiceKind: ListeningPracticeKind? = null,
 )
 
 data class ListeningIdValueRow(val id: String, val value: String)
@@ -136,9 +138,10 @@ abstract class ListeningDao {
         """
         SELECT l.id, l.pack_id, l.revision, l.question_type, l.difficulty, l.topic, l.title, l.duration_ms,
                (SELECT COUNT(*) FROM listening_questions q WHERE q.lesson_id = l.id) AS question_count,
-               l.review_status, l.content_hash
+               l.review_status, l.content_hash, l.practice_kind
         FROM listening_lessons l
-        WHERE (:questionType IS NULL OR l.question_type = :questionType)
+        WHERE ((:jlpt AND l.practice_kind IS NULL) OR (:practice AND l.practice_kind IS NOT NULL))
+          AND (:questionType IS NULL OR l.question_type = :questionType)
           AND (:minDifficulty IS NULL OR l.difficulty >= :minDifficulty)
           AND (:maxDifficulty IS NULL OR l.difficulty <= :maxDifficulty)
           AND (:packId IS NULL OR l.pack_id = :packId)
@@ -156,6 +159,8 @@ abstract class ListeningDao {
         skill: String?,
         grammar: String?,
         vocabulary: String?,
+        jlpt: Boolean = true,
+        practice: Boolean = false,
     ): List<ListeningLessonSummaryRow>
 
     @Query("SELECT * FROM listening_lessons WHERE id = :lessonId")

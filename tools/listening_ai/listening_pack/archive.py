@@ -132,7 +132,7 @@ def read_archive(path: Path) -> tuple[dict, dict]:
 
 def build(spec: PackSpec, audio_dirs: list[Path], out_dir: Path, test_only: bool = False,
           previous: Path | None = None, allow_removal: bool = False, generator: dict | None = None,
-          reviewers: dict | None = None) -> Built:
+          reviewers: dict | None = None, qa_practice: bool = False, id_suffix: str | None = None) -> Built:
     """reviewers: id -> Reviewer (default: local-content/listening-reviewers.json). A production pack only takes
     lessons approved by a registered reviewer who may approve: the review fields come from the approved export,
     which is a plain file, so a name alone (or a test export) must not be enough."""
@@ -150,7 +150,17 @@ def build(spec: PackSpec, audio_dirs: list[Path], out_dir: Path, test_only: bool
         seen.add(les["id"])
     if mock and not test_only:
         problems.append("audio is MOCK (synthetic tones, not speech): only a --test-only pack may contain it")
-    lessons = copy.deepcopy(sorted(lessons, key=lambda les: (les["questionType"], les["id"])))
+    if qa_practice and not test_only:
+        problems.append("--qa-practice adds unreviewed practice items: only a --test-only pack may have them")
+    if id_suffix and not test_only:
+        problems.append("--id-suffix renames lessons (their history would not follow): only a --test-only pack may use it")
+    # JLPT lessons by type, then practice lessons (no questionType) by their kind.
+    lessons = copy.deepcopy(sorted(lessons, key=lambda les: (les.get("questionType") or "~" + les.get("practice", ""), les["id"])))
+    if qa_practice and test_only:
+        for les in lessons:
+            add_qa_practice(les)
+    if id_suffix and test_only:
+        suffix_ids(lessons, id_suffix)
     for les in lessons:
         review = les.get("review", {})
         if test_only:
@@ -229,6 +239,40 @@ def write_zip(path: Path, entries: list[tuple[str, bytes]]) -> None:
             info.compress_type = zipfile.ZIP_DEFLATED if name.endswith(".json") else zipfile.ZIP_STORED
             z.writestr(info, data, compresslevel=9 if name.endswith(".json") else None)
     tmp.replace(path)
+
+
+def suffix_ids(lessons: list[dict], suffix: str) -> None:
+    """Test packs only: lesson and question ids + suffix (and the references to them), so a test pack built from
+    the same drafts as another one installed on the device (a mock-audio sample) does not collide with it: the app
+    refuses a pack whose ids belong to another pack."""
+    renamed = {les["id"]: les["id"] + suffix for les in lessons}
+    for les in lessons:
+        les["id"] = renamed[les["id"]]
+        for q in les.get("questions", []):
+            q["id"] = q["id"] + suffix
+        for d in les.get("dictations", []):
+            if d.get("similarLessonId") in renamed:
+                d["similarLessonId"] = renamed[d["similarLessonId"]]
+        for c in les.get("chunkDrills", []):
+            t = c.get("transfer") or {}
+            if t.get("lessonId") in renamed:
+                t["lessonId"] = renamed[t["lessonId"]]
+
+
+def add_qa_practice(lesson: dict) -> None:
+    """QA only (test packs): a dictation item for every line with audio and a Chunk Listening drill for every line
+    whose chunks all have audio, with nothing but the ids (no words, relations, questions or new sentence), so the
+    Dictation and Chunk Listening screens can be tried with the lesson's real audio. Never in a production pack:
+    these items were not written or reviewed by anyone."""
+    utts = lesson.get("utterances", [])
+    if not lesson.get("dictations"):
+        lesson["dictations"] = [{"id": f"qa-d{i}", "utteranceIndex": i} for i, u in enumerate(utts) if u.get("audio")]
+    if not lesson.get("chunkDrills"):
+        lesson["chunkDrills"] = [{"id": f"qa-c{i}", "utteranceIndex": i} for i, u in enumerate(utts)
+                                 if u.get("audio") and len(u.get("chunks", [])) >= 2 and all(c.get("audio") for c in u["chunks"])]
+    for key in ("dictations", "chunkDrills"):
+        if not lesson[key]:
+            del lesson[key]
 
 
 def manifest_issues(manifest: dict) -> list[str]:

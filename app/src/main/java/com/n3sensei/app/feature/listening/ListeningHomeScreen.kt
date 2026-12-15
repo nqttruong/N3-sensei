@@ -83,6 +83,8 @@ object ListeningTags {
     fun option(id: String) = "listening_option_$id"
     fun segment(id: String) = "listening_segment_$id"
     fun lesson(id: String) = "listening_lesson_$id"
+    fun lessonStart(id: String) = "listening_lesson_start_$id"
+    fun lessonUnavailable(id: String) = "listening_lesson_unavailable_$id"
     const val SETUP = "listening_setup"
     const val REVIEW = "listening_review"
     const val REVIEW_CHOSEN = "listening_review_chosen"
@@ -112,6 +114,9 @@ object ListeningTags {
     const val SITUATION_IMAGE = "listening_situation_image"
     const val CONTENT_PROBLEM = "listening_content_problem"
     const val AUDIO_ERROR = "listening_audio_error"
+    const val RETRY_AUDIO = "listening_retry_audio"
+    const val MOCK_AUDIO = "listening_mock_audio"
+    const val PLAYBACK_PROGRESS = "listening_playback_progress"
     const val SKIP = "listening_skip"
     const val PART = "listening_part"
     const val QUESTION = "listening_question"
@@ -354,9 +359,9 @@ private fun HomeSections(
         }
         // Today's plan, computed on the device.
         if (data.totalLessons > 0) data.plan?.let { DailyPlanCard(it, planActions) }
-        if (data.totalLessons == 0) EmptyCard(fixture, onLoadFixture)
+        if (!data.hasInstalledLessons) EmptyCard(fixture, onLoadFixture)
         // Content packs: shown first while nothing is installed, otherwise after the progress section.
-        if (packs != null && data.totalLessons == 0) PackSection(packs, data.packs)
+        if (packs != null && !data.hasInstalledLessons) PackSection(packs, data.packs)
 
         // 1. The five JLPT question types.
         SectionHeader(stringResource(R.string.listening_section_types))
@@ -389,7 +394,7 @@ private fun HomeSections(
         data.skills?.let { SkillProfileCard(it, onOpen = onOpenProfile) }
         onOpenDiagnosis?.let { DiagnosisEntryCard(it) }
 
-        if (packs != null && data.totalLessons > 0) PackSection(packs, data.packs)
+        if (packs != null && data.hasInstalledLessons) PackSection(packs, data.packs)
     }
 }
 
@@ -403,6 +408,7 @@ private fun PackSection(packs: PackActions, installed: List<InstalledPackInfo> =
             Column(Modifier.testTag(ListeningTags.packInfo(p.id)), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
                 Text(stringResource(R.string.listening_pack_installed, p.title, p.contentVersion, p.lessonCount), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.listening_pack_license, p.license), style = MaterialTheme.typography.bodySmall)
+                if (p.mockAudio) Text(stringResource(R.string.listening_mock_audio), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
         val running = packs.import is PackImportState.Running
@@ -449,6 +455,7 @@ private fun ImportResult(report: ListeningImportReport, onDismiss: () -> Unit) {
         val (text, isError) = when (report.outcome) {
             ListeningImportReport.Outcome.IMPORTED -> stringResource(R.string.listening_import_done, id, v, report.lessonCount) to false
             ListeningImportReport.Outcome.UP_TO_DATE -> stringResource(R.string.listening_import_up_to_date, id, v) to false
+            ListeningImportReport.Outcome.REPAIRED -> stringResource(R.string.listening_import_repaired, id, v) to false
             ListeningImportReport.Outcome.OLDER_VERSION -> stringResource(R.string.listening_import_older, id, report.previousVersion ?: 0, v) to true
             ListeningImportReport.Outcome.FAILED -> stringResource(R.string.listening_import_failed) to true
         }

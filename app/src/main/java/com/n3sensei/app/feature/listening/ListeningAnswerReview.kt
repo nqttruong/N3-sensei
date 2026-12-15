@@ -59,7 +59,21 @@ data class AnswerReviewUi(
     val canReport: Boolean,
     /** The lesson changed since this answer (review of a past attempt). */
     val contentChanged: Boolean = false,
-)
+    /** The segment the learner asked for ("u1", "o2", "chunks"), null for the whole question. */
+    val playingSegment: String? = null,
+    /** An audio file of the lesson is not on the device: no play button, the reason instead. */
+    val audioMissing: Boolean = false,
+    /** The whole question was paused here: its button continues it. */
+    val lessonPaused: Boolean = false,
+) {
+    /** State of the button of [id]: in the chunk practice, the chunk being heard. */
+    fun segmentState(id: String): SegmentPlayState =
+        if (playingSegment == ListeningLessonAudio.CHUNK_PRACTICE) {
+            if (playingClipId == id) SegmentPlayState.PLAYING else SegmentPlayState.IDLE
+        } else {
+            segmentPlayState(id, playingSegment, playback)
+        }
+}
 
 data class ReviewActions(
     val playLesson: () -> Unit = {},
@@ -137,11 +151,9 @@ private fun OptionLine(ui: AnswerReviewUi, option: ListeningOption, modifier: Mo
             Text("${optionNumber(ui, option.id)}. ${option.text}", style = MaterialTheme.typography.bodyLarge.japanese())
             option.translationVi?.let { Caption(it) }
         }
-        if (option.audio != null) {
+        if (option.audio != null && !ui.audioMissing) {
             val id = ListeningLessonAudio.optionSegment(option.id)
-            TextButton(onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id))) {
-                Text(stringResource(if (ui.playingClipId == id) R.string.listening_segment_playing else R.string.listening_hear_option))
-            }
+            SegmentButton(ui.segmentState(id), R.string.listening_hear_option, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
         }
     }
 }
@@ -166,11 +178,17 @@ private fun OtherOptionsSection(ui: AnswerReviewUi, actions: ReviewActions) {
 @Composable
 private fun AudioSection(ui: AnswerReviewUi, actions: ReviewActions) {
     N3Card(modifier = Modifier.testTag(ListeningTags.REVIEW_AUDIO)) {
+        if (ui.audioMissing) {
+            Text(stringResource(R.string.listening_audio_file_missing), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(ListeningTags.AUDIO_ERROR))
+            return@N3Card
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s), verticalAlignment = Alignment.CenterVertically) {
             if (ui.lessonPlaying) {
                 Button(onClick = actions.pause, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL)) { Text(stringResource(R.string.listening_pause)) }
             } else {
-                Button(onClick = actions.playLesson, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL)) { Text(stringResource(R.string.listening_review_replay_all)) }
+                Button(onClick = actions.playLesson, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL)) {
+                    Text(stringResource(if (ui.lessonPaused) R.string.listening_segment_resume else R.string.listening_review_replay_all))
+                }
             }
             if (ui.hasChunkAudio) {
                 if (ui.chunkPracticeOn) {
@@ -181,6 +199,8 @@ private fun AudioSection(ui: AnswerReviewUi, actions: ReviewActions) {
             }
         }
         if (ui.chunkPracticeOn) Caption(stringResource(R.string.listening_review_chunk_practice_hint))
+        // Real position / duration of what plays (the question, a line, a chunk), or why it failed.
+        PlaybackProgress(ui.playback)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             PlaybackSpeed.entries.forEach { speed ->
                 FilterChip(
@@ -219,24 +239,22 @@ private fun TranscriptSection(ui: AnswerReviewUi, actions: ReviewActions) {
                     Text(speaker, style = MaterialTheme.typography.labelLarge.japanese(), modifier = Modifier.testTag(ListeningTags.speaker(u.index)))
                     if (isEvidence) Tag(stringResource(R.string.listening_review_evidence), tone = TagTone.Accent, modifier = Modifier.testTag(ListeningTags.evidence(u.index)))
                     Row(Modifier.weight(1f)) {}
-                    if (u.audio != null) {
+                    if (u.audio != null && !ui.audioMissing) {
                         val id = ListeningLessonAudio.utteranceSegment(u.index)
-                        TextButton(onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id))) {
-                            Text(stringResource(if (ui.playingClipId == id) R.string.listening_segment_playing else R.string.listening_play_line))
-                        }
+                        SegmentButton(ui.segmentState(id), R.string.listening_play_line, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
                     }
                 }
                 Text(u.text, style = MaterialTheme.typography.bodyLarge.japanese())
                 if (translation) u.translationVi?.let { Caption(it, Modifier.testTag(ListeningTags.translation(u.index))) }
                 val chunks = u.chunks.withIndex().filter { it.value.audio != null }
-                if (chunks.isNotEmpty()) {
+                if (chunks.isNotEmpty() && !ui.audioMissing) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
                         chunks.forEach { (c, chunk) ->
                             val id = ListeningLessonAudio.chunkSegment(u.index, c)
-                            FilterChip(
-                                selected = ui.playingClipId == id,
+                            ChunkChip(
+                                chunk.text + if (translation && chunk.meaningVi != null) " · ${chunk.meaningVi}" else "",
+                                ui.segmentState(id),
                                 onClick = { actions.playSegment(id) },
-                                label = { Text(chunk.text + if (translation && chunk.meaningVi != null) " · ${chunk.meaningVi}" else "", style = MaterialTheme.typography.labelLarge.japanese()) },
                                 modifier = Modifier.testTag(ListeningTags.segment(id)),
                             )
                         }

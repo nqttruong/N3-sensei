@@ -1,6 +1,5 @@
 package com.n3sensei.app.feature.listening
 
-import com.n3sensei.app.domain.listening.dictation.DictationRecord
 import com.n3sensei.app.domain.edit.EditableField
 import com.n3sensei.app.domain.edit.ExampleDraft
 import com.n3sensei.app.domain.edit.SaveResult
@@ -25,11 +24,13 @@ import com.n3sensei.app.domain.listening.ListeningTally
 import com.n3sensei.app.domain.listening.ListeningTestData
 import com.n3sensei.app.domain.listening.PackStorage
 import com.n3sensei.app.domain.listening.RecordListeningAttemptResult
+import com.n3sensei.app.domain.listening.dictation.DictationRecord
 import com.n3sensei.app.domain.listening.player.ListeningAudioPlayer
 import com.n3sensei.app.domain.listening.player.PlaybackItem
 import com.n3sensei.app.domain.listening.player.PlaybackSpeed
 import com.n3sensei.app.domain.listening.player.PlaybackState
 import com.n3sensei.app.domain.listening.player.PlaybackStatus
+import com.n3sensei.app.domain.listening.session.LessonProblem
 import com.n3sensei.app.domain.model.ItemType
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import com.n3sensei.app.domain.repository.ListeningProgressRepository
@@ -37,14 +38,14 @@ import com.n3sensei.app.domain.repository.ListeningSelfReportRepository
 import com.n3sensei.app.domain.repository.UserContentRepository
 import com.n3sensei.app.domain.translate.BookmarkEntry
 import com.n3sensei.app.domain.translate.Language
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
-import java.time.Instant
 
 /** Player that records what it was asked to play. */
-class RecordingPlayer : ListeningAudioPlayer {
+class RecordingPlayer(private val missingFiles: Boolean = false) : ListeningAudioPlayer {
     private val _state = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = _state
     var queue: List<PlaybackItem> = emptyList()
@@ -66,6 +67,8 @@ class RecordingPlayer : ListeningAudioPlayer {
     override fun setSpeed(speed: PlaybackSpeed) { this.speed = speed }
     override fun stop() { _state.value = PlaybackState() }
     override fun release() { released = true }
+    override suspend fun missingSources(items: List<PlaybackItem>): Set<String> =
+        if (missingFiles) items.filterNot { it.isSilence }.map { it.uri }.toSet() else emptySet()
 
     fun moveTo(index: Int) { _state.value = _state.value.copy(itemIndex = index, itemId = queue[index].id) }
     fun finish() { _state.value = _state.value.copy(status = PlaybackStatus.ENDED, itemId = queue.lastOrNull()?.id, itemIndex = queue.size - 1) }
@@ -87,9 +90,14 @@ class FakeListeningStore(lessons: List<ListeningLesson> = listOf(ListeningTestDa
     // Content
     override fun observePacks(): Flow<List<ListeningContentPack>> = flowOf(listOf(pack))
     override suspend fun pack(packId: String) = pack.takeIf { it.id == packId }
+    /** Lessons whose files are "not on the device". */
+    val missingMediaOf = mutableSetOf<String>()
+
     override suspend fun lessons(filter: ListeningLessonFilter): List<ListeningLessonSummary> =
-        lessons.filter { filter.questionType == null || it.questionType == filter.questionType }
-            .map { ListeningLessonSummary(it.id, it.packId, it.revision, it.questionType, it.difficulty, it.topic, it.title, it.durationMs, 1, it.reviewStatus, it.contentHash) }
+        lessons.filter { filter.scope.includes(it.practice) && (filter.questionType == null || (it.practice == null && it.questionType == filter.questionType)) }
+            .map { ListeningLessonSummary(it.id, it.packId, it.revision, it.questionType, it.difficulty, it.topic, it.title, it.durationMs, 1, it.reviewStatus, it.contentHash, it.practice) }
+    override suspend fun missingMedia(lesson: ListeningLesson): List<LessonProblem> =
+        if (lesson.id in missingMediaOf) listOf(LessonProblem.AUDIO_FILE_MISSING) else emptyList()
     override suspend fun lesson(lessonId: String) = lessons.firstOrNull { it.id == lessonId }
     override suspend fun contentHashes(lessonIds: Collection<String>) = lessons.filter { it.id in lessonIds }.associate { it.id to it.contentHash }
     override suspend fun deletePack(packId: String) = Unit

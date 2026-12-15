@@ -9,6 +9,9 @@ enum class DictationProblem(val blocking: Boolean) {
     NO_UTTERANCE(true),
     NO_AUDIO(true),
 
+    /** The audio file is not on the device (set by the screen, which can check files). */
+    AUDIO_FILE_MISSING(true),
+
     /** Nothing to write once punctuation is removed. */
     EMPTY_LINE(true),
 

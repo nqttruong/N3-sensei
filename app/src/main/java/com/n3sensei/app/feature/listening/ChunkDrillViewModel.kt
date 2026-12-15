@@ -122,9 +122,15 @@ class ChunkDrillViewModel(
                 _ui.value = ChunkDrillUi.Unusable(lesson.title, p.problems)
                 return
             }
+            val main = ListeningLessonAudio(lesson, content.pack(lesson.packId))
+            val transfer = p.transfer?.lesson?.let { if (it.id == lesson.id) main else ListeningLessonAudio(it, content.pack(it.packId)) }
+            if (main.filesMissing(player) || transfer?.filesMissing(player) == true) {
+                _ui.value = ChunkDrillUi.Unusable(lesson.title, setOf(DrillProblem.AUDIO_FILE_MISSING))
+                return
+            }
             plan = p
-            drillAudio = ListeningLessonAudio(lesson, content.pack(lesson.packId))
-            transferAudio = p.transfer?.lesson?.let { if (it.id == lesson.id) drillAudio else ListeningLessonAudio(it, content.pack(it.packId)) }
+            drillAudio = main
+            transferAudio = transfer
             restore(saved.get<String>(KEY_STATE))?.let { (m, text, meaning, pending) ->
                 machine = m; showText = text; showMeaning = meaning; unsaved += pending
             }
@@ -144,6 +150,8 @@ class ChunkDrillViewModel(
     fun play() {
         val m = machine ?: return
         val key = m.currentItem ?: return
+        // Paused in the middle of this item: go on, it is the same listen.
+        if (playingClip == key && player.state.value.status == PlaybackStatus.READY) return player.play()
         // Step 4 is the natural speed, whatever was chosen before.
         if (m.step == ChunkStep.NATURAL) applySpeed(PlaybackSpeed.NORMAL)
         if (!start(key, key)) return
@@ -156,6 +164,7 @@ class ChunkDrillViewModel(
     /** After the drill: plays any chunk, run or sentence again; records nothing. */
     fun playFree(key: String) {
         if (machine?.step != ChunkStep.DONE) return
+        if (player.toggleCurrent(playingClip, "free/$key")) return publish()
         start(key, "free/$key")
     }
 
@@ -215,12 +224,14 @@ class ChunkDrillViewModel(
         val q = if (m.step == ChunkStep.TRANSFER) p.transfer?.question else p.check
         q ?: return
         player.pause()
+        playingClip = null // a new item or step: Play starts it (and counts it) instead of resuming
         dispatch(ChunkDrillEvent.Answer(optionId, optionId == q.correctOptionId))
     }
 
     /** Past a question's feedback, or past step 3. Entering step 3 suggests a slower speed. */
     fun next() {
         player.pause()
+        playingClip = null // step 4 replays the sentence at 1.0x: never a resume of step 3
         dispatch(ChunkDrillEvent.Continue)
     }
 

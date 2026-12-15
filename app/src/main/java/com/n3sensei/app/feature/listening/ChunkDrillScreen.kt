@@ -235,10 +235,22 @@ private fun SpeedChips(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions, speed
 
 @Composable
 private fun PlayButton(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions, @StringRes label: Int) {
-    val playingThis = ui.playing && ui.playingClip == ui.machine.currentItem
+    val state = segmentPlayState(ui.machine.currentItem.orEmpty(), ui.playingClip, ui.playback)
+    val playingThis = state == SegmentPlayState.PLAYING || state == SegmentPlayState.LOADING
     Button(onClick = if (playingThis) actions.pause else actions.play, modifier = Modifier.testTag(ListeningTags.CHUNK_PLAY)) {
-        Text(stringResource(if (playingThis) R.string.listening_pause else if (ui.current.heard) R.string.chunk_play_again else label))
+        Text(
+            stringResource(
+                when {
+                    playingThis -> R.string.listening_pause
+                    state == SegmentPlayState.PAUSED -> R.string.listening_segment_resume
+                    ui.current.heard -> R.string.chunk_play_again
+                    else -> label
+                },
+            ),
+        )
     }
+    // Real position of the clip, "loading", or why it does not play (instead of a silent button).
+    PlaybackProgress(ui.playback)
 }
 
 @Composable
@@ -496,6 +508,7 @@ internal fun relationRes(kind: ClauseRelation) = when (kind) {
 
 private fun problemRes(p: DrillProblem) = when (p) {
     DrillProblem.NO_UTTERANCE -> R.string.chunk_problem_no_utterance
+    DrillProblem.AUDIO_FILE_MISSING -> R.string.listening_audio_file_missing
     DrillProblem.TOO_FEW_CHUNKS -> R.string.chunk_problem_few_chunks
     DrillProblem.NO_SENTENCE_AUDIO -> R.string.chunk_problem_no_audio
     DrillProblem.CHUNK_WITHOUT_AUDIO -> R.string.chunk_problem_chunk_audio

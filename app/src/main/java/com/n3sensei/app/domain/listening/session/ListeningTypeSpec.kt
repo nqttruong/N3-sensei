@@ -3,8 +3,11 @@ package com.n3sensei.app.domain.listening.session
 import com.n3sensei.app.domain.listening.AudioRange
 import com.n3sensei.app.domain.listening.ListeningLesson
 import com.n3sensei.app.domain.listening.ListeningLessonSummary
+import com.n3sensei.app.domain.listening.ListeningPracticeKind
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.OptionPresentation
+import com.n3sensei.app.domain.listening.chunk.ChunkDrillPlan
+import com.n3sensei.app.domain.listening.dictation.DictationPlan
 
 /** One part of a question's audio, in the order the type plays them. */
 enum class PlaybackPart {
@@ -131,19 +134,59 @@ object ListeningPlaybackPlan {
     }
 }
 
-/** Why a lesson cannot be practised as its type (shown instead of the question; the slot can be skipped). */
-enum class LessonProblem { NO_QUESTION, WRONG_OPTION_COUNT, NO_MAIN_AUDIO, SPOKEN_OPTION_WITHOUT_AUDIO, NO_SITUATION }
+/** Why a lesson cannot be practised (shown instead of the question or of its start button; a session slot can be skipped). */
+enum class LessonProblem {
+    NO_QUESTION, WRONG_OPTION_COUNT, NO_MAIN_AUDIO, SPOKEN_OPTION_WITHOUT_AUDIO,
 
+    /** 発話表現 without its picture: the test shows one, a written situation alone is not the item. */
+    NO_SITUATION,
+
+    /** An audio file the lesson declares is not on the device (or is empty). */
+    AUDIO_FILE_MISSING,
+
+    /** A picture the lesson declares is not on the device (or is empty). */
+    IMAGE_FILE_MISSING,
+
+    /** A practice lesson (Chunk Listening / dictation bank): not a JLPT question, never a session slot. */
+    NOT_A_JLPT_QUESTION,
+
+    /** A practice lesson whose drill or dictation item cannot be practised (no chunks, no audio, nothing to write…). */
+    PRACTICE_ITEM_UNUSABLE,
+}
+
+/**
+ * Whether a lesson can be practised, by kind (not one rule for all):
+ * - a JLPT question: its question and answer, the option count of its type, the main audio, the audio of every
+ *   spoken option, and for 発話表現 its picture;
+ * - a Chunk Listening practice lesson: a drill whose sentence has two or more chunks, all timed ([ChunkDrillPlan]);
+ * - a dictation practice lesson: an item whose line has audio and something to write ([DictationPlan]): no options.
+ * Files on the device are checked by the repository ([com.n3sensei.app.domain.repository.ListeningContentRepository.missingMedia]).
+ */
 object ListeningLessonCheck {
+    /** Problems of [lesson] as a JLPT question (a practice lesson is never one). */
     fun problems(lesson: ListeningLesson, spec: ListeningTypeSpec = ListeningTypeSpec.of(lesson.questionType)): List<LessonProblem> {
+        if (lesson.practice != null) return listOf(LessonProblem.NOT_A_JLPT_QUESTION)
         val out = mutableListOf<LessonProblem>()
         val q = lesson.questions.firstOrNull()
         if (q == null || q.options.none { it.id == q.correctOptionId }) out += LessonProblem.NO_QUESTION
         if (q != null && q.options.size != spec.optionCount) out += LessonProblem.WRONG_OPTION_COUNT
         if (lesson.mainAudio == null) out += LessonProblem.NO_MAIN_AUDIO
         if (q != null && !spec.optionsPrinted && q.options.any { it.audio == null }) out += LessonProblem.SPOKEN_OPTION_WITHOUT_AUDIO
-        if (spec.showsSituation && lesson.images.isEmpty() && lesson.situationVi.isNullOrBlank()) out += LessonProblem.NO_SITUATION
+        if (spec.showsSituation && lesson.images.isEmpty()) out += LessonProblem.NO_SITUATION
         return out
+    }
+
+    /**
+     * What keeps [lesson] from being practised in its own mode: a JLPT lesson as its question ([problems]), a practice
+     * lesson as its drills or dictation items (at least one usable). [lessons]: other lessons of the bank (transfer and
+     * similar lines may live in another lesson).
+     */
+    fun readiness(lesson: ListeningLesson, lessons: Map<String, ListeningLesson> = emptyMap()): List<LessonProblem> = when (lesson.practice) {
+        null -> problems(lesson)
+        ListeningPracticeKind.CHUNK_LISTENING ->
+            if (lesson.chunkDrills.none { ChunkDrillPlan.of(lesson, it, lessons).usable }) listOf(LessonProblem.PRACTICE_ITEM_UNUSABLE) else emptyList()
+        ListeningPracticeKind.DICTATION ->
+            if (lesson.dictations.none { DictationPlan.of(lesson, it, lessons).usable }) listOf(LessonProblem.PRACTICE_ITEM_UNUSABLE) else emptyList()
     }
 }
 

@@ -128,10 +128,15 @@ class DictationViewModel(
                 _ui.value = DictationUi.Unusable(lesson.title, p.problems)
                 return
             }
-            plan = p
             val main = ListeningLessonAudio(lesson, content.pack(lesson.packId))
+            val similar = p.similar?.lesson?.let { if (it.id == lesson.id) main else ListeningLessonAudio(it, content.pack(it.packId)) }
+            if (main.filesMissing(player) || similar?.filesMissing(player) == true) {
+                _ui.value = DictationUi.Unusable(lesson.title, setOf(DictationProblem.AUDIO_FILE_MISSING))
+                return
+            }
+            plan = p
             audio[DictationStage.MAIN] = main
-            p.similar?.lesson?.let { audio[DictationStage.SIMILAR] = if (it.id == lesson.id) main else ListeningLessonAudio(it, content.pack(it.packId)) }
+            similar?.let { audio[DictationStage.SIMILAR] = it }
             restore(saved.get<String>(KEY_STATE))
             if (machine == null) machine = DictationMachine.start(DictationConditions.PRACTICE, p.similar != null)
             publish()
@@ -149,6 +154,10 @@ class DictationViewModel(
     fun play() {
         val m = machine ?: return
         if (m.stage == DictationStage.DONE) return
+        // Paused in the middle of this line: go on, it is the same listen.
+        if (playingLine == m.stage && player.state.value.status == PlaybackStatus.READY) return player.play()
+        // A line whose audio cannot be resolved is not counted as heard.
+        if (itemOf(m.stage) == null) return
         if (!m.current.submitted && speed !in m.conditions.speeds) applySpeed(PlaybackSpeed.NORMAL)
         val result = DictationMachine.reduce(m, DictationEvent.Played(speed), clock.millis())
         if (result.rejected) return publish()
@@ -161,7 +170,9 @@ class DictationViewModel(
     fun playLine(stage: DictationStage) {
         val m = machine ?: return
         val answered = if (stage == DictationStage.SIMILAR) m.similar.submitted else m.main.submitted
-        if (answered) start(stage)
+        if (!answered) return
+        if (player.toggleCurrent(playingLine?.name, stage.name)) return publish()
+        start(stage)
     }
 
     fun pause() = player.pause()
@@ -178,10 +189,14 @@ class DictationViewModel(
         player.setSpeed(value)
     }
 
+    private fun itemOf(stage: DictationStage): com.n3sensei.app.domain.listening.player.PlaybackItem? {
+        val p = plan ?: return null
+        val task = (if (stage == DictationStage.SIMILAR) p.similar else p.main) ?: return null
+        return audio[stage]?.clip("dictation/${stage.name.lowercase()}", task.audio)
+    }
+
     private fun start(stage: DictationStage) {
-        val p = plan ?: return
-        val task = (if (stage == DictationStage.SIMILAR) p.similar else p.main) ?: return
-        val item = audio[stage]?.clip("dictation/${stage.name.lowercase()}", task.audio) ?: return
+        val item = itemOf(stage) ?: return
         playingLine = stage
         player.setQueue(listOf(item), playWhenReady = true)
         publish()
