@@ -47,6 +47,8 @@ import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.ListeningResultSummary
 import com.n3sensei.app.domain.listening.ListeningTally
 import org.junit.Assert.assertEquals
+import com.n3sensei.app.testing.scrolledToTag
+import com.n3sensei.app.testing.scrolledToText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -70,8 +72,8 @@ class ListeningScreensTest {
         results: ListeningResultSummary = noResults,
     ) = ListeningHomeUiState(counts, unreviewed, attempts, results)
 
-    private fun home(state: UiState<ListeningHomeUiState>, dark: Boolean = false, onLoadFixture: (() -> Unit)? = null, fixture: FixtureLoadState = FixtureLoadState.IDLE, onRetry: () -> Unit = {}, onOpen: (ListeningQuestionType) -> Unit = {}, packs: PackActions? = null) =
-        compose.setContent { N3SenseiTheme(darkTheme = dark) { ListeningHomeContent(state, onOpen, onRetry, fixture = fixture, onLoadFixture = onLoadFixture, packs = packs) } }
+    private fun home(state: UiState<ListeningHomeUiState>, dark: Boolean = false, onLoadFixture: (() -> Unit)? = null, fixture: FixtureLoadState = FixtureLoadState.IDLE, onRetry: () -> Unit = {}, onOpen: (ListeningQuestionType) -> Unit = {}, packs: PackActions? = null, tab: ListeningHomeTab = ListeningHomeTab.OVERVIEW) =
+        compose.setContent { N3SenseiTheme(darkTheme = dark) { ListeningHomeContent(state, onOpen, onRetry, fixture = fixture, onLoadFixture = onLoadFixture, packs = packs, initialTab = tab) } }
 
     private fun packs(import: PackImportState = PackImportState.Idle, bundled: List<String> = emptyList(), onPick: () -> Unit = {}, onBundled: (String) -> Unit = {}, onDismiss: () -> Unit = {}) =
         PackActions(import, bundled, onPick, onBundled, onDismiss)
@@ -81,8 +83,8 @@ class ListeningScreensTest {
         var picks = 0
         val bundled = mutableListOf<String>()
         home(UiState.Success(data()), packs = packs(bundled = listOf("sample-v1.n3lpack"), onPick = { picks++ }, onBundled = { bundled += it }))
-        compose.onNodeWithTag(ListeningTags.IMPORT_FILE).assertHasClickAction().performClick()
-        compose.onNodeWithTag(ListeningTags.bundled("sample-v1.n3lpack")).assertTextContains("sample-v1", substring = true).performClick()
+        compose.scrolledToTag(ListeningTags.IMPORT_FILE).assertHasClickAction().performClick()
+        compose.scrolledToTag(ListeningTags.bundled("sample-v1.n3lpack")).assertTextContains("sample-v1", substring = true).performClick()
         assertEquals(1, picks)
         assertEquals(listOf("sample-v1.n3lpack"), bundled)
     }
@@ -90,8 +92,8 @@ class ListeningScreensTest {
     @Test
     fun packs_installedPacks_showTheirSourceAndLicense_withTheVoiceCredit() {
         val info = InstalledPackInfo("n3-core", "Nghe N3", 2, 10, "Nội dung: N3 Sensei. Audio: VOICEVOX Nemo", false)
-        home(UiState.Success(data(counts = mapOf(ListeningQuestionType.TASK_BASED to 10)).copy(packs = listOf(info))), packs = packs())
-        compose.onNodeWithTag(ListeningTags.packInfo("n3-core")).performScrollTo().assertIsDisplayed()
+        home(UiState.Success(data(counts = mapOf(ListeningQuestionType.TASK_BASED to 10)).copy(packs = listOf(info))), packs = packs(), tab = ListeningHomeTab.LIBRARY)
+        compose.scrolledToTag(ListeningTags.packInfo("n3-core")).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_pack_installed, "Nghe N3", 2, 10)).assertExists()
         compose.onNodeWithText(s(R.string.listening_pack_license, "Nội dung: N3 Sensei. Audio: VOICEVOX Nemo")).assertExists()
     }
@@ -100,7 +102,7 @@ class ListeningScreensTest {
     fun packs_progress_disablesActions() {
         val running = PackImportState.Running(com.n3sensei.app.domain.repository.ListeningImportProgress(com.n3sensei.app.domain.repository.ListeningImportProgress.Stage.READING, 50, 100))
         home(UiState.Success(data()), packs = packs(import = running))
-        compose.onNodeWithTag(ListeningTags.IMPORT_PROGRESS).assertIsDisplayed()
+        compose.scrolledToTag(ListeningTags.IMPORT_PROGRESS).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_import_reading_percent, 50)).assertIsDisplayed()
         compose.onNodeWithTag(ListeningTags.IMPORT_FILE).assertIsNotEnabled()
     }
@@ -117,11 +119,11 @@ class ListeningScreensTest {
                 ),
             ),
         )
-        home(UiState.Success(data(counts = ListeningQuestionType.entries.associateWith { 1 })), packs = packs(import = PackImportState.Finished(report), onDismiss = { dismissed++ }))
-        compose.onNodeWithTag(ListeningTags.IMPORT_RESULT).performScrollTo().assertIsDisplayed()
+        home(UiState.Success(data(counts = ListeningQuestionType.entries.associateWith { 1 })), packs = packs(import = PackImportState.Finished(report), onDismiss = { dismissed++ }), tab = ListeningHomeTab.LIBRARY)
+        compose.scrolledToTag(ListeningTags.IMPORT_RESULT).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_import_failed)).assertIsDisplayed()
         compose.onNodeWithText("• " + s(R.string.listening_issue_checksum) + " (audio/a.opus)").assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.listening_import_dismiss)).performScrollTo().performClick()
+        compose.scrolledToText(s(R.string.listening_import_dismiss)).performClick()
         assertEquals(1, dismissed)
     }
 
@@ -129,7 +131,7 @@ class ListeningScreensTest {
     fun packs_success_andUpToDate_messages() {
         val ok = com.n3sensei.app.domain.repository.ListeningImportReport(com.n3sensei.app.domain.repository.ListeningImportReport.Outcome.UP_TO_DATE, "pack-a", 3, 3, emptyList())
         home(UiState.Success(data()), packs = packs(import = PackImportState.Finished(ok)))
-        compose.onNodeWithText(s(R.string.listening_import_up_to_date, "pack-a", 3)).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.listening_import_up_to_date, "pack-a", 3)).assertIsDisplayed()
     }
 
     @Test
@@ -137,29 +139,32 @@ class ListeningScreensTest {
         val opened = mutableListOf<ListeningQuestionType>()
         home(UiState.Success(data(counts = ListeningQuestionType.entries.associateWith { if (it == ListeningQuestionType.EXPRESSION) 0 else 1 })), onOpen = { opened += it })
 
-        listOf("課題理解", "ポイント理解", "概要理解", "発話表現", "即時応答").forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
-        compose.onNodeWithText(s(R.string.listening_section_types)).assertIsDisplayed()
+        listOf("課題理解", "ポイント理解", "概要理解", "発話表現", "即時応答").forEach { compose.scrolledToText(it).assertIsDisplayed() }
+        compose.scrolledToText(s(R.string.listening_section_types)).assertIsDisplayed()
 
         // A type with lessons opens its list; a type without lessons is disabled and says so.
-        compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().assertIsEnabled().performClick()
-        compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.EXPRESSION)).performScrollTo().assertIsNotEnabled()
+        compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).assertIsEnabled().performClick()
+        compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.EXPRESSION)).assertIsNotEnabled()
         compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.EXPRESSION)).performClick()
         assertEquals(listOf(ListeningQuestionType.TASK_BASED), opened)
-        compose.onNodeWithText(s(R.string.listening_type_no_lessons)).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.listening_type_no_lessons)).assertIsDisplayed()
 
         // The practice modes are visible and are not buttons: nothing installed for Chunk Listening, Dictation and Quick Response, and no plan here.
         ListeningPracticeMode.entries.forEach { mode ->
-            compose.onNodeWithTag(ListeningTags.mode(mode)).performScrollTo().assertIsDisplayed().assertHasNoClickAction()
-            compose.onNodeWithText(s(mode.titleRes)).assertIsDisplayed()
+            compose.scrolledToTag(ListeningTags.mode(mode)).assertIsDisplayed().assertHasNoClickAction()
+            compose.onNode(hasText(s(mode.titleRes)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(mode))), useUnmergedTree = true).assertIsDisplayed()
         }
         compose.onNode(hasText(s(R.string.personal_home_no_plan)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.PERSONALIZED))), useUnmergedTree = true).assertExists()
         compose.onNode(hasText(s(R.string.quick_home_no_lines)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE))), useUnmergedTree = true).assertExists()
         compose.onNode(hasText(s(R.string.dictation_home_no_items)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.DICTATION))), useUnmergedTree = true).assertExists()
         compose.onNode(hasText(s(R.string.chunk_home_no_drills)) and hasAnyAncestor(hasTestTag(ListeningTags.mode(ListeningPracticeMode.CHUNK))), useUnmergedTree = true).assertExists()
-        compose.onNodeWithText(s(R.string.listening_modes_not_available_note)).performScrollTo().assertIsDisplayed()
+        // The library has its own tab; progress is in the progress tab.
+        compose.onNodeWithTag(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)).performClick()
+        compose.scrolledToText(s(R.string.listening_library_title)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.homeTab(ListeningHomeTab.PROGRESS)).performClick()
 
         // Progress: no answer yet, so no figure.
-        compose.onNodeWithTag(ListeningTags.PROGRESS).performScrollTo()
+        compose.scrolledToTag(ListeningTags.PROGRESS)
         compose.onNodeWithText(s(R.string.listening_progress_none)).assertIsDisplayed()
         compose.onAllNodes(hasText(s(R.string.listening_progress_attempts, 0))).assertCountEquals(0)
         compose.onAllNodes(hasText(s(R.string.listening_empty_title))).assertCountEquals(0)
@@ -172,19 +177,19 @@ class ListeningScreensTest {
             setOf(com.n3sensei.app.domain.listening.ListeningSkill.INFORMATION_RETENTION), emptySet(), 1.0,
         )
         val profile = com.n3sensei.app.domain.listening.skill.SkillTrackingEngine().replay(List(10) { e.copy(requestId = "r$it", itemKey = "i$it", at = java.time.Instant.EPOCH.plusSeconds(it.toLong())) })
-        home(UiState.Success(data(attempts = 10).copy(skills = profile)))
-        compose.onNodeWithTag(ListeningTags.SKILLS).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.skill_retention) + " — " + s(R.string.skill_band_strong)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.skill_evidence, s(R.string.skill_evidence_high), 10) + " · " + s(R.string.skill_first_try, 100)).performScrollTo().assertIsDisplayed()
+        home(UiState.Success(data(attempts = 10).copy(skills = profile)), tab = ListeningHomeTab.PROGRESS)
+        compose.scrolledToTag(ListeningTags.SKILLS).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.skill_retention) + " — " + s(R.string.skill_band_strong)).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.skill_evidence, s(R.string.skill_evidence_high), 10) + " · " + s(R.string.skill_first_try, 100)).assertIsDisplayed()
         // A skill never practised: not enough data, not "weak".
-        compose.onNodeWithText(s(R.string.skill_main_idea) + " — " + s(R.string.skill_band_insufficient)).performScrollTo().assertIsDisplayed()
+        compose.scrolledToText(s(R.string.skill_main_idea) + " — " + s(R.string.skill_band_insufficient)).assertIsDisplayed()
         compose.onAllNodes(hasText("%", substring = true) and hasAnyAncestor(hasTestTag(ListeningTags.skill(com.n3sensei.app.domain.listening.ListeningSkill.MAIN_IDEA_COMPREHENSION)))).assertCountEquals(0)
     }
 
     @Test
     fun home_progressShowsOnlyRealTallies() {
-        home(UiState.Success(data(attempts = 5, results = noResults.copy(firstTry = ListeningTally(3, 2), afterHelp = ListeningTally(2, 2)))))
-        compose.onNodeWithTag(ListeningTags.PROGRESS).performScrollTo()
+        home(UiState.Success(data(attempts = 5, results = noResults.copy(firstTry = ListeningTally(3, 2), afterHelp = ListeningTally(2, 2)))), tab = ListeningHomeTab.PROGRESS)
+        compose.scrolledToTag(ListeningTags.PROGRESS)
         compose.onNodeWithText(s(R.string.listening_progress_attempts, 5)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_progress_first_try, 2, 3)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_progress_after_help, 2, 2)).assertIsDisplayed()
@@ -199,7 +204,7 @@ class ListeningScreensTest {
         compose.onNodeWithText(s(R.string.listening_empty_title)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_empty_message)).assertIsDisplayed()
         compose.onAllNodes(hasText(s(R.string.listening_fixture_load))).assertCountEquals(0)
-        ListeningQuestionType.entries.forEach { compose.onNodeWithTag(ListeningTags.type(it)).assertIsNotEnabled() }
+        ListeningQuestionType.entries.forEach { compose.scrolledToTag(ListeningTags.type(it)).assertIsNotEnabled() }
     }
 
     @Test
@@ -231,9 +236,9 @@ class ListeningScreensTest {
     @Test
     fun home_rendersInDarkMode() {
         home(UiState.Success(data(counts = mapOf(ListeningQuestionType.QUICK_RESPONSE to 2), unreviewed = true)), dark = true)
-        compose.onNodeWithText("即時応答").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.listening_type_lessons, 2)).assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)).performScrollTo().assertIsDisplayed()
+        compose.scrolledToText("即時応答").assertIsDisplayed()
+        compose.scrolledToText(s(R.string.listening_type_lessons, 2)).assertIsDisplayed()
+        compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)).assertIsDisplayed()
     }
 
     @Test
@@ -259,21 +264,21 @@ class ListeningScreensTest {
             }
         }
         compose.onNodeWithText("課題理解").assertIsDisplayed()
-        compose.onNodeWithText("Chuẩn bị tài liệu họp").performScrollTo().assertIsDisplayed()
+        compose.scrolledToText("Chuẩn bị tài liệu họp").assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_lesson_meta, 2, "0:32", 1), substring = true).assertExists()
         // Only the draft carries the "not reviewed" tag.
         compose.onAllNodesWithText(s(R.string.listening_lesson_unreviewed)).assertCountEquals(1)
         compose.onNodeWithText(s(R.string.listening_setup_start, 2)).assertExists()
 
-        compose.onNodeWithTag(ListeningTags.difficulty(DifficultyBand.HARD)).performScrollTo().performClick()
+        compose.scrolledToTag(ListeningTags.difficulty(DifficultyBand.HARD)).performClick()
         compose.onNodeWithText("Chuẩn bị tài liệu họp").assertDoesNotExist()
         compose.onNodeWithText(s(R.string.listening_setup_start, 1)).assertExists()
-        compose.onNodeWithTag(ListeningTags.topic("office")).performScrollTo().performClick()
-        compose.onNodeWithTag(ListeningTags.START).performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithTag(ListeningTags.topic("shop")).performScrollTo().performClick()
-        compose.onNodeWithTag(ListeningTags.conditions(SessionConditions.EXAM)).performScrollTo().performClick()
-        compose.onNodeWithTag(ListeningTags.count(5)).performScrollTo().performClick()
-        compose.onNodeWithTag(ListeningTags.START).performScrollTo().performClick()
+        compose.scrolledToTag(ListeningTags.topic("office")).performClick()
+        compose.scrolledToTag(ListeningTags.START).assertIsNotEnabled()
+        compose.scrolledToTag(ListeningTags.topic("shop")).performClick()
+        compose.scrolledToTag(ListeningTags.conditions(SessionConditions.EXAM)).performClick()
+        compose.scrolledToTag(ListeningTags.count(5)).performClick()
+        compose.scrolledToTag(ListeningTags.START).performClick()
         compose.onNode(hasText(s(R.string.listening_start_practice)) and hasAnyAncestor(hasTestTag(ListeningTags.lesson("b")))).performScrollTo().performClick()
 
         val chosen = SessionSetup(DifficultyBand.HARD, "shop", 5, SessionConditions.EXAM)
@@ -304,7 +309,7 @@ class ListeningScreensTest {
         compose.onNodeWithTag(ListeningTags.REPLAY).assertIsEnabled()
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).performClick()
         compose.onNodeWithTag(ListeningTags.ANSWER_NOW).performClick()
-        compose.onNodeWithTag(ListeningTags.TRANSCRIPT).performScrollTo().performClick()
+        compose.scrolledToTag(ListeningTags.TRANSCRIPT).performClick()
         compose.onNodeWithTag(ListeningTags.PLAY).performClick()
         assertEquals(listOf("speed:0.75", "now", "transcript", "play"), calls)
     }
@@ -320,16 +325,16 @@ class ListeningScreensTest {
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.TRANSCRIPT).assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.option("2")).assertIsSelected()
-        compose.onNodeWithTag(ListeningTags.SUBMIT).performScrollTo().assertIsEnabled()
+        compose.scrolledToTag(ListeningTags.SUBMIT).assertIsEnabled()
 
         // Review: result, explanation, transcript with line playback, speeds back.
         ui = active(m.copy(phase = SessionPhase.REVIEW, progress = m.progress.copy(correct = false)))
-        compose.onNodeWithTag(ListeningTags.RESULT).performScrollTo().assertIsDisplayed()
+        compose.scrolledToTag(ListeningTags.RESULT).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_result_wrong)).assertIsDisplayed()
         compose.onNodeWithText(lesson.questions.first().explanationVi).assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.REPLAY_ALL).performScrollTo().assertIsEnabled()
-        compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).performScrollTo().assertIsEnabled()
-        compose.onNodeWithTag(ListeningTags.segment("u1")).performScrollTo().assertIsDisplayed()
+        compose.scrolledToTag(ListeningTags.REPLAY_ALL).assertIsEnabled()
+        compose.scrolledToTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertIsEnabled()
+        compose.scrolledToTag(ListeningTags.segment("u1")).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_finish)).assertExists()
     }
 
@@ -341,17 +346,17 @@ class ListeningScreensTest {
         val calls = mutableListOf<String>()
         compose.setContent { N3SenseiTheme { ListeningSessionContent(ui, SessionActions(playSegment = { calls += it })) } }
         // Playing: the line's own button pauses it; the bar shows the clip's real time.
-        compose.onNodeWithTag(ListeningTags.segment("u1")).performScrollTo().assertTextContains(s(R.string.listening_pause)).performClick()
+        compose.scrolledToTag(ListeningTags.segment("u1")).assertTextContains(s(R.string.listening_pause)).performClick()
         assertEquals(listOf("u1"), calls)
         compose.onNodeWithText("0:01 / 0:03").assertExists()
         // Paused: "Nghe tiếp".
         ui = active(m, playing.copy(status = PlaybackStatus.READY), segment = "u1")
-        compose.onNodeWithTag(ListeningTags.segment("u1")).performScrollTo().assertTextContains(s(R.string.listening_segment_resume))
+        compose.scrolledToTag(ListeningTags.segment("u1")).assertTextContains(s(R.string.listening_segment_resume))
         // Another line is still ready to start.
         compose.onNodeWithTag(ListeningTags.segment("u0")).assertTextContains(s(R.string.listening_play_line))
         // Mock tones are said, on the player.
         ui = (active(m) as ListeningSessionUi.Active).copy(mockAudio = true)
-        compose.onNodeWithTag(ListeningTags.MOCK_AUDIO).performScrollTo().assertIsDisplayed()
+        compose.scrolledToTag(ListeningTags.MOCK_AUDIO).assertIsDisplayed()
         // A missing file: the reason and Skip, no player.
         ui = (active(m) as ListeningSessionUi.Active).copy(problems = listOf(com.n3sensei.app.domain.listening.session.LessonProblem.AUDIO_FILE_MISSING))
         compose.onNodeWithText(s(R.string.listening_problem_file_missing), substring = true).assertIsDisplayed()
@@ -374,8 +379,8 @@ class ListeningScreensTest {
         compose.onNodeWithTag(ListeningTags.RETRY_AUDIO).performClick()
 
         ui = active(m.copy(phase = SessionPhase.SUBMITTED, progress = m.progress.copy(selectedOptionId = "1", correct = true, saveFailed = true)))
-        compose.onNodeWithText(s(R.string.listening_save_failed)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.listening_retry)).performScrollTo().performClick()
+        compose.scrolledToText(s(R.string.listening_save_failed)).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.listening_retry)).performClick()
 
         ui = ListeningSessionUi.Loading
         compose.onNodeWithTag(ListeningTags.SESSION).assertIsDisplayed()

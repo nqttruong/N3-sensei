@@ -179,7 +179,7 @@ private fun SetupCard(lessons: List<ListeningLessonSummary>, setup: SessionSetup
     }
 }
 
-private fun difficultyRes(d: DifficultyBand) = when (d) {
+internal fun difficultyRes(d: DifficultyBand) = when (d) {
     DifficultyBand.ALL -> R.string.listening_setup_all
     DifficultyBand.EASY -> R.string.listening_difficulty_easy
     DifficultyBand.MEDIUM -> R.string.listening_difficulty_medium
@@ -188,20 +188,30 @@ private fun difficultyRes(d: DifficultyBand) = when (d) {
 
 /** Known topic ids of the content pipeline in Vietnamese; any other id is shown as written. */
 @Composable
-internal fun topicLabel(topic: String): String {
-    val res = when (topic) {
-        "work", "office" -> R.string.listening_topic_work
-        "school" -> R.string.listening_topic_school
-        "transport" -> R.string.listening_topic_transport
-        "daily-life" -> R.string.listening_topic_daily
-        "housing" -> R.string.listening_topic_housing
-        "community" -> R.string.listening_topic_community
-        "shop", "shopping" -> R.string.listening_topic_shopping
-        "health" -> R.string.listening_topic_health
-        "hobby-event" -> R.string.listening_topic_hobby_event
-        else -> null
-    }
-    return res?.let { stringResource(it) } ?: topic
+internal fun topicLabel(topic: String): String = topicLabelRes(topic)?.let { stringResource(it) } ?: topic
+
+/** The Vietnamese label of a known topic id, null for any other (shown as written). */
+internal fun topicLabelRes(topic: String): Int? = when (topic) {
+    "work", "office" -> R.string.listening_topic_work
+    "school" -> R.string.listening_topic_school
+    "transport" -> R.string.listening_topic_transport
+    "daily-life" -> R.string.listening_topic_daily
+    "housing" -> R.string.listening_topic_housing
+    "community" -> R.string.listening_topic_community
+    "shop", "shopping" -> R.string.listening_topic_shopping
+    "health" -> R.string.listening_topic_health
+    "hobby-event" -> R.string.listening_topic_hobby_event
+    "travel" -> R.string.listening_topic_travel
+    "home" -> R.string.listening_topic_home
+    "library" -> R.string.listening_topic_library
+    "public-place" -> R.string.listening_topic_public_place
+    "appointment" -> R.string.listening_topic_appointment
+    "leisure" -> R.string.listening_topic_leisure
+    "environment" -> R.string.listening_topic_environment
+    "study" -> R.string.listening_topic_study
+    "health-habits" -> R.string.listening_topic_health_habits
+    "restaurant" -> R.string.listening_topic_restaurant
+    else -> null
 }
 
 @Composable

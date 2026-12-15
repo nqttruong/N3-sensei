@@ -1,5 +1,6 @@
 package com.n3sensei.app.feature.listening
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.core.ui.state.UiState
@@ -8,6 +9,8 @@ import com.n3sensei.app.domain.listening.ListeningLessonFilter
 import com.n3sensei.app.domain.listening.ListeningLessonSummary
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.session.LessonProblem
+import com.n3sensei.app.domain.listening.session.DifficultyBand
+import com.n3sensei.app.domain.listening.session.SessionConditions
 import com.n3sensei.app.domain.listening.session.SessionSetup
 import com.n3sensei.app.domain.repository.ListeningContentRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,6 +32,8 @@ import kotlinx.coroutines.flow.stateIn
 class ListeningLessonListViewModel(
     private val content: ListeningContentRepository,
     val type: ListeningQuestionType?,
+    /** Keeps the session setup (the list's filters) when the app is stopped and restored; null in tests. */
+    private val saved: SavedStateHandle? = null,
 ) : ViewModel() {
 
     private val reload = MutableStateFlow(0)
@@ -62,13 +67,36 @@ class ListeningLessonListViewModel(
         .catch { emit(emptySet()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    private val _setup = MutableStateFlow(SessionSetup())
+    private val _setup = MutableStateFlow(saved?.let(::restoreSetup) ?: SessionSetup())
 
     /** Difficulty, topic, count and conditions of the next session of this type. */
     val setup: StateFlow<SessionSetup> = _setup
 
     fun updateSetup(setup: SessionSetup) {
         _setup.value = setup
+        saved?.let { s ->
+            s[KEY_DIFFICULTY] = setup.difficulty.name
+            s[KEY_TOPIC] = setup.topic
+            s[KEY_COUNT] = setup.count
+            s[KEY_CONDITIONS] = setup.conditions.name
+        }
+    }
+
+    private fun restoreSetup(s: SavedStateHandle): SessionSetup? {
+        if (!s.contains(KEY_CONDITIONS)) return null
+        return SessionSetup(
+            difficulty = DifficultyBand.entries.firstOrNull { it.name == s.get<String>(KEY_DIFFICULTY) } ?: DifficultyBand.ALL,
+            topic = s.get<String>(KEY_TOPIC),
+            count = s.get<Int>(KEY_COUNT),
+            conditions = SessionConditions.entries.firstOrNull { it.name == s.get<String>(KEY_CONDITIONS) } ?: SessionConditions.PRACTICE,
+        )
+    }
+
+    private companion object {
+        const val KEY_DIFFICULTY = "setup_difficulty"
+        const val KEY_TOPIC = "setup_topic"
+        const val KEY_COUNT = "setup_count"
+        const val KEY_CONDITIONS = "setup_conditions"
     }
 
     fun retry() {

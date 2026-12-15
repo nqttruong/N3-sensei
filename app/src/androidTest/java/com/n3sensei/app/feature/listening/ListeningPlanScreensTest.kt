@@ -36,6 +36,8 @@ import com.n3sensei.app.domain.listening.skill.SkillEvidence
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.skill.SkillTrackingEngine
 import org.junit.Assert.assertEquals
+import com.n3sensei.app.testing.scrolledToTag
+import com.n3sensei.app.testing.scrolledToText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,22 +74,22 @@ class ListeningPlanScreensTest {
                 }
             }
         }
-        compose.onNodeWithText(s(R.string.plan_title)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.plan_total, 1, 3, 8)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(PlanTags.done(0)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("• " + s(R.string.plan_reason_check, s(R.string.diag_h_sound))).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("• " + s(R.string.plan_reason_weak, s(R.string.skill_long_sentence))).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("• " + s(R.string.plan_reason_structure, "てしまう")).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.plan_kind_lesson_exam, "Ở trường")).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.plan_continue)).performScrollTo().performClick()
+        compose.scrolledToText(s(R.string.plan_title)).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.plan_total, 1, 3, 8)).assertIsDisplayed()
+        compose.scrolledToTag(PlanTags.done(0)).assertIsDisplayed()
+        compose.scrolledToText("• " + s(R.string.plan_reason_check, s(R.string.diag_h_sound))).assertIsDisplayed()
+        compose.scrolledToText("• " + s(R.string.plan_reason_weak, s(R.string.skill_long_sentence))).assertIsDisplayed()
+        compose.scrolledToText("• " + s(R.string.plan_reason_structure, "てしまう")).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.plan_kind_lesson_exam, "Ở trường")).assertIsDisplayed()
+        compose.scrolledToText(s(R.string.plan_continue)).performClick()
         assertEquals(listOf(focus), opened)
-        compose.onNodeWithTag(PlanTags.minutes(20)).performScrollTo().performClick()
+        compose.scrolledToTag(PlanTags.minutes(20)).performClick()
         assertEquals(20, minutes)
-        compose.onNodeWithTag(PlanTags.TOPICS).performScrollTo().performClick()
-        compose.onNodeWithTag(PlanTags.topic("news")).performScrollTo().assertIsDisplayed()
+        compose.scrolledToTag(PlanTags.TOPICS).performClick()
+        compose.scrolledToTag(PlanTags.topic("news")).assertIsDisplayed()
         // A known topic id is shown by its name, as in the lesson list; an unknown one as written.
-        compose.onNodeWithText(s(R.string.listening_topic_health)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("news").performScrollTo().assertIsDisplayed()
+        compose.scrolledToText(s(R.string.listening_topic_health)).assertIsDisplayed()
+        compose.scrolledToText("news").assertIsDisplayed()
     }
 
     @Test
@@ -105,8 +107,9 @@ class ListeningPlanScreensTest {
         compose.onNodeWithTag(PlanTags.CARD).assertIsDisplayed()
         // "Luyện nghe cá nhân hóa" is the plan: it says how many are left and opens the next one.
         val row = ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)
+        compose.scrolledToTag(row)
         compose.onNode(hasText(s(R.string.personal_home_left, 2)) and hasAnyAncestor(hasTestTag(row)), useUnmergedTree = true).assertExists()
-        compose.onNodeWithTag(row).performScrollTo().performClick()
+        compose.scrolledToTag(row).performClick()
         assertEquals(listOf(focus), opened)
     }
 
@@ -116,7 +119,7 @@ class ListeningPlanScreensTest {
         val data = ListeningHomeUiState(ListeningQuestionType.entries.associateWith { 2 }, false, 0, com.n3sensei.app.domain.listening.ListeningResultSummary(com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY, com.n3sensei.app.domain.listening.ListeningTally.EMPTY), plan = PlanUi(done, titles, emptyList(), ListeningPlanSettings(10)))
         compose.setContent { N3SenseiTheme { ListeningHomeContent(UiState.Success(data), {}, {}) } }
         val row = ListeningTags.mode(ListeningPracticeMode.PERSONALIZED)
-        compose.onNodeWithTag(row).performScrollTo().assertHasNoClickAction()
+        compose.scrolledToTag(row).assertHasNoClickAction()
         compose.onNode(hasText(s(R.string.personal_home_done)) and hasAnyAncestor(hasTestTag(row)), useUnmergedTree = true).assertExists()
     }
 
@@ -128,18 +131,18 @@ class ListeningPlanScreensTest {
         var exported: ContentGapReport? = null
         compose.setContent { N3SenseiTheme { ListeningSkillProfileContent(UiState.Success(SkillProfileUi(profile, gaps)), {}, onExport = { exported = it }) } }
         val retention = ListeningSkill.INFORMATION_RETENTION
-        compose.onNodeWithTag(ProfileTags.skill(retention)).performScrollTo()
-        compose.onNodeWithText(s(R.string.profile_first_try, 4, 4)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(ProfileTags.trend(retention)).performScrollTo().assertIsDisplayed()
+        compose.scrolledToTag(ProfileTags.skill(retention))
+        compose.scrolledToText(s(R.string.profile_first_try, 4, 4)).assertIsDisplayed()
+        compose.scrolledToTag(ProfileTags.trend(retention)).assertIsDisplayed()
         val week = com.n3sensei.app.domain.listening.skill.SkillProgress.weeks(profile, retention).single()
-        compose.onNodeWithText(
+        compose.scrolledToText(
             s(R.string.profile_week, week.weekStart.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM")), 4, s(bandRes(week.bandAtEnd))),
-        ).performScrollTo().assertIsDisplayed()
+        ).assertIsDisplayed()
         // A skill without answers says so: nothing invented.
-        compose.onNodeWithTag(ProfileTags.skill(ListeningSkill.MAIN_IDEA_COMPREHENSION)).performScrollTo()
+        compose.scrolledToTag(ProfileTags.skill(ListeningSkill.MAIN_IDEA_COMPREHENSION))
         compose.onNode(hasText(s(R.string.profile_no_answers)) and hasAnyAncestor(hasTestTag(ProfileTags.skill(ListeningSkill.MAIN_IDEA_COMPREHENSION)))).assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.profile_gaps_count, 1)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(ProfileTags.EXPORT).performScrollTo().performClick()
+        compose.scrolledToText(s(R.string.profile_gaps_count, 1)).assertIsDisplayed()
+        compose.scrolledToTag(ProfileTags.EXPORT).performClick()
         assertEquals(gaps, exported)
     }
 }

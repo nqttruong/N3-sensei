@@ -27,6 +27,7 @@ import com.n3sensei.app.testing.AppTestState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import com.n3sensei.app.testing.scrolledToTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,8 +79,8 @@ class SeedLessonsHomeTest {
             compose.onNode(hasText(s(R.string.learn_listening_title)) and hasClickAction()).performScrollTo().performClick()
             waitFor("home") { tagExists(ListeningTags.HOME) }
             ListeningQuestionType.entries.forEach { t ->
-                waitFor("type $t", 60_000) { tagExists(ListeningTags.type(t)) }
-                tag(ListeningTags.type(t)).performClick()
+                waitFor("type $t", 60_000) { shown(ListeningTags.type(t)) }
+                compose.scrolledToTag(ListeningTags.type(t)).performClick()
                 waitFor("list $t") { tagExists(ListeningTags.LESSONS) }
                 seed.filter { it.practice == null && it.questionType == t }.forEach { l ->
                     waitFor("${l.id} card") { shown(ListeningTags.lessonStart(l.id)) }
@@ -88,7 +89,7 @@ class SeedLessonsHomeTest {
                 Espresso.pressBack()
                 waitFor("home again") { tagExists(ListeningTags.HOME) }
             }
-            tag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).performClick()
+            compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).performClick()
             waitFor("chunk list") { tagExists(ListeningTags.CHUNK_LIST) }
             seed.filter { it.practice == ListeningPracticeKind.CHUNK_LISTENING }.forEach { l ->
                 waitFor("${l.id} drill") { shown(ListeningTags.chunkDrill(l.id, "c1")) }
@@ -96,7 +97,7 @@ class SeedLessonsHomeTest {
             }
             Espresso.pressBack()
             waitFor("home again") { tagExists(ListeningTags.HOME) }
-            tag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).performClick()
+            compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).performClick()
             waitFor("dictation list") { tagExists(ListeningTags.DICTATION_LIST) }
             seed.filter { it.practice == ListeningPracticeKind.DICTATION }.forEach { l ->
                 waitFor("${l.id} item") { shown(ListeningTags.dictationItem(l.id, "d1")) }
@@ -104,7 +105,7 @@ class SeedLessonsHomeTest {
             }
             Espresso.pressBack()
             waitFor("home again") { tagExists(ListeningTags.HOME) }
-            tag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE)).performClick()
+            compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE)).performClick()
             waitFor("quick home") { tagExists(ListeningTags.QUICK_START) }
             tag(ListeningTags.QUICK_START).assertIsEnabled()
         }

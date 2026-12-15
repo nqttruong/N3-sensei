@@ -39,6 +39,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import com.n3sensei.app.testing.scrolledToTag
+import com.n3sensei.app.testing.scrolledToText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,7 +90,7 @@ class ListeningAppAuditTest {
 
     private fun installSampleFromTheScreen() {
         waitFor { tagExists(ListeningTags.bundled(sample)) }
-        compose.onNodeWithTag(ListeningTags.bundled(sample)).performScrollTo().performClick()
+        compose.scrolledToTag(ListeningTags.bundled(sample)).performClick()
         waitFor(60_000) { container.database.countRows("listening_lessons") == 15 && tagExists(PlanTags.CARD) }
     }
 
@@ -137,39 +139,45 @@ class ListeningAppAuditTest {
             installSampleFromTheScreen()
             audit("02-home-with-plan")
 
-            compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performClick()
             waitFor { tagExists(ListeningTags.LESSONS) }
             audit("03-lesson-list")
-            compose.onNodeWithTag(ListeningTags.START).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.START).performClick()
             waitFor { tagExists(ListeningTags.SESSION) }
             audit("04-session")
             back(ListeningTags.LESSONS)
             back(ListeningTags.HOME)
 
-            compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).performClick()
             waitFor { tagExists(ListeningTags.CHUNK_LIST) }
             audit("05-chunk-list")
             back(ListeningTags.HOME)
-            compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).performClick()
             waitFor { tagExists(ListeningTags.DICTATION_LIST) }
             audit("06-dictation-list")
             back(ListeningTags.HOME)
-            compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE)).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE)).performClick()
             waitFor { tagExists(ListeningTags.QUICK_HOME) }
             audit("07-quick-home")
             back(ListeningTags.HOME)
 
-            compose.onNodeWithTag(ListeningTags.SKILLS_OPEN).performScrollTo().performClick()
+            // Skill profile and diagnosis live in the progress tab.
+            compose.onNodeWithTag(ListeningTags.homeTab(ListeningHomeTab.PROGRESS)).performClick()
+            audit("11-home-progress")
+            compose.scrolledToTag(ListeningTags.SKILLS_OPEN).performClick()
             waitFor { tagExists(ProfileTags.SCREEN) && !tagExists(ListeningTags.HOME) }
             audit("08-skill-profile")
             back(ListeningTags.HOME)
-            compose.onNodeWithTag(DiagnosisTags.HOME_OPEN).performScrollTo().performClick()
+            compose.scrolledToTag(DiagnosisTags.HOME_OPEN).performClick()
             waitFor { tagExists(DiagnosisTags.SCREEN) }
             audit("09-diagnosis")
             back(ListeningTags.HOME)
 
+            compose.onNodeWithTag(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)).performClick()
+            audit("12-home-library")
             // The plan's start button opens the first practice in its own screen.
-            compose.onNodeWithTag(PlanTags.START).performScrollTo().performClick()
+            compose.onNodeWithTag(ListeningTags.homeTab(ListeningHomeTab.OVERVIEW)).performClick()
+            compose.scrolledToTag(PlanTags.START).performClick()
             waitFor { anyTag(ListeningTags.SESSION, ListeningTags.CHUNK_DRILL, ListeningTags.DICTATION, ListeningTags.QUICK_SESSION) }
             audit("10-plan-item")
         }
@@ -214,12 +222,12 @@ class ListeningAppAuditTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             openListening()
             installSampleFromTheScreen()
-            compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performClick()
             waitFor { tagExists(ListeningTags.LESSONS) }
-            compose.onNodeWithTag(ListeningTags.conditions(com.n3sensei.app.domain.listening.session.SessionConditions.PRACTICE)).performScrollTo().performClick()
-            compose.onNodeWithTag(ListeningTags.START).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.conditions(com.n3sensei.app.domain.listening.session.SessionConditions.PRACTICE)).performClick()
+            compose.scrolledToTag(ListeningTags.START).performClick()
             waitFor { tagExists(ListeningTags.PLAY) }
-            compose.onNodeWithTag(ListeningTags.PLAY).performScrollTo().performClick()
+            compose.scrolledToTag(ListeningTags.PLAY).performClick()
             val end = System.currentTimeMillis() + 8_000
             while (!audio.isMusicActive && System.currentTimeMillis() < end) Thread.sleep(100)
             assumeTrue("this device does not report active playback (emulator without audio output)", audio.isMusicActive)

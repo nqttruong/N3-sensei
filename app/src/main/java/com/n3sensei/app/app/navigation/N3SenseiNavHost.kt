@@ -68,6 +68,7 @@ import com.n3sensei.app.domain.listening.session.DifficultyBand
 import com.n3sensei.app.domain.listening.session.SessionConditions
 import com.n3sensei.app.domain.listening.session.SessionSetup
 import com.n3sensei.app.feature.listening.ListeningHomeScreen
+import com.n3sensei.app.feature.listening.ListeningLibraryViewModel
 import com.n3sensei.app.feature.listening.ChunkDrillScreen
 import com.n3sensei.app.feature.listening.ChunkDrillViewModel
 import com.n3sensei.app.feature.listening.ChunkListeningListScreen
@@ -237,6 +238,10 @@ fun N3SenseiNavHost(
                     onOpenDiagnosis = { navController.navigate(ListeningDiagnosisRoute) },
                     onOpenPlanItem = { navController.openPractice(it.item) },
                     onOpenProfile = { navController.navigate(ListeningSkillProfileRoute) },
+                    libraryViewModel = appSavedStateViewModel { saved -> ListeningLibraryViewModel(listeningContentRepository, listeningProgressRepository, saved) },
+                    onStartLesson = { lesson, conditions ->
+                        navController.navigate(ListeningSessionRoute(type = lesson.questionType.name, lessonId = lesson.id, conditions = conditions.name))
+                    },
                 )
             }
             composable<ListeningSkillProfileRoute> {
@@ -318,7 +323,7 @@ fun N3SenseiNavHost(
             composable<ListeningLessonsRoute> { entry ->
                 val typeName = entry.toRoute<ListeningLessonsRoute>().type
                 ListeningLessonListScreen(
-                    appViewModel { ListeningLessonListViewModel(listeningContentRepository, ListeningQuestionType.entries.firstOrNull { it.name == typeName }) },
+                    appSavedStateViewModel { saved -> ListeningLessonListViewModel(listeningContentRepository, ListeningQuestionType.entries.firstOrNull { it.name == typeName }, saved) },
                     onStart = { lessonId, setup ->
                         navController.navigate(
                             ListeningSessionRoute(

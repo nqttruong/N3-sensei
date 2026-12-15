@@ -45,6 +45,7 @@ import com.n3sensei.app.domain.listening.player.PlaybackSpeed
 import com.n3sensei.app.domain.listening.player.PlaybackState
 import com.n3sensei.app.domain.listening.player.PlaybackStatus
 import org.junit.Assert.assertEquals
+import com.n3sensei.app.testing.scrolledToTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -284,7 +285,7 @@ class ChunkListeningScreensTest {
         compose.setContent { N3SenseiTheme { ListeningHomeContent(UiState.Success(data), {}, {}, onOpenChunk = { opened++ }) } }
         compose.onNodeWithText(s(R.string.chunk_home_drills, 3)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(s(R.string.chunk_home_progress, 2, 1, 2)).assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).assertHasClickAction().performClick()
+        compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).assertHasClickAction().performClick()
         assertEquals(1, opened)
     }
 }

@@ -196,6 +196,23 @@ class ListeningViewModelsTest {
     }
 
     @Test
+    fun lessonList_keepsTheSessionSetup_whenTheAppIsRestored() {
+        val saved = androidx.lifecycle.SavedStateHandle()
+        val first = ListeningLessonListViewModel(content, ListeningQuestionType.TASK_BASED, saved)
+        assertEquals(com.n3sensei.app.domain.listening.session.SessionSetup(), first.setup.value)
+        val setup = com.n3sensei.app.domain.listening.session.SessionSetup(
+            difficulty = com.n3sensei.app.domain.listening.session.DifficultyBand.entries.last(),
+            topic = "work", count = 3,
+            conditions = com.n3sensei.app.domain.listening.session.SessionConditions.EXAM,
+        )
+        first.updateSetup(setup)
+        // A new ViewModel on the same saved state (process death) starts from the learner's setup.
+        assertEquals(setup, ListeningLessonListViewModel(content, ListeningQuestionType.TASK_BASED, saved).setup.value)
+        // Without saved state (tests, previews): the default setup.
+        assertEquals(com.n3sensei.app.domain.listening.session.SessionSetup(), ListeningLessonListViewModel(content, ListeningQuestionType.TASK_BASED).setup.value)
+    }
+
+    @Test
     fun lessonList_filtersByType_andHandlesEmptyUnknownAndError() = runTest {
         content.lessons = listOf(summary("a", ListeningQuestionType.TASK_BASED), summary("b", ListeningQuestionType.POINT_COMPREHENSION))
         val task = ListeningLessonListViewModel(content, ListeningQuestionType.TASK_BASED)

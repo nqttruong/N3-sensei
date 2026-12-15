@@ -59,7 +59,7 @@ object N3Icons {
         )
     }
 
-    private fun materialIcon(name: String, pathData: String): ImageVector =
+    internal fun materialIcon(name: String, pathData: String): ImageVector =
         ImageVector.Builder(
             name = name,
             defaultWidth = 24.dp,

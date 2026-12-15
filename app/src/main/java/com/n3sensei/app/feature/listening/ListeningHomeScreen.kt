@@ -3,48 +3,33 @@ package com.n3sensei.app.feature.listening
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.R
+import com.n3sensei.app.domain.listening.session.SessionConditions
+import com.n3sensei.app.domain.listening.ListeningLessonSummary
 import com.n3sensei.app.domain.listening.recommend.PlanItem
 import com.n3sensei.app.core.designsystem.component.Caption
-import com.n3sensei.app.core.designsystem.component.GlyphSize
-import com.n3sensei.app.core.designsystem.component.GlyphTile
-import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
 import com.n3sensei.app.core.designsystem.component.SectionHeader
-import com.n3sensei.app.core.designsystem.component.Tag
-import com.n3sensei.app.core.designsystem.component.TagTone
 import com.n3sensei.app.core.designsystem.theme.N3SenseiTheme
 import com.n3sensei.app.core.designsystem.theme.N3Spacing
-import com.n3sensei.app.core.designsystem.theme.japanese
 import com.n3sensei.app.core.ui.state.ErrorContent
 import com.n3sensei.app.core.ui.state.UiState
 import com.n3sensei.app.core.ui.state.UiStateContent
@@ -60,6 +45,26 @@ import com.n3sensei.app.domain.repository.ListeningImportReport
 /** Test tags of the Listening screens. */
 object ListeningTags {
     const val HOME = "listening_home"
+    const val HOME_LIST = "listening_home_list"
+    const val HOME_HEADER = "listening_home_header"
+    const val DAILY_GOAL = "listening_daily_goal"
+    fun homeTab(tab: ListeningHomeTab) = "listening_home_tab_${tab.name}"
+    const val LIBRARY_SEARCH = "listening_library_search"
+    const val LIBRARY_CLEAR = "listening_library_clear"
+    const val LIBRARY_RESET = "listening_library_reset"
+    const val LIBRARY_COUNT = "listening_library_count"
+    const val LIBRARY_NOT_READY = "listening_library_not_ready"
+    const val LIBRARY_NO_MATCH = "listening_library_no_match"
+    const val LIBRARY_EMPTY = "listening_library_empty"
+    const val LIBRARY_TYPE_SESSION = "listening_library_type_session"
+    fun libraryType(t: ListeningQuestionType?) = "listening_library_type_${t?.name ?: "ALL"}"
+    fun libraryDifficulty(d: com.n3sensei.app.domain.listening.session.DifficultyBand) = "listening_library_difficulty_${d.name}"
+    fun libraryTopic(t: String?) = "listening_library_topic_${t ?: "ALL"}"
+    fun libraryStatus(s: LibraryStatus?) = "listening_library_status_${s?.name ?: "ALL"}"
+    fun libraryLesson(id: String) = "listening_library_lesson_$id"
+    fun libraryLessonStatus(id: String) = "listening_library_lesson_status_$id"
+    fun libraryStart(id: String) = "listening_library_start_$id"
+    fun libraryExam(id: String) = "listening_library_exam_$id"
     const val EMPTY = "listening_empty"
     const val FIXTURE_LOAD = "listening_fixture_load"
     const val UNREVIEWED = "listening_unreviewed"
@@ -249,8 +254,15 @@ fun ListeningHomeScreen(
     onOpenDiagnosis: (() -> Unit)? = null,
     onOpenPlanItem: (PlanItem) -> Unit = {},
     onOpenProfile: (() -> Unit)? = null,
+    libraryViewModel: ListeningLibraryViewModel? = null,
+    onStartLesson: (ListeningLessonSummary, SessionConditions) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val library = libraryViewModel?.let { vm ->
+        val libraryState by vm.state.collectAsStateWithLifecycle()
+        val filters by vm.filters.collectAsStateWithLifecycle()
+        LibraryUi(libraryState, filters, vm::updateFilters, vm::retry, onStartLesson)
+    }
     val fixture by viewModel.fixture.collectAsStateWithLifecycle()
     val import by viewModel.import.collectAsStateWithLifecycle()
     val bundled by viewModel.bundled.collectAsStateWithLifecycle()
@@ -270,6 +282,7 @@ fun ListeningHomeScreen(
         onOpenDiagnosis = onOpenDiagnosis,
         planActions = PlanActions(viewModel::setPlanMinutes, viewModel::togglePlanTopic, viewModel::renewPlan, onOpenPlanItem),
         onOpenProfile = onOpenProfile,
+        library = library,
         packs = if (viewModel.canImport) {
             PackActions(
                 import = import,
@@ -313,93 +326,30 @@ fun ListeningHomeContent(
     onOpenDiagnosis: (() -> Unit)? = null,
     planActions: PlanActions = PlanActions(),
     onOpenProfile: (() -> Unit)? = null,
+    /** The tab shown first (the learner's choice is then kept across configuration changes). */
+    initialTab: ListeningHomeTab = ListeningHomeTab.OVERVIEW,
+    /** The library of the Library tab (null: only its header and the packs, e.g. in tests of other tabs). */
+    library: LibraryUi? = null,
 ) {
+    // Above the loading/error branch: a reload of the data does not reset the tab or the scroll.
+    val nav = rememberListeningHomeNavState(initialTab)
     Column(modifier.fillMaxSize().testTag(ListeningTags.HOME)) {
         if (state is UiState.Error) {
             ErrorContent(onRetry = onRetry, message = stringResource(R.string.listening_error))
         } else {
-            UiStateContent(state, onRetry = onRetry) { data -> HomeSections(data, onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis, planActions, onOpenProfile) }
-        }
-    }
-}
-
-@Composable
-private fun HomeSections(
-    data: ListeningHomeUiState,
-    onOpenType: (ListeningQuestionType) -> Unit,
-    fixture: FixtureLoadState,
-    onLoadFixture: (() -> Unit)?,
-    packs: PackActions?,
-    onResumeSession: () -> Unit,
-    onOpenChunk: () -> Unit,
-    onOpenDictation: () -> Unit,
-    onOpenQuick: () -> Unit,
-    onOpenDiagnosis: (() -> Unit)?,
-    planActions: PlanActions,
-    onOpenProfile: (() -> Unit)?,
-) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
-        verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
-    ) {
-        if (data.hasUnreviewedContent) {
-            InfoBanner(stringResource(R.string.listening_unreviewed_banner), Modifier.testTag(ListeningTags.UNREVIEWED))
-        }
-        data.openSession?.let { open ->
-            N3Card(modifier = Modifier.testTag(ListeningTags.RESUME)) {
-                Text(stringResource(R.string.listening_resume_title), style = MaterialTheme.typography.titleMedium)
-                Caption(
-                    stringResource(
-                        if (open.examConditions) R.string.listening_resume_progress_exam else R.string.listening_resume_progress_practice,
-                        open.answered, open.total,
-                    ),
+            UiStateContent(state, onRetry = onRetry) { data ->
+                HomeTabs(
+                    data,
+                    HomeCallbacks(onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis, planActions, onOpenProfile, library),
+                    nav,
                 )
-                androidx.compose.material3.Button(onClick = onResumeSession) { Text(stringResource(R.string.listening_resume_action)) }
             }
         }
-        // Today's plan, computed on the device.
-        if (data.totalLessons > 0) data.plan?.let { DailyPlanCard(it, planActions) }
-        if (!data.hasInstalledLessons) EmptyCard(fixture, onLoadFixture)
-        // Content packs: shown first while nothing is installed, otherwise after the progress section.
-        if (packs != null && !data.hasInstalledLessons) PackSection(packs, data.packs)
-
-        // 1. The five JLPT question types.
-        SectionHeader(stringResource(R.string.listening_section_types))
-        Caption(stringResource(R.string.listening_section_types_caption))
-        N3Card(contentPadding = PaddingValues(vertical = N3Spacing.xs), verticalArrangement = Arrangement.Top) {
-            ListeningQuestionType.entries.forEachIndexed { i, type ->
-                if (i > 0) HorizontalDivider()
-                TypeRow(type, data.lessonsByType[type] ?: 0) { onOpenType(type) }
-            }
-        }
-
-        // 2–5. Practice modes beyond the question types; each is usable once the installed packs have content for it.
-        SectionHeader(stringResource(R.string.listening_section_modes))
-        InfoBanner(stringResource(R.string.listening_modes_not_available_note))
-        N3Card(contentPadding = PaddingValues(vertical = N3Spacing.xs), verticalArrangement = Arrangement.Top) {
-            ListeningPracticeMode.entries.forEachIndexed { i, mode ->
-                if (i > 0) HorizontalDivider()
-                when (mode) {
-                    ListeningPracticeMode.CHUNK -> ChunkModeRow(data.chunk, onOpenChunk)
-                    ListeningPracticeMode.DICTATION -> DictationModeRow(data.dictation, onOpenDictation)
-                    ListeningPracticeMode.QUICK_RESPONSE -> QuickModeRow(data.quick, onOpenQuick)
-                    ListeningPracticeMode.PERSONALIZED -> PersonalizedModeRow(data.plan, planActions.onOpen)
-                }
-            }
-        }
-
-        // 6. Progress, from stored answers only.
-        SectionHeader(stringResource(R.string.listening_section_progress))
-        N3Card(modifier = Modifier.testTag(ListeningTags.PROGRESS)) { ProgressLines(data.attemptCount, data.results) }
-        data.skills?.let { SkillProfileCard(it, onOpen = onOpenProfile) }
-        onOpenDiagnosis?.let { DiagnosisEntryCard(it) }
-
-        if (packs != null && data.hasInstalledLessons) PackSection(packs, data.packs)
     }
 }
 
 @Composable
-private fun PackSection(packs: PackActions, installed: List<InstalledPackInfo> = emptyList()) {
+internal fun PackSection(packs: PackActions, installed: List<InstalledPackInfo> = emptyList()) {
     SectionHeader(stringResource(R.string.listening_packs_section))
     N3Card(modifier = Modifier.testTag(ListeningTags.PACKS)) {
         Caption(stringResource(R.string.listening_packs_caption))
@@ -496,7 +446,7 @@ private fun issueText(issue: ListeningIssue): String {
 }
 
 @Composable
-private fun EmptyCard(fixture: FixtureLoadState, onLoadFixture: (() -> Unit)?) {
+internal fun EmptyCard(fixture: FixtureLoadState, onLoadFixture: (() -> Unit)?) {
     N3Card(modifier = Modifier.testTag(ListeningTags.EMPTY)) {
         Text(stringResource(R.string.listening_empty_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.listening_empty_message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -511,132 +461,8 @@ private fun EmptyCard(fixture: FixtureLoadState, onLoadFixture: (() -> Unit)?) {
     }
 }
 
-/** A question type: opens its lesson list when it has lessons, otherwise says it has none (disabled). */
 @Composable
-private fun TypeRow(type: ListeningQuestionType, count: Int, onClick: () -> Unit) {
-    val enabled = count > 0
-    ListItem(
-        headlineContent = { Text(type.jlptName, style = MaterialTheme.typography.titleMedium.japanese()) },
-        supportingContent = { Text(stringResource(listeningTypeLabel(type))) },
-        trailingContent = {
-            Tag(
-                if (enabled) stringResource(R.string.listening_type_lessons, count) else stringResource(R.string.listening_type_no_lessons),
-                tone = if (enabled) TagTone.Accent else TagTone.Neutral,
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier
-            .testTag(ListeningTags.type(type))
-            .alpha(if (enabled) 1f else 0.6f)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-    )
-}
-
-/** Chunk Listening: opens the drills when some are installed; the figures come from stored attempts. */
-@Composable
-private fun ChunkModeRow(info: ChunkHomeInfo, onOpen: () -> Unit) {
-    val mode = ListeningPracticeMode.CHUNK
-    val enabled = info.drillCount > 0
-    ListItem(
-        headlineContent = { Text(stringResource(mode.titleRes)) },
-        supportingContent = {
-            Column {
-                Text(stringResource(mode.descriptionRes))
-                if (info.stats.drillsPractised > 0) {
-                    Text(
-                        stringResource(R.string.chunk_home_progress, info.stats.drillsPractised, info.stats.newSentences.correct, info.stats.newSentences.answered),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag(ListeningTags.CHUNK_STATS),
-                    )
-                }
-            }
-        },
-        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
-        trailingContent = { Tag(if (enabled) stringResource(R.string.chunk_home_drills, info.drillCount) else stringResource(R.string.chunk_home_no_drills)) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        // Without drills it is not a button at all (like the modes not implemented).
-        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
-    )
-}
-
-/** Dictation: opens the items when some are installed; the figures come from stored first attempts. */
-@Composable
-private fun DictationModeRow(info: DictationHomeInfo, onOpen: () -> Unit) {
-    val mode = ListeningPracticeMode.DICTATION
-    val enabled = info.itemCount > 0
-    ListItem(
-        headlineContent = { Text(stringResource(mode.titleRes)) },
-        supportingContent = {
-            Column {
-                Text(stringResource(mode.descriptionRes))
-                info.stats.averageListening?.let { avg ->
-                    Text(
-                        stringResource(R.string.dictation_home_progress, info.stats.linesPractised, percent(avg)),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag(ListeningTags.DICTATION_HOME_STATS),
-                    )
-                }
-            }
-        },
-        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
-        trailingContent = { Tag(if (enabled) stringResource(R.string.dictation_home_items, info.itemCount) else stringResource(R.string.dictation_home_no_items)) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
-    )
-}
-
-/** Quick Response Training: opens the setup when 即時応答 lines are installed; figures from stored quick answers. */
-@Composable
-private fun QuickModeRow(info: QuickResponseHomeInfo, onOpen: () -> Unit) {
-    val mode = ListeningPracticeMode.QUICK_RESPONSE
-    val enabled = info.lineCount > 0
-    ListItem(
-        headlineContent = { Text(stringResource(mode.titleRes)) },
-        supportingContent = {
-            Column {
-                Text(stringResource(mode.descriptionRes))
-                info.tally.accuracy?.let { acc ->
-                    Text(
-                        stringResource(R.string.quick_home_progress, info.tally.answered, percent(acc)),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag(ListeningTags.QUICK_HOME_STATS),
-                    )
-                }
-            }
-        },
-        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
-        trailingContent = { Tag(if (enabled) stringResource(R.string.quick_home_lines, info.lineCount) else stringResource(R.string.quick_home_no_lines)) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier),
-    )
-}
-
-/** Personalized practice is today's plan: opens its next item; not a button without a plan or once it is done. */
-@Composable
-private fun PersonalizedModeRow(plan: PlanUi?, onOpen: (PlanItem) -> Unit) {
-    val mode = ListeningPracticeMode.PERSONALIZED
-    val next = plan?.plan?.next
-    val left = plan?.plan?.items?.count { !it.done } ?: 0
-    ListItem(
-        headlineContent = { Text(stringResource(mode.titleRes)) },
-        supportingContent = { Text(stringResource(mode.descriptionRes)) },
-        leadingContent = { GlyphTile(mode.glyph, size = GlyphSize.Small, decorative = true) },
-        trailingContent = {
-            Tag(
-                when {
-                    plan == null || plan.plan.items.isEmpty() -> stringResource(R.string.personal_home_no_plan)
-                    next == null -> stringResource(R.string.personal_home_done)
-                    else -> stringResource(R.string.personal_home_left, left)
-                },
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.testTag(ListeningTags.mode(mode)).then(if (next != null) Modifier.clickable(role = Role.Button) { onOpen(next) } else Modifier),
-    )
-}
-
-@Composable
-private fun ProgressLines(attempts: Int, results: ListeningResultSummary) {
+internal fun ProgressLines(attempts: Int, results: ListeningResultSummary) {
     if (attempts == 0) {
         Caption(stringResource(R.string.listening_progress_none))
         return

@@ -1,6 +1,16 @@
 package com.n3sensei.app.feature.listening
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -25,6 +35,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Before
+import com.n3sensei.app.testing.revealed
+import com.n3sensei.app.testing.scrolledToTag
+import com.n3sensei.app.testing.scrolledToText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,9 +85,9 @@ class ListeningNavigationEndToEndTest {
             waitFor { !tagExists(ListeningTags.EMPTY) && tagExists(ListeningTags.UNREVIEWED) }
             assertEquals(5, db.countRows("listening_lessons"))
             assertEquals(0, db.countRows("listening_attempts"))
-            ListeningQuestionType.entries.forEach { waitFor { tagExists(ListeningTags.type(it)) } }
+            ListeningQuestionType.entries.forEach { waitFor { compose.revealed(ListeningTags.type(it)) } }
             // The fixture declares audio files it does not ship: no type offers a lesson to start.
-            compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().assertIsNotEnabled()
+            compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).assertIsNotEnabled()
 
             // With the bundled 35-lesson bank (real audio) installed, the type opens its list: the bank's lessons can be
             // started, the fixture lesson is listed with why it cannot.
@@ -82,8 +95,8 @@ class ListeningNavigationEndToEndTest {
             runBlocking { container.bundledListeningPacks.sync() }
             container.bundledListeningPacks.enabled = false
             scenario.recreate()
-            compose.waitUntil(60_000) { compose.onAllNodes(hasTestTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performScrollTo().performClick()
+            compose.waitUntil(60_000) { compose.revealed(ListeningTags.type(ListeningQuestionType.TASK_BASED)) && compose.onAllNodes(hasTestTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.TASK_BASED)).performClick()
             waitFor { exists("Chuẩn bị tài liệu họp") }
             assertEquals(true, tagExists(ListeningTags.SETUP))
 
@@ -99,8 +112,8 @@ class ListeningNavigationEndToEndTest {
 
             // The Up button does the same.
             openListeningFromLearn()
-            waitFor { tagExists(ListeningTags.type(ListeningQuestionType.QUICK_RESPONSE)) }
-            compose.onNodeWithTag(ListeningTags.type(ListeningQuestionType.QUICK_RESPONSE)).performScrollTo().performClick()
+            waitFor { compose.revealed(ListeningTags.type(ListeningQuestionType.QUICK_RESPONSE)) }
+            compose.scrolledToTag(ListeningTags.type(ListeningQuestionType.QUICK_RESPONSE)).performClick()
             waitFor { tagExists(ListeningTags.LESSONS) && exists("即時応答") }
             compose.onNode(hasContentDescription(s(R.string.common_navigate_up))).performClick()
             waitFor { tagExists(ListeningTags.HOME) && !tagExists(ListeningTags.LESSONS) }
@@ -117,6 +130,113 @@ class ListeningNavigationEndToEndTest {
             waitFor { exists(s(R.string.learn_listening_title)) }
             waitFor { exists(s(R.string.level_feature_unavailable, "N2")) }
             compose.onNode(hasText(s(R.string.learn_listening_title))).performScrollTo().assertIsNotEnabled()
+        }
+    }
+
+    private fun homeTab(t: ListeningHomeTab) = compose.onNodeWithTag(ListeningTags.homeTab(t))
+    private val bottomBar get() = tagExists(TopLevelDestination.LEARN.testTag)
+
+    /** Answers the open JLPT session in practice mode until its summary: play, answer now, first option, check, next. */
+    private fun answerUntilSummary() {
+        repeat(40) {
+            if (tagExists(ListeningTags.SUMMARY)) return
+            when {
+                tagExists(ListeningTags.NEXT) -> compose.scrolledToTag(ListeningTags.NEXT).performClick()
+                compose.onAllNodes(hasTestTag(ListeningTags.SUBMIT) and isEnabled()).fetchSemanticsNodes().isNotEmpty() ->
+                    compose.scrolledToTag(ListeningTags.SUBMIT).performClick()
+                compose.onAllNodes(hasTestTagPrefix("listening_option_") and isEnabled()).fetchSemanticsNodes().isNotEmpty() ->
+                    compose.onAllNodes(hasTestTagPrefix("listening_option_") and isEnabled())[0].performScrollTo().performClick()
+                tagExists(ListeningTags.ANSWER_NOW) -> compose.scrolledToTag(ListeningTags.ANSWER_NOW).performClick()
+                compose.onAllNodes(hasTestTag(ListeningTags.PLAY) and isEnabled()).fetchSemanticsNodes().isNotEmpty() ->
+                    compose.scrolledToTag(ListeningTags.PLAY).performClick()
+            }
+            compose.waitForIdle()
+            Thread.sleep(300)
+        }
+        waitFor { tagExists(ListeningTags.SUMMARY) }
+    }
+
+    private fun hasTestTagPrefix(prefix: String) = SemanticsMatcher("testTag starts with $prefix") {
+        it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
+    }
+
+    @Test
+    fun theThreeTabs_keepTheirPlace_throughPractice_backAndRecreation() {
+        container.bundledListeningPacks.enabled = true
+        runBlocking { container.bundledListeningPacks.sync() }
+        container.bundledListeningPacks.enabled = false
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            openListeningFromLearn()
+            waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.OVERVIEW)) }
+            homeTab(ListeningHomeTab.OVERVIEW).assertIsSelected()
+            assertEquals(true, bottomBar)
+
+            // Progress → skill profile → back: still on Progress.
+            homeTab(ListeningHomeTab.PROGRESS).performClick()
+            compose.scrolledToTag(ListeningTags.SKILLS_OPEN).performClick()
+            waitFor { tagExists(ProfileTags.SCREEN) && !tagExists(ListeningTags.HOME) }
+            Espresso.pressBack()
+            waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.PROGRESS)) }
+            homeTab(ListeningHomeTab.PROGRESS).assertIsSelected()
+
+            // Library: search in Vietnamese without marks, filter one type, start a lesson from its row, come back
+            // (after the home's data has reloaded): same tab, same search and filter, same place.
+            homeTab(ListeningHomeTab.LIBRARY).performClick()
+            waitFor { tagExists(ListeningTags.LIBRARY_COUNT) }
+            compose.onNodeWithTag(ListeningTags.LIBRARY_SEARCH).performTextInput("cong viec")
+            compose.onNodeWithTag(ListeningTags.LIBRARY_SEARCH).performImeAction()
+            compose.scrolledToTag(ListeningTags.libraryType(ListeningQuestionType.TASK_BASED)).performClick()
+            val lesson = "n3-task-based-01"
+            compose.scrolledToTag(ListeningTags.libraryLesson(lesson))
+            compose.onNode(hasTestTag(ListeningTags.libraryLessonStatus(lesson)), useUnmergedTree = true).assertExists()
+            compose.scrolledToTag(ListeningTags.libraryStart(lesson)).performClick()
+            waitFor { tagExists(ListeningTags.SESSION) }
+            assertEquals(false, bottomBar)
+            Thread.sleep(6_000) // longer than the home's WhileSubscribed timeout: it reloads on return
+            Espresso.pressBack()
+            waitFor { tagExists(ListeningTags.libraryLesson(lesson)) }
+            homeTab(ListeningHomeTab.LIBRARY).assertIsSelected()
+            compose.onNodeWithTag(ListeningTags.libraryLesson(lesson)).assertIsDisplayed()
+            compose.scrolledToTag(ListeningTags.LIBRARY_SEARCH).assertTextContains("cong viec")
+            compose.scrolledToTag(ListeningTags.libraryType(ListeningQuestionType.TASK_BASED)).assertIsSelected()
+
+            // A session of several lessons of that type: the type's setup screen. A practice hides the app's
+            // bottom bar and the home's tabs; leaving it returns to the list.
+            compose.scrolledToTag(ListeningTags.LIBRARY_TYPE_SESSION).performClick()
+            waitFor { tagExists(ListeningTags.LESSONS) }
+            compose.scrolledToTag(ListeningTags.START).performClick()
+            waitFor { tagExists(ListeningTags.SESSION) }
+            assertEquals(false, bottomBar)
+            assertEquals(false, tagExists(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)))
+            Espresso.pressBack()
+            waitFor { tagExists(ListeningTags.LESSONS) && !tagExists(ListeningTags.SESSION) }
+            assertEquals(true, bottomBar)
+
+            // Answering a session to the end shows its summary (the session screen is replaced, not stacked),
+            // whose "done" returns to the list it was started from.
+            compose.scrolledToTag(ListeningTags.START).performClick()
+            waitFor { tagExists(ListeningTags.SESSION) }
+            answerUntilSummary()
+            assertEquals(true, bottomBar)
+            val done = ListeningTags.SUMMARY + "_done"
+            waitFor { compose.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }
+            compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasTestTag(done))
+            compose.onNodeWithTag(done).performClick()
+            waitFor { tagExists(ListeningTags.LESSONS) && !tagExists(ListeningTags.SUMMARY) }
+
+            // Back to the home: still the library; a recreation (rotation, theme) keeps it too.
+            Espresso.pressBack()
+            waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)) }
+            homeTab(ListeningHomeTab.LIBRARY).assertIsSelected()
+            scenario.recreate()
+            waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)) }
+            homeTab(ListeningHomeTab.LIBRARY).assertIsSelected()
+            waitFor { compose.revealed(ListeningTags.LIBRARY_SEARCH) }
+            compose.scrolledToTag(ListeningTags.LIBRARY_SEARCH).assertTextContains("cong viec")
+
+            // Back from the home: the Learn hub, the entry point of Listening.
+            Espresso.pressBack()
+            waitFor { !tagExists(ListeningTags.HOME) && exists(s(R.string.learn_listening_title)) }
         }
     }
 }

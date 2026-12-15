@@ -40,6 +40,7 @@ import com.n3sensei.app.domain.listening.player.PlaybackSpeed
 import com.n3sensei.app.domain.listening.player.PlaybackState
 import com.n3sensei.app.domain.listening.player.PlaybackStatus
 import org.junit.Assert.assertEquals
+import com.n3sensei.app.testing.scrolledToTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -227,7 +228,7 @@ class DictationScreensTest {
         compose.setContent { N3SenseiTheme { ListeningHomeContent(UiState.Success(data), {}, {}, onOpenDictation = { opened++ }) } }
         compose.onNodeWithText(s(R.string.dictation_home_items, 5)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_home_progress, 4, 90)).assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).assertHasClickAction().performClick()
+        compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).assertHasClickAction().performClick()
         assertEquals(1, opened)
     }
 }
