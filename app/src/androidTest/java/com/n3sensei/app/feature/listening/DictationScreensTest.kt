@@ -12,6 +12,18 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -124,12 +136,14 @@ class DictationScreensTest {
         var next = 0
         compose.setContent { N3SenseiTheme { DictationContent(ready(m, mainAnswer = typed), DictationActions(next = { next++ })) } }
         compose.onNodeWithTag(ListeningTags.DICTATION_LINE).assertIsDisplayed()
-        compose.onNodeWithText(line).assertIsDisplayed()
-        compose.onNodeWithText(typed).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.DICTATION_LINE).assert(hasText(line))
+        compose.onNodeWithTag(ListeningTags.DICTATION_ANSWER).assert(hasText(typed))
+        // After the answer: the transcript card shows the line too.
+        compose.onNodeWithTag(ListeningTags.DICTATION_TRANSCRIPT).performScrollTo().assert(hasAnyDescendant(hasText(line)))
         val result = DictationChecker.check(plan.main!!.target, typed)
         assertEquals(listOf(DictationErrorType.PARTICLE, DictationErrorType.SPELLING), result.errors.map { it.type })
-        compose.onNodeWithText(s(R.string.dictation_score_listening, percent(result.listeningAccuracy))).assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.dictation_score_note)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.dictation_score_listening, percent(result.listeningAccuracy))).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.dictation_score_note)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag(ListeningTags.dictationError(0)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_type_particle)).assertExists()
         compose.onNodeWithText(s(R.string.dictation_ev_particle_swap)).assertExists()
@@ -138,7 +152,7 @@ class DictationScreensTest {
         compose.onNodeWithText(s(R.string.dictation_type_spelling)).assertExists()
         compose.onNodeWithText(s(R.string.dictation_ev_homophone, "合う", "会う")).assertExists()
         compose.onNodeWithText(s(R.string.dictation_focus, "Trợ từ と và を.")).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.dictation_to_similar)).performScrollTo().performClick()
+        compose.onNodeWithText(s(R.string.dictation_to_similar)).performClick()
         assertEquals(1, next)
     }
 
@@ -146,7 +160,7 @@ class DictationScreensTest {
     fun aCorrectAnswer_saysSo() {
         val m = start.copy(main = DictationProgress(listens = 1, answer = "じゃあともだちとあうばしょをえきまえのレストランにかえます"))
         compose.setContent { N3SenseiTheme { DictationContent(ready(m, mainAnswer = m.main.answer), DictationActions()) } }
-        compose.onNodeWithText(s(R.string.dictation_all_correct)).assertIsDisplayed()
+        compose.onNode(hasText(s(R.string.dictation_all_correct)), useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_score_listening, 100)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_errors_title)).assertDoesNotExist()
     }
@@ -173,7 +187,7 @@ class DictationScreensTest {
         compose.onNodeWithText(s(R.string.dictation_summary_similar, percent(sim.listeningAccuracy), percent(sim.accuracy))).assertIsDisplayed()
         compose.onNodeWithTag(ListeningTags.dictationLine(DictationStage.MAIN)).performClick()
         compose.onNodeWithTag(ListeningTags.dictationLine(DictationStage.SIMILAR)).performScrollTo().performClick()
-        compose.onNodeWithTag(ListeningTags.DICTATION_RESTART).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.DICTATION_RESTART).performClick()
         compose.onNodeWithTag(ListeningTags.DICTATION_DONE).performClick()
         assertEquals(listOf("MAIN", "SIMILAR", "restart", "back"), calls)
     }
@@ -192,6 +206,122 @@ class DictationScreensTest {
         compose.onNodeWithTag(ListeningTags.DICTATION_UNSAVED).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.listening_retry)).performClick()
         assertEquals(1, retries)
+    }
+
+    @Test
+    fun typingJapanese_isKept_whenTheScreenStateArrivesLate_andTheButtonFollowsTheInput() {
+        val heard = start.copy(main = DictationProgress(listens = 1))
+        var ui by mutableStateOf<DictationUi>(ready(heard))
+        val sent = mutableListOf<String>()
+        compose.setContent { N3SenseiTheme { DictationContent(ui, DictationActions(setInput = { sent += it })) } }
+        val field = compose.onNodeWithTag(ListeningTags.DICTATION_INPUT)
+        // Kana, then kana again before the view model's state comes back (as with a slow IME round trip).
+        field.performTextInput("ともだち")
+        field.performTextInput("と")
+        field.assert(hasText("ともだちと"))
+        // The late state ("ともだち") must not overwrite what is in the field.
+        ui = ready(heard, input = "ともだち")
+        compose.waitForIdle()
+        field.assert(hasText("ともだちと"))
+        // Kanji, as an IME commits a conversion: the whole text replaced.
+        field.performTextReplacement("友達と会う")
+        field.assert(hasText("友達と会う"))
+        assertEquals(listOf("ともだち", "ともだちと", "友達と会う"), sent)
+        ui = ready(heard, input = "友達と会う")
+        compose.onNodeWithTag(ListeningTags.DICTATION_SUBMIT).assertIsEnabled()
+    }
+
+    @Test
+    fun theTypedText_survivesRecreation() {
+        val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
+        val heard = start.copy(main = DictationProgress(listens = 1))
+        restore.setContent { N3SenseiTheme { DictationContent(ready(heard), DictationActions()) } }
+        compose.onNodeWithTag(ListeningTags.DICTATION_INPUT).performTextInput("駅前のレストラン")
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag(ListeningTags.DICTATION_INPUT).assert(hasText("駅前のレストラン"))
+    }
+
+    @Test
+    fun withTheKeyboardOpen_theCheckButtonStaysVisible_andTheFieldScrollsIntoView() {
+        // A short window, as when the keyboard takes the lower half: the body scrolls, the action bar stays.
+        val heard = start.copy(main = DictationProgress(listens = 1))
+        compose.setContent {
+            N3SenseiTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.height(360.dp)) { DictationContent(ready(heard, input = "じゃあ"), DictationActions()) }
+            }
+        }
+        compose.onNodeWithTag(ListeningTags.DICTATION_SUBMIT).assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithTag(ListeningTags.DICTATION_INPUT).performScrollTo().assertIsDisplayed()
+        val bar = compose.onNodeWithTag(ListeningTags.DICTATION_ACTION_BAR).fetchSemanticsNode().boundsInRoot
+        val input = compose.onNodeWithTag(ListeningTags.DICTATION_INPUT).fetchSemanticsNode().boundsInRoot
+        assertTrue("field $input under the bar $bar", input.bottom <= bar.top + 1f)
+        compose.onNodeWithTag(ListeningTags.DICTATION_SUBMIT).assertIsDisplayed()
+    }
+
+    @Test
+    fun theResult_showsTheCheckersOwnCounts_andNeverCallsAnUnclassifiedErrorAHearingError() {
+        // Other kanji than the line's: the checker cannot say whether it was heard (UNVERIFIED_KANJI → UNKNOWN).
+        val typed = "じゃあ友達と会う場所を駅前のレストランに代えます"
+        val result = DictationChecker.check(plan.main!!.target, typed)
+        val types = result.errors.map { it.type }
+        assertTrue("$types", DictationErrorType.UNKNOWN in types)
+        val m = start.copy(main = DictationProgress(listens = 1, answer = typed))
+        compose.setContent { N3SenseiTheme { DictationContent(ready(m, mainAnswer = typed), DictationActions()) } }
+        compose.onNodeWithTag(ListeningTags.DICTATION_SCORE_LISTENING).assert(hasAnyDescendant(hasText(s(R.string.dictation_score_listening, percent(result.listeningAccuracy)))))
+        compose.onNodeWithTag(ListeningTags.DICTATION_SCORE_ACCURACY).assert(hasAnyDescendant(hasText(s(R.string.dictation_score_accuracy, percent(result.accuracy)))))
+        val segments = compose.onNodeWithTag(ListeningTags.DICTATION_SEGMENTS)
+        segments.assert(hasAnyDescendant(hasText(s(R.string.dictation_seg_unclassified, types.count { it == DictationErrorType.UNKNOWN }))))
+        segments.assert(hasAnyDescendant(hasText(s(R.string.dictation_seg_right, segmentCounts(result).first { it.first == SegmentKind.RIGHT }.second))))
+        val i = types.indexOf(DictationErrorType.UNKNOWN)
+        val card = compose.onNodeWithTag(ListeningTags.dictationError(i)).performScrollTo()
+        card.assert(hasAnyDescendant(hasText(s(R.string.dictation_source_unknown))))
+        assertTrue(compose.onAllNodes(hasText(s(R.string.dictation_source_listening)) and hasAnyAncestor(hasTestTag(ListeningTags.dictationError(i))), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun theTranscript_translationAndAcceptedWritings_onlyAfterTheAnswer() {
+        val withMeaning = lesson.copy(utterances = lesson.utterances.mapIndexed { i, u -> if (i == 0) u.copy(translationVi = "Vậy thì tôi đổi chỗ hẹn bạn sang nhà hàng trước ga.") else u })
+        val p = DictationPlan.of(withMeaning, main)
+        val heard = start.copy(main = DictationProgress(listens = 1))
+        var ui by mutableStateOf<DictationUi>(DictationUi.Ready(p, heard, PlaybackState(), null, PlaybackSpeed.NORMAL, "", null, null, emptySet()))
+        compose.setContent { N3SenseiTheme { DictationContent(ui, DictationActions()) } }
+        compose.onNodeWithTag(ListeningTags.DICTATION_TRANSCRIPT).assertDoesNotExist()
+        compose.onNodeWithText("Vậy thì tôi đổi chỗ hẹn bạn sang nhà hàng trước ga.").assertDoesNotExist()
+        val typed = "じゃあ友達と会う場所を駅前のレストランに変えます"
+        ui = DictationUi.Ready(p, heard.copy(main = DictationProgress(1, answer = typed)), PlaybackState(), null, PlaybackSpeed.NORMAL, "", DictationChecker.check(p.main!!.target, typed), null, emptySet())
+        compose.onNodeWithTag(ListeningTags.DICTATION_TRANSLATION).performScrollTo().assert(hasText("Vậy thì tôi đổi chỗ hẹn bạn sang nhà hàng trước ga."))
+        // The bank's verified readings, e.g. 友達 = ともだち.
+        compose.onNodeWithTag(ListeningTags.DICTATION_VARIANTS).performScrollTo().assert(hasAnyDescendant(hasText("友達 = ともだち")))
+    }
+
+    @Test
+    fun lightAndDark_screenshots() {
+        var dark by mutableStateOf(false)
+        val typed = "じゃあ友達を合う場所を駅前のレストランに変えます"
+        var ui by mutableStateOf<DictationUi>(ready(start.copy(main = DictationProgress(listens = 1)), input = "じゃあ友達", playing = DictationStage.MAIN))
+        compose.setContent {
+            N3SenseiTheme(darkTheme = dark) {
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { DictationContent(ui, DictationActions()) }
+            }
+        }
+        save("input-light")
+        ui = ready(start.copy(main = DictationProgress(listens = 2, answer = typed)), mainAnswer = typed)
+        compose.waitForIdle()
+        save("result-light")
+        dark = true
+        ui = ready(start.copy(main = DictationProgress(listens = 1)), input = "じゃあ友達")
+        compose.waitForIdle()
+        save("input-dark")
+        ui = ready(start.copy(main = DictationProgress(listens = 2, answer = typed)), mainAnswer = typed)
+        compose.waitForIdle()
+        save("result-dark")
+    }
+
+    private fun save(name: String) {
+        val dir = java.io.File(context.getExternalFilesDir(null), "qa/dictation").apply { mkdirs() }
+        java.io.File(dir, "$name.png").outputStream().use {
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 
     // ---- List and home ----

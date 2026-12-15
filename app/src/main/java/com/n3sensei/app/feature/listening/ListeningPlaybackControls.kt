@@ -1,14 +1,26 @@
 package com.n3sensei.app.feature.listening
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -17,7 +29,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.n3sensei.app.R
-import com.n3sensei.app.core.designsystem.component.Caption
+import com.n3sensei.app.core.designsystem.theme.N3Spacing
+import com.n3sensei.app.feature.listening.ui.ListeningDimens
+import com.n3sensei.app.feature.listening.ui.ListeningIcons
+import com.n3sensei.app.feature.listening.ui.ListeningPlaybackStatus
+import com.n3sensei.app.feature.listening.ui.ListeningSeekBar
 import com.n3sensei.app.core.designsystem.theme.japanese
 import com.n3sensei.app.domain.listening.player.ListeningAudioPlayer
 import com.n3sensei.app.domain.listening.player.PlaybackState
@@ -70,54 +86,104 @@ private fun SegmentPlayState.descriptionRes(): Int = when (this) {
     SegmentPlayState.ERROR -> R.string.listening_state_error
 }
 
-/** Text button of a line or an option: "Nghe câu" / "Tạm dừng" / "Nghe tiếp"…, with its state for TalkBack. */
+/** Icon of a play button in [state]: pause while it plays (or loads), play otherwise; a spinner on top while loading. */
+@Composable
+private fun SegmentIcon(state: SegmentPlayState) {
+    Box(Modifier.size(ListeningDimens.stateIcon), contentAlignment = Alignment.Center) {
+        when (state) {
+            SegmentPlayState.LOADING -> CircularProgressIndicator(Modifier.size(ListeningDimens.stateIcon), strokeWidth = 2.dp, color = LocalContentColor.current)
+            SegmentPlayState.PLAYING -> Icon(ListeningIcons.Pause, contentDescription = null)
+            SegmentPlayState.ERROR -> Icon(ListeningIcons.Replay, contentDescription = null)
+            else -> Icon(ListeningIcons.Play, contentDescription = null)
+        }
+    }
+}
+
+/**
+ * Button of a line or an option: icon + "Nghe câu" / "Tạm dừng" / "Nghe tiếp"…, with its state for TalkBack.
+ * Only the clip loaded in the player shows "playing" ([segmentPlayState]). At least 48 dp high.
+ */
 @Composable
 fun SegmentButton(state: SegmentPlayState, idleLabel: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(state.descriptionRes())
+    val active = state == SegmentPlayState.PLAYING || state == SegmentPlayState.LOADING || state == SegmentPlayState.PAUSED
+    val colors = if (active) {
+        ButtonDefaults.filledTonalButtonColors()
+    } else {
+        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+    }
     // A fixed minimum width: the label changes (Nghe câu / Tạm dừng / Nghe tiếp) without re-wrapping the line next to it.
-    TextButton(onClick = onClick, modifier = modifier.widthIn(min = 120.dp).semantics { stateDescription = description }) {
+    FilledTonalButton(
+        onClick = onClick,
+        colors = colors,
+        contentPadding = ButtonDefaults.TextButtonContentPadding,
+        modifier = modifier.widthIn(min = 120.dp).heightIn(min = ListeningDimens.minTouchTarget).semantics { stateDescription = description },
+    ) {
+        SegmentIcon(state)
+        Spacer(Modifier.width(N3Spacing.xs))
         Text(stringResource(state.labelOr(idleLabel)))
     }
 }
 
-/** Chip of a chunk: selected while its clip is loaded (playing, loading or paused). */
+/** Chip of a chunk: selected (with a play/pause icon) while its clip is loaded (playing, loading or paused). */
 @Composable
 fun ChunkChip(text: String, state: SegmentPlayState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(state.descriptionRes())
+    val active = state == SegmentPlayState.PLAYING || state == SegmentPlayState.LOADING || state == SegmentPlayState.PAUSED
     FilterChip(
-        selected = state == SegmentPlayState.PLAYING || state == SegmentPlayState.LOADING || state == SegmentPlayState.PAUSED,
+        selected = active,
         onClick = onClick,
         label = { Text(text, style = MaterialTheme.typography.labelLarge.japanese()) },
-        modifier = modifier.semantics { stateDescription = description },
+        leadingIcon = if (active) ({ SegmentIcon(state) }) else null,
+        modifier = modifier.heightIn(min = ListeningDimens.minTouchTarget).semantics { stateDescription = description },
     )
 }
 
 /**
- * Progress of what the player holds (a clip or the whole question): a bar and "0:03 / 0:07" from the
- * player's real position and duration, "loading", or why it failed. Nothing while no audio is loaded.
+ * Main play button of a practice screen (chunk, dictation, quick response, answer review): icon + label,
+ * at least 48 dp. [playing]: the pause icon. [loading]: a spinner, still tappable (it pauses).
+ */
+@Composable
+fun ListeningPlayButton(
+    text: String,
+    playing: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    outlined: Boolean = false,
+) {
+    val content: @Composable RowScope.() -> Unit = {
+        SegmentIcon(
+            when {
+                loading -> SegmentPlayState.LOADING
+                playing -> SegmentPlayState.PLAYING
+                else -> SegmentPlayState.IDLE
+            },
+        )
+        Spacer(Modifier.width(N3Spacing.xs))
+        Text(text)
+    }
+    val m = modifier.heightIn(min = ListeningDimens.minTouchTarget)
+    if (outlined) OutlinedButton(onClick = onClick, enabled = enabled, modifier = m, content = content)
+    else Button(onClick = onClick, enabled = enabled, modifier = m, content = content)
+}
+
+/**
+ * Progress of what the player holds (a clip or the whole question): the real position on a bar, "0:03" and
+ * "0:07" from the player's position and duration, and its state (loading, paused, played to the end), or
+ * why it failed. Nothing while no audio is loaded. Read-only: no timer, no waveform.
  */
 @Composable
 fun PlaybackProgress(playback: PlaybackState, modifier: Modifier = Modifier) {
     if (playback.status == PlaybackStatus.IDLE) return
-    Column(modifier.fillMaxWidth().testTag(ListeningTags.PLAYBACK_PROGRESS)) {
+    Column(modifier.fillMaxWidth().testTag(ListeningTags.PLAYBACK_PROGRESS), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
         if (playback.status == PlaybackStatus.ERROR) {
             AudioErrorText(playback)
             return@Column
         }
-        val duration = playback.durationMs
-        LinearProgressIndicator(
-            progress = { if (duration == null || duration <= 0) 0f else (playback.positionMs.toFloat() / duration).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row {
-            Caption(formatDuration(playback.positionMs) + " / " + (duration?.let(::formatDuration) ?: "–:––"), Modifier.weight(1f))
-            when (playback.status) {
-                PlaybackStatus.LOADING -> Caption(stringResource(R.string.listening_audio_loading))
-                PlaybackStatus.READY -> Caption(stringResource(R.string.listening_state_paused))
-                PlaybackStatus.ENDED -> Caption(stringResource(R.string.listening_state_ended))
-                else -> Unit
-            }
-        }
+        ListeningSeekBar(playback, canSeek = false, onSeek = {})
+        if (playback.status != PlaybackStatus.PLAYING) ListeningPlaybackStatus(playback)
     }
 }
 

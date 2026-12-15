@@ -8,6 +8,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -25,6 +29,7 @@ import com.n3sensei.app.domain.listening.ListeningMode
 import com.n3sensei.app.domain.listening.ListeningPracticeKind
 import com.n3sensei.app.domain.listening.ListeningQuestionType
 import com.n3sensei.app.domain.listening.chunk.ChunkStep
+import com.n3sensei.app.domain.listening.chunk.ChunkItem
 import com.n3sensei.app.domain.listening.chunk.Understanding
 import com.n3sensei.app.domain.listening.dictation.DictationPlan
 import com.n3sensei.app.domain.listening.dictation.DictationStage
@@ -39,6 +44,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import com.n3sensei.app.testing.scrolledToTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,7 +105,7 @@ class SeedLessonsDeviceTest {
 
     private fun playing(p: PlaybackState?) = p != null && p.status == PlaybackStatus.PLAYING && p.positionMs >= 250
 
-    private fun tag(t: String) = compose.onNodeWithTag(t).performScrollTo()
+    private fun tag(t: String) = compose.scrolledToTag(t)
 
     private fun tagExists(t: String) = compose.onAllNodes(hasTestTag(t)).fetchSemanticsNodes().isNotEmpty()
 
@@ -135,7 +141,17 @@ class SeedLessonsDeviceTest {
             waitFor("${lesson.id} resumes") { active()?.playback?.let { it.status == PlaybackStatus.PLAYING && it.positionMs > pausedAt } == true }
             tag(ListeningTags.REPLAY).assertIsEnabled().performClick()
             waitFor("${lesson.id} replays") { playing(active()?.playback) }
-            log += "${lesson.id}: play/pause/resume/replay OK (${active()!!.playback.durationMs} ms)"
+            // The bar shows the player's own duration; seeking to its middle moves the real position there.
+            val item = active()!!.playback
+            val duration = checkNotNull(item.durationMs) { "${lesson.id}: no duration" }
+            tag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.TIME_DURATION).assertTextEquals(com.n3sensei.app.feature.listening.ui.formatTime(duration))
+            tag(ListeningTags.SEEK).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(0.5f) }
+            waitFor("${lesson.id} seeks") { active()?.playback?.let { it.itemIndex == item.itemIndex && it.positionMs >= duration * 4 / 10 } == true }
+            // Speed from the player's menu: the real player gets it.
+            tag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.SPEED).performClick()
+            compose.onNodeWithTag(ListeningTags.speed(com.n3sensei.app.domain.listening.player.PlaybackSpeed.X0_8)).performClick()
+            waitFor("${lesson.id} 0.8x") { active()?.playback?.speed == com.n3sensei.app.domain.listening.player.PlaybackSpeed.X0_8 }
+            log += "${lesson.id}: play/pause/resume/replay/seek/speed OK (${active()!!.playback.durationMs} ms)"
         }
     }
 
@@ -160,9 +176,23 @@ class SeedLessonsDeviceTest {
                 if (r.machine.step == ChunkStep.SLOW) { main { vm.next() }; compose.waitForIdle(); continue }
                 if (r.machine.showingFeedback) { main { vm.next() }; compose.waitForIdle(); continue }
                 val item = r.machine.currentItem!!
+                // The stepper marks the engine's step as the current one.
+                compose.onNodeWithTag(ListeningTags.chunkStepPill(r.machine.step)).assert(
+                    androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, instrumentation.targetContext.getString(com.n3sensei.app.R.string.chunk_stepper_current)),
+                )
                 if (!r.current.heard) {
                     tag(ListeningTags.CHUNK_PLAY).performClick()
                     waitFor("${lesson.id} $item plays") { ready()?.let { it.playingClip == item && playing(it.playback) } == true }
+                    // The clip is the item's own stretch (its timestamps), never the whole file.
+                    val map = r.plan.map!!
+                    val range = when (ChunkItem.kindOf(item)) {
+                        ChunkItem.Kind.CHUNK -> map.chunks[item.substringAfter('/').toInt()].range
+                        ChunkItem.Kind.GROUP -> item.substringAfter('/').split('-').map { it.toInt() }.let { (a, b) -> map.rangeOf(a..b) }
+                        ChunkItem.Kind.SENTENCE -> map.sentence
+                        else -> r.plan.transfer!!.map.sentence
+                    }!!
+                    val clipMs = ready()!!.playback.durationMs ?: 0
+                    assertTrue("${lesson.id} $item: clip $clipMs ms, range ${range.endMs - range.startMs} ms", kotlin.math.abs(clipMs - (range.endMs - range.startMs)) <= 250)
                     if (!paused) {
                         tag(ListeningTags.CHUNK_PLAY).performClick()
                         waitFor("${lesson.id} $item pauses") { ready()?.playback?.status == PlaybackStatus.READY }
@@ -174,6 +204,15 @@ class SeedLessonsDeviceTest {
                     played++
                     continue
                 }
+                if (item == ChunkItem.chunk(0)) {
+                    // Text and meaning: hidden by default, shown by the switches once heard, hidden again.
+                    val chunk = r.plan.map!!.chunks[0]
+                    assertTrue(compose.onAllNodes(hasText(chunk.text) and androidx.compose.ui.test.hasAnyAncestor(hasTestTag(ListeningTags.CHUNK_CARD_TEXT))).fetchSemanticsNodes().isEmpty())
+                    tag(ListeningTags.CHUNK_TEXT_TOGGLE).performClick()
+                    tag(ListeningTags.CHUNK_CARD_TEXT).assert(androidx.compose.ui.test.hasAnyDescendant(hasText(chunk.text)))
+                    tag(ListeningTags.CHUNK_TEXT_TOGGLE).performClick()
+                    assertTrue(compose.onAllNodes(hasText(chunk.text) and androidx.compose.ui.test.hasAnyAncestor(hasTestTag(ListeningTags.CHUNK_CARD_TEXT))).fetchSemanticsNodes().isEmpty())
+                }
                 when (r.machine.step) {
                     ChunkStep.CHUNKS, ChunkStep.COMBINE -> main { vm.rate(Understanding.CLEAR) }
                     ChunkStep.NATURAL -> main { vm.answer(drill.check!!.correctOptionId) }
@@ -184,6 +223,10 @@ class SeedLessonsDeviceTest {
             }
             val expected = lesson.utterances[drill.utteranceIndex].chunks.size + drill.groups.size + 2
             assertEquals(lesson.id, expected, played)
+            // Progress saved: one stored attempt per finished item (chunks, runs, sentence, new sentence).
+            waitFor("${lesson.id} saved") { ready()?.unsaved?.isEmpty() == true }
+            val stored = runBlocking { container.listeningProgressRepository.attemptsOfMode(ListeningMode.CHUNK).count { it.answer.lessonId == lesson.id } }
+            assertEquals("${lesson.id} stored", expected, stored)
             log += "${lesson.id}: $played clips played to the end (chunks, runs, sentence, new sentence) OK"
         }
         val attempts = runBlocking { container.listeningProgressRepository.attemptsOfMode(ListeningMode.CHUNK) }

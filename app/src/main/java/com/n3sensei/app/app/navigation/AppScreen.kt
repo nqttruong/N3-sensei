@@ -18,6 +18,8 @@ enum class AppScreen(
     val isTabRoot: Boolean,
     /** A study session: the bottom bar is hidden so the card has the room and the attention. */
     val isFocusSession: Boolean = false,
+    /** The screen draws its own header (with its own exit), so the app bar is not shown. */
+    val ownsTopBar: Boolean = false,
 ) {
     HOME(HomeRoute::class, R.string.app_name, TopLevelDestination.HOME, isTabRoot = true),
     LEARN_HUB(LearnHubRoute::class, R.string.learn_title, TopLevelDestination.LEARN, isTabRoot = true),
@@ -37,7 +39,7 @@ enum class AppScreen(
     CONTRAST_PROGRESS(ContrastProgressRoute::class, R.string.contrast_progress_title, TopLevelDestination.LEARN, isTabRoot = false),
     LISTENING_HOME(ListeningHomeRoute::class, R.string.listening_title, TopLevelDestination.LEARN, isTabRoot = false),
     LISTENING_LESSONS(ListeningLessonsRoute::class, R.string.listening_lessons_title, TopLevelDestination.LEARN, isTabRoot = false),
-    LISTENING_SESSION(ListeningSessionRoute::class, R.string.listening_session_title, TopLevelDestination.LEARN, isTabRoot = false, isFocusSession = true),
+    LISTENING_SESSION(ListeningSessionRoute::class, R.string.listening_session_title, TopLevelDestination.LEARN, isTabRoot = false, isFocusSession = true, ownsTopBar = true),
     CHUNK_LISTENING(ChunkListeningRoute::class, R.string.chunk_list_title, TopLevelDestination.LEARN, isTabRoot = false),
     CHUNK_DRILL(ChunkDrillRoute::class, R.string.chunk_drill_title, TopLevelDestination.LEARN, isTabRoot = false, isFocusSession = true),
     DICTATION_LIST(DictationListRoute::class, R.string.dictation_list_title, TopLevelDestination.LEARN, isTabRoot = false),

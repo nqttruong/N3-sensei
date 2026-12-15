@@ -224,7 +224,7 @@ class ListeningNavigationEndToEndTest {
             runCatching { compose.onNodeWithTag(ListeningTags.START).performClick() }
             waitFor { tagExists(ListeningTags.SESSION) && tagExists(ListeningTags.PLAY) }
             assertEquals(sessionsBefore + 1, db.countRows("listening_sessions"))
-            compose.scrolledToTag(ListeningTags.speed(com.n3sensei.app.domain.listening.player.PlaybackSpeed.X0_8)).assertIsSelected()
+            compose.scrolledToTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.SPEED).assertTextContains("0.8x")
             assertEquals(false, bottomBar)
             assertEquals(false, tagExists(ListeningTags.homeTab(ListeningHomeTab.LIBRARY)))
             Espresso.pressBack()

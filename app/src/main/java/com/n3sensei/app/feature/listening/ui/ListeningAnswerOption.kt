@@ -66,6 +66,7 @@ fun ListeningAnswerOption(
     enabled: Boolean = true,
     /** E.g. a play button of a spoken option; drawn after the label. */
     trailing: (@Composable () -> Unit)? = null,
+    tag: String = ListeningUiTags.option(number),
 ) {
     val tokens = ListeningTheme.colors
     val colors = state.visual?.colors(tokens) ?: if (enabled) tokens.answer else tokens.audioDisabled.copy(content = tokens.answer.content)
@@ -90,7 +91,7 @@ fun ListeningAnswerOption(
                 onClick = onClick,
             )
             .semantics { if (label != null) stateDescription = label }
-            .testTag(ListeningUiTags.option(number)),
+            .testTag(tag),
     ) {
         Row(
             Modifier.padding(horizontal = N3Spacing.m, vertical = N3Spacing.s),

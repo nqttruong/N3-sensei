@@ -37,6 +37,30 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningTheme
+import com.n3sensei.app.feature.listening.ui.ListeningPlaybackStatus
+import com.n3sensei.app.feature.listening.ui.ListeningIcons
+import com.n3sensei.app.feature.listening.ui.ListeningDimens
+import com.n3sensei.app.feature.listening.ui.ListeningAudioTags
+import com.n3sensei.app.feature.listening.ui.ListeningAudioPermissions
+import com.n3sensei.app.feature.listening.ui.ListeningAudioControls
+import com.n3sensei.app.feature.listening.ui.ListeningAnswerState
+import com.n3sensei.app.feature.listening.ui.ListeningAnswerOption
+import com.n3sensei.app.domain.listening.player.PlaybackStatus
+import com.n3sensei.app.domain.listening.player.PlaybackState
+import com.n3sensei.app.domain.listening.chunk.ChunkDrillState
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
@@ -113,6 +137,19 @@ private fun Message(text: String, back: () -> Unit) {
     }
 }
 
+/**
+ * The steps this drill really has, in the engine's order: a drill without joined runs has no "Ghép cụm", one
+ * without a new sentence no "Câu mới". Step 3 (slower) is the engine's own optional step. Presentation only:
+ * the engine's [ChunkStep] decides where the learner is.
+ */
+internal fun visibleSteps(m: ChunkDrillState): List<ChunkStep> = buildList {
+    add(ChunkStep.CHUNKS)
+    if (m.groups.isNotEmpty()) add(ChunkStep.COMBINE)
+    add(ChunkStep.SLOW)
+    add(ChunkStep.NATURAL)
+    if (m.hasTransfer) add(ChunkStep.TRANSFER)
+}
+
 @Composable
 private fun Ready(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     val m = ui.machine
@@ -120,13 +157,15 @@ private fun Ready(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
         verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
     ) {
-        // Where the learner is.
-        Text(
-            stringResource(R.string.chunk_step_position, m.stepNumber, stringResource(stepTitle(m.step))),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() }.testTag(ListeningTags.CHUNK_STEP),
-        )
-        LinearProgressIndicator(progress = { (m.step.ordinal.toFloat() / ChunkStep.DONE.ordinal) }, modifier = Modifier.fillMaxWidth())
+        val steps = visibleSteps(m)
+        if (m.step != ChunkStep.DONE) {
+            Text(
+                stringResource(R.string.chunk_step_position, steps.indexOf(m.step) + 1, stringResource(stepTitle(m.step)), steps.size),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }.testTag(ListeningTags.CHUNK_STEP),
+            )
+        }
+        ChunkStepper(steps, m.step)
         if (m.step != ChunkStep.DONE) Caption(stringResource(stepInstruction(m.step)))
 
         if (ui.unsaved.isNotEmpty()) {
@@ -136,35 +175,81 @@ private fun Ready(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
             }
         }
 
-        if (m.step != ChunkStep.DONE) HelpToggles(ui, actions)
-
         when (m.step) {
             ChunkStep.CHUNKS, ChunkStep.COMBINE -> {
-                SentenceStrip(ui)
                 ItemCard(ui, actions)
+                SentenceStrip(ui)
             }
             ChunkStep.SLOW -> {
-                SentenceStrip(ui)
                 SlowCard(ui, actions)
+                SentenceStrip(ui)
             }
             ChunkStep.NATURAL -> {
-                SentenceStrip(ui)
                 NaturalCard(ui, actions)
+                SentenceStrip(ui)
             }
             ChunkStep.TRANSFER -> TransferCard(ui, actions)
             ChunkStep.DONE -> DoneCards(ui, actions)
         }
+        if (m.step != ChunkStep.DONE && m.step != ChunkStep.TRANSFER) HelpToggles(ui, actions)
     }
 }
 
+/** One pill per step: done (check), current (filled), to come (outline); words, not colour alone. */
+@Composable
+private fun ChunkStepper(steps: List<ChunkStep>, current: ChunkStep) {
+    val currentIndex = if (current == ChunkStep.DONE) steps.size else steps.indexOf(current)
+    val done = stringResource(R.string.chunk_stepper_done)
+    val now = stringResource(R.string.chunk_stepper_current)
+    val next = stringResource(R.string.chunk_stepper_next)
+    Row(Modifier.fillMaxWidth().testTag(ListeningTags.CHUNK_STEPPER), horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+        steps.forEachIndexed { i, step ->
+            val state = when {
+                i < currentIndex -> done
+                i == currentIndex -> now
+                else -> next
+            }
+            val colors = MaterialTheme.colorScheme
+            val (container, content) = when {
+                i < currentIndex -> colors.secondaryContainer to colors.onSecondaryContainer
+                i == currentIndex -> colors.primary to colors.onPrimary
+                else -> colors.surface to colors.onSurfaceVariant
+            }
+            Column(
+                Modifier.weight(1f).semantics(mergeDescendants = true) { stateDescription = state }.testTag(ListeningTags.chunkStepPill(step)),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs),
+            ) {
+                Surface(
+                    shape = CircleShape, color = container, contentColor = content,
+                    border = if (i > currentIndex) BorderStroke(1.dp, colors.outline) else null,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (i < currentIndex) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        else Text("${i + 1}", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                Text(
+                    stringResource(stepShort(step)),
+                    style = if (i == currentIndex) MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.labelSmall,
+                    color = if (i == currentIndex) colors.onSurface else colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/** "Hiện chữ" / "Nghĩa": off by default (listen first); what they open is recorded as help on the item. */
 @Composable
 private fun HelpToggles(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     N3Card {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget)) {
             Text(stringResource(R.string.chunk_show_text), modifier = Modifier.weight(1f))
             Switch(checked = ui.showText, onCheckedChange = actions.setShowText, modifier = Modifier.testTag(ListeningTags.CHUNK_TEXT_TOGGLE))
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget)) {
             Text(stringResource(R.string.chunk_show_meaning), modifier = Modifier.weight(1f))
             Switch(checked = ui.showMeaning, onCheckedChange = actions.setShowMeaning, modifier = Modifier.testTag(ListeningTags.CHUNK_MEANING_TOGGLE))
         }
@@ -172,7 +257,10 @@ private fun HelpToggles(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     }
 }
 
-/** The chunks of the drill's sentence as boxes: the current item framed, the chunk heard now filled. */
+/**
+ * The whole sentence as numbered chunks: the current item framed, the chunk heard now marked "đang phát",
+ * each chunk's own rating ("Hiểu rồi" / "Chưa chắc") once given. Text and meaning only once heard.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SentenceStrip(ui: ChunkDrillUi.Ready) {
@@ -188,100 +276,152 @@ private fun SentenceStrip(ui: ChunkDrillUi.Ready) {
     }
     val sentenceHeard = m.item(ChunkItem.SENTENCE).heard
     val highlight = ui.highlightedChunk.takeIf { ui.playing && ui.playingClip?.removePrefix("free/") != ChunkItem.TRANSFER }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-        map.chunks.forEach { c ->
-            val heard = m.item(ChunkItem.chunk(c.index)).heard
-            val textVisible = ui.showText && (heard || sentenceHeard)
-            ChunkBox(
-                number = c.index + 1,
-                text = c.text.takeIf { textVisible },
-                meaning = c.meaningVi.takeIf { ui.showMeaning && (heard || sentenceHeard) },
-                framed = inCurrent(c.index),
-                playing = highlight == c.index,
-                modifier = Modifier.testTag(ListeningTags.chunkBox(c.index)),
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+        Caption(stringResource(R.string.chunk_strip_title))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+            map.chunks.forEach { c ->
+                val item = m.item(ChunkItem.chunk(c.index))
+                val visible = item.heard || sentenceHeard
+                ChunkBox(
+                    number = c.index + 1,
+                    text = c.text.takeIf { ui.showText && visible },
+                    meaning = c.meaningVi.takeIf { ui.showMeaning && visible },
+                    framed = inCurrent(c.index),
+                    playing = highlight == c.index,
+                    understanding = item.understanding,
+                    modifier = Modifier.testTag(ListeningTags.chunkBox(c.index)),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ChunkBox(number: Int, text: String?, meaning: String?, framed: Boolean, playing: Boolean, modifier: Modifier = Modifier) {
+private fun ChunkBox(
+    number: Int,
+    text: String?,
+    meaning: String?,
+    framed: Boolean,
+    playing: Boolean,
+    modifier: Modifier = Modifier,
+    understanding: Understanding? = null,
+) {
     val colors = MaterialTheme.colorScheme
+    val c = ListeningTheme.colors
+    val status = when {
+        playing -> stringResource(R.string.listening_visual_playing)
+        understanding == Understanding.CLEAR -> stringResource(R.string.chunk_rate_clear)
+        understanding == Understanding.UNSURE -> stringResource(R.string.chunk_rate_unsure)
+        else -> null
+    }
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) { if (status != null) stateDescription = status },
         shape = MaterialTheme.shapes.medium,
-        color = if (playing) colors.primaryContainer else colors.surfaceContainerHigh,
-        contentColor = if (playing) colors.onPrimaryContainer else colors.onSurface,
+        color = if (playing) c.audioPlaying.container else colors.surfaceContainerHigh,
+        contentColor = if (playing) c.audioPlaying.content else colors.onSurface,
         border = if (framed) BorderStroke(2.dp, colors.primary) else null,
     ) {
-        Column(Modifier.padding(horizontal = N3Spacing.s, vertical = N3Spacing.xs)) {
-            Text(text ?: "$number", style = MaterialTheme.typography.bodyLarge.japanese())
-            meaning?.let { Caption(it) }
+        Row(Modifier.padding(horizontal = N3Spacing.s, vertical = N3Spacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+            when {
+                playing -> Icon(ListeningIcons.Playing, contentDescription = null, modifier = Modifier.size(16.dp))
+                understanding == Understanding.CLEAR -> Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                understanding == Understanding.UNSURE -> Text("?", style = MaterialTheme.typography.labelLarge)
+            }
+            Column {
+                Text(text ?: "$number", style = MaterialTheme.typography.bodyLarge.japanese())
+                meaning?.let { Caption(it) }
+            }
         }
     }
 }
 
-
-
-@OptIn(ExperimentalLayoutApi::class)
+/** Number of a chunk in a filled circle. */
 @Composable
-private fun SpeedChips(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions, speeds: List<PlaybackSpeed> = PlaybackSpeed.entries) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-        speeds.forEach { s ->
-            FilterChip(selected = ui.speed == s, onClick = { actions.setSpeed(s) }, label = { Text("${s.factor}x") }, modifier = Modifier.testTag(ListeningTags.speed(s)))
-        }
+private fun NumberBadge(text: String) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.heightIn(min = 32.dp).widthIn(min = 32.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = N3Spacing.xs)) { Text(text, style = MaterialTheme.typography.labelLarge) }
     }
 }
 
+/**
+ * The shared Now Playing controls on the item being practised: [ChunkDrillActions.play] counts a listen (or goes
+ * on after a pause), pause pauses; no seek (a chunk is a few seconds). [speeds] empty: 1.0x only (step 4).
+ */
 @Composable
-private fun PlayButton(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions, @StringRes label: Int) {
-    val state = segmentPlayState(ui.machine.currentItem.orEmpty(), ui.playingClip, ui.playback)
-    val playingThis = state == SegmentPlayState.PLAYING || state == SegmentPlayState.LOADING
-    Button(onClick = if (playingThis) actions.pause else actions.play, modifier = Modifier.testTag(ListeningTags.CHUNK_PLAY)) {
-        Text(
-            stringResource(
-                when {
-                    playingThis -> R.string.listening_pause
-                    state == SegmentPlayState.PAUSED -> R.string.listening_segment_resume
-                    ui.current.heard -> R.string.chunk_play_again
-                    else -> label
-                },
-            ),
-        )
-    }
-    // Real position of the clip, "loading", or why it does not play (instead of a silent button).
-    PlaybackProgress(ui.playback)
+private fun ItemPlayer(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions, speeds: List<PlaybackSpeed>, @StringRes label: Int) {
+    val playback = itemPlayback(ui)
+    ListeningAudioControls(
+        playback = playback,
+        speed = ui.speed,
+        permissions = ListeningAudioPermissions(canSeek = false, canReplay = false, speeds = speeds),
+        onPlay = actions.play,
+        onPause = actions.pause,
+        onSpeed = actions.setSpeed,
+        tags = chunkAudioTags,
+        playLabel = stringResource(if (ui.current.heard && playback.status != PlaybackStatus.READY) R.string.chunk_play_again else label),
+        seekLockedLabel = stringResource(R.string.chunk_progress_label),
+    )
 }
+
+/**
+ * The player's state as this item's: while its clip is loaded, or once it played to the end (the clip is then
+ * unloaded, and the last thing heard was this item). Another item's clip, or nothing yet: idle.
+ */
+private fun itemPlayback(ui: ChunkDrillUi.Ready): PlaybackState = when {
+    ui.playingClip != null && ui.playingClip == ui.machine.currentItem -> ui.playback
+    ui.playingClip == null && ui.current.heard && ui.playback.status == PlaybackStatus.ENDED -> ui.playback
+    else -> PlaybackState()
+}
+
+private val chunkAudioTags = ListeningAudioTags(play = ListeningTags.CHUNK_PLAY, speedItem = { ListeningTags.speed(it) })
 
 @Composable
 private fun RateButtons(actions: ChunkDrillActions) {
     Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
-        Button(onClick = { actions.rate(Understanding.CLEAR) }, modifier = Modifier.testTag(ListeningTags.CHUNK_RATE_CLEAR)) { Text(stringResource(R.string.chunk_rate_clear)) }
-        OutlinedButton(onClick = { actions.rate(Understanding.UNSURE) }, modifier = Modifier.testTag(ListeningTags.CHUNK_RATE_UNSURE)) { Text(stringResource(R.string.chunk_rate_unsure)) }
+        Button(onClick = { actions.rate(Understanding.CLEAR) }, modifier = Modifier.weight(1f).heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.CHUNK_RATE_CLEAR)) { Text(stringResource(R.string.chunk_rate_clear)) }
+        OutlinedButton(onClick = { actions.rate(Understanding.UNSURE) }, modifier = Modifier.weight(1f).heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.CHUNK_RATE_UNSURE)) { Text(stringResource(R.string.chunk_rate_unsure)) }
     }
 }
 
-/** Steps 1 and 2: one chunk or one run of chunks. */
+/**
+ * Steps 1 and 2: the chunk card (number, player, Japanese text and meaning once heard and switched on), or
+ * the joined run (its chunks, played from their own timestamps, and how they connect).
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemCard(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     val m = ui.machine
+    val map = ui.plan.map ?: return
     val group = if (m.step == ChunkStep.COMBINE) m.groups.getOrNull(m.position) else null
+    val heard = ui.current.heard
     N3Card(modifier = Modifier.testTag(ListeningTags.CHUNK_ITEM)) {
-        Text(
-            if (group == null) stringResource(R.string.chunk_item_chunk, m.position + 1, m.chunkCount)
-            else stringResource(R.string.chunk_item_group, group.first + 1, group.last + 1, m.position + 1, m.groups.size),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        PlayButton(ui, actions, if (group == null) R.string.chunk_play_chunk else R.string.chunk_play_group)
-        SpeedChips(ui, actions)
-        if (ui.current.heard) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+            NumberBadge(if (group == null) "${m.position + 1}" else "${group.first + 1}–${group.last + 1}")
+            Text(
+                if (group == null) stringResource(R.string.chunk_item_chunk, m.position + 1, m.chunkCount)
+                else stringResource(R.string.chunk_item_group, group.first + 1, group.last + 1, m.position + 1, m.groups.size),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            ListeningPlaybackStatus(itemPlayback(ui))
+        }
+        val chunks = if (group == null) listOf(map.chunks[m.position]) else map.chunks.filter { it.index in group }
+        // Listening first: the text and the meaning open once this item was heard, if switched on.
+        Column(Modifier.testTag(ListeningTags.CHUNK_CARD_TEXT), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
+            when {
+                !heard -> Caption(stringResource(R.string.chunk_listen_first))
+                ui.showText -> Text(chunks.joinToString(" ") { it.text }, style = MaterialTheme.typography.titleLarge.japanese())
+                else -> Caption(stringResource(R.string.chunk_text_hidden))
+            }
+            if (heard && ui.showMeaning) chunks.mapNotNull { it.meaningVi }.takeIf { it.isNotEmpty() }?.let { Text(it.joinToString(" · "), style = MaterialTheme.typography.bodyMedium) }
+        }
+        ItemPlayer(ui, actions, PlaybackSpeed.entries, if (group == null) R.string.chunk_play_chunk else R.string.chunk_play_group)
+        if (heard) {
             if (group != null) {
                 ui.plan.relations.filter { it.fromChunk in group && it.toChunk in group }.forEach { RelationLine(it) }
             }
             Caption(stringResource(R.string.chunk_rate_question))
             RateButtons(actions)
-        } else {
-            Caption(stringResource(R.string.chunk_listen_first))
         }
     }
 }
@@ -294,27 +434,37 @@ private fun RelationLine(r: ChunkRelation) {
     }
 }
 
+/** The sentence's text, when "Hiện chữ" is on and it was heard (with its meaning when "Nghĩa" is on). */
+@Composable
+private fun SentenceText(ui: ChunkDrillUi.Ready) {
+    val map = ui.plan.map ?: return
+    if (!ui.current.heard) return
+    if (ui.showText) Text(map.utterance.text, style = MaterialTheme.typography.titleMedium.japanese(), modifier = Modifier.testTag(ListeningTags.CHUNK_SENTENCE_TEXT))
+    if (ui.showMeaning) map.utterance.translationVi?.let { Caption(it) }
+}
+
 /** Step 3: slower, if needed. */
 @Composable
 private fun SlowCard(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     N3Card(modifier = Modifier.testTag(ListeningTags.CHUNK_ITEM)) {
         Text(stringResource(if (ui.machine.slowRecommended) R.string.chunk_slow_recommended else R.string.chunk_slow_optional))
-        PlayButton(ui, actions, R.string.chunk_play_sentence)
-        SpeedChips(ui, actions, PlaybackSpeed.entries.filter { it.factor < 1.0f })
-        OutlinedButton(onClick = actions.next, modifier = Modifier.testTag(ListeningTags.CHUNK_NEXT)) {
+        ItemPlayer(ui, actions, PlaybackSpeed.entries.filter { it.factor < 1.0f }, R.string.chunk_play_sentence)
+        SentenceText(ui)
+        OutlinedButton(onClick = actions.next, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.CHUNK_NEXT)) {
             Text(stringResource(if (ui.current.heard) R.string.chunk_to_natural else R.string.chunk_skip_slow))
         }
     }
 }
 
-/** Step 4: the whole sentence at 1.0x, then its check. */
+/** Step 4: the whole sentence at 1.0x, its text on demand, then its check (or the learner's own rating). */
 @Composable
 private fun NaturalCard(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     val m = ui.machine
     val check = ui.plan.check
     N3Card(modifier = Modifier.testTag(ListeningTags.CHUNK_ITEM)) {
-        PlayButton(ui, actions, R.string.chunk_play_sentence)
+        ItemPlayer(ui, actions, emptyList(), R.string.chunk_play_sentence)
         Caption(stringResource(R.string.chunk_natural_speed))
+        SentenceText(ui)
         if (!m.naturalHeard) {
             Caption(stringResource(R.string.chunk_listen_first))
             return@N3Card
@@ -327,36 +477,37 @@ private fun NaturalCard(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
         }
         if (m.showingFeedback) {
             ui.plan.relations.forEach { RelationLine(it) }
-            Button(onClick = actions.next, modifier = Modifier.testTag(ListeningTags.CHUNK_NEXT)) {
+            Button(onClick = actions.next, modifier = Modifier.fillMaxWidth().heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.CHUNK_NEXT)) {
                 Text(stringResource(if (m.hasTransfer) R.string.chunk_to_transfer else R.string.chunk_to_summary))
             }
         }
     }
 }
 
+/** A check question with the shared answer options (states in words and icons); the answer is final. */
 @Composable
 private fun QuestionBlock(q: DrillQuestion, selected: String?, answered: Boolean, actions: ChunkDrillActions) {
-    Text(q.prompt, style = MaterialTheme.typography.titleSmall.japanese(), modifier = Modifier.testTag(ListeningTags.CHUNK_QUESTION))
-    q.options.forEachIndexed { i, o ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-                .selectable(selected = selected == o.id, enabled = !answered, role = Role.RadioButton, onClick = { actions.answer(o.id) })
-                .testTag(ListeningTags.chunkOption(o.id)),
-        ) {
-            RadioButton(selected = selected == o.id, onClick = null)
-            Column(Modifier.weight(1f)) {
-                Text("${i + 1}. ${o.text}", style = MaterialTheme.typography.bodyLarge.japanese())
-                if (answered) o.translationVi?.let { Caption(it) }
+    Text(q.prompt, style = MaterialTheme.typography.titleMedium.japanese(), modifier = Modifier.testTag(ListeningTags.CHUNK_QUESTION))
+    Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+        q.options.forEachIndexed { i, o ->
+            val state = when {
+                answered && o.id == q.correctOptionId -> if (selected == o.id) ListeningAnswerState.CORRECT else ListeningAnswerState.CORRECT_NOT_CHOSEN
+                answered && selected == o.id -> ListeningAnswerState.INCORRECT
+                else -> ListeningAnswerState.NEUTRAL
             }
-            if (answered && o.id == q.correctOptionId) Tag(stringResource(R.string.listening_result_correct), tone = TagTone.Accent)
+            ListeningAnswerOption(
+                number = i + 1, text = o.text, state = state, onClick = { actions.answer(o.id) },
+                enabled = !answered, tag = ListeningTags.chunkOption(o.id),
+            )
+            if (answered) o.translationVi?.let { Caption(it, Modifier.padding(start = N3Spacing.l)) }
         }
     }
     if (answered) {
         val right = selected == q.correctOptionId
         Text(
             stringResource(if (right) R.string.listening_result_correct else R.string.listening_result_wrong),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (right) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag(ListeningTags.CHUNK_FEEDBACK),
         )
         q.promptTranslationVi?.let { Caption(it) }
@@ -364,15 +515,14 @@ private fun QuestionBlock(q: DrillQuestion, selected: String?, answered: Boolean
     }
 }
 
-/** Step 5: the new sentence, heard without its text, then its question. */
+/** Step 5: the bank's new sentence with the same structure, heard without its text, then its question. */
 @Composable
 private fun TransferCard(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     val t = ui.plan.transfer ?: return
     val item = ui.current
     N3Card(modifier = Modifier.testTag(ListeningTags.CHUNK_ITEM)) {
         Caption(stringResource(R.string.chunk_transfer_hidden))
-        PlayButton(ui, actions, R.string.chunk_play_new_sentence)
-        SpeedChips(ui, actions)
+        ItemPlayer(ui, actions, PlaybackSpeed.entries, R.string.chunk_play_new_sentence)
         if (!item.heard) {
             Caption(stringResource(R.string.chunk_listen_first))
             return@N3Card
@@ -381,7 +531,7 @@ private fun TransferCard(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
         if (ui.machine.showingFeedback) {
             t.structureVi?.let { Text(stringResource(R.string.chunk_transfer_structure, it), modifier = Modifier.testTag(ListeningTags.CHUNK_STRUCTURE)) }
             TranscriptBlock(t.map, highlighted = ui.highlightedChunk.takeIf { ui.playing && ui.playingClip == ChunkItem.TRANSFER }, showMeaning = true)
-            Button(onClick = actions.next, modifier = Modifier.testTag(ListeningTags.CHUNK_NEXT)) { Text(stringResource(R.string.chunk_to_summary)) }
+            Button(onClick = actions.next, modifier = Modifier.fillMaxWidth().heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.CHUNK_NEXT)) { Text(stringResource(R.string.chunk_to_summary)) }
         }
     }
 }
@@ -451,15 +601,19 @@ private fun DoneCards(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
             onPlayChunk = { actions.playFree(ChunkItem.chunk(it)) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
-            OutlinedButton(onClick = { actions.playFree(ChunkItem.SENTENCE) }, modifier = Modifier.testTag(ListeningTags.chunkFree(ChunkItem.SENTENCE))) {
-                Text(stringResource(R.string.chunk_play_sentence))
-            }
-            if (ui.playing) TextButton(onClick = actions.pause) { Text(stringResource(R.string.listening_pause)) }
+            val sentencePlaying = ui.playing && freeKey == ChunkItem.SENTENCE
+            ListeningPlayButton(
+                stringResource(if (sentencePlaying) R.string.listening_pause else R.string.chunk_play_sentence), playing = sentencePlaying,
+                onClick = { actions.playFree(ChunkItem.SENTENCE) }, outlined = true, modifier = Modifier.testTag(ListeningTags.chunkFree(ChunkItem.SENTENCE)),
+            )
+            if (ui.playing && !sentencePlaying) TextButton(onClick = actions.pause, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget)) { Text(stringResource(R.string.listening_pause)) }
         }
         m.groups.forEach { g ->
-            TextButton(onClick = { actions.playFree(ChunkItem.group(g)) }, modifier = Modifier.testTag(ListeningTags.chunkFree(ChunkItem.group(g)))) {
-                Text(stringResource(R.string.chunk_play_group_n, g.first + 1, g.last + 1))
-            }
+            val key = ChunkItem.group(g)
+            SegmentButton(
+                segmentPlayState("free/$key", ui.playingClip, ui.playback), R.string.chunk_play_group_n_short,
+                onClick = { actions.playFree(key) }, modifier = Modifier.testTag(ListeningTags.chunkFree(key)).semantics { contentDescription = "${g.first + 1}–${g.last + 1}" },
+            )
         }
         if (plan.relations.isNotEmpty()) {
             Text(stringResource(R.string.chunk_relations_title), style = MaterialTheme.typography.titleSmall)
@@ -480,6 +634,15 @@ private fun stepTitle(step: ChunkStep) = when (step) {
     ChunkStep.SLOW -> R.string.chunk_step_slow
     ChunkStep.NATURAL -> R.string.chunk_step_natural
     ChunkStep.TRANSFER -> R.string.chunk_step_transfer
+    ChunkStep.DONE -> R.string.chunk_step_done
+}
+
+private fun stepShort(step: ChunkStep) = when (step) {
+    ChunkStep.CHUNKS -> R.string.chunk_stepper_chunks
+    ChunkStep.COMBINE -> R.string.chunk_stepper_combine
+    ChunkStep.SLOW -> R.string.chunk_stepper_slow
+    ChunkStep.NATURAL -> R.string.chunk_stepper_natural
+    ChunkStep.TRANSFER -> R.string.chunk_stepper_transfer
     ChunkStep.DONE -> R.string.chunk_step_done
 }
 

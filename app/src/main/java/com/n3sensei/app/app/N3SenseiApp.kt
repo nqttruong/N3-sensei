@@ -51,11 +51,13 @@ fun N3SenseiApp(
 
     Scaffold(
         topBar = {
-            N3TopAppBar(
-                titleRes = currentScreen?.titleRes ?: R.string.app_name,
-                showNavigateUp = currentScreen?.isTabRoot == false,
-                onNavigateUp = { navController.navigateUp() },
-            )
+            if (currentScreen?.ownsTopBar != true) {
+                N3TopAppBar(
+                    titleRes = currentScreen?.titleRes ?: R.string.app_name,
+                    showNavigateUp = currentScreen?.isTabRoot == false,
+                    onNavigateUp = { navController.navigateUp() },
+                )
+            }
         },
         bottomBar = {
             if (currentScreen?.isFocusSession != true) {

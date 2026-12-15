@@ -107,6 +107,37 @@ Trạng thái: **kế hoạch, chưa triển khai.**
 - Trạng thái trống (`StateScaffold`) cho: chưa có gói, có gói nhưng 0 bài luyện được, bản release.
 - Test: `ListeningPlanUiTest`, các test Home trống và không có bài sẵn sàng; chụp ảnh Light/Dark.
 
+- GĐ 5 (phần Audio Player): **xong** (2026-12-15, chưa commit).
+  - Mapping state → UI: `PlaybackState.status` IDLE/LOADING/READY/PLAYING/ENDED/ERROR → huy hiệu `ListeningPlaybackStatus` (Đang tải / Đang phát / Tạm dừng / Đã phát xong / Lỗi) và nút lớn 64 dp; `positionMs`/`durationMs` của player → thanh tua và hai mốc thời gian (không đoán thời lượng: chưa biết thì "–:––"); `speed` của máy trạng thái → nút tốc độ (menu, chỉ các mức `allowsSpeed`).
+  - Mapping event: Phát → `play()`, Tạm dừng → `pause()`, Nghe lại → `replay()` (`SessionEvent.Replay`), tua → `seekTo(vị trí thật = tỉ lệ × durationMs)`, tốc độ → `setSpeed` (`SessionEvent.SpeedChanged`), lỗi → `retryAudio`/`skip`. Không timer, không waveform (pack không có dữ liệu biên độ).
+  - Player phiên JLPT (`PlayerCard`) dùng `ListeningAudioControls` (thêm `ListeningAudioTags` để giữ tag cũ `listening_play`, `listening_seek`…). Như đề thi: không tua (thanh chỉ đọc), không nghe lại, không đổi tốc độ.
+  - Nút câu thoại / cụm / phương án: icon + trạng thái, cao ≥ 48 dp; chỉ clip đang nạp trong player hiện "đang phát" (`segmentPlayState`).
+  - `PlaybackProgress` (Chunk, Dictation, Quick Response, Answer Review) dùng cùng thanh tiến độ và huy hiệu. Nút phát chính của 4 màn này có icon, ≥ 48 dp; logic giữ nguyên.
+  - Giới hạn engine (không sửa): `PlaybackState` không có `playWhenReady`, nên LOADING không phân biệt "đang buffer khi phát" với "đang chuẩn bị, chưa phát". Màn phiên tự quyết (`loadingPlays`): trước lần Phát đầu, LOADING hiện nút Phát. Muốn chính xác ở mọi màn: thêm cờ `playRequested` vào `PlaybackState` (thay đổi engine, chờ duyệt).
+  - Test: `ListeningAudioPlayerUiTest` (mọi trạng thái, hành động với giá trị thật, chạm thật không bị che, hit target, recomposition không gọi hành động, chỉ clip đang phát hiện Playing), `SeedLessonsDeviceTest` (audio thật offline, mọi bài JLPT: phát/dừng/tiếp/nghe lại/tua/tốc độ; mọi chunk drill…).
+
+- GĐ 5 (phần màn luyện năm dạng JLPT): **xong** (2026-12-15, chưa commit).
+  - Bố cục chung (`ListeningSessionScreen`): header riêng không cuộn (nút Thoát phiên, "Bài n/N", chế độ, thanh tiến độ); thân cuộn (dạng đề + độ khó + tên bài, hướng dẫn, hình 発話表現, player GĐ 5, câu hỏi và phương án, lời thoại theo quy tắc cũ, phần nhận xét sau trả lời); thanh hành động cố định ở đáy, nằm dưới nội dung chứ không đè (Nộp câu trả lời / Đang lưu / Bài tiếp theo).
+  - App bar chung ẩn riêng ở màn này (`AppScreen.ownsTopBar`, chỉ `LISTENING_SESSION`); nút Back hệ thống vẫn như cũ. Thoát không mất bài: phiên vẫn được lưu để học tiếp như trước.
+  - Phương án: `ListeningAnswerOption` cho mọi dạng, đúng số phương án của nội dung (3 hoặc 4). Trạng thái mặc định / đã chọn / đúng / chưa đúng / đáp án đúng / bị khóa, mỗi trạng thái có icon và chữ (không chỉ màu); khi bị khóa có dòng giải thích.
+  - Theo dạng: 課題理解 hiện câu hỏi và phương án in sẵn theo schema; ポイント理解 đặt câu hỏi trọng điểm lên đầu, chữ lớn; 概要理解 không hiện câu hỏi, chữ phương án hay lời thoại trước khi trả lời (theo quy tắc cũ); 発話表現 hình giữ tỉ lệ, không crop (Fit, tối đa 360 dp), chạm hoặc "Phóng to" mở toàn màn hình, chụm hai ngón để zoom (1x–4x); 即時応答 và các dạng phương án đọc: nút nghe tròn 48 dp nằm cạnh, ngoài vùng chọn đáp án; nghe không chọn đáp án.
+  - Không đổi: đáp án, chấm điểm, giới hạn nghe lại, thứ tự phát, thời điểm hiện lời thoại, cách lưu attempt, session engine.
+  - Test: `ListeningPracticeTypesDeviceTest` (25 bài JLPT thật của gói seed, năm dạng, player thật, offline: bố cục, quy tắc từng dạng, số phương án, nút nghe tách khỏi đáp án, chọn, nộp, trạng thái sau chấm, đúng 1 attempt mỗi bài), `ListeningPracticeLayoutTest` (trạng thái bằng chữ, 3/4 phương án, cỡ chữ 200%: cuộn được, thanh hành động không che phương án).
+
+- GĐ 6 (phần Chunk Listening): **xong** (2026-12-15, chưa commit).
+  - Thanh bước theo engine thật (`ChunkStep`): Từng cụm → Ghép cụm (chỉ khi bài có nhóm) → Nghe chậm (bước 3 tùy chọn của engine) → Cả câu → Câu mới (chỉ khi có transfer exercise). Đánh số theo các bước bài thật sự có ("Bước n/N"); mỗi bước ghi Đã xong / Đang làm / Chưa tới. Engine không đổi.
+  - Thẻ cụm: số thứ tự, player dùng chung (`ListeningAudioControls`, không tua, chọn tốc độ qua menu), chữ tiếng Nhật và nghĩa chỉ mở sau khi đã nghe và bật công tắc (mặc định tắt, như logic cũ), trạng thái đang phát, Hiểu rồi / Chưa chắc.
+  - Dải "Các cụm trong câu": cụm đang làm có khung, cụm đang phát có icon và "Đang phát", cụm đã tự đánh giá có ✓ hoặc ?.
+  - Ghép cụm phát đúng khoảng timestamp của nhóm (`ChunkMap.rangeOf`); bài thiếu audio của cụm vẫn bị chặn như trước (`CHUNK_WITHOUT_AUDIO`), không thay bằng audio cả bài.
+  - Cả câu: player, chữ cả câu theo công tắc, câu hỏi kiểm tra bằng `ListeningAnswerOption`. Câu mới: chỉ khi ngân hàng có transfer; chữ ẩn đến khi trả lời.
+  - Test: `ChunkListeningScreensTest` (bước, trạng thái, menu tốc độ, đáp án, ảnh sáng/tối), `SeedLessonsDeviceTest` (5 drill thật, offline: mỗi cụm/nhóm/câu/câu mới phát đúng độ dài khoảng của nó ±250 ms, thanh bước đúng bước engine, bật/tắt chữ, số attempt lưu đúng bằng số mục).
+
+- GĐ 6 (phần Dictation): **xong** (2026-12-15, chưa commit).
+  - Bố cục: tiêu đề câu + thanh tiến độ → player dùng chung (không tua; tốc độ theo điều kiện, mọi tốc độ sau khi trả lời; trạng thái Đang phát / Tạm dừng / Đã phát xong) → hướng dẫn ngắn → ô nhập tiếng Nhật → kết quả → lời thoại, bản dịch, cách viết tương đương → thanh hành động cố định (Kiểm tra / Tiếp tục / Làm lại – Xong) nằm ngoài vùng cuộn, nên luôn ở trên bàn phím (app đã có `imePadding`).
+  - Ô nhập giữ `TextFieldValue` riêng (`rememberSaveable`): cụm kana đang gõ không bị ghi đè khi state từ ViewModel về trễ; giữ qua xoay màn hình; ViewModel vẫn lưu cho trường hợp process bị hủy. Tắt autocorrect.
+  - Kết quả lấy nguyên từ `DictationChecker`: hai điểm số thật, dấu từng ký tự, số đoạn Đúng (đếm chuỗi dấu đúng) / Thiếu / Sai / Thừa / Khác cách viết / "Chưa đủ dữ liệu để kết luận" (lỗi UNKNOWN, không bao giờ gọi là lỗi nghe), danh sách lỗi kèm bằng chứng. Cách viết tương đương lấy từ `DictationTarget` (cách đọc, biến thể đã kiểm định). Không so chuỗi trong UI, không đổi normalization/tokenization/edit distance.
+  - Test: `DictationScreensTest` (14: gõ kana rồi kanji, state về trễ, khôi phục state, cửa sổ thấp như khi có bàn phím, đếm đoạn, lỗi chưa phân loại, bản dịch, ảnh sáng/tối), `DictationAppDeviceTest` (app thật, offline, audio thật: nghe, nghe lại, bàn phím mềm mở, nút Kiểm tra ở trên bàn phím, xoay ngang rồi dọc vẫn giữ chữ và số lần nghe, nộp, lưu attempt, sang câu tương tự với ô trống, quay lại danh sách).
+
 ### GĐ 4: Thư viện (Lab) và Session Setup
 
 - Lưới `TypeTile` (khóa khi 0 bài luyện được), `ModeTile`, `PackSection`.

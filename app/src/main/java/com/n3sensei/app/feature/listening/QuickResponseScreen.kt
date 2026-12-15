@@ -156,10 +156,13 @@ private fun ListenCard(ui: QuickResponseUi.Active, actions: QuickResponseActions
     N3Card {
         Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
             when (m.phase) {
-                SessionPhase.IDLE -> Button(onClick = actions.play, modifier = Modifier.testTag(ListeningTags.QUICK_PLAY)) { Text(stringResource(R.string.quick_play)) }
+                SessionPhase.IDLE -> ListeningPlayButton(stringResource(R.string.quick_play), playing = false, onClick = actions.play, modifier = Modifier.testTag(ListeningTags.QUICK_PLAY))
                 SessionPhase.PLAYING ->
-                    if (ui.playback.isPlaying) OutlinedButton(onClick = actions.pauseSession, modifier = Modifier.testTag(ListeningTags.QUICK_PAUSE)) { Text(stringResource(R.string.quick_pause)) }
-                    else Button(onClick = actions.play, modifier = Modifier.testTag(ListeningTags.QUICK_PLAY)) { Text(stringResource(R.string.quick_continue)) }
+                    if (ui.playback.isPlaying) ListeningPlayButton(stringResource(R.string.quick_pause), playing = true, onClick = actions.pauseSession, outlined = true, modifier = Modifier.testTag(ListeningTags.QUICK_PAUSE))
+                    else ListeningPlayButton(
+                        stringResource(R.string.quick_continue), playing = false, loading = ui.playback.status == com.n3sensei.app.domain.listening.player.PlaybackStatus.LOADING,
+                        onClick = actions.play, modifier = Modifier.testTag(ListeningTags.QUICK_PLAY),
+                    )
                 SessionPhase.ANSWERING -> {
                     if (m.canReplay) OutlinedButton(onClick = actions.replay, modifier = Modifier.testTag(ListeningTags.QUICK_REPLAY)) { Text(stringResource(R.string.quick_replay)) }
                     OutlinedButton(onClick = actions.pauseSession, modifier = Modifier.testTag(ListeningTags.QUICK_PAUSE)) { Text(stringResource(R.string.quick_pause)) }

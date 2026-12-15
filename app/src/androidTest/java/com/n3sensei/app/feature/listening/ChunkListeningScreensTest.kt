@@ -5,7 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -98,6 +102,8 @@ class ChunkListeningScreensTest {
             PlaybackSpeed.NORMAL, showText, showMeaning, unsaved, counted,
         )
 
+    private fun stateIs(v: String) = androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, v)
+
     private fun heard(m: ChunkDrillState, key: String, p: ItemProgress = ItemProgress(listens = 1)) = m.copy(items = m.items + (key to p))
 
     @Test
@@ -109,25 +115,59 @@ class ChunkListeningScreensTest {
                 ChunkDrillContent(ui, ChunkDrillActions(play = { calls += "play" }, rate = { calls += "rate:$it" }, setShowMeaning = { calls += "meaning:$it" }, setSpeed = { calls += "speed:${it.factor}" }))
             }
         }
-        compose.onNodeWithText(s(R.string.chunk_step_position, 1, s(R.string.chunk_step_chunks))).assertIsDisplayed()
+        // The drill has runs and a new sentence: five steps, the first one now.
+        compose.onNodeWithText(s(R.string.chunk_step_position, 1, s(R.string.chunk_step_chunks), 5)).assertIsDisplayed()
+        compose.onNode(hasTestTag(ListeningTags.chunkStepPill(ChunkStep.CHUNKS))).assert(stateIs(s(R.string.chunk_stepper_current)))
+        compose.onNode(hasTestTag(ListeningTags.chunkStepPill(ChunkStep.TRANSFER))).assert(stateIs(s(R.string.chunk_stepper_next)))
         compose.onNodeWithText(s(R.string.chunk_item_chunk, 1, 4)).assertIsDisplayed()
         // Not heard yet: numbers only, no text, no rating.
-        compose.onNode(hasText("1") and hasAnyAncestor(hasTestTag(ListeningTags.chunkBox(0)))).assertExists()
+        compose.onNode(hasText("1") and hasTestTag(ListeningTags.chunkBox(0))).assertExists()
         compose.onNodeWithText("この間買った洗濯機は").assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.CHUNK_RATE_CLEAR).assertDoesNotExist()
         compose.onNodeWithText(s(R.string.chunk_listen_first)).assertExists()
         compose.onNodeWithTag(ListeningTags.CHUNK_PLAY).performClick()
+        compose.onNodeWithTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.SPEED).performScrollTo().performClick()
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).performClick()
         compose.onNodeWithTag(ListeningTags.CHUNK_MEANING_TOGGLE).performClick()
 
         // Heard, playing, highlighted: the text shows (toggle on), the meaning does not (toggle off).
         ui = ready(heard(start, ChunkItem.chunk(0)), showText = true, playing = ChunkItem.chunk(0), highlighted = 0)
-        compose.onNodeWithText("この間買った洗濯機は").assertExists()
+        compose.onNode(hasText("この間買った洗濯機は") and hasAnyAncestor(hasTestTag(ListeningTags.CHUNK_CARD_TEXT))).assertExists()
+        compose.onNode(hasText("この間買った洗濯機は") and hasTestTag(ListeningTags.chunkBox(0))).assertExists()
         compose.onNodeWithText("cái máy giặt mua hôm trước").assertDoesNotExist()
         compose.onNodeWithText("毛布も洗えるから").assertDoesNotExist()
-        compose.onNodeWithText(s(R.string.listening_pause)).assertExists()
+        // Playing: the big button pauses, the chunk in the strip says it is the one playing.
+        compose.onNodeWithTag(ListeningTags.CHUNK_PLAY).assert(androidx.compose.ui.test.hasContentDescription(s(R.string.listening_pause)))
+        compose.onNodeWithTag(ListeningTags.chunkBox(0)).assert(stateIs(s(R.string.listening_visual_playing)))
         compose.onNodeWithTag(ListeningTags.CHUNK_RATE_UNSURE).performScrollTo().performClick()
         assertEquals(listOf("play", "speed:0.75", "meaning:true", "rate:UNSURE"), calls)
+    }
+
+    @Test
+    fun lightAndDark_screenshots() {
+        var dark by mutableStateOf(false)
+        val m = heard(start.copy(position = 1, items = mapOf(ChunkItem.chunk(0) to ItemProgress(1, understanding = Understanding.CLEAR))), ChunkItem.chunk(1))
+        var ui by mutableStateOf<ChunkDrillUi>(ready(m, showText = true, showMeaning = true, playing = ChunkItem.chunk(1), highlighted = 1))
+        compose.setContent {
+            N3SenseiTheme(darkTheme = dark) {
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { ChunkDrillContent(ui, ChunkDrillActions()) }
+            }
+        }
+        save("chunk-light")
+        dark = true
+        ui = ready(heard(start.copy(step = ChunkStep.COMBINE, position = 0, items = (0..3).associate { ChunkItem.chunk(it) to ItemProgress(1, understanding = if (it == 2) Understanding.UNSURE else Understanding.CLEAR) }), ChunkItem.group(0..1)), showText = true)
+        compose.waitForIdle()
+        save("combine-dark")
+        ui = ready(heard(start.copy(step = ChunkStep.NATURAL), ChunkItem.SENTENCE, ItemProgress(1, selectedOptionId = "2", correct = false)).copy(naturalHeard = true, showingFeedback = true), showText = true)
+        compose.waitForIdle()
+        save("natural-dark")
+    }
+
+    private fun save(name: String) {
+        val dir = java.io.File(context.getExternalFilesDir(null), "qa/chunk").apply { mkdirs() }
+        java.io.File(dir, "$name.png").outputStream().use {
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 
     @Test
@@ -151,10 +191,12 @@ class ChunkListeningScreensTest {
         var next = 0
         compose.setContent { N3SenseiTheme { ChunkDrillContent(ui, ChunkDrillActions(next = { next++ })) } }
         compose.onNodeWithText(s(R.string.chunk_slow_recommended)).assertIsDisplayed()
-        // Only slower speeds are offered.
+        // Only slower speeds are offered (the speed menu).
+        compose.onNodeWithTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.SPEED).performScrollTo().performClick()
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X1_25)).assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertExists()
-        compose.onNodeWithText(s(R.string.chunk_skip_slow)).performClick()
+        androidx.test.espresso.Espresso.pressBack() // close the menu
+        compose.onNodeWithText(s(R.string.chunk_skip_slow)).performScrollTo().performClick()
         ui = ready(start.copy(step = ChunkStep.SLOW))
         compose.onNodeWithText(s(R.string.chunk_slow_optional)).assertIsDisplayed()
         assertEquals(1, next)
@@ -172,7 +214,10 @@ class ChunkListeningScreensTest {
         compose.onNodeWithTag(ListeningTags.chunkOption("2")).performScrollTo().performClick()
         ui = ready(heard(m, ChunkItem.SENTENCE, ItemProgress(1, selectedOptionId = "2", correct = false)).copy(naturalHeard = true, showingFeedback = true))
         compose.onNodeWithTag(ListeningTags.CHUNK_FEEDBACK).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.listening_result_wrong)).assertExists()
+        compose.onNodeWithTag(ListeningTags.CHUNK_FEEDBACK).assert(hasText(s(R.string.listening_result_wrong)))
+        // The chosen option says it in words too; the right one is marked.
+        compose.onNodeWithTag(ListeningTags.chunkOption("2")).assert(stateIs(s(R.string.listening_result_wrong)))
+        compose.onNodeWithTag(ListeningTags.chunkOption("1")).assert(stateIs(s(R.string.listening_correct_answer)))
         compose.onNodeWithText(question.explanationVi).assertExists()
         compose.onNodeWithText("giặt chăn ở nhà").assertExists()
         compose.onNodeWithText(s(R.string.chunk_to_transfer)).performScrollTo().assertIsDisplayed()

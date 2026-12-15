@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -59,7 +60,21 @@ data class ListeningAudioPermissions(
 )
 
 /**
- * Now Playing controls: replay · play/pause (64 dp, centre) · speed, then the seek bar.
+ * Test tags of the controls. A screen that had its own tags (e.g. the JLPT session's `ListeningTags.PLAY`)
+ * keeps them, so its tests and the accessibility tree stay the same.
+ */
+@Immutable
+data class ListeningAudioTags(
+    val play: String = ListeningUiTags.PLAY_PAUSE,
+    val replay: String = ListeningUiTags.REPLAY,
+    val seek: String = ListeningUiTags.SEEK,
+    val speed: String = ListeningUiTags.SPEED,
+    val speedItem: (PlaybackSpeed) -> String = { ListeningUiTags.speed(it.factor) },
+)
+
+/**
+ * Now Playing controls: the seek bar (real position / duration of the player) above
+ * replay · play/pause (64 dp, centre) · speed.
  *
  * Stateless: it draws [playback] (the state of the screen's single [com.n3sensei.app.domain.listening.player.ListeningAudioPlayer],
  * owned by its ViewModel) and reports taps. Hidden controls keep their slot, so the play button never
@@ -78,28 +93,62 @@ fun ListeningAudioControls(
     onSpeed: (PlaybackSpeed) -> Unit = {},
     /** Shown with the error, e.g. `retryAudio`; null hides the retry button. */
     onRetry: (() -> Unit)? = null,
+    tags: ListeningAudioTags = ListeningAudioTags(),
+    /** TalkBack label of the play button when not playing (e.g. "Nghe lại"); default "Phát". */
+    playLabel: String? = null,
+    /** False when the screen shows the error itself (with its own actions). */
+    showError: Boolean = true,
+    /**
+     * Whether LOADING means "playing, buffering" (tap pauses) or "preparing, not asked to play" (tap plays).
+     * The player reports LOADING in both cases; only the screen knows whether it asked to play.
+     */
+    loadingPlays: Boolean = true,
+    /** Why the bar cannot be moved, for TalkBack; default "Như đề thi: không tua được". */
+    seekLockedLabel: String? = null,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (permissions.canReplay) ReplayButton(onReplay, enabled = permissions.canPlay)
-            }
-            ListeningPlayPauseButton(playback.status, onPlay = onPlay, onPause = onPause, enabled = permissions.canPlay)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                if (permissions.speeds.size > 1) SpeedMenu(speed, permissions.speeds, onSpeed)
-            }
-        }
-        if (playback.status == PlaybackStatus.ERROR) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+        if (playback.status == PlaybackStatus.ERROR && showError) {
             AudioError(playback, onRetry)
         } else {
-            ListeningSeekBar(playback, canSeek = permissions.canSeek, onSeek = onSeek)
+            ListeningSeekBar(playback, canSeek = permissions.canSeek, onSeek = onSeek, seekTag = tags.seek, lockedLabel = seekLockedLabel)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (permissions.canReplay) ReplayButton(onReplay, enabled = permissions.canPlay, tag = tags.replay)
+            }
+            val busy = playback.status == PlaybackStatus.PLAYING || (loadingPlays && playback.status == PlaybackStatus.LOADING)
+            ListeningPlayPauseButton(
+                playback.status, onPlay = onPlay, onPause = onPause, enabled = permissions.canPlay || busy,
+                tag = tags.play, playLabel = playLabel, loadingPlays = loadingPlays,
+            )
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                if (permissions.speeds.size > 1) SpeedMenu(speed, permissions.speeds, onSpeed, tags)
+            }
         }
     }
 }
 
 /**
+ * What the player is doing, as a badge: loading, playing, paused, played to the end, or failed.
+ * Nothing while no audio is loaded. Read from [PlaybackState.status] only.
+ */
+@Composable
+fun ListeningPlaybackStatus(playback: PlaybackState, modifier: Modifier = Modifier) {
+    val (state, label) = when (playback.status) {
+        PlaybackStatus.IDLE -> return
+        PlaybackStatus.LOADING -> ListeningVisualState.LOADING to R.string.listening_visual_loading
+        PlaybackStatus.PLAYING -> ListeningVisualState.PLAYING to R.string.listening_visual_playing
+        PlaybackStatus.READY -> ListeningVisualState.INFO to R.string.listening_state_paused
+        PlaybackStatus.ENDED -> ListeningVisualState.CORRECT to R.string.listening_state_ended
+        PlaybackStatus.ERROR -> ListeningVisualState.ERROR to R.string.listening_state_error
+    }
+    ListeningStateBadge(state, label = stringResource(label), modifier = modifier.testTag(ListeningUiTags.PLAYBACK_STATUS))
+}
+
+/**
  * The round play/pause button. Same size in every state; the icon and the TalkBack label change.
- * LOADING counts as playing (tap pauses), like the player's own toggle.
+ * LOADING counts as playing (tap pauses) when [loadingPlays], else it is "preparing" (play icon, tap plays);
+ * a spinner shows either way.
  */
 @Composable
 fun ListeningPlayPauseButton(
@@ -108,10 +157,13 @@ fun ListeningPlayPauseButton(
     onPause: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tag: String = ListeningUiTags.PLAY_PAUSE,
+    playLabel: String? = null,
+    loadingPlays: Boolean = true,
 ) {
-    val playing = status == PlaybackStatus.PLAYING || status == PlaybackStatus.LOADING
+    val playing = status == PlaybackStatus.PLAYING || (loadingPlays && status == PlaybackStatus.LOADING)
     val c = ListeningTheme.colors
-    val label = stringResource(if (playing) R.string.listening_pause else R.string.listening_play)
+    val label = if (playing) stringResource(R.string.listening_pause) else playLabel ?: stringResource(R.string.listening_play)
     val state = stringResource(
         when (status) {
             PlaybackStatus.PLAYING -> R.string.listening_visual_playing
@@ -134,7 +186,7 @@ fun ListeningPlayPauseButton(
         ),
         modifier = modifier
             .size(ListeningDimens.playButton)
-            .testTag(ListeningUiTags.PLAY_PAUSE)
+            .testTag(tag)
             .semantics {
                 contentDescription = label
                 stateDescription = state
@@ -150,21 +202,21 @@ fun ListeningPlayPauseButton(
 }
 
 @Composable
-private fun ReplayButton(onReplay: () -> Unit, enabled: Boolean) {
+private fun ReplayButton(onReplay: () -> Unit, enabled: Boolean, tag: String) {
     val c = ListeningTheme.colors
     IconButton(
         onClick = onReplay,
         enabled = enabled,
         // Explicit colours: the controls must not depend on the content colour of whatever hosts them.
         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurface, disabledContentColor = c.audioDisabled.content),
-        modifier = Modifier.size(ListeningDimens.controlButton).testTag(ListeningUiTags.REPLAY),
+        modifier = Modifier.size(ListeningDimens.controlButton).testTag(tag),
     ) {
         Icon(ListeningIcons.Replay, contentDescription = stringResource(R.string.listening_replay))
     }
 }
 
 @Composable
-private fun SpeedMenu(speed: PlaybackSpeed, speeds: List<PlaybackSpeed>, onSpeed: (PlaybackSpeed) -> Unit) {
+private fun SpeedMenu(speed: PlaybackSpeed, speeds: List<PlaybackSpeed>, onSpeed: (PlaybackSpeed) -> Unit, tags: ListeningAudioTags) {
     var open by remember { mutableStateOf(false) }
     val label = speedLabel(speed)
     val description = stringResource(R.string.listening_ui_speed, label)
@@ -173,7 +225,7 @@ private fun SpeedMenu(speed: PlaybackSpeed, speeds: List<PlaybackSpeed>, onSpeed
             onClick = { open = true },
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
             modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).widthIn(min = ListeningDimens.minTouchTarget)
-                .testTag(ListeningUiTags.SPEED).semantics { contentDescription = description },
+                .testTag(tags.speed).semantics { contentDescription = description },
         ) {
             Icon(ListeningIcons.Speed, contentDescription = null, modifier = Modifier.size(ListeningDimens.stateIcon))
             Spacer(Modifier.size(N3Spacing.xs))
@@ -187,7 +239,7 @@ private fun SpeedMenu(speed: PlaybackSpeed, speeds: List<PlaybackSpeed>, onSpeed
                         open = false
                         onSpeed(s)
                     },
-                    modifier = Modifier.testTag(ListeningUiTags.speed(s.factor)),
+                    modifier = Modifier.testTag(tags.speedItem(s)).semantics { selected = s == speed },
                 )
             }
         }
@@ -208,6 +260,8 @@ fun ListeningSeekBar(
     canSeek: Boolean,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    seekTag: String = ListeningUiTags.SEEK,
+    lockedLabel: String? = null,
 ) {
     val duration = playback.durationMs?.takeIf { it > 0 }
     val position = playback.positionMs.coerceIn(0, duration ?: Long.MAX_VALUE)
@@ -228,7 +282,7 @@ fun ListeningSeekBar(
                     activeTrackColor = c.progressIndicator,
                     inactiveTrackColor = c.progressTrack,
                 ),
-                modifier = Modifier.fillMaxWidth().testTag(ListeningUiTags.SEEK).semantics { contentDescription = seekLabel },
+                modifier = Modifier.fillMaxWidth().testTag(seekTag).semantics { contentDescription = seekLabel },
             )
         } else {
             // Read-only: indeterminate while loading, else the real fraction.
@@ -238,13 +292,13 @@ fun ListeningSeekBar(
                 else -> position.toFloat() / duration
             }
             Box(Modifier.heightIn(min = ListeningDimens.minTouchTarget), contentAlignment = Alignment.Center) {
-                ListeningProgressBar(fraction, contentDescription = if (!canSeek) stringResource(R.string.listening_ui_seek_locked) else null)
+                ListeningProgressBar(fraction, contentDescription = if (!canSeek) lockedLabel ?: stringResource(R.string.listening_ui_seek_locked) else null)
             }
         }
         Row(Modifier.fillMaxWidth()) {
             val shown = dragging?.let { (it * (duration ?: 0)).toLong() } ?: position
-            Caption(formatTime(shown), Modifier.weight(1f))
-            Caption(duration?.let(::formatTime) ?: "–:––")
+            Caption(formatTime(shown), Modifier.weight(1f).testTag(ListeningUiTags.TIME_POSITION))
+            Caption(duration?.let(::formatTime) ?: "–:––", Modifier.testTag(ListeningUiTags.TIME_DURATION))
         }
     }
 }

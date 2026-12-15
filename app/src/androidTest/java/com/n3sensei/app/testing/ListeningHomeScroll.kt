@@ -20,7 +20,9 @@ fun SemanticsNodeInteractionsProvider.scrolledTo(matcher: SemanticsMatcher): Sem
         // Then every scrolling ancestor (e.g. a sideways row of filter chips) brings it fully into view.
         return onNode(matcher).performScrollTo()
     }
-    return onNode(matcher).performScrollTo()
+    // A node outside any scrolling container (e.g. the session's action bar) is already in view.
+    val node = onNode(matcher)
+    return runCatching { node.performScrollTo() }.getOrElse { e -> if ("no parent layout with a Scroll" in e.message.orEmpty() || "Scroll SemanticsAction" in e.message.orEmpty()) node else throw e }
 }
 
 fun SemanticsNodeInteractionsProvider.scrolledToTag(tag: String): SemanticsNodeInteraction = scrolledTo(hasTestTag(tag))

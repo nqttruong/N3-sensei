@@ -26,6 +26,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -307,6 +309,8 @@ class ListeningScreensTest {
         compose.onNodeWithText(s(R.string.listening_session_position, 1, 3)).assertIsDisplayed()
         compose.onNodeWithTag(ListeningTags.SEEK).assertIsEnabled()
         compose.onNodeWithTag(ListeningTags.REPLAY).assertIsEnabled()
+        // Speed: the menu of the player (1.0x now), then 0.75x.
+        compose.onNodeWithTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.SPEED).assertTextContains("1.0x").performClick()
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).performClick()
         compose.onNodeWithTag(ListeningTags.ANSWER_NOW).performClick()
         compose.scrolledToTag(ListeningTags.TRANSCRIPT).performClick()
@@ -320,8 +324,11 @@ class ListeningScreensTest {
         var ui by mutableStateOf<ListeningSessionUi>(active(m))
         compose.setContent { N3SenseiTheme { ListeningSessionContent(ui, SessionActions()) } }
         compose.onNodeWithText(s(R.string.listening_exam_rules)).assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.SEEK).assertIsNotEnabled()
-        compose.onNodeWithTag(ListeningTags.REPLAY).assertIsNotEnabled()
+        // Exam: no seek (a read-only bar that says so), no replay, no speed.
+        compose.onNodeWithTag(ListeningTags.SEEK).assertDoesNotExist()
+        compose.onNodeWithContentDescription(s(R.string.listening_ui_seek_locked)).assertExists()
+        compose.onNodeWithTag(ListeningTags.REPLAY).assertDoesNotExist()
+        compose.onNodeWithTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.SPEED).assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.TRANSCRIPT).assertDoesNotExist()
         compose.onNodeWithTag(ListeningTags.option("2")).assertIsSelected()
@@ -330,7 +337,9 @@ class ListeningScreensTest {
         // Review: result, explanation, transcript with line playback, speeds back.
         ui = active(m.copy(phase = SessionPhase.REVIEW, progress = m.progress.copy(correct = false)))
         compose.scrolledToTag(ListeningTags.RESULT).assertIsDisplayed()
-        compose.onNodeWithText(s(R.string.listening_result_wrong)).assertIsDisplayed()
+        // The result heading, and the chosen option says it too (in words, not colour alone).
+        compose.onNode(hasText(s(R.string.listening_result_wrong)) and hasAnyAncestor(hasTestTag(ListeningTags.RESULT))).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.option("2")).assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, s(R.string.listening_result_wrong)))
         compose.onNodeWithText(lesson.questions.first().explanationVi).assertIsDisplayed()
         compose.scrolledToTag(ListeningTags.REPLAY_ALL).assertIsEnabled()
         compose.scrolledToTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertIsEnabled()
@@ -348,7 +357,8 @@ class ListeningScreensTest {
         // Playing: the line's own button pauses it; the bar shows the clip's real time.
         compose.scrolledToTag(ListeningTags.segment("u1")).assertTextContains(s(R.string.listening_pause)).performClick()
         assertEquals(listOf("u1"), calls)
-        compose.onNodeWithText("0:01 / 0:03").assertExists()
+        compose.onNodeWithTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.TIME_POSITION).assertTextEquals("0:01")
+        compose.onNodeWithTag(com.n3sensei.app.feature.listening.ui.ListeningUiTags.TIME_DURATION).assertTextEquals("0:03")
         // Paused: "Nghe tiếp".
         ui = active(m, playing.copy(status = PlaybackStatus.READY), segment = "u1")
         compose.scrolledToTag(ListeningTags.segment("u1")).assertTextContains(s(R.string.listening_segment_resume))

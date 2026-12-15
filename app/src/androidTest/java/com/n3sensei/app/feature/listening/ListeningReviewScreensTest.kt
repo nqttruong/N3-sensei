@@ -213,11 +213,11 @@ class ListeningReviewScreensTest {
             compose.onNodeWithText(s(instruction.getValue(type))).assertExists()
             val first = (ui as ListeningSessionUi.Active).lesson.questions.first().options.first()
             if (type.optionPresentation == com.n3sensei.app.domain.listening.OptionPresentation.PRINTED) {
-                compose.onNodeWithText("1. ${first.text}").performScrollTo().assertExists()
+                compose.onNode(hasTestTag(ListeningTags.option(first.id)) and hasText(first.text, substring = true)).performScrollTo().assertExists()
             } else {
                 // Spoken options: numbers only, no text, before the answer.
-                compose.onNodeWithText(s(R.string.listening_option_number, 1)).performScrollTo().assertExists()
-                compose.onNodeWithText("1. ${first.text}").assertDoesNotExist()
+                compose.onNode(hasTestTag(ListeningTags.option(first.id)) and hasText(s(R.string.listening_option_number, 1), substring = true)).performScrollTo().assertExists()
+                compose.onNodeWithText(first.text, substring = true).assertDoesNotExist()
             }
             compose.onNodeWithTag(ListeningTags.option(first.id)).performScrollTo().assertExists()
             compose.onNodeWithTag(ListeningTags.option("${type.optionCount + 1}")).assertDoesNotExist()

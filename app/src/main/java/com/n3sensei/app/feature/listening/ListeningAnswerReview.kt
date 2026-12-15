@@ -182,19 +182,21 @@ private fun AudioSection(ui: AnswerReviewUi, actions: ReviewActions) {
             Text(stringResource(R.string.listening_audio_file_missing), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(ListeningTags.AUDIO_ERROR))
             return@N3Card
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+        // Wraps: two labelled buttons with icons do not fit side by side on a narrow phone.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             if (ui.lessonPlaying) {
-                Button(onClick = actions.pause, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL)) { Text(stringResource(R.string.listening_pause)) }
+                ListeningPlayButton(stringResource(R.string.listening_pause), playing = true, onClick = actions.pause, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL))
             } else {
-                Button(onClick = actions.playLesson, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL)) {
-                    Text(stringResource(if (ui.lessonPaused) R.string.listening_segment_resume else R.string.listening_review_replay_all))
-                }
+                ListeningPlayButton(
+                    stringResource(if (ui.lessonPaused) R.string.listening_segment_resume else R.string.listening_review_replay_all),
+                    playing = false, onClick = actions.playLesson, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL),
+                )
             }
             if (ui.hasChunkAudio) {
                 if (ui.chunkPracticeOn) {
-                    OutlinedButton(onClick = actions.pause, modifier = Modifier.testTag(ListeningTags.CHUNK_PRACTICE)) { Text(stringResource(R.string.listening_pause)) }
+                    ListeningPlayButton(stringResource(R.string.listening_pause), playing = true, onClick = actions.pause, outlined = true, modifier = Modifier.testTag(ListeningTags.CHUNK_PRACTICE))
                 } else {
-                    OutlinedButton(onClick = actions.practiceChunks, modifier = Modifier.testTag(ListeningTags.CHUNK_PRACTICE)) { Text(stringResource(R.string.listening_review_chunk_practice)) }
+                    ListeningPlayButton(stringResource(R.string.listening_review_chunk_practice), playing = false, onClick = actions.practiceChunks, outlined = true, modifier = Modifier.testTag(ListeningTags.CHUNK_PRACTICE))
                 }
             }
         }
