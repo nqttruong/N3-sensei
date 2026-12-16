@@ -103,6 +103,9 @@ import kotlinx.serialization.Serializable
 /** Hồ sơ kỹ năng nghe: every skill with its real data and weekly progress; content-gap export. */
 @Serializable data object ListeningSkillProfileRoute
 
+/** Lịch sử luyện nghe: the stored answers grouped into sessions and practices, by day. */
+@Serializable data object ListeningHistoryRoute
+
 /** Phân tích nguyên nhân lỗi nghe: hypotheses with their evidence and exercises to check them. */
 @Serializable data object ListeningDiagnosisRoute
 

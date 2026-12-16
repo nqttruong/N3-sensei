@@ -75,6 +75,8 @@ internal class HomeCallbacks(
     val planActions: PlanActions,
     val onOpenProfile: (() -> Unit)?,
     val library: LibraryUi? = null,
+    val progress: ProgressUi? = null,
+    val onOpenHistory: (() -> Unit)? = null,
 )
 
 /** The Japanese name glyph of each question type, as on the exam paper headings. */
@@ -140,7 +142,7 @@ internal fun HomeTabs(data: ListeningHomeUiState, callbacks: HomeCallbacks, nav:
             when (tab) {
                 ListeningHomeTab.OVERVIEW -> overview(data, callbacks)
                 ListeningHomeTab.LIBRARY -> library(data, callbacks, libraryResults)
-                ListeningHomeTab.PROGRESS -> progress(data, callbacks)
+                ListeningHomeTab.PROGRESS -> progressTab(data, callbacks)
             }
         }
     }
@@ -186,13 +188,6 @@ private fun LazyListScope.overview(data: ListeningHomeUiState, c: HomeCallbacks)
 private fun LazyListScope.library(data: ListeningHomeUiState, c: HomeCallbacks, results: List<LibraryLesson>?) {
     librarySection(c.library, results, c.onOpenType)
     if (c.packs != null) item("packs") { PackSection(c.packs, data.packs) }
-}
-
-private fun LazyListScope.progress(data: ListeningHomeUiState, c: HomeCallbacks) {
-    item("progress-header") { ListeningSectionHeader(stringResource(R.string.listening_section_progress)) }
-    item("progress") { N3Card(modifier = Modifier.testTag(ListeningTags.PROGRESS)) { ProgressLines(data.attemptCount, data.results) } }
-    data.skills?.let { s -> item("skills") { SkillProfileCard(s, onOpen = c.onOpenProfile) } }
-    c.onOpenDiagnosis?.let { open -> item("diagnosis") { DiagnosisEntryCard(open) } }
 }
 
 @Composable

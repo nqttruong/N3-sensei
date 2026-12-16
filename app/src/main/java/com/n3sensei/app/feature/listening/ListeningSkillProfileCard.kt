@@ -20,36 +20,6 @@ import com.n3sensei.app.domain.listening.skill.MasteryBand
 import com.n3sensei.app.domain.listening.skill.SkillProfile
 import com.n3sensei.app.domain.listening.skill.SkillState
 
-/**
- * The eight listening skills as bands with their evidence strength. The mastery score is not calibrated,
- * so no percentage is shown; a skill without enough evidence says so instead of looking weak.
- */
-@Composable
-fun SkillProfileCard(profile: SkillProfile, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
-    N3Card(modifier = modifier.testTag(ListeningTags.SKILLS)) {
-        Text(stringResource(R.string.skill_profile_title), style = MaterialTheme.typography.titleSmall)
-        Caption(stringResource(R.string.skill_profile_note))
-        ListeningSkill.entries.forEach { SkillLine(profile.state(it)) }
-        onOpen?.let {
-            androidx.compose.material3.OutlinedButton(onClick = it, modifier = Modifier.testTag(ListeningTags.SKILLS_OPEN)) { Text(stringResource(R.string.profile_open)) }
-        }
-    }
-}
-
-@Composable
-private fun SkillLine(s: SkillState) {
-    Column(Modifier.fillMaxWidth().testTag(ListeningTags.skill(s.skill)), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
-        Text(stringResource(skillRes(s.skill)) + " — " + stringResource(bandRes(s.band)), style = MaterialTheme.typography.bodyMedium)
-        val parts = mutableListOf<String>()
-        if (s.observations > 0) {
-            parts += stringResource(R.string.skill_evidence, stringResource(evidenceRes(s.confidence)), s.observations)
-            s.firstAttemptAccuracy?.let { parts += stringResource(R.string.skill_first_try, percent(it)) }
-            s.assistedPerformance?.let { parts += stringResource(R.string.skill_assisted, s.assistedObservations) }
-        }
-        if (parts.isNotEmpty()) Caption(parts.joinToString(" · "))
-    }
-}
-
 @StringRes
 internal fun skillRes(s: ListeningSkill): Int = when (s) {
     ListeningSkill.VOCABULARY_RECOGNITION -> R.string.skill_vocabulary

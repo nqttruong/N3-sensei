@@ -131,7 +131,7 @@ fun DictationListContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.DICTATION_LIST)) {
-        UiStateContent(state, emptyMessage = stringResource(R.string.dictation_list_empty), onRetry = onRetry) { data ->
+        if (state is UiState.Loading) com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton() else UiStateContent(state, emptyMessage = stringResource(R.string.dictation_list_empty), onRetry = onRetry) { data ->
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(N3Spacing.m),

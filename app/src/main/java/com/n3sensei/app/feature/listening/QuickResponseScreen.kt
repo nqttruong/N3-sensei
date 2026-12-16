@@ -108,7 +108,7 @@ fun QuickResponseScreen(viewModel: QuickResponseViewModel, onNewSession: () -> U
 fun QuickResponseContent(ui: QuickResponseUi, actions: QuickResponseActions, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.QUICK_SESSION)) {
         when (ui) {
-            QuickResponseUi.Loading -> LoadingContent()
+            QuickResponseUi.Loading -> com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton()
             is QuickResponseUi.Failed -> Column(Modifier.padding(N3Spacing.screen), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
                 Text(
                     stringResource(

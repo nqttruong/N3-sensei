@@ -182,10 +182,15 @@ class ListeningScreensTest {
         val profile = com.n3sensei.app.domain.listening.skill.SkillTrackingEngine().replay(List(10) { e.copy(requestId = "r$it", itemKey = "i$it", at = java.time.Instant.EPOCH.plusSeconds(it.toLong())) })
         home(UiState.Success(data(attempts = 10).copy(skills = profile)), tab = ListeningHomeTab.PROGRESS)
         compose.scrolledToTag(ListeningTags.SKILLS).assertIsDisplayed()
-        compose.scrolledToText(s(R.string.skill_retention) + " — " + s(R.string.skill_band_strong)).assertIsDisplayed()
+        val retention = com.n3sensei.app.domain.listening.ListeningSkill.INFORMATION_RETENTION
+        val mainIdea = com.n3sensei.app.domain.listening.ListeningSkill.MAIN_IDEA_COMPREHENSION
+        compose.scrolledToTag(ListeningTags.skill(retention))
+        compose.onNode(hasText(s(R.string.skill_retention)) and hasAnyAncestor(hasTestTag(ListeningTags.skill(retention)))).assertIsDisplayed()
+        compose.onNode(hasText(s(R.string.skill_band_strong)) and hasAnyAncestor(hasTestTag(ListeningTags.skillBand(retention))), useUnmergedTree = true).assertIsDisplayed()
         compose.scrolledToText(s(R.string.skill_evidence, s(R.string.skill_evidence_high), 10) + " · " + s(R.string.skill_first_try, 100)).assertIsDisplayed()
         // A skill never practised: not enough data, not "weak".
-        compose.scrolledToText(s(R.string.skill_main_idea) + " — " + s(R.string.skill_band_insufficient)).assertIsDisplayed()
+        compose.scrolledToTag(ListeningTags.skill(mainIdea))
+        compose.onNode(hasText(s(R.string.skill_band_insufficient)) and hasAnyAncestor(hasTestTag(ListeningTags.skillBand(mainIdea))), useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodes(hasText("%", substring = true) and hasAnyAncestor(hasTestTag(ListeningTags.skill(com.n3sensei.app.domain.listening.ListeningSkill.MAIN_IDEA_COMPREHENSION)))).assertCountEquals(0)
     }
 

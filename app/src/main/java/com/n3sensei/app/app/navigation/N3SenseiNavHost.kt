@@ -78,6 +78,9 @@ import com.n3sensei.app.feature.listening.ListeningAnswerReviewScreen
 import com.n3sensei.app.feature.listening.ListeningAnswerReviewViewModel
 import com.n3sensei.app.feature.listening.ListeningSessionScreen
 import com.n3sensei.app.feature.listening.ListeningSessionSummaryScreen
+import com.n3sensei.app.feature.listening.ListeningProgressViewModel
+import com.n3sensei.app.feature.listening.ListeningHistoryViewModel
+import com.n3sensei.app.feature.listening.ListeningHistoryScreen
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.feature.listening.ListeningHomeTab
@@ -252,6 +255,15 @@ fun N3SenseiNavHost(
                             navController.navigate(ListeningSessionRoute(type = lesson.questionType.name, lessonId = lesson.id, conditions = conditions.name))
                         }
                     },
+                    progressViewModel = appViewModel { ListeningProgressViewModel(listeningProgressRepository) },
+                    onOpenHistory = { if (homeEntry.isResumed()) navController.navigate(ListeningHistoryRoute) },
+                )
+            }
+            composable<ListeningHistoryRoute> {
+                ListeningHistoryScreen(
+                    viewModel = appViewModel { ListeningHistoryViewModel(listeningContentRepository, listeningProgressRepository) },
+                    onOpenSession = { navController.navigate(ListeningSessionSummaryRoute(it)) },
+                    onOpenAnswer = { navController.navigate(ListeningAnswerReviewRoute(it)) },
                 )
             }
             composable<ListeningSkillProfileRoute> {

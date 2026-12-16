@@ -110,7 +110,7 @@ fun DictationScreen(viewModel: DictationViewModel, onBack: () -> Unit, modifier:
 fun DictationContent(ui: DictationUi, actions: DictationActions, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.DICTATION)) {
         when (ui) {
-            DictationUi.Loading -> LoadingContent()
+            DictationUi.Loading -> com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton()
             DictationUi.NotFound -> Column(Modifier.padding(N3Spacing.screen), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
                 Text(stringResource(R.string.dictation_not_found))
                 OutlinedButton(onClick = actions.back) { Text(stringResource(R.string.listening_session_back)) }

@@ -225,9 +225,7 @@ fun ListeningAnswerReviewContent(
     onOpenAnswer: (String) -> Unit = {},
 ) {
     when (ui) {
-        AnswerReviewScreenUi.Loading -> Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
-        }
+        AnswerReviewScreenUi.Loading -> com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton(modifier)
         AnswerReviewScreenUi.NotFound -> Column(modifier.fillMaxSize().padding(N3Spacing.screen), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
             Text(stringResource(R.string.listening_review_not_found), style = MaterialTheme.typography.bodyLarge)
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.listening_session_back)) }

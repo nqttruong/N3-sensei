@@ -152,7 +152,7 @@ fun QuickResponseHomeContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.QUICK_HOME)) {
-        val ready = ui as? QuickResponseHomeUi.Ready ?: return@Column LoadingContent()
+        val ready = ui as? QuickResponseHomeUi.Ready ?: return@Column com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton()
         val data = ready.data
         val setup = ready.setup
         Column(

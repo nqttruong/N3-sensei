@@ -189,7 +189,7 @@ fun ListeningSessionSummaryContent(
     onOpenPlanItem: (PlanItem) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.SUMMARY)) {
-        UiStateContent(state, notFoundMessage = stringResource(R.string.listening_summary_not_found), onRetry = onRetry) { data ->
+        if (state is UiState.Loading) com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton() else UiStateContent(state, notFoundMessage = stringResource(R.string.listening_summary_not_found), onRetry = onRetry) { data ->
             val s = data.summary
             Column(Modifier.fillMaxSize()) {
                 LazyColumn(

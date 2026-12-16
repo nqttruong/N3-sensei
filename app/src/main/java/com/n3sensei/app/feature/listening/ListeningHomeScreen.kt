@@ -30,6 +30,7 @@ import com.n3sensei.app.core.designsystem.component.N3Card
 import com.n3sensei.app.core.designsystem.component.SectionHeader
 import com.n3sensei.app.core.designsystem.theme.N3SenseiTheme
 import com.n3sensei.app.core.designsystem.theme.N3Spacing
+import androidx.compose.foundation.layout.padding
 import com.n3sensei.app.core.ui.state.ErrorContent
 import com.n3sensei.app.core.ui.state.UiState
 import com.n3sensei.app.core.ui.state.UiStateContent
@@ -243,6 +244,22 @@ object ListeningTags {
     const val QUICK_NEW_SESSION = "quick_new_session"
     const val QUICK_TYPE = "quick_type"
     const val REVIEW_EXPLANATION = "review_explanation"
+    const val PROGRESS_PERIOD = "listening_progress_period"
+    const val PROGRESS_EMPTY = "listening_progress_empty"
+    const val PROGRESS_CHART = "listening_progress_chart"
+    const val PROGRESS_CHART_BARS = "listening_progress_chart_bars"
+    const val PROGRESS_CHART_EMPTY = "listening_progress_chart_empty"
+    const val PROGRESS_TIPS = "listening_progress_tips"
+    const val PROGRESS_HISTORY = "listening_progress_history"
+    const val PROGRESS_HISTORY_OPEN = "listening_progress_history_open"
+    const val HISTORY = "listening_history"
+    const val HISTORY_LIST = "listening_history_list"
+    const val HISTORY_EMPTY = "listening_history_empty"
+    fun progressPeriod(p: ProgressPeriod) = "listening_progress_period_${p.name}"
+    fun progressTip(i: Int) = "listening_progress_tip_$i"
+    fun skillBand(s: com.n3sensei.app.domain.listening.ListeningSkill) = "listening_skill_band_${s.name}"
+    fun historyDay(d: java.time.LocalDate) = "listening_history_day_$d"
+    fun historyEntry(key: String) = "listening_history_entry_$key"
     const val SUMMARY_LIST = "listening_summary_list"
     const val SUMMARY_HERO = "listening_summary_hero"
     const val SUMMARY_NEXT = "listening_summary_next"
@@ -301,8 +318,17 @@ fun ListeningHomeScreen(
     /** A tab another screen asked for (e.g. "Về tổng quan" from a summary); [onTabRequestHandled] clears it. */
     requestedTab: ListeningHomeTab? = null,
     onTabRequestHandled: () -> Unit = {},
+    progressViewModel: ListeningProgressViewModel? = null,
+    onOpenHistory: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val progress = progressViewModel?.let { vm ->
+        val progressState by vm.state.collectAsStateWithLifecycle()
+        val period by vm.period.collectAsStateWithLifecycle()
+        // New answers since the tab was last shown (back from a practice) are counted.
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { vm.refresh() }
+        ProgressUi(progressState, period, vm::setPeriod, vm::refresh)
+    }
     val library = libraryViewModel?.let { vm ->
         val libraryState by vm.state.collectAsStateWithLifecycle()
         val filters by vm.filters.collectAsStateWithLifecycle()
@@ -330,6 +356,8 @@ fun ListeningHomeScreen(
         library = library,
         requestedTab = requestedTab,
         onTabRequestHandled = onTabRequestHandled,
+        progress = progress,
+        onOpenHistory = onOpenHistory,
         packs = if (viewModel.canImport) {
             PackActions(
                 import = import,
@@ -379,6 +407,8 @@ fun ListeningHomeContent(
     library: LibraryUi? = null,
     requestedTab: ListeningHomeTab? = null,
     onTabRequestHandled: () -> Unit = {},
+    progress: ProgressUi? = null,
+    onOpenHistory: (() -> Unit)? = null,
 ) {
     // Above the loading/error branch: a reload of the data does not reset the tab or the scroll.
     val nav = rememberListeningHomeNavState(initialTab)
@@ -391,11 +421,14 @@ fun ListeningHomeContent(
     Column(modifier.fillMaxSize().testTag(ListeningTags.HOME)) {
         if (state is UiState.Error) {
             ErrorContent(onRetry = onRetry, message = stringResource(R.string.listening_error))
+        } else if (state is UiState.Loading) {
+            // The shape of the home while it loads, not a spinner on an empty screen.
+            com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton(rows = 4)
         } else {
             UiStateContent(state, onRetry = onRetry) { data ->
                 HomeTabs(
                     data,
-                    HomeCallbacks(onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis, planActions, onOpenProfile, library),
+                    HomeCallbacks(onOpenType, fixture, onLoadFixture, packs, onResumeSession, onOpenChunk, onOpenDictation, onOpenQuick, onOpenDiagnosis, planActions, onOpenProfile, library, progress, onOpenHistory),
                     nav,
                 )
             }

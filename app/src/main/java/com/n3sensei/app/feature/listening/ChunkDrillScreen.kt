@@ -114,7 +114,7 @@ fun ChunkDrillScreen(viewModel: ChunkDrillViewModel, onBack: () -> Unit, modifie
 fun ChunkDrillContent(ui: ChunkDrillUi, actions: ChunkDrillActions, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.CHUNK_DRILL)) {
         when (ui) {
-            ChunkDrillUi.Loading -> LoadingContent()
+            ChunkDrillUi.Loading -> com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton()
             ChunkDrillUi.NotFound -> Message(stringResource(R.string.chunk_drill_not_found), actions.back)
             is ChunkDrillUi.Unusable -> Column(Modifier.padding(N3Spacing.screen), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
                 N3Card(modifier = Modifier.testTag(ListeningTags.CONTENT_PROBLEM)) {
@@ -246,12 +246,15 @@ private fun ChunkStepper(steps: List<ChunkStep>, current: ChunkStep) {
 private fun HelpToggles(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     N3Card {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget)) {
-            Text(stringResource(R.string.chunk_show_text), modifier = Modifier.weight(1f))
-            Switch(checked = ui.showText, onCheckedChange = actions.setShowText, modifier = Modifier.testTag(ListeningTags.CHUNK_TEXT_TOGGLE))
+            val textLabel = stringResource(R.string.chunk_show_text)
+            Text(textLabel, modifier = Modifier.weight(1f))
+            // The switch carries its label: TalkBack says what it turns on.
+            Switch(checked = ui.showText, onCheckedChange = actions.setShowText, modifier = Modifier.testTag(ListeningTags.CHUNK_TEXT_TOGGLE).semantics { contentDescription = textLabel })
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget)) {
-            Text(stringResource(R.string.chunk_show_meaning), modifier = Modifier.weight(1f))
-            Switch(checked = ui.showMeaning, onCheckedChange = actions.setShowMeaning, modifier = Modifier.testTag(ListeningTags.CHUNK_MEANING_TOGGLE))
+            val meaningLabel = stringResource(R.string.chunk_show_meaning)
+            Text(meaningLabel, modifier = Modifier.weight(1f))
+            Switch(checked = ui.showMeaning, onCheckedChange = actions.setShowMeaning, modifier = Modifier.testTag(ListeningTags.CHUNK_MEANING_TOGGLE).semantics { contentDescription = meaningLabel })
         }
         Caption(stringResource(R.string.chunk_help_note))
     }
@@ -592,8 +595,9 @@ private fun DoneCards(ui: ChunkDrillUi.Ready, actions: ChunkDrillActions) {
     N3Card(modifier = Modifier.testTag(ListeningTags.CHUNK_REVIEW)) {
         Text(stringResource(R.string.chunk_review_title), style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.chunk_show_meaning), modifier = Modifier.weight(1f))
-            Switch(checked = ui.showMeaning, onCheckedChange = actions.setShowMeaning, modifier = Modifier.testTag(ListeningTags.CHUNK_MEANING_TOGGLE))
+            val meaningLabel = stringResource(R.string.chunk_show_meaning)
+            Text(meaningLabel, modifier = Modifier.weight(1f))
+            Switch(checked = ui.showMeaning, onCheckedChange = actions.setShowMeaning, modifier = Modifier.testTag(ListeningTags.CHUNK_MEANING_TOGGLE).semantics { contentDescription = meaningLabel })
         }
         val freeKey = ui.playingClip?.takeIf { it.startsWith("free/") && ui.playing }?.removePrefix("free/")
         TranscriptBlock(

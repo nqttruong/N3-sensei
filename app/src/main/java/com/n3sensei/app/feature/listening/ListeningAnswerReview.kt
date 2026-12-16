@@ -107,11 +107,12 @@ data class ReviewActions(
  * difficulty reasons. A section whose data the lesson does not have is left out; nothing is written here.
  */
 @Composable
-fun AnswerReview(ui: AnswerReviewUi, actions: ReviewActions, modifier: Modifier = Modifier) {
+fun AnswerReview(ui: AnswerReviewUi, actions: ReviewActions, modifier: Modifier = Modifier, inSession: Boolean = false) {
     Column(modifier.testTag(ListeningTags.REVIEW), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
         if (ui.contentChanged) InfoBanner(stringResource(R.string.listening_review_content_changed))
-        ResultSection(ui)
-        AnswersSection(ui, actions)
+        ResultSection(ui, showPrompt = !inSession)
+        // In a session the question and its options (marked right / wrong) are just above: not repeated.
+        if (!inSession) AnswersSection(ui, actions)
         ExplanationSection(ui, actions)
         TranscriptSection(ui, actions)
         EvidenceSection(ui, actions)
@@ -124,7 +125,7 @@ private fun optionNumber(ui: AnswerReviewUi, id: String?) = ui.lesson.questions.
 
 /** 1. Right or wrong, in words and an icon, with the question and the help used. */
 @Composable
-private fun ResultSection(ui: AnswerReviewUi) {
+private fun ResultSection(ui: AnswerReviewUi, showPrompt: Boolean) {
     val q = ui.lesson.questions.first()
     val visual = if (ui.correct == true) ListeningVisualState.CORRECT else ListeningVisualState.INCORRECT
     val colors = visual.colors(ListeningTheme.colors)
@@ -141,7 +142,7 @@ private fun ResultSection(ui: AnswerReviewUi) {
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            q.prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium.japanese()) }
+            if (showPrompt) q.prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium.japanese()) }
             q.promptTranslationVi?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             ui.assistance?.let { a ->
                 Text(
@@ -243,8 +244,9 @@ private fun TranscriptSection(ui: AnswerReviewUi, actions: ReviewActions) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.listening_transcript), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
             if (hasTranslation) {
-                Caption(stringResource(R.string.listening_review_translation))
-                Switch(checked = translation, onCheckedChange = { translation = it }, modifier = Modifier.testTag(ListeningTags.TRANSLATION_TOGGLE))
+                val label = stringResource(R.string.listening_review_translation)
+                Caption(label)
+                Switch(checked = translation, onCheckedChange = { translation = it }, modifier = Modifier.testTag(ListeningTags.TRANSLATION_TOGGLE).semantics { contentDescription = label })
             }
         }
         AudioRow(ui, actions)

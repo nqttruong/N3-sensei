@@ -112,9 +112,8 @@ fun ListeningSessionScreen(
 fun ListeningSessionContent(ui: ListeningSessionUi, actions: SessionActions, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.SESSION)) {
         when (ui) {
-            ListeningSessionUi.Loading -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator()
-            }
+            // The shape of the lesson while it loads (spec §4.12), not a lone spinner.
+            ListeningSessionUi.Loading -> com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton()
             is ListeningSessionUi.Failed -> Message(
                 stringResource(
                     when (ui.reason) {
@@ -178,7 +177,7 @@ private fun Active(ui: ListeningSessionUi.Active, actions: SessionActions) {
             if (m.phase == SessionPhase.REVIEW) {
                 // The options with their result (icon + label), then the feedback of the review.
                 QuestionCard(ui, actions)
-                AnswerReview(ui.review(), actions.review)
+                AnswerReview(ui.review(), actions.review, inSession = true)
                 return@Column
             }
             PlayerCard(ui, actions)

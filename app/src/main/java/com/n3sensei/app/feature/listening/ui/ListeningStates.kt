@@ -223,3 +223,9 @@ fun ListeningLoadingSkeleton(
         }
     }
 }
+
+/** A Listening screen while its content loads: the skeleton at the screen margins (spec §4.12). */
+@Composable
+fun ListeningScreenSkeleton(modifier: Modifier = Modifier, rows: Int = 3) {
+    ListeningLoadingSkeleton(modifier.padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m), rows = rows)
+}

@@ -169,6 +169,25 @@ Trạng thái: **kế hoạch, chưa triển khai.**
     - Unit `ListeningReviewTest`: phiên chưa xong, đếm theo dạng, gợi ý từ kế hoạch đã lưu (đọc, không lưu lại), câu tiếp theo theo vị trí.
     - `ListeningReviewScreensTest`: sai/đúng; dữ liệu thiếu thì ẩn section; Câu tiếp theo / Về tổng kết; tổng kết đầy đủ; tổng kết chưa xong hoặc rỗng; ảnh sáng/tối trong `qa/review`.
     - `ListeningNavigationEndToEndTest` (app thật): tổng kết đọc từ attempt vừa lưu, mở xem lại, Câu tiếp theo, Back về tổng kết, Tiếp tục luyện, Về tổng quan đến tab Tổng quan.
+- GĐ 8 (Tiến độ và Lịch sử luyện nghe): **xong** (2026-12-16, chưa commit).
+  - Chỉ dùng dữ liệu có sẵn (`attemptsBetween`, hồ sơ kỹ năng, kế hoạch hôm nay đã lưu). Không có bảng mới, không đổi schema, thuật toán năng lực hay recommender. Mọi số liệu chỉ thuộc Listening.
+  - Tab Tiến độ:
+    - Chọn khoảng: 7 ngày, 30 ngày, Tất cả.
+    - Số liệu: thời gian luyện (thời gian ở foreground, không có thì lấy thời gian phản hồi, như phần tổng kết), bài đã luyện kèm số câu trả lời, tỷ lệ đúng trên các câu có đáp án ("—" khi chưa có), đúng lần đầu không trợ giúp.
+    - Biểu đồ thời gian luyện: dùng `DailyBarChart` có sẵn (Canvas, không thêm thư viện). Theo ngày; "Tất cả" theo tuần, tối đa 12 tuần. Có empty state, màu theo theme sáng/tối, mô tả cho TalkBack.
+    - Hồ sơ 8 kỹ năng: chỉ hiện mức; "Chưa đủ dữ liệu" khi bằng chứng còn ít. Không hiện điểm hay xác suất. Ghi rõ là tính trên toàn bộ lịch sử.
+    - Gợi ý cải thiện: các mục chưa làm của kế hoạch hôm nay, kèm lý do; không có thì ẩn.
+    - Lối vào Lịch sử và Phân tích nguyên nhân lỗi (đã có từ trước).
+  - Lịch sử (route mới `ListeningHistoryRoute`, chỉ đọc):
+    - Gom các attempt đã lưu thành từng mục: mỗi phiên một mục; ngoài phiên thì gom theo chế độ, bài và ngày.
+    - Nhóm theo ngày (Hôm nay, Hôm qua, dd/MM/yyyy), mới nhất trước. Mỗi mục có loại bài hoặc chế độ, tên bài, số câu, thời gian, kết quả (Đúng a/b, hoặc "Tự đánh giá" khi không có đáp án để chấm).
+    - LazyColumn cho danh sách dài.
+    - Chỉ mở được khi đã có màn: phiên JLPT và Quick Response mở Tổng kết phiên; một câu JLPT ngoài phiên mở Xem lại câu trả lời; Chunk và Dictation không bấm được.
+    - Không xoá gì.
+  - Test:
+    - Unit `ListeningProgressTest`: không có dữ liệu, một tuần, Tất cả theo tuần (có giới hạn), cách nhóm lịch sử, 300 phiên, ViewModel đổi khoảng và chỉ đọc.
+    - `ListeningProgressScreensTest`: chưa có dữ liệu (8 kỹ năng đều "Chưa đủ dữ liệu", không có biểu đồ), ít dữ liệu, lịch sử rỗng / theo ngày / 400 phiên, ảnh sáng/tối trong `qa/progress`.
+    - `ListeningNavigationEndToEndTest` (app thật): Tiến độ → Lịch sử → Tổng kết phiên → Back → Back về tab Tiến độ.
 
 ### GĐ 4: Thư viện (Lab) và Session Setup
 
@@ -219,6 +238,16 @@ Trạng thái: **kế hoạch, chưa triển khai.**
 - Kiểm tra độ tương phản bằng Accessibility Scanner (hoặc tính tay theo token).
 - Chạy toàn bộ: unit, lint, connected, Python.
 - Cập nhật `LISTENING_UI_AUDIT.md` mục "hiện trạng" và ghi chú phát hành.
+- **Đã làm (16/12/2026):** UI QA cho 12 nhóm màn trên 5 biến thể (Light/Dark, cỡ chữ 1.3/2.0, màn 360 dp) bằng `ListeningUiQaDeviceTest` và `ListeningStatesQaScreenshotTest`. Đã sửa: nhãn công tắc, skeleton cho mọi trạng thái tải, bỏ phần lặp trong Answer Review khi đang ở trong phiên. Kết quả và việc còn lại (TalkBack thủ công, đo tương phản) nằm trong `LISTENING_UI_QA_REPORT.md`.
+- **Regression cuối (17/12/2026):** so với bản trước redesign `e56679e` bằng cách cài đè từ bản cũ, giữ dữ liệu. Kết quả:
+  - DB và tệp nội dung giống byte; `domain/`, `data/` và schema không đổi;
+  - kỹ năng, chẩn đoán và kế hoạch tính ra giống bản cũ;
+  - 35 bài chạy được với audio thật ở cả hai bản;
+  - toàn bộ 606 test thiết bị: 0 lỗi, 3 test tùy chọn không chạy; 887 unit test đạt;
+  - chạy offline, không có VOICEVOX.
+
+  Chi tiết: `LISTENING_UI_QA_REPORT.md` mục 9, `LISTENING_UI_RELEASE_NOTES.md`.
+- **Chưa làm:** redesign danh sách Chunk, danh sách Dictation, trang chủ Quick Response, Hồ sơ kỹ năng chi tiết, Phân tích nguyên nhân; TalkBack thủ công; đo tương phản bằng công cụ; duyệt nội dung 35 bài; cấu hình ký bản release.
 
 ## Phụ thuộc chưa sẵn sàng (không làm trong đợt này)
 

@@ -279,6 +279,25 @@ class ListeningNavigationEndToEndTest {
             waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.OVERVIEW)) && !tagExists(ListeningTags.SUMMARY) }
             homeTab(ListeningHomeTab.OVERVIEW).assertIsSelected()
 
+            // Progress: the period's real numbers (two sessions answered above), then the history, whose
+            // session opens its summary; Back returns to the history, then to the home's Progress tab.
+            homeTab(ListeningHomeTab.PROGRESS).performClick()
+            waitFor { compose.revealed(ListeningTags.PROGRESS + "_lessons") }
+            compose.onNodeWithTag(ListeningTags.PROGRESS_EMPTY).assertDoesNotExist()
+            waitFor { compose.revealed(ListeningTags.PROGRESS_HISTORY_OPEN) }
+            compose.scrolledToTag(ListeningTags.PROGRESS_HISTORY_OPEN).performClick()
+            waitFor { tagExists(ListeningTags.HISTORY_LIST) }
+            assertEquals(true, tagExists(ListeningTags.historyDay(java.time.LocalDate.now())))
+            val sessionEntry = hasTestTagPrefix("listening_history_entry_s:")
+            compose.onNodeWithTag(ListeningTags.HISTORY_LIST).performScrollToNode(sessionEntry)
+            compose.onAllNodes(sessionEntry)[0].performClick()
+            waitFor { tagExists(ListeningTags.SUMMARY) && !tagExists(ListeningTags.HISTORY) }
+            Espresso.pressBack()
+            waitFor { tagExists(ListeningTags.HISTORY_LIST) && !tagExists(ListeningTags.SUMMARY) }
+            Espresso.pressBack()
+            waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.PROGRESS)) && !tagExists(ListeningTags.HISTORY) }
+            homeTab(ListeningHomeTab.PROGRESS).assertIsSelected()
+
             // Back from the home: the Learn hub, the entry point of Listening.
             Espresso.pressBack()
             waitFor { !tagExists(ListeningTags.HOME) && exists(s(R.string.learn_listening_title)) }
