@@ -1061,7 +1061,6 @@
     <string name="listening_situation_expand">Phóng to hình</string>
     <string name="listening_situation_close">Đóng hình</string>
     <string name="listening_situation_zoom_hint">Chụm hai ngón để phóng to, kéo để xem các phần.</string>
-    <string name="listening_hear_option">Nghe</string>
     <string name="chunk_list_title">Luyện nghe theo cụm</string>
     <string name="chunk_drill_title">Bài luyện theo cụm</string>
     <string name="chunk_list_empty">Gói nội dung đã cài chưa có bài luyện theo cụm.</string>
@@ -1186,7 +1185,6 @@
     <string name="listening_review_why_correct">Vì sao đáp án này đúng</string>
     <string name="listening_review_why_wrong">Vì sao các phương án khác sai</string>
     <string name="listening_review_you_chose">Bạn đã chọn</string>
-    <string name="listening_review_no_option_explanation">Bài này chưa có giải thích riêng cho phương án này.</string>
     <string name="listening_review_replay_all">Nghe lại toàn bài</string>
     <string name="listening_review_chunk_practice">Luyện theo cụm</string>
     <string name="listening_review_chunk_practice_hint">Mỗi cụm được phát rồi dừng một chút để bạn nhắc lại.</string>
@@ -1229,6 +1227,16 @@
     <string name="listening_summary_answer_helped">Có trợ giúp</string>
     <string name="listening_summary_answer_open">Không trợ giúp</string>
     <string name="listening_summary_done">Xong</string>
+    <string name="listening_summary_correct">Số câu đúng</string>
+    <string name="listening_summary_by_type">Theo dạng bài</string>
+    <string name="listening_summary_by_type_note">Số câu đúng trong phiên này; chưa đủ để đánh giá năng lực.</string>
+    <string name="listening_summary_next_title">Gợi ý tiếp theo trong kế hoạch hôm nay</string>
+    <string name="listening_summary_overview">Về tổng quan</string>
+    <string name="listening_summary_continue">Tiếp tục luyện</string>
+    <string name="listening_summary_unfinished">Phiên chưa hoàn thành</string>
+    <string name="listening_summary_unfinished_note">Bạn đã trả lời %1$d/%2$d câu. Có thể tiếp tục phiên này từ trang Nghe hiểu.</string>
+    <string name="listening_summary_well_done">Bạn đã nghe xong %d câu. Nghỉ một chút rồi luyện tiếp nhé.</string>
+    <string name="listening_summary_nothing_answered">Phiên này chưa có câu nào được trả lời.</string>
     <string name="listening_lesson_unreviewed">Chưa duyệt</string>
     <string name="contrast_title">Contrast Lab</string>
     <string name="contrast_library_title">Thư viện Contrast</string>
@@ -1612,6 +1620,13 @@
     <string name="quick_time_left">Còn %d giây</string>
     <string name="quick_limit_note">Sau phương án cuối, bạn có %s giây để trả lời.</string>
     <string name="quick_choose">Câu đáp phù hợp</string>
+    <string name="quick_audio_title">Câu nói</string>
+    <string name="listening_review_evidence_title">Dẫn chứng trong bài</string>
+    <string name="listening_review_next">Câu tiếp theo</string>
+    <string name="listening_review_back_summary">Về tổng kết</string>
+    <string name="quick_sequence_line">Câu nói</string>
+    <string name="quick_one_tap_hint">Chạm vào một phương án là trả lời ngay.</string>
+    <string name="quick_saving">Đang lưu câu trả lời…</string>
     <string name="quick_option_number">Phương án %s</string>
     <string name="quick_listen_first">Nghe câu nói và các phương án trước.</string>
     <string name="quick_submit">Trả lời</string>
@@ -1626,9 +1641,7 @@
     <string name="quick_context">Ngữ cảnh</string>
     <string name="quick_play_line">Nghe lại câu nói</string>
     <string name="quick_options_title">Các phương án</string>
-    <string name="quick_tag_correct">Đáp án</string>
     <string name="quick_tag_chosen">Bạn chọn</string>
-    <string name="quick_play_option">Nghe phương án</string>
     <string name="quick_next">Câu tiếp</string>
     <string name="quick_to_summary">Xem kết quả</string>
     <string name="quick_summary_title">Kết quả phiên</string>

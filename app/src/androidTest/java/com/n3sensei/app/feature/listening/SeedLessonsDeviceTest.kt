@@ -45,6 +45,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import com.n3sensei.app.testing.scrolledToTag
+import com.n3sensei.app.domain.listening.quick.QuickResponseMode
+import androidx.compose.ui.test.assertIsDisplayed
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -283,14 +285,60 @@ class SeedLessonsDeviceTest {
             tag(ListeningTags.QUICK_PLAY).performClick()
             waitFor("${a.lesson.id} plays") { playing(active()?.playback) }
             seen += a.lesson.id
-            log += "${a.lesson.id}: quick line plays OK"
-            // Played to the end (every spoken option heard), then answered: the next line comes.
-            waitFor("${a.lesson.id} options heard", 60_000) { active()?.canChoose == true && active()?.playback?.isPlaying == false }
-            main { vm.select(a.lesson.questions.first().correctOptionId) }
-            main { vm.submit() }
-            waitFor("${a.lesson.id} answered") { active()?.machine?.phase == com.n3sensei.app.domain.listening.session.SessionPhase.REVIEW || vm.ui.value is QuickResponseUi.Completed }
-            main { vm.next() }
-            compose.waitForIdle()
+            if (i == 0) {
+                // Pause the session from the screen, then resume: the line goes on.
+                tag(ListeningTags.QUICK_PAUSE).performClick()
+                waitFor("${a.lesson.id} paused") { active()?.learnerPaused == true && active()?.playback?.isPlaying == false }
+                tag(ListeningTags.QUICK_RESUME_SESSION).performClick()
+                waitFor("${a.lesson.id} resumed") { active()?.learnerPaused == false && playing(active()?.playback) }
+            }
+            // The reading order follows the real queue: at some point an option is the clip now.
+            val steps = sequenceSteps(a.plan)
+            if (steps.size > 1) {
+                waitFor("${a.lesson.id} option read", 60_000) {
+                    val now = active() ?: return@waitFor true
+                    now.speakingOptionId != null || now.machine.phase != com.n3sensei.app.domain.listening.session.SessionPhase.PLAYING
+                }
+            }
+            log += "${a.lesson.id}: quick line plays, sequence follows the queue OK"
+            // Played to the end (every spoken option heard), then answered from the screen: the next line comes.
+            waitFor("${a.lesson.id} options heard", 60_000) { active()?.canChoose == true && active()?.playback?.isPlaying == false && active()?.machine?.phase == com.n3sensei.app.domain.listening.session.SessionPhase.ANSWERING }
+            tag(ListeningTags.quickOption(a.lesson.questions.first().correctOptionId)).performClick()
+            tag(ListeningTags.QUICK_SUBMIT).performClick()
+            waitFor("${a.lesson.id} answered") { active()?.machine?.phase == com.n3sensei.app.domain.listening.session.SessionPhase.REVIEW }
+            tag(ListeningTags.QUICK_NEXT).performClick()
+            waitFor("${a.lesson.id} next") { vm.ui.value is QuickResponseUi.Completed || active()?.lesson?.id != a.lesson.id }
         }
+    }
+
+    @Test
+    fun aChallengeLine_countsDownWithTheRealTimer_andStoresTheResponseTime() {
+        start()
+        val vm = show({
+            QuickResponseViewModel(
+                content, container.listeningProgressRepository, container.listeningAudioPlayerFactory, container.clock, SavedStateHandle(),
+                QuickResponseSetup(QuickResponseMode.CHALLENGE, count = 5), resume = false,
+            )
+        }) { QuickResponseScreen(it, onNewSession = {}, onBack = {}) }
+        fun active() = vm.ui.value as? QuickResponseUi.Active
+        waitFor("challenge loads", 30_000) { active()?.problems?.isEmpty() == true }
+        val a = active()!!
+        tag(ListeningTags.QUICK_PLAY).performClick()
+        waitFor("${a.lesson.id} plays") { playing(active()?.playback) }
+        // No countdown while the line and options are read; it starts once everything was heard.
+        assertTrue(compose.onAllNodes(hasTestTag(ListeningTags.QUICK_COUNTDOWN)).fetchSemanticsNodes().isEmpty())
+        waitFor("${a.lesson.id} answering", 60_000) { active()?.machine?.phase == com.n3sensei.app.domain.listening.session.SessionPhase.ANSWERING }
+        waitFor("countdown") { compose.onAllNodes(hasTestTag(ListeningTags.QUICK_COUNTDOWN)).fetchSemanticsNodes().isNotEmpty() }
+        val first = active()!!.remainingMs!!
+        waitFor("time runs") { (active()?.remainingMs ?: first) < first - 300 }
+        assertTrue(active()!!.remainingMs!! <= a.timeLimitMs!!)
+        // One tap answers.
+        tag(ListeningTags.quickOption(a.lesson.questions.first().correctOptionId)).performClick()
+        waitFor("answered") { active()?.machine?.phase == com.n3sensei.app.domain.listening.session.SessionPhase.REVIEW }
+        tag(ListeningTags.QUICK_TIME).assertIsDisplayed()
+        val stored = runBlocking { container.listeningProgressRepository.attemptsOfMode(ListeningMode.QUICK_RESPONSE).last { it.lessonId == a.lesson.id } }
+        val time = stored.answer.responseTimeMs
+        assertTrue("response time $time", time != null && time in 0..a.timeLimitMs!!)
+        log += "${a.lesson.id}: challenge countdown from the real timer, response time $time ms stored OK"
     }
 }

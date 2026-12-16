@@ -416,7 +416,7 @@ private fun PromptBlock(prompt: String, emphasized: Boolean) {
 
 /** Round 48 dp listen button of a spoken option: play, pause, spinner, retry. Separate from the option's tap area. */
 @Composable
-private fun OptionListenButton(state: SegmentPlayState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun OptionListenButton(state: SegmentPlayState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(
         when (state) {
             SegmentPlayState.IDLE -> R.string.listening_state_ready

@@ -26,6 +26,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningVisualState
+import com.n3sensei.app.feature.listening.ui.ListeningTheme
+import com.n3sensei.app.feature.listening.ui.ListeningDimens
+import com.n3sensei.app.feature.listening.ui.ListeningAnswerState
+import com.n3sensei.app.feature.listening.ui.ListeningAnswerOption
+import com.n3sensei.app.core.designsystem.component.InfoBanner
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.N3Card
 import com.n3sensei.app.core.designsystem.component.Tag
@@ -88,20 +100,21 @@ data class ReviewActions(
 )
 
 /**
- * The review of one answer: result, the chosen and the correct option, why it is right and why each
- * other option is wrong (only what the content says), the Japanese transcript with speakers and the
- * evidence lines, a Vietnamese translation that can be switched on, key words and grammar (linked to
- * the app's vocabulary and grammar), audio replay of the whole question, a line, a chunk or an option,
- * the chunk practice, and the learner's own difficulty reasons.
+ * The review of one answer, most important first: right or wrong, the chosen option, the correct one, the
+ * content's explanation (and the other options' own explanations, when it has them), the transcript with the
+ * audio of the question and of each line, the evidence lines when the content names them, a Vietnamese
+ * translation switched on by the learner, key words and grammar (the app's dictionary), then the learner's own
+ * difficulty reasons. A section whose data the lesson does not have is left out; nothing is written here.
  */
 @Composable
 fun AnswerReview(ui: AnswerReviewUi, actions: ReviewActions, modifier: Modifier = Modifier) {
     Column(modifier.testTag(ListeningTags.REVIEW), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
-        if (ui.contentChanged) Caption(stringResource(R.string.listening_review_content_changed))
-        ResultSection(ui, actions)
-        OtherOptionsSection(ui, actions)
-        AudioSection(ui, actions)
+        if (ui.contentChanged) InfoBanner(stringResource(R.string.listening_review_content_changed))
+        ResultSection(ui)
+        AnswersSection(ui, actions)
+        ExplanationSection(ui, actions)
         TranscriptSection(ui, actions)
+        EvidenceSection(ui, actions)
         KeyPointsSection(ui.extras, actions)
         if (ui.canReport) SelfReportSection(ui.extras, actions)
     }
@@ -109,80 +122,191 @@ fun AnswerReview(ui: AnswerReviewUi, actions: ReviewActions, modifier: Modifier 
 
 private fun optionNumber(ui: AnswerReviewUi, id: String?) = ui.lesson.questions.first().options.indexOfFirst { it.id == id } + 1
 
+/** 1. Right or wrong, in words and an icon, with the question and the help used. */
 @Composable
-private fun ResultSection(ui: AnswerReviewUi, actions: ReviewActions) {
+private fun ResultSection(ui: AnswerReviewUi) {
     val q = ui.lesson.questions.first()
-    N3Card(modifier = Modifier.testTag(ListeningTags.RESULT)) {
-        Text(
-            stringResource(if (ui.correct == true) R.string.listening_result_correct else R.string.listening_result_wrong),
-            style = MaterialTheme.typography.titleLarge,
-            color = if (ui.correct == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            modifier = Modifier.semantics { heading() },
-        )
-        q.prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium.japanese()) }
-        q.promptTranslationVi?.let { Caption(it) }
-        val chosen = q.options.firstOrNull { it.id == ui.selectedOptionId }
-        Caption(stringResource(R.string.listening_review_your_answer))
+    val visual = if (ui.correct == true) ListeningVisualState.CORRECT else ListeningVisualState.INCORRECT
+    val colors = visual.colors(ListeningTheme.colors)
+    Surface(
+        color = colors.container, contentColor = colors.content, shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().testTag(ListeningTags.RESULT),
+    ) {
+        Column(Modifier.padding(N3Spacing.m), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+                Icon(visual.icon, contentDescription = null, modifier = Modifier.size(28.dp))
+                Text(
+                    stringResource(if (ui.correct == true) R.string.listening_result_correct else R.string.listening_result_wrong),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            q.prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium.japanese()) }
+            q.promptTranslationVi?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            ui.assistance?.let { a ->
+                Text(
+                    stringResource(R.string.listening_assistance_summary, a.listenCount, a.playbackSpeed.toString(), ((ui.responseTimeMs ?: 0) + 500) / 1000) +
+                        (if (a.transcriptShown) " · " + stringResource(R.string.listening_assistance_transcript) else ""),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+/** 2–3. The chosen option and, when it was wrong, the correct one: the shared option with its state in words. */
+@Composable
+private fun AnswersSection(ui: AnswerReviewUi, actions: ReviewActions) {
+    val q = ui.lesson.questions.first()
+    val chosen = q.options.firstOrNull { it.id == ui.selectedOptionId }
+    N3Card {
+        Text(stringResource(R.string.listening_review_your_answer), style = MaterialTheme.typography.titleSmall)
         if (chosen != null) {
-            OptionLine(ui, chosen, Modifier.testTag(ListeningTags.REVIEW_CHOSEN), actions)
+            ReviewOption(ui, chosen, if (chosen.id == q.correctOptionId) ListeningAnswerState.CORRECT else ListeningAnswerState.INCORRECT, ListeningTags.REVIEW_CHOSEN, actions)
         } else {
-            Text(stringResource(R.string.listening_review_no_answer))
+            Text(stringResource(R.string.listening_review_no_answer), modifier = Modifier.testTag(ListeningTags.REVIEW_CHOSEN))
         }
-        if (ui.correct != true) {
-            Caption(stringResource(R.string.listening_review_correct_answer))
-            OptionLine(ui, q.correctOption, Modifier.testTag(ListeningTags.REVIEW_CORRECT), actions)
+        if (chosen?.id != q.correctOptionId) {
+            Text(stringResource(R.string.listening_review_correct_answer), style = MaterialTheme.typography.titleSmall)
+            ReviewOption(ui, q.correctOption, ListeningAnswerState.CORRECT_NOT_CHOSEN, ListeningTags.REVIEW_CORRECT, actions)
         }
-        Text(stringResource(R.string.listening_review_why_correct), style = MaterialTheme.typography.titleSmall)
-        Text(q.explanationVi, style = MaterialTheme.typography.bodyMedium)
-        q.correctOption.feedbackVi?.let { Caption(it) }
-        ui.assistance?.let { a ->
-            Caption(
-                stringResource(R.string.listening_assistance_summary, a.listenCount, a.playbackSpeed.toString(), ((ui.responseTimeMs ?: 0) + 500) / 1000) +
-                    (if (a.transcriptShown) " · " + stringResource(R.string.listening_assistance_transcript) else ""),
+    }
+}
+
+/** One option as answered (not selectable), its translation, and its own audio beside it. */
+@Composable
+private fun ReviewOption(ui: AnswerReviewUi, option: ListeningOption, state: ListeningAnswerState, tag: String, actions: ReviewActions) {
+    Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+            val number = optionNumber(ui, option.id)
+            ListeningAnswerOption(
+                number = number, text = option.text, state = state, onClick = {}, enabled = false,
+                modifier = Modifier.weight(1f), tag = ListeningTags.reviewAnswer(option.id),
             )
+            if (option.audio != null && !ui.audioMissing) {
+                val id = ListeningLessonAudio.optionSegment(option.id)
+                val hear = stringResource(R.string.listening_hear_option_n, number)
+                OptionListenButton(ui.segmentState(id), onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)).semantics { contentDescription = hear })
+            }
         }
+        option.translationVi?.let { Caption(it, Modifier.padding(start = N3Spacing.l)) }
     }
 }
 
+/**
+ * 4. Why: the content's explanation and the correct option's own note; then each other option that has an
+ * explanation of its own (one without is simply not listed, nothing is made up). Hidden when there is none.
+ */
 @Composable
-private fun OptionLine(ui: AnswerReviewUi, option: ListeningOption, modifier: Modifier, actions: ReviewActions) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("${optionNumber(ui, option.id)}. ${option.text}", style = MaterialTheme.typography.bodyLarge.japanese())
-            option.translationVi?.let { Caption(it) }
-        }
-        if (option.audio != null && !ui.audioMissing) {
-            val id = ListeningLessonAudio.optionSegment(option.id)
-            SegmentButton(ui.segmentState(id), R.string.listening_hear_option, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
-        }
-    }
-}
-
-/** Why each other option is wrong: the content's explanation, or a plain "none" when the content has none. */
-@Composable
-private fun OtherOptionsSection(ui: AnswerReviewUi, actions: ReviewActions) {
+private fun ExplanationSection(ui: AnswerReviewUi, actions: ReviewActions) {
     val q = ui.lesson.questions.first()
-    val others = q.options.filter { it.id != q.correctOptionId }
-    if (others.isEmpty()) return
-    N3Card(modifier = Modifier.testTag(ListeningTags.REVIEW_OTHERS)) {
-        Text(stringResource(R.string.listening_review_why_wrong), style = MaterialTheme.typography.titleSmall)
-        others.forEach { o ->
-            OptionLine(ui, o, Modifier.testTag(ListeningTags.reviewOption(o.id)), actions)
-            if (o.id == ui.selectedOptionId) Tag(stringResource(R.string.listening_review_you_chose), tone = TagTone.Neutral)
-            Caption(o.feedbackVi ?: stringResource(R.string.listening_review_no_option_explanation))
+    val why = q.explanationVi.takeIf { it.isNotBlank() }
+    val note = q.correctOption.feedbackVi?.takeIf { it.isNotBlank() }
+    val others = q.options.filter { it.id != q.correctOptionId && !it.feedbackVi.isNullOrBlank() }
+    if (why == null && note == null && others.isEmpty()) return
+    N3Card(modifier = Modifier.testTag(ListeningTags.REVIEW_EXPLANATION)) {
+        if (why != null || note != null) {
+            Text(stringResource(R.string.listening_review_why_correct), style = MaterialTheme.typography.titleSmall)
+            why?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            note?.let { Caption(it) }
+        }
+        if (others.isNotEmpty()) {
+            Column(Modifier.testTag(ListeningTags.REVIEW_OTHERS), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                Text(stringResource(R.string.listening_review_why_wrong), style = MaterialTheme.typography.titleSmall)
+                others.forEach { o ->
+                    Column(Modifier.fillMaxWidth().testTag(ListeningTags.reviewOption(o.id)), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                            Text("${optionNumber(ui, o.id)}. ${o.text}", style = MaterialTheme.typography.bodyLarge.japanese(), modifier = Modifier.weight(1f))
+                            if (o.id == ui.selectedOptionId) Tag(stringResource(R.string.listening_review_you_chose), tone = TagTone.Neutral)
+                        }
+                        Caption(o.feedbackVi!!)
+                    }
+                }
+            }
         }
     }
 }
 
+/**
+ * 5–6, 8. The transcript: the whole question's audio on top (play / pause, the chunk practice, position,
+ * speed), then each line with its speaker, its own play button and its chunks; the evidence lines marked;
+ * the Vietnamese translation off until switched on (the switch only when the lesson has translations).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AudioSection(ui: AnswerReviewUi, actions: ReviewActions) {
-    N3Card(modifier = Modifier.testTag(ListeningTags.REVIEW_AUDIO)) {
+private fun TranscriptSection(ui: AnswerReviewUi, actions: ReviewActions) {
+    val lesson = ui.lesson
+    val evidence = evidenceOf(lesson)
+    val hasTranslation = lesson.utterances.any { it.translationVi != null || it.chunks.any { c -> c.meaningVi != null } }
+    var translation by rememberSaveable { mutableStateOfFalse() }
+    N3Card(modifier = Modifier.testTag(ListeningTags.TRANSCRIPT)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.listening_transcript), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+            if (hasTranslation) {
+                Caption(stringResource(R.string.listening_review_translation))
+                Switch(checked = translation, onCheckedChange = { translation = it }, modifier = Modifier.testTag(ListeningTags.TRANSLATION_TOGGLE))
+            }
+        }
+        AudioRow(ui, actions)
+        if (evidence.isNotEmpty()) Caption(stringResource(R.string.listening_review_evidence_hint))
+        lesson.utterances.forEach { u ->
+            val isEvidence = u.index in evidence
+            val speaker = lesson.speakers.firstOrNull { it.id == u.speakerId }?.label ?: stringResource(R.string.listening_review_narrator)
+            val playing = ui.segmentState(ListeningLessonAudio.utteranceSegment(u.index)) == SegmentPlayState.PLAYING
+            val c = ListeningTheme.colors
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(
+                        when {
+                            playing -> c.audioPlaying.container
+                            isEvidence -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+                        },
+                        MaterialTheme.shapes.small,
+                    )
+                    .padding(N3Spacing.xs)
+                    .testTag(ListeningTags.utterance(u.index)),
+                verticalArrangement = Arrangement.spacedBy(N3Spacing.xs),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                    Text(speaker, style = MaterialTheme.typography.labelLarge.japanese(), modifier = Modifier.testTag(ListeningTags.speaker(u.index)))
+                    if (isEvidence) Tag(stringResource(R.string.listening_review_evidence), tone = TagTone.Accent, modifier = Modifier.testTag(ListeningTags.evidence(u.index)))
+                    Row(Modifier.weight(1f)) {}
+                    if (u.audio != null && !ui.audioMissing) {
+                        val id = ListeningLessonAudio.utteranceSegment(u.index)
+                        SegmentButton(ui.segmentState(id), R.string.listening_play_line, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
+                    }
+                }
+                Text(u.text, style = MaterialTheme.typography.bodyLarge.japanese())
+                if (translation) u.translationVi?.let { Caption(it, Modifier.testTag(ListeningTags.translation(u.index))) }
+                val chunks = u.chunks.withIndex().filter { it.value.audio != null }
+                if (chunks.isNotEmpty() && !ui.audioMissing) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                        chunks.forEach { (ci, chunk) ->
+                            val id = ListeningLessonAudio.chunkSegment(u.index, ci)
+                            ChunkChip(
+                                chunk.text + if (translation && chunk.meaningVi != null) " · ${chunk.meaningVi}" else "",
+                                ui.segmentState(id),
+                                onClick = { actions.playSegment(id) },
+                                modifier = Modifier.testTag(ListeningTags.segment(id)),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The question's own audio: play all (or go on), the chunk practice when the lesson has chunk audio, speed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AudioRow(ui: AnswerReviewUi, actions: ReviewActions) {
+    Column(Modifier.fillMaxWidth().testTag(ListeningTags.REVIEW_AUDIO), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
         if (ui.audioMissing) {
             Text(stringResource(R.string.listening_audio_file_missing), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag(ListeningTags.AUDIO_ERROR))
-            return@N3Card
+            return@Column
         }
-        // Wraps: two labelled buttons with icons do not fit side by side on a narrow phone.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             if (ui.lessonPlaying) {
                 ListeningPlayButton(stringResource(R.string.listening_pause), playing = true, onClick = actions.pause, modifier = Modifier.testTag(ListeningTags.REPLAY_ALL))
@@ -201,66 +325,41 @@ private fun AudioSection(ui: AnswerReviewUi, actions: ReviewActions) {
             }
         }
         if (ui.chunkPracticeOn) Caption(stringResource(R.string.listening_review_chunk_practice_hint))
-        // Real position / duration of what plays (the question, a line, a chunk), or why it failed.
         PlaybackProgress(ui.playback)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
             PlaybackSpeed.entries.forEach { speed ->
                 FilterChip(
                     selected = ui.speed == speed, onClick = { actions.setSpeed(speed) },
                     label = { Text("${speed.factor}x") },
-                    modifier = Modifier.testTag(ListeningTags.speed(speed)),
+                    modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.speed(speed)),
                 )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** The evidence lines the content names (indices that exist in the transcript); nothing is guessed. */
+private fun evidenceOf(lesson: ListeningLesson): Set<Int> {
+    val indices = lesson.utterances.mapTo(HashSet()) { it.index }
+    return lesson.questions.first().evidenceUtterances.filterTo(LinkedHashSet()) { it in indices }
+}
+
+/** 7. The evidence, quoted with its audio: only when the content says which lines it is. */
 @Composable
-private fun TranscriptSection(ui: AnswerReviewUi, actions: ReviewActions) {
+private fun EvidenceSection(ui: AnswerReviewUi, actions: ReviewActions) {
     val lesson = ui.lesson
-    val evidence = lesson.questions.first().evidenceUtterances.toSet()
-    var translation by rememberSaveable { mutableStateOfFalse() }
-    N3Card(modifier = Modifier.testTag(ListeningTags.TRANSCRIPT)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.listening_transcript), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Caption(stringResource(R.string.listening_review_translation))
-            Switch(checked = translation, onCheckedChange = { translation = it }, modifier = Modifier.testTag(ListeningTags.TRANSLATION_TOGGLE))
-        }
-        if (evidence.isNotEmpty()) Caption(stringResource(R.string.listening_review_evidence_hint))
-        lesson.utterances.forEach { u ->
-            val isEvidence = u.index in evidence
-            val speaker = lesson.speakers.firstOrNull { it.id == u.speakerId }?.label ?: stringResource(R.string.listening_review_narrator)
-            Column(
-                Modifier.fillMaxWidth()
-                    .then(if (isEvidence) Modifier.background(MaterialTheme.colorScheme.secondaryContainer).padding(N3Spacing.xs) else Modifier)
-                    .testTag(ListeningTags.utterance(u.index)),
-                verticalArrangement = Arrangement.spacedBy(N3Spacing.xs),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-                    Text(speaker, style = MaterialTheme.typography.labelLarge.japanese(), modifier = Modifier.testTag(ListeningTags.speaker(u.index)))
-                    if (isEvidence) Tag(stringResource(R.string.listening_review_evidence), tone = TagTone.Accent, modifier = Modifier.testTag(ListeningTags.evidence(u.index)))
-                    Row(Modifier.weight(1f)) {}
-                    if (u.audio != null && !ui.audioMissing) {
-                        val id = ListeningLessonAudio.utteranceSegment(u.index)
-                        SegmentButton(ui.segmentState(id), R.string.listening_play_line, onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.segment(id)))
-                    }
-                }
-                Text(u.text, style = MaterialTheme.typography.bodyLarge.japanese())
-                if (translation) u.translationVi?.let { Caption(it, Modifier.testTag(ListeningTags.translation(u.index))) }
-                val chunks = u.chunks.withIndex().filter { it.value.audio != null }
-                if (chunks.isNotEmpty() && !ui.audioMissing) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-                        chunks.forEach { (c, chunk) ->
-                            val id = ListeningLessonAudio.chunkSegment(u.index, c)
-                            ChunkChip(
-                                chunk.text + if (translation && chunk.meaningVi != null) " · ${chunk.meaningVi}" else "",
-                                ui.segmentState(id),
-                                onClick = { actions.playSegment(id) },
-                                modifier = Modifier.testTag(ListeningTags.segment(id)),
-                            )
-                        }
-                    }
+    val evidence = evidenceOf(lesson)
+    if (evidence.isEmpty()) return
+    N3Card(modifier = Modifier.testTag(ListeningTags.REVIEW_EVIDENCE)) {
+        Text(stringResource(R.string.listening_review_evidence_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+        evidence.forEach { i ->
+            val u = lesson.utterances.first { it.index == i }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                Text("「${u.text}」", style = MaterialTheme.typography.bodyLarge.japanese(), modifier = Modifier.weight(1f))
+                if (u.audio != null && !ui.audioMissing) {
+                    val id = ListeningLessonAudio.utteranceSegment(i)
+                    val label = stringResource(R.string.listening_play_line)
+                    OptionListenButton(ui.segmentState(id), onClick = { actions.playSegment(id) }, modifier = Modifier.testTag(ListeningTags.evidencePlay(i)).semantics { contentDescription = label })
                 }
             }
         }

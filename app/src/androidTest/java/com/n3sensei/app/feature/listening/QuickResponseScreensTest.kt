@@ -11,6 +11,19 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertTrue
+import com.n3sensei.app.domain.listening.session.PlannedClip
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -139,7 +152,7 @@ class QuickResponseScreensTest {
     fun beginner_printsTheOptions_noTimer_chooseThenConfirm() {
         val m = answering(QuickResponseMode.BEGINNER)
         session(active(QuickResponseMode.BEGINNER, m))
-        compose.onNodeWithText("2. 選択肢2").assertIsDisplayed()
+        compose.onNode(hasTestTag(ListeningTags.quickOption("2")) and hasText("選択肢2", substring = true)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.quick_status_choose_untimed)).assertIsDisplayed()
         compose.onAllNodesWithTag(ListeningTags.QUICK_COUNTDOWN).assertCountEquals(0)
         compose.onNodeWithTag(ListeningTags.QUICK_REPLAY).assertIsDisplayed()
@@ -166,7 +179,7 @@ class QuickResponseScreensTest {
         compose.onNodeWithText(s(R.string.quick_function_request)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(lesson.utterances[1].translationVi!!).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag(ListeningTags.quickReviewOption("2")).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(ListeningTags.QUICK_NEXT).performScrollTo().performClick()
+        compose.onNodeWithTag(ListeningTags.QUICK_NEXT).performClick()
         assertEquals(1, next)
     }
 
@@ -174,11 +187,111 @@ class QuickResponseScreensTest {
     fun aFastWrongAnswer_showsItsTime_butSaysItDoesNotCount() {
         val m = answering(QuickResponseMode.STANDARD).on(SessionEvent.Select("2"), 10_600).on(SessionEvent.Submit(false), 10_600).on(SessionEvent.AnswerSaved, 10_700)
         session(active(QuickResponseMode.STANDARD, m))
-        compose.onNodeWithText(s(R.string.quick_result_wrong)).assertIsDisplayed()
+        compose.onNodeWithTag(ListeningTags.QUICK_RESULT).assert(androidx.compose.ui.test.hasAnyDescendant(hasText(s(R.string.quick_result_wrong))))
+        // The chosen option says it was wrong, the right one is marked.
+        compose.onNodeWithTag(ListeningTags.quickReviewAnswer("2")).performScrollTo().assert(stateIs(s(R.string.listening_result_wrong)))
+        compose.onNodeWithTag(ListeningTags.quickReviewAnswer("1")).assert(stateIs(s(R.string.listening_correct_answer)))
         compose.onNodeWithText(s(R.string.quick_response_time, "0,6")).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.quick_time_not_counted)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.quick_tag_chosen)).performScrollTo().assertIsDisplayed()
     }
+
+    @Test
+    fun whilePlaying_theSequenceShowsTheClipNow_andTheOptionBeingRead() {
+        val plan = listOf(
+            PlannedClip("u0", null), PlannedClip("u1", null),
+            PlannedClip("o1", null, optionId = "1"), PlannedClip("o2", null, optionId = "2"), PlannedClip("o3", null, optionId = "3"),
+        )
+        val playing = ListeningSessionState.start(SessionConditions.PRACTICE, 0, 5, QuickResponseMode.STANDARD.rules).on(SessionEvent.Play, 0)
+        var paused = 0
+        session(
+            active(QuickResponseMode.STANDARD, playing).copy(plan = plan, playback = PlaybackState(status = PlaybackStatus.PLAYING, itemId = "o2", itemIndex = 3, queueSize = 5)),
+            QuickResponseActions(pauseSession = { paused++ }),
+        )
+        // The line (two clips together), then options 1, 2, 3: option 2 now.
+        compose.onNodeWithTag(ListeningTags.quickSequence(0)).assert(stateIs(s(R.string.chunk_stepper_done)))
+        compose.onNodeWithTag(ListeningTags.quickSequence(1)).assert(stateIs(s(R.string.chunk_stepper_done)))
+        compose.onNodeWithTag(ListeningTags.quickSequence(2)).assert(stateIs(s(R.string.listening_visual_playing)))
+        compose.onNodeWithTag(ListeningTags.quickSequence(3)).assert(stateIs(s(R.string.chunk_stepper_next)))
+        compose.onAllNodesWithTag(ListeningTags.quickSequence(4)).assertCountEquals(0)
+        compose.onNode(hasTestTag(ListeningTags.quickOption("2")) and hasText(s(R.string.listening_option_speaking), substring = true)).assertExists()
+        compose.onNodeWithText(s(R.string.quick_status_option, "2")).assertIsDisplayed()
+        // Options are heard, not chosen, before the end (STANDARD cannot answer early).
+        compose.onNodeWithTag(ListeningTags.quickOption("1")).assertIsNotEnabled()
+        compose.onNodeWithTag(ListeningTags.QUICK_PAUSE).performClick()
+        assertEquals(1, paused)
+    }
+
+    @Test
+    fun beginner_listeningToAnOption_neverChoosesIt() {
+        val calls = mutableListOf<String>()
+        session(active(QuickResponseMode.BEGINNER, answering(QuickResponseMode.BEGINNER)), QuickResponseActions(playSegment = { calls += "play:$it" }, select = { calls += "select:$it" }))
+        val id = ListeningLessonAudio.optionSegment("2")
+        compose.onNodeWithTag(ListeningTags.segment(id)).performScrollTo().performClick()
+        assertEquals(listOf("play:$id"), calls)
+        compose.onNodeWithTag(ListeningTags.quickOption("2")).performScrollTo().performClick()
+        assertEquals(listOf("play:$id", "select:2"), calls)
+    }
+
+    @Test
+    fun standardAndChallenge_offerNoOptionAudioOnItsOwn() {
+        var ui by mutableStateOf<QuickResponseUi>(active(QuickResponseMode.STANDARD, answering(QuickResponseMode.STANDARD)))
+        compose.setContent { N3SenseiTheme { QuickResponseContent(ui, QuickResponseActions()) } }
+        compose.onAllNodesWithTag(ListeningTags.segment(ListeningLessonAudio.optionSegment("1"))).assertCountEquals(0)
+        compose.onNodeWithText(s(R.string.quick_one_tap_hint)).assertIsDisplayed()
+        ui = active(QuickResponseMode.CHALLENGE, answering(QuickResponseMode.CHALLENGE), remaining = 4_000)
+        compose.waitForIdle()
+        compose.onAllNodesWithTag(ListeningTags.segment(ListeningLessonAudio.optionSegment("1"))).assertCountEquals(0)
+    }
+
+    @Test
+    fun aSmallScreen_keepsTheConfirmButtonInView_andTheOptionsReachable() {
+        compose.setContent {
+            N3SenseiTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(320.dp, 480.dp)) {
+                    QuickResponseContent(active(QuickResponseMode.BEGINNER, answering(QuickResponseMode.BEGINNER).on(SessionEvent.Select("1"), 11_000)), QuickResponseActions())
+                }
+            }
+        }
+        compose.onNodeWithTag(ListeningTags.QUICK_SUBMIT).assertIsDisplayed().assertIsEnabled()
+        val bar = compose.onNodeWithTag(ListeningTags.QUICK_ACTION_BAR).fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithTag(ListeningTags.quickOption("3")).performScrollTo().assertIsDisplayed()
+        val last = compose.onNodeWithTag(ListeningTags.quickOption("3")).fetchSemanticsNode().boundsInRoot
+        assertTrue("option $last under the bar $bar", last.bottom <= bar.top + 1f)
+    }
+
+    @Test
+    fun lightAndDark_screenshots() {
+        var dark by mutableStateOf(false)
+        val plan = listOf(PlannedClip("u0", null), PlannedClip("o1", null, optionId = "1"), PlannedClip("o2", null, optionId = "2"), PlannedClip("o3", null, optionId = "3"))
+        val playing = ListeningSessionState.start(SessionConditions.PRACTICE, 0, 5, QuickResponseMode.STANDARD.rules).on(SessionEvent.Play, 0)
+        var ui by mutableStateOf<QuickResponseUi>(active(QuickResponseMode.STANDARD, playing).copy(plan = plan, playback = PlaybackState(status = PlaybackStatus.PLAYING, itemId = "o1", itemIndex = 1, queueSize = 4, positionMs = 800, durationMs = 2_000)))
+        compose.setContent {
+            N3SenseiTheme(darkTheme = dark) {
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { QuickResponseContent(ui, QuickResponseActions()) }
+            }
+        }
+        save("playing-light")
+        ui = active(QuickResponseMode.BEGINNER, answering(QuickResponseMode.BEGINNER).on(SessionEvent.Select("2"), 11_000)).copy(plan = plan)
+        compose.waitForIdle()
+        save("beginner-light")
+        dark = true
+        ui = active(QuickResponseMode.CHALLENGE, answering(QuickResponseMode.CHALLENGE), remaining = 2_300).copy(plan = plan)
+        compose.waitForIdle()
+        save("challenge-dark")
+        ui = active(QuickResponseMode.STANDARD, answering(QuickResponseMode.STANDARD).on(SessionEvent.Select("2"), 10_600).on(SessionEvent.Submit(false), 10_600).on(SessionEvent.AnswerSaved, 10_700))
+        compose.waitForIdle()
+        save("review-dark")
+    }
+
+    private fun save(name: String) {
+        val dir = java.io.File(context.getExternalFilesDir(null), "qa/quick").apply { mkdirs() }
+        java.io.File(dir, "$name.png").outputStream().use {
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun stateIs(v: String) = androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, v)
 
     @Test
     fun aShortSession_saysSo_andTheSummaryOffersANewSession() {

@@ -24,6 +24,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.R
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.n3sensei.app.core.designsystem.theme.N3Spacing
 import com.n3sensei.app.core.designsystem.theme.japanese
 import com.n3sensei.app.domain.listening.ListeningAttempt
@@ -49,7 +52,8 @@ sealed interface AnswerReviewScreenUi {
     /** The attempt, or its lesson (pack removed), is no longer on the device. */
     data object NotFound : AnswerReviewScreenUi
 
-    data class Ready(val review: AnswerReviewUi) : AnswerReviewScreenUi
+    /** [nextRequestId]: the session's next answer (by slot), null at the last one or outside a session. */
+    data class Ready(val review: AnswerReviewUi, val nextRequestId: String? = null) : AnswerReviewScreenUi
 }
 
 /**
@@ -76,6 +80,7 @@ class ListeningAnswerReviewViewModel(
     private var segment: String? = null
     private var speed = PlaybackSpeed.NORMAL
     private var audioMissing = false
+    private var next: String? = null
 
     init {
         viewModelScope.launch { load() }
@@ -96,6 +101,13 @@ class ListeningAnswerReviewViewModel(
                 return
             }
             attempt = a
+            // The next answer of the same session: the first answer of the following slot.
+            next = a.answer.sessionId?.let { sid ->
+                val firsts = progress.attemptsOfSession(sid).filter { it.answer.slotPosition != null }
+                    .groupBy { it.answer.slotPosition!! }.mapValues { (_, list) -> list.minBy { it.answer.completedAt } }
+                val here = a.answer.slotPosition
+                if (here == null) null else firsts.keys.filter { it > here }.minOrNull()?.let { firsts[it]?.requestId }
+            }
             audio = ListeningLessonAudio(lesson, content.pack(lesson.packId)).also { audioMissing = it.filesMissing(player) }
             support.load(lesson, requestId)
             publish()
@@ -175,6 +187,7 @@ class ListeningAnswerReviewViewModel(
                 lessonPaused = segment == null && playback.status == PlaybackStatus.READY && playback.queueSize == au.queue.size && au.queue.isNotEmpty() && playback.positionMs > 0,
                 audioMissing = audioMissing,
             ),
+            nextRequestId = next,
         )
     }
 }
@@ -186,6 +199,7 @@ fun ListeningAnswerReviewScreen(
     onOpenVocabulary: (String) -> Unit,
     onOpenGrammar: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenAnswer: (requestId: String) -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onBackground() }
@@ -198,11 +212,18 @@ fun ListeningAnswerReviewScreen(
         ),
         onBack,
         modifier,
+        onOpenAnswer,
     )
 }
 
 @Composable
-fun ListeningAnswerReviewContent(ui: AnswerReviewScreenUi, actions: ReviewActions, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ListeningAnswerReviewContent(
+    ui: AnswerReviewScreenUi,
+    actions: ReviewActions,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenAnswer: (String) -> Unit = {},
+) {
     when (ui) {
         AnswerReviewScreenUi.Loading -> Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator()
@@ -211,13 +232,24 @@ fun ListeningAnswerReviewContent(ui: AnswerReviewScreenUi, actions: ReviewAction
             Text(stringResource(R.string.listening_review_not_found), style = MaterialTheme.typography.bodyLarge)
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.listening_session_back)) }
         }
-        is AnswerReviewScreenUi.Ready -> Column(
-            modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
-            verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
-        ) {
-            val l = ui.review.lesson
-            Text(l.questionType.jlptName + " · " + l.title, style = MaterialTheme.typography.titleMedium.japanese(), modifier = Modifier.semantics { heading() }.testTag(ListeningTags.REVIEW + "_title"))
-            AnswerReview(ui.review, actions)
+        is AnswerReviewScreenUi.Ready -> Column(modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
+            ) {
+                val l = ui.review.lesson
+                Text(l.questionType.jlptName + " · " + l.title, style = MaterialTheme.typography.titleMedium.japanese(), modifier = Modifier.semantics { heading() }.testTag(ListeningTags.REVIEW + "_title"))
+                AnswerReview(ui.review, actions)
+            }
+            // 10. The next answer of the session, or back to the summary at the last one.
+            androidx.compose.material3.Surface(tonalElevation = 3.dp, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth().testTag(ListeningTags.REVIEW_ACTION_BAR)) {
+                val next = ui.nextRequestId
+                androidx.compose.material3.Button(
+                    onClick = { if (next != null) onOpenAnswer(next) else onBack() },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = N3Spacing.screen, vertical = N3Spacing.s)
+                        .heightIn(min = com.n3sensei.app.feature.listening.ui.ListeningDimens.minTouchTarget).testTag(ListeningTags.REVIEW_NEXT),
+                ) { Text(stringResource(if (next != null) R.string.listening_review_next else R.string.listening_review_back_summary)) }
+            }
         }
     }
 }

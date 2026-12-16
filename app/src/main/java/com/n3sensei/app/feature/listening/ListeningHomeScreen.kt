@@ -241,6 +241,24 @@ object ListeningTags {
     const val QUICK_NEXT = "quick_next"
     const val QUICK_SUMMARY = "quick_summary"
     const val QUICK_NEW_SESSION = "quick_new_session"
+    const val QUICK_TYPE = "quick_type"
+    const val REVIEW_EXPLANATION = "review_explanation"
+    const val SUMMARY_LIST = "listening_summary_list"
+    const val SUMMARY_HERO = "listening_summary_hero"
+    const val SUMMARY_NEXT = "listening_summary_next"
+    const val SUMMARY_NEXT_OPEN = "listening_summary_next_open"
+    const val SUMMARY_OVERVIEW = "listening_summary_overview"
+    const val REVIEW_EVIDENCE = "review_evidence"
+    const val REVIEW_NEXT = "review_next"
+    const val REVIEW_ACTION_BAR = "review_action_bar"
+    fun reviewAnswer(id: String) = "review_answer_$id"
+    fun evidencePlay(i: Int) = "review_evidence_play_$i"
+    const val QUICK_AUDIO = "quick_audio"
+    const val QUICK_SEQUENCE = "quick_sequence"
+    const val QUICK_OPTIONS = "quick_options"
+    const val QUICK_ACTION_BAR = "quick_action_bar"
+    fun quickSequence(i: Int) = "quick_sequence_$i"
+    fun quickReviewAnswer(id: String) = "quick_review_answer_$id"
     fun quickMode(m: com.n3sensei.app.domain.listening.quick.QuickResponseMode) = "quick_mode_${m.name}"
     fun quickCount(c: Int) = "quick_count_$c"
     fun quickFunction(f: com.n3sensei.app.domain.listening.ListeningResponseFunction?) = "quick_function_${f?.name ?: "ALL"}"
@@ -280,6 +298,9 @@ fun ListeningHomeScreen(
     onOpenProfile: (() -> Unit)? = null,
     libraryViewModel: ListeningLibraryViewModel? = null,
     onStartLesson: (ListeningLessonSummary, SessionConditions) -> Unit = { _, _ -> },
+    /** A tab another screen asked for (e.g. "Về tổng quan" from a summary); [onTabRequestHandled] clears it. */
+    requestedTab: ListeningHomeTab? = null,
+    onTabRequestHandled: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val library = libraryViewModel?.let { vm ->
@@ -307,6 +328,8 @@ fun ListeningHomeScreen(
         planActions = PlanActions(viewModel::setPlanMinutes, viewModel::togglePlanTopic, viewModel::renewPlan, onOpenPlanItem),
         onOpenProfile = onOpenProfile,
         library = library,
+        requestedTab = requestedTab,
+        onTabRequestHandled = onTabRequestHandled,
         packs = if (viewModel.canImport) {
             PackActions(
                 import = import,
@@ -354,9 +377,17 @@ fun ListeningHomeContent(
     initialTab: ListeningHomeTab = ListeningHomeTab.OVERVIEW,
     /** The library of the Library tab (null: only its header and the packs, e.g. in tests of other tabs). */
     library: LibraryUi? = null,
+    requestedTab: ListeningHomeTab? = null,
+    onTabRequestHandled: () -> Unit = {},
 ) {
     // Above the loading/error branch: a reload of the data does not reset the tab or the scroll.
     val nav = rememberListeningHomeNavState(initialTab)
+    androidx.compose.runtime.LaunchedEffect(requestedTab) {
+        if (requestedTab != null) {
+            nav.tab = requestedTab
+            onTabRequestHandled()
+        }
+    }
     Column(modifier.fillMaxSize().testTag(ListeningTags.HOME)) {
         if (state is UiState.Error) {
             ErrorContent(onRetry = onRetry, message = stringResource(R.string.listening_error))

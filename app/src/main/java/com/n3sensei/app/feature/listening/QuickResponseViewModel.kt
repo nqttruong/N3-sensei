@@ -86,6 +86,13 @@ sealed interface QuickResponseUi {
                 return clip?.optionId ?: playingSegment?.takeIf { it.startsWith(ListeningSessionMachine.OPTION_SEGMENT_PREFIX) && playback.isPlaying }?.drop(1)
             }
 
+        /**
+         * One option may be heard on its own now: the engine plays an option segment while answering only when
+         * listens are unlimited (ListeningSessionMachine, SessionEvent.PlaySegment); nothing else offers it.
+         */
+        val canPlayOptionAlone: Boolean
+            get() = !learnerPaused && machine.phase == SessionPhase.ANSWERING && machine.rules.maxListens == null
+
         /** Options may be chosen now (CHALLENGE hides them while paused, so a pause gives no time to think). */
         val canChoose: Boolean
             get() = !learnerPaused && (machine.phase == SessionPhase.ANSWERING || (machine.phase == SessionPhase.PLAYING && machine.rules.canAnswerEarly))

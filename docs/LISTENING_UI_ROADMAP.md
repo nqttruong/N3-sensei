@@ -138,6 +138,38 @@ Trạng thái: **kế hoạch, chưa triển khai.**
   - Kết quả lấy nguyên từ `DictationChecker`: hai điểm số thật, dấu từng ký tự, số đoạn Đúng (đếm chuỗi dấu đúng) / Thiếu / Sai / Thừa / Khác cách viết / "Chưa đủ dữ liệu để kết luận" (lỗi UNKNOWN, không bao giờ gọi là lỗi nghe), danh sách lỗi kèm bằng chứng. Cách viết tương đương lấy từ `DictationTarget` (cách đọc, biến thể đã kiểm định). Không so chuỗi trong UI, không đổi normalization/tokenization/edit distance.
   - Test: `DictationScreensTest` (14: gõ kana rồi kanji, state về trễ, khôi phục state, cửa sổ thấp như khi có bàn phím, đếm đoạn, lỗi chưa phân loại, bản dịch, ảnh sáng/tối), `DictationAppDeviceTest` (app thật, offline, audio thật: nghe, nghe lại, bàn phím mềm mở, nút Kiểm tra ở trên bàn phím, xoay ngang rồi dọc vẫn giữ chữ và số lần nghe, nộp, lưu attempt, sang câu tương tự với ô trống, quay lại danh sách).
 
+- GĐ 6 (phần Quick Response): **xong** (2026-12-15, chưa commit).
+  - Bố cục: "Câu n/N" + dạng bài (Phản hồi tức thời) + chế độ + thanh tiến độ → thẻ "Câu nói" (nút phát/tạm dừng lớn, thứ tự phát Câu nói → Phương án 1 → 2 → 3 theo hàng đợi thật với Đã xong / Đang phát / Chưa tới, thanh vị trí, số lần nghe, menu tốc độ khi chế độ cho phép, đồng hồ Thử thách) → các phương án → thanh hành động cố định (Trả lời ở chế độ Cơ bản; gợi ý "chạm là trả lời" ở chế độ một chạm; Câu tiếp).
+  - Phương án dùng `ListeningAnswerOption` (số, chữ khi chế độ in chữ, đã chọn, "Đang đọc"); nút nghe riêng nằm ngoài vùng chọn và chỉ có khi engine cho nghe riêng (đang trả lời, lượt nghe không giới hạn = Cơ bản). Ba chế độ dùng chung component, render theo state.
+  - Đồng hồ chỉ đọc `remainingMs` của ViewModel (bắt đầu sau phương án cuối, như cũ); không tạo countdown, không đổi giới hạn nghe, chấm điểm, thời gian phản hồi hay cách chuyển câu (vẫn bấm Câu tiếp). Không hiện transcript trước khi trả lời (không chế độ nào cho phép).
+  - Test: `QuickResponseScreensTest` (thứ tự phát, đang đọc, nghe phương án không chọn, chế độ không có nút nghe riêng, màn hình nhỏ 320×480 dp, kết quả sai/đúng, ảnh sáng/tối), `SeedLessonsDeviceTest` (audio thật: phiên 5 câu bấm từ màn hình, tạm dừng/tiếp tục phiên, thứ tự phát theo hàng đợi; Thử thách: đồng hồ thật chỉ chạy khi đã nghe xong, chạm một lần là trả lời, thời gian phản hồi được lưu và không vượt giới hạn).
+- GĐ 7 (Answer Review và Session Summary): **xong** (2026-12-16, chưa commit).
+  - Answer Review (dùng chung trong phiên và màn xem lại), theo thứ tự ưu tiên:
+    1. Đúng/sai bằng chữ và icon, kèm câu hỏi và trợ giúp đã dùng.
+    2. Đáp án đã chọn.
+    3. Đáp án đúng. Cả hai dùng `ListeningAnswerOption` (không bấm được), có nút nghe riêng và bản dịch nếu có.
+    4. Giải thích: chỉ phần nội dung bài có (`explanationVi`, ghi chú của đáp án đúng); với phương án khác, chỉ liệt kê phương án có giải thích riêng. Không còn câu "chưa có giải thích riêng".
+    5. Lời thoại có audio cả bài (Nghe lại toàn bài, Luyện theo cụm, vị trí, tốc độ) và audio từng câu, từng cụm.
+    6. Dẫn chứng: chỉ khi `evidenceUtterances` trỏ đúng câu có trong lời thoại. Câu đó được đánh dấu và trích lại kèm nút nghe.
+    7. Công tắc bản dịch: chỉ hiện khi bài có bản dịch.
+    8. Từ vựng và ngữ pháp: từ điển của app như cũ.
+    9. Khó khăn tự ghi nhận.
+    10. Màn xem lại có thanh cố định: "Câu tiếp theo" (câu kế tiếp của cùng phiên, theo vị trí; câu mới thay câu cũ nên Back vẫn về tổng kết) hoặc "Về tổng kết" ở câu cuối. Trong phiên, nút Câu tiếp vẫn là nút của phiên.
+  - Session Summary:
+    - Lời chúc nhẹ khi xong, hoặc "Phiên chưa hoàn thành" (đã trả lời x/N, có thể tiếp tục từ trang Nghe hiểu). Lấy từ `session.status`.
+    - Bốn ô số liệu thật: số câu hoàn thành, số câu đúng, tỷ lệ đúng ("—" khi chưa trả lời câu nào), thời gian luyện.
+    - Độ chính xác lần đầu chỉ khi có câu làm lần đầu.
+    - Theo dạng bài: chỉ đếm, kèm câu "chưa đủ để đánh giá năng lực".
+    - Trợ giúp, khó khăn tự ghi nhận, từng câu (nhãn Đúng/Chưa đúng).
+    - "Gợi ý tiếp theo": mục đầu tiên chưa làm của kế hoạch hôm nay mà recommender đã lưu. Chỉ đọc kế hoạch, không tạo mới; không có kế hoạch thì ẩn. Mở bằng `openPractice` như thẻ kế hoạch ở Home.
+    - Thanh cố định: "Về tổng quan" (về Home có sẵn trong back stack, chuyển sang tab Tổng quan; không có thì mở Home) và "Tiếp tục luyện" (quay lại nơi bắt đầu, như nút Xong cũ).
+    - Không có điểm, badge, streak hay XP.
+  - Không đổi DB, cách chấm, cách lưu attempt, engine hay recommender. Không thêm route mới; điều hướng chỉ trong Listening.
+  - Test:
+    - Unit `ListeningReviewTest`: phiên chưa xong, đếm theo dạng, gợi ý từ kế hoạch đã lưu (đọc, không lưu lại), câu tiếp theo theo vị trí.
+    - `ListeningReviewScreensTest`: sai/đúng; dữ liệu thiếu thì ẩn section; Câu tiếp theo / Về tổng kết; tổng kết đầy đủ; tổng kết chưa xong hoặc rỗng; ảnh sáng/tối trong `qa/review`.
+    - `ListeningNavigationEndToEndTest` (app thật): tổng kết đọc từ attempt vừa lưu, mở xem lại, Câu tiếp theo, Back về tổng kết, Tiếp tục luyện, Về tổng quan đến tab Tổng quan.
+
 ### GĐ 4: Thư viện (Lab) và Session Setup
 
 - Lưới `TypeTile` (khóa khi 0 bài luyện được), `ModeTile`, `PackSection`.

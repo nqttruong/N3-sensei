@@ -203,7 +203,49 @@ class ListeningReviewTest {
         assertEquals(UiState.NotFound, create("none") { ListeningSessionSummaryViewModel("nope", store, store, store) }.state.value)
     }
 
+    @Test
+    fun summaryViewModel_saysWhenTheSessionWasLeftUnfinished() {
+        store.sessions["s2"] = session("s2", listOf(ListeningSlotState.ANSWERED, ListeningSlotState.PENDING)).copy(status = ListeningSessionStatus.PAUSED)
+        store.attempts += ListeningAttempt(answer("q0", "s2", 0), 1)
+        val data = (create("unfinished") { ListeningSessionSummaryViewModel("s2", store, store, store) }.state.value as UiState.Success).data
+        assertFalse(data.completed)
+        assertEquals(1, data.summary.answered)
+        assertEquals(2, data.summary.slotCount)
+        // Results by type: counts of what was answered, nothing more.
+        assertEquals(listOf(Triple(ListeningQuestionType.TASK_BASED, 0, 1)), data.byType)
+    }
+
+    @Test
+    fun summaryViewModel_nextStep_isTheFirstItemOfTodaysStoredPlanNotDoneYet_andNoneWithoutAPlan() {
+        val clock = java.time.Clock.fixed(Instant.parse("2026-12-11T03:00:00Z"), java.time.ZoneOffset.UTC)
+        store.sessions["s1"] = session(states = listOf(ListeningSlotState.ANSWERED))
+        store.attempts += ListeningAttempt(answer("req0", "s1", 0), 1)
+        assertNull((create("noplan") { ListeningSessionSummaryViewModel("s1", store, store, store, clock) }.state.value as UiState.Success).data.next)
+
+        val block = com.n3sensei.app.domain.listening.recommend.PlanBlock.entries.first()
+        val doneItem = com.n3sensei.app.domain.listening.recommend.PlanItem(block, com.n3sensei.app.domain.listening.recommend.PracticeItem(com.n3sensei.app.domain.listening.recommend.PracticeKind.LESSON, "a", exam = true), 3, emptyList())
+        val nextItem = com.n3sensei.app.domain.listening.recommend.PlanItem(block, com.n3sensei.app.domain.listening.recommend.PracticeItem(com.n3sensei.app.domain.listening.recommend.PracticeKind.LESSON, "b", exam = true), 3, emptyList())
+        // Lesson "a" was answered (EXAM mode) after the plan was made: done; "b" is next.
+        store.plans[java.time.LocalDate.of(2026, 12, 11)] = com.n3sensei.app.domain.listening.recommend.DailyListeningPlan(
+            java.time.LocalDate.of(2026, 12, 11), 10, listOf(doneItem, nextItem), emptyList(), "rec-1", 0, Instant.parse("2026-12-10T00:00:00Z"),
+        )
+        val data = (create("plan") { ListeningSessionSummaryViewModel("s1", store, store, store, clock) }.state.value as UiState.Success).data
+        assertEquals("b", data.next?.item?.lessonId)
+        assertEquals(mapOf("b" to "Bài b"), data.titles)
+        assertEquals("the stored plan is read, not made again", 0, store.planSaves)
+    }
+
     // ---- Answer review screen ----
+
+    @Test
+    fun answerReview_offersTheSessionsNextAnswer_byPosition() {
+        store.attempts += ListeningAttempt(answer("n1", "s9", 1, lessonId = "b"), 1)
+        store.attempts += ListeningAttempt(answer("n0", "s9", 0), 1)
+        store.attempts += ListeningAttempt(answer("alone"), 1)
+        assertEquals("n1", (reviewVm("n0").ui.value as AnswerReviewScreenUi.Ready).nextRequestId)
+        assertNull((reviewVm("n1").ui.value as AnswerReviewScreenUi.Ready).nextRequestId)
+        assertNull((reviewVm("alone").ui.value as AnswerReviewScreenUi.Ready).nextRequestId)
+    }
 
     private fun reviewVm(requestId: String, key: String = requestId) = create(key) {
         ListeningAnswerReviewViewModel(requestId, store, store, { RecordingPlayer().also { players += it } }, dictionary, myWords, store)

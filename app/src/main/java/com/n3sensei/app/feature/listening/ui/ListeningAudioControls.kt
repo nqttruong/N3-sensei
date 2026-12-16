@@ -216,7 +216,7 @@ private fun ReplayButton(onReplay: () -> Unit, enabled: Boolean, tag: String) {
 }
 
 @Composable
-private fun SpeedMenu(speed: PlaybackSpeed, speeds: List<PlaybackSpeed>, onSpeed: (PlaybackSpeed) -> Unit, tags: ListeningAudioTags) {
+internal fun SpeedMenu(speed: PlaybackSpeed, speeds: List<PlaybackSpeed>, onSpeed: (PlaybackSpeed) -> Unit, tags: ListeningAudioTags) {
     var open by remember { mutableStateOf(false) }
     val label = speedLabel(speed)
     val description = stringResource(R.string.listening_ui_speed, label)

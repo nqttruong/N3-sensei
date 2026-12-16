@@ -140,6 +140,12 @@ enum class ListeningVisualState(@StringRes val labelRes: Int) {
 object ListeningIcons {
     val Play: ImageVector = Icons.Filled.PlayArrow
 
+    val Timer: ImageVector by lazy {
+        N3Icons.materialIcon(
+            "Timer",
+            "M15,1H9v2h6V1zM11,14h2V8h-2v6zM19.03,7.39l1.42,-1.42c-0.43,-0.51 -0.9,-0.99 -1.41,-1.41l-1.42,1.42C16.07,4.74 14.12,4 12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9 9,-4.03 9,-9c0,-2.12 -0.74,-4.07 -1.97,-5.61zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z",
+        )
+    }
     val Pause: ImageVector by lazy { N3Icons.materialIcon("Pause", "M6,19h4L10,5L6,5v14zM14,5v14h4L18,5h-4z") }
 
     /** Material "replay". */

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -237,10 +238,25 @@ class ListeningNavigationEndToEndTest {
             waitFor { tagExists(ListeningTags.SESSION) }
             answerUntilSummary()
             assertEquals(true, bottomBar)
-            val done = ListeningTags.SUMMARY + "_done"
-            waitFor { compose.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasTestTag(done))
-            compose.onNodeWithTag(done).performClick()
+            // The summary is read from the answers just stored: finished, every question counted.
+            waitFor { tagExists(ListeningTags.SUMMARY_HERO) }
+            compose.onNode(hasText(context.getString(com.n3sensei.app.R.string.listening_session_completed)) and hasAnyAncestor(hasTestTag(ListeningTags.SUMMARY_HERO))).assertExists()
+            compose.onNodeWithTag(ListeningTags.SUMMARY_LIST).performScrollToNode(hasTestTagPrefix("listening_summary_answer_"))
+            // One stored answer opens its review; "next" goes through the session's answers, Back returns to the summary.
+            compose.onAllNodes(hasTestTagPrefix("listening_summary_answer_"))[0].performClick()
+            waitFor { tagExists(ListeningTags.REVIEW_NEXT) }
+            val wasLast = compose.onAllNodes(hasTestTag(ListeningTags.REVIEW_NEXT) and hasText(context.getString(com.n3sensei.app.R.string.listening_review_back_summary))).fetchSemanticsNodes().isNotEmpty()
+            compose.onNodeWithTag(ListeningTags.REVIEW_NEXT).performClick()
+            compose.waitForIdle()
+            // Not the last: the next answer replaced this one, and Back returns to the summary.
+            if (!wasLast) {
+                waitFor { tagExists(ListeningTags.REVIEW_NEXT) && !tagExists(ListeningTags.SUMMARY) }
+                Espresso.pressBack()
+            }
+            // The summary is back (where it was scrolled to: the hero may be off screen).
+            waitFor { tagExists(ListeningTags.SUMMARY) && !tagExists(ListeningTags.REVIEW_NEXT) }
+            // "Tiếp tục luyện" sits in the summary's fixed action bar.
+            compose.onNodeWithTag(ListeningTags.SUMMARY + "_done").performClick()
             waitFor { tagExists(ListeningTags.LESSONS) && !tagExists(ListeningTags.SUMMARY) }
 
             // Back to the home: still the library; a recreation (rotation, theme) keeps it too.
@@ -252,6 +268,16 @@ class ListeningNavigationEndToEndTest {
             homeTab(ListeningHomeTab.LIBRARY).assertIsSelected()
             waitFor { compose.revealed(ListeningTags.LIBRARY_SEARCH) }
             compose.scrolledToTag(ListeningTags.LIBRARY_SEARCH).assertTextContains("cong viec")
+
+            // A summary's "Về tổng quan" returns to this home (not a second one), on its Overview tab.
+            compose.scrolledToTag(ListeningTags.LIBRARY_TYPE_SESSION).performClick()
+            waitFor { tagExists(ListeningTags.LESSONS) }
+            compose.scrolledToTag(ListeningTags.START).performClick()
+            waitFor { tagExists(ListeningTags.SESSION) }
+            answerUntilSummary()
+            compose.onNodeWithTag(ListeningTags.SUMMARY_OVERVIEW).performClick()
+            waitFor { tagExists(ListeningTags.homeTab(ListeningHomeTab.OVERVIEW)) && !tagExists(ListeningTags.SUMMARY) }
+            homeTab(ListeningHomeTab.OVERVIEW).assertIsSelected()
 
             // Back from the home: the Learn hub, the entry point of Listening.
             Espresso.pressBack()

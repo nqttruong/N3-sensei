@@ -78,6 +78,9 @@ import com.n3sensei.app.feature.listening.ListeningAnswerReviewScreen
 import com.n3sensei.app.feature.listening.ListeningAnswerReviewViewModel
 import com.n3sensei.app.feature.listening.ListeningSessionScreen
 import com.n3sensei.app.feature.listening.ListeningSessionSummaryScreen
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.n3sensei.app.feature.listening.ListeningHomeTab
 import com.n3sensei.app.feature.listening.ListeningSessionSummaryViewModel
 import com.n3sensei.app.feature.listening.ListeningSessionViewModel
 import com.n3sensei.app.feature.listening.ListeningHomeViewModel
@@ -221,7 +224,11 @@ fun N3SenseiNavHost(
                 )
             }
             composable<ListeningHomeRoute> { homeEntry ->
+                // "Về tổng quan" from a session summary asks for the Overview tab.
+                val requestedTab by homeEntry.savedStateHandle.getStateFlow<String?>(LISTENING_HOME_TAB_REQUEST, null).collectAsStateWithLifecycle()
                 ListeningHomeScreen(
+                    requestedTab = ListeningHomeTab.entries.firstOrNull { it.name == requestedTab },
+                    onTabRequestHandled = { homeEntry.savedStateHandle[LISTENING_HOME_TAB_REQUEST] = null },
                     viewModel = appViewModel {
                         val tracker = ListeningSkillTracker(listeningContentRepository, listeningProgressRepository)
                         val planner = ListeningPlanService(
@@ -373,6 +380,10 @@ fun N3SenseiNavHost(
                     viewModel = appViewModel { ListeningSessionSummaryViewModel(id, listeningContentRepository, listeningProgressRepository, listeningSelfReportRepository) },
                     onOpenAnswer = { navController.navigate(ListeningAnswerReviewRoute(it)) },
                     onDone = { navController.popBackStack() },
+                    onOverview = { navController.toListeningOverview() },
+                    onOpenPlanItem = { item ->
+                        navController.openPractice(item.item)
+                    },
                 )
             }
             composable<ListeningAnswerReviewRoute> { entry ->
@@ -387,6 +398,8 @@ fun N3SenseiNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenVocabulary = { navController.navigate(VocabularyDetailRoute(it)) },
                     onOpenGrammar = { navController.navigate(GrammarDetailRoute(it)) },
+                    // The next answer replaces this one: Back still goes to the summary.
+                    onOpenAnswer = { next -> navController.navigate(ListeningAnswerReviewRoute(next)) { popUpTo<ListeningAnswerReviewRoute> { inclusive = true } } },
                 )
             }
             composable<ContrastHomeRoute>(enterTransition = contrastEnter, exitTransition = contrastExit, popEnterTransition = contrastPopEnter, popExitTransition = contrastPopExit) {
@@ -825,6 +838,19 @@ private fun retiredGroupLabel(): (String) -> String {
 }
 
 /** Opens one practice item (a recommended or diagnostic one) in its own screen. */
+private const val LISTENING_HOME_TAB_REQUEST = "listening_home_tab_request"
+
+/** Back to the Listening home on its Overview tab (it is under the summary), or opened fresh if it is not. */
+private fun NavHostController.toListeningOverview() {
+    val home = runCatching { getBackStackEntry<ListeningHomeRoute>() }.getOrNull()
+    if (home != null) {
+        home.savedStateHandle[LISTENING_HOME_TAB_REQUEST] = ListeningHomeTab.OVERVIEW.name
+        popBackStack<ListeningHomeRoute>(inclusive = false)
+    } else {
+        navigate(ListeningHomeRoute) { popUpTo<ListeningSessionSummaryRoute> { inclusive = true } }
+    }
+}
+
 private fun NavHostController.openPractice(item: PracticeItem) {
     when (item.kind) {
         PracticeKind.CHUNK_DRILL -> navigate(ChunkDrillRoute(item.lessonId!!, item.itemId!!))

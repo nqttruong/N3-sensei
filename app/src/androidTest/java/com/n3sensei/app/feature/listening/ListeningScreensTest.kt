@@ -340,7 +340,7 @@ class ListeningScreensTest {
         // The result heading, and the chosen option says it too (in words, not colour alone).
         compose.onNode(hasText(s(R.string.listening_result_wrong)) and hasAnyAncestor(hasTestTag(ListeningTags.RESULT))).assertIsDisplayed()
         compose.onNodeWithTag(ListeningTags.option("2")).assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, s(R.string.listening_result_wrong)))
-        compose.onNodeWithText(lesson.questions.first().explanationVi).assertIsDisplayed()
+        compose.onNodeWithText(lesson.questions.first().explanationVi).performScrollTo().assertIsDisplayed()
         compose.scrolledToTag(ListeningTags.REPLAY_ALL).assertIsEnabled()
         compose.scrolledToTag(ListeningTags.speed(PlaybackSpeed.X0_75)).assertIsEnabled()
         compose.scrolledToTag(ListeningTags.segment("u1")).assertIsDisplayed()
