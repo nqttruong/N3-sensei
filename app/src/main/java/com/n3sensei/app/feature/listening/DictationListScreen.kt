@@ -24,6 +24,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningLabel
+import com.n3sensei.app.feature.listening.ui.ListeningLessonItem
+import com.n3sensei.app.feature.listening.ui.ListeningScreenHeader
+import com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton
+import com.n3sensei.app.feature.listening.ui.ListeningSectionHeader
+import com.n3sensei.app.feature.listening.ui.ListeningStatRow
+import com.n3sensei.app.feature.listening.ui.ListeningStatTile
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
@@ -131,56 +138,76 @@ fun DictationListContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.DICTATION_LIST)) {
-        if (state is UiState.Loading) com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton() else UiStateContent(state, emptyMessage = stringResource(R.string.dictation_list_empty), onRetry = onRetry) { data ->
+        if (state is UiState.Loading) {
+            ListeningScreenSkeleton()
+            return@Column
+        }
+        UiStateContent(state, emptyMessage = stringResource(R.string.dictation_list_empty), onRetry = onRetry) { data ->
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
             ) {
-                InfoBanner(stringResource(R.string.dictation_list_intro))
+                ListeningScreenHeader("書", stringResource(R.string.dictation_list_heading), subtitle = stringResource(R.string.dictation_list_intro))
                 DictationStatsCard(data.stats)
-                SectionHeader(stringResource(R.string.dictation_list_items))
+                ListeningSectionHeader(stringResource(R.string.listening_list_count, stringResource(R.string.dictation_list_items), data.items.size))
                 data.items.forEach { d -> ItemCard(d) { onOpen(d.lessonId, d.itemId) } }
             }
         }
     }
 }
 
+/** First-attempt figures only (a line rewritten after seeing it measures memory); nothing before the first line. */
 @Composable
 internal fun DictationStatsCard(stats: DictationStats, modifier: Modifier = Modifier) {
-    N3Card(modifier = modifier.testTag(ListeningTags.DICTATION_STATS)) {
-        Text(stringResource(R.string.dictation_stats_title), style = MaterialTheme.typography.titleMedium)
+    Column(modifier.testTag(ListeningTags.DICTATION_STATS), verticalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+        ListeningSectionHeader(stringResource(R.string.dictation_stats_title))
         if (stats.attempts == 0) {
-            Caption(stringResource(R.string.dictation_stats_none))
-            return@N3Card
+            N3Card { Caption(stringResource(R.string.dictation_stats_none)) }
+            return@Column
         }
-        Text(stringResource(R.string.dictation_stats_lines, stats.linesPractised, stats.attempts))
-        stats.averageListening?.let { Text(stringResource(R.string.dictation_stats_listening, percent(it))) }
-        stats.averageAccuracy?.let { Text(stringResource(R.string.dictation_stats_accuracy, percent(it))) }
-        Caption(stringResource(R.string.dictation_stats_note))
-        val top = stats.errorsByType.entries.sortedByDescending { it.value }.take(3)
-        if (top.isNotEmpty()) {
-            val labels = top.map { (type, n) -> "${stringResource(typeRes(type))} ($n)" }
-            Text(stringResource(R.string.dictation_stats_errors, labels.joinToString(" · ")))
+        ListeningStatRow(
+            {
+                ListeningStatTile(
+                    stringResource(R.string.dictation_stat_lines), stats.linesPractised.toString(), it,
+                    detail = stringResource(R.string.dictation_stat_attempts, stats.attempts),
+                )
+            },
+            stats.averageListening?.let { v -> @Composable { m: Modifier -> ListeningStatTile(stringResource(R.string.dictation_stat_listening), "${percent(v)}%", m) } },
+        )
+        stats.averageAccuracy?.let { v ->
+            ListeningStatRow({ ListeningStatTile(stringResource(R.string.dictation_stat_accuracy), "${percent(v)}%", it) })
+        }
+        N3Card {
+            val top = stats.errorsByType.entries.sortedByDescending { it.value }.take(3)
+            if (top.isNotEmpty()) {
+                val labels = top.map { (type, n) -> "${stringResource(typeRes(type))} ($n)" }
+                Text(stringResource(R.string.dictation_stats_errors, labels.joinToString(" · ")), style = MaterialTheme.typography.bodyMedium)
+            }
+            Caption(stringResource(R.string.dictation_stats_note))
         }
     }
 }
 
 @Composable
 private fun ItemCard(d: DictationEntry, onClick: () -> Unit) {
-    N3Card(
-        modifier = Modifier.testTag(ListeningTags.dictationItem(d.lessonId, d.itemId))
-            .clickable(enabled = d.usable, role = Role.Button, onClick = onClick),
-    ) {
-        Text(d.lessonTitle, style = MaterialTheme.typography.titleMedium)
-        Caption(stringResource(R.string.dictation_item_meta, stringResource(d.questionType?.let(::listeningTypeLabel) ?: R.string.listening_practice_lesson), d.difficulty))
-        Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-            when {
-                !d.usable -> Tag(stringResource(R.string.dictation_item_unusable))
-                d.attempts > 0 -> Tag(stringResource(R.string.dictation_item_done, d.attempts), tone = TagTone.Accent)
-                else -> Tag(stringResource(R.string.dictation_item_new), tone = TagTone.Info)
-            }
-            if (d.hasSimilar && d.usable) Tag(stringResource(R.string.dictation_item_similar))
+    val labels = buildList {
+        if (d.usable) {
+            add(
+                if (d.attempts > 0) ListeningLabel(stringResource(R.string.dictation_item_done, d.attempts), TagTone.Accent)
+                else ListeningLabel(stringResource(R.string.dictation_item_new), TagTone.Info),
+            )
+            if (d.hasSimilar) add(ListeningLabel(stringResource(R.string.dictation_item_similar)))
         }
-        d.firstListening?.let { Caption(stringResource(R.string.dictation_item_first, percent(it))) }
+        d.firstListening?.let { add(ListeningLabel(stringResource(R.string.dictation_item_first, percent(it)))) }
     }
+    ListeningLessonItem(
+        title = d.lessonTitle,
+        modifier = Modifier.testTag(ListeningTags.dictationItem(d.lessonId, d.itemId)),
+        meta = stringResource(d.questionType?.let(::listeningTypeLabel) ?: R.string.listening_practice_lesson),
+        difficulty = d.difficulty,
+        labels = labels,
+        unavailableReason = if (d.usable) null else stringResource(R.string.dictation_item_unusable),
+        onClick = onClick,
+        actionHint = stringResource(if (d.attempts > 0) R.string.listening_item_again else R.string.listening_item_start),
+    )
 }

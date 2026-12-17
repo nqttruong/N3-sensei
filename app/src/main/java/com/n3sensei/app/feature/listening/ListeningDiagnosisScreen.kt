@@ -22,6 +22,17 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningDimens
+import com.n3sensei.app.feature.listening.ui.ListeningScreenHeader
+import com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton
+import com.n3sensei.app.feature.listening.ui.ListeningSectionHeader
+import com.n3sensei.app.feature.listening.ui.ListeningStatRow
+import com.n3sensei.app.feature.listening.ui.ListeningStatTile
+import com.n3sensei.app.feature.listening.ui.ListeningStateBadge
+import com.n3sensei.app.feature.listening.ui.ListeningVisualState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
@@ -84,17 +95,40 @@ fun ListeningDiagnosisScreen(viewModel: ListeningDiagnosisViewModel, onExercise:
 @Composable
 fun ListeningDiagnosisContent(state: UiState<DiagnosisUi>, onRetry: () -> Unit, onExercise: (DiagnosticExercise) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().testTag(DiagnosisTags.SCREEN)) {
+        if (state is UiState.Loading) {
+            ListeningScreenSkeleton(rows = 4)
+            return@Column
+        }
         UiStateContent(state, onRetry = onRetry) { ui ->
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
             ) {
-                InfoBanner(stringResource(R.string.diag_note))
-                if (ui.report.active.isEmpty()) Caption(stringResource(R.string.diag_none_active), Modifier.testTag(DiagnosisTags.NONE_ACTIVE))
-                ordered(ui.report).forEach { DiagnosisCard(it, ui.lessonTitles, onExercise) }
+                ListeningScreenHeader("因", stringResource(R.string.diag_heading), subtitle = stringResource(R.string.diag_note))
+                val all = ordered(ui.report)
+                // Counts of the report itself: how many hypotheses have support, how many still lack data.
+                ListeningStatRow(
+                    { ListeningStatTile(stringResource(R.string.diag_stat_hypotheses), all.count { it.status == DiagnosisStatus.HYPOTHESIS }.toString(), it) },
+                    { ListeningStatTile(stringResource(R.string.diag_stat_insufficient), all.count { it.status == DiagnosisStatus.INSUFFICIENT_DATA }.toString(), it) },
+                )
+                if (ui.report.active.isEmpty()) {
+                    N3Card(modifier = Modifier.testTag(DiagnosisTags.NONE_ACTIVE)) { Caption(stringResource(R.string.diag_none_active)) }
+                }
+                all.groupBy { it.status }.forEach { (status, group) ->
+                    ListeningSectionHeader(stringResource(groupRes(status)))
+                    group.forEach { DiagnosisCard(it, ui.lessonTitles, onExercise) }
+                }
             }
         }
     }
+}
+
+@StringRes
+private fun groupRes(s: DiagnosisStatus): Int = when (s) {
+    DiagnosisStatus.HYPOTHESIS -> R.string.diag_group_hypothesis
+    DiagnosisStatus.UNCLEAR -> R.string.diag_group_unclear
+    DiagnosisStatus.INSUFFICIENT_DATA -> R.string.diag_group_insufficient
+    DiagnosisStatus.NOT_INDICATED -> R.string.diag_group_not_indicated
 }
 
 /** Hypotheses with support first (strongest first), then unclear, then not enough data, then not indicated. */
@@ -107,16 +141,23 @@ internal fun ordered(report: DiagnosisReport): List<ListeningDiagnosis> {
 
 @Composable
 private fun DiagnosisCard(d: ListeningDiagnosis, titles: Map<String, String>, onExercise: (DiagnosticExercise) -> Unit) {
-    N3Card(modifier = Modifier.fillMaxWidth().testTag(DiagnosisTags.card(d.hypothesis))) {
-        Text(stringResource(hypothesisRes(d.hypothesis)), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(statusRes(d.status, d.confidence)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag(DiagnosisTags.status(d.hypothesis)))
-        if (d.observations > 0) Caption(stringResource(R.string.diag_observations, d.observations))
-        d.comparison?.let { c ->
-            comparisonLabels(d.hypothesis)?.let { (target, reference) ->
-                Caption(stringResource(R.string.diag_comparison, stringResource(target), c.targetRight, c.targetTotal, stringResource(reference), c.referenceRight, c.referenceTotal))
+    N3Card(modifier = Modifier.fillMaxWidth().testTag(DiagnosisTags.card(d.hypothesis)), verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
+        Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+            Text(stringResource(hypothesisRes(d.hypothesis)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            // A hypothesis with support is a warning; the other states are information. Icon and words, never colour alone.
+            ListeningStateBadge(
+                if (d.status == DiagnosisStatus.HYPOTHESIS) ListeningVisualState.WARNING else ListeningVisualState.INFO,
+                Modifier.testTag(DiagnosisTags.status(d.hypothesis)).semantics(mergeDescendants = true) {},
+                stringResource(statusRes(d.status, d.confidence)),
+            )
+            if (d.observations > 0) Caption(stringResource(R.string.diag_observations, d.observations))
+            d.comparison?.let { c ->
+                comparisonLabels(d.hypothesis)?.let { (target, reference) ->
+                    Caption(stringResource(R.string.diag_comparison, stringResource(target), c.targetRight, c.targetTotal, stringResource(reference), c.referenceRight, c.referenceTotal))
+                }
             }
+            if (d.status == DiagnosisStatus.INSUFFICIENT_DATA) Caption(stringResource(needRes(d.hypothesis)))
         }
-        if (d.status == DiagnosisStatus.INSUFFICIENT_DATA) Caption(stringResource(needRes(d.hypothesis)))
         EvidenceList(R.string.diag_supporting, d.supporting)
         EvidenceList(R.string.diag_contradicting, d.contradicting)
         if (d.status != DiagnosisStatus.NOT_INDICATED) {
@@ -124,9 +165,10 @@ private fun DiagnosisCard(d: ListeningDiagnosis, titles: Map<String, String>, on
                 Text(stringResource(R.string.diag_exercises), style = MaterialTheme.typography.labelLarge)
                 if (d.exercises.isEmpty()) Caption(stringResource(R.string.diag_exercises_none))
                 d.exercises.forEach { e ->
-                    OutlinedButton(onClick = { onExercise(e) }, modifier = Modifier.fillMaxWidth().testTag(DiagnosisTags.exercise(d.hypothesis, e))) {
-                        Text(exerciseText(e, titles))
-                    }
+                    OutlinedButton(
+                        onClick = { onExercise(e) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = ListeningDimens.minTouchTarget).testTag(DiagnosisTags.exercise(d.hypothesis, e)),
+                    ) { Text(exerciseText(e, titles)) }
                 }
             }
         }
@@ -159,7 +201,7 @@ fun DiagnosisEntryCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     N3Card(modifier = modifier.testTag(DiagnosisTags.HOME_ENTRY)) {
         Text(stringResource(R.string.diag_title), style = MaterialTheme.typography.titleSmall)
         Caption(stringResource(R.string.diag_home_description))
-        OutlinedButton(onClick = onOpen, modifier = Modifier.testTag(DiagnosisTags.HOME_OPEN)) { Text(stringResource(R.string.diag_open)) }
+        OutlinedButton(onClick = onOpen, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(DiagnosisTags.HOME_OPEN)) { Text(stringResource(R.string.diag_open)) }
     }
 }
 

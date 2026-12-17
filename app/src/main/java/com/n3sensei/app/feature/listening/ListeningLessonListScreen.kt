@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningStateBadge
+import com.n3sensei.app.feature.listening.ui.ListeningVisualState
 import com.n3sensei.app.feature.listening.ui.speedLabel
 import com.n3sensei.app.feature.listening.ui.ListeningPrimaryButton
 import com.n3sensei.app.domain.listening.player.PlaybackSpeed
@@ -230,10 +232,13 @@ private fun SetupCard(
         if (plan.matching > 0) {
             Caption(stringResource(R.string.listening_setup_count))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-                SessionSetup.COUNTS.filter { it < plan.matching }.forEach { n ->
+                // Every count is listed; one that needs more ready lessons than match is shown but cannot be chosen
+                // (a lesson is never repeated to fill a session).
+                SessionSetup.COUNTS.forEach { n ->
                     FilterChip(
                         selected = plan.effective.count == n, onClick = { onSetup(setup.copy(count = n)) },
                         label = { Text(n.toString()) },
+                        enabled = n < plan.matching,
                         modifier = Modifier.testTag(ListeningTags.count(n)),
                     )
                 }
@@ -242,6 +247,17 @@ private fun SetupCard(
                     label = { Text(stringResource(R.string.listening_setup_all_count, plan.matching)) },
                     modifier = Modifier.testTag(ListeningTags.count(null)),
                 )
+            }
+            val asked = setup.count
+            if (asked != null && asked > plan.matching) {
+                // The learner asked for more questions than there are ready lessons: said plainly, and the session is capped.
+                ListeningStateBadge(
+                    ListeningVisualState.WARNING,
+                    label = stringResource(R.string.listening_setup_count_short, asked, plan.matching),
+                    modifier = Modifier.testTag(ListeningTags.SETUP_COUNT_SHORT),
+                )
+            } else if (SessionSetup.COUNTS.any { it >= plan.matching }) {
+                Caption(stringResource(R.string.listening_setup_count_limit, plan.matching), Modifier.testTag(ListeningTags.SETUP_COUNT_LIMIT))
             }
         }
 

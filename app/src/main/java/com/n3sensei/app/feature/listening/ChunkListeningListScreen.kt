@@ -23,6 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningLabel
+import com.n3sensei.app.feature.listening.ui.ListeningLessonItem
+import com.n3sensei.app.feature.listening.ui.ListeningScreenHeader
+import com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton
+import com.n3sensei.app.feature.listening.ui.ListeningSectionHeader
+import com.n3sensei.app.feature.listening.ui.ListeningStatRow
+import com.n3sensei.app.feature.listening.ui.ListeningStatTile
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
@@ -138,56 +145,77 @@ fun ChunkListeningListContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.CHUNK_LIST)) {
-        if (state is UiState.Loading) com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton() else UiStateContent(state, emptyMessage = stringResource(R.string.chunk_list_empty), onRetry = onRetry) { data ->
+        if (state is UiState.Loading) {
+            ListeningScreenSkeleton()
+            return@Column
+        }
+        UiStateContent(state, emptyMessage = stringResource(R.string.chunk_list_empty), onRetry = onRetry) { data ->
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
             ) {
-                InfoBanner(stringResource(R.string.chunk_list_intro))
+                ListeningScreenHeader("句", stringResource(R.string.chunk_list_heading), subtitle = stringResource(R.string.chunk_list_intro))
                 ChunkStatsCard(data.stats)
-                SectionHeader(stringResource(R.string.chunk_list_drills))
+                ListeningSectionHeader(stringResource(R.string.listening_list_count, stringResource(R.string.chunk_list_drills), data.drills.size))
                 data.drills.forEach { d -> DrillCard(d) { onOpen(d.lessonId, d.drillId) } }
             }
         }
     }
 }
 
+/** What the learner did with the drills, from the stored answers only; nothing before the first drill. */
 @Composable
 internal fun ChunkStatsCard(stats: ChunkListeningStats, modifier: Modifier = Modifier) {
-    N3Card(modifier = modifier.testTag(ListeningTags.CHUNK_STATS)) {
-        Text(stringResource(R.string.chunk_stats_title), style = MaterialTheme.typography.titleMedium)
+    Column(modifier.testTag(ListeningTags.CHUNK_STATS), verticalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+        ListeningSectionHeader(stringResource(R.string.chunk_stats_title))
         if (stats.drillsPractised == 0) {
-            Caption(stringResource(R.string.chunk_stats_none))
-            return@N3Card
+            N3Card { Caption(stringResource(R.string.chunk_stats_none)) }
+            return@Column
         }
-        Text(stringResource(R.string.chunk_stats_drills, stats.drillsPractised))
-        Text(stringResource(R.string.chunk_stats_new_sentences, stats.newSentences.correct, stats.newSentences.answered))
-        Caption(stringResource(R.string.chunk_stats_new_sentences_note))
-        if (stats.newSentencesNotCounted > 0) Caption(stringResource(R.string.chunk_stats_not_counted, stats.newSentencesNotCounted))
-        Text(stringResource(R.string.chunk_stats_chunks, stats.chunks.correct, stats.chunks.answered))
-        Text(stringResource(R.string.chunk_stats_groups, stats.groups.correct, stats.groups.answered))
-        Caption(stringResource(R.string.chunk_stats_self_rated_note))
-        stats.averageListens?.let { Text(stringResource(R.string.chunk_stats_listens, "%.1f".format(it))) }
-        Text(stringResource(R.string.chunk_stats_slowed, stats.slowedItems))
+        ListeningStatRow(
+            { ListeningStatTile(stringResource(R.string.chunk_stat_drills), stats.drillsPractised.toString(), it) },
+            {
+                ListeningStatTile(
+                    stringResource(R.string.chunk_stat_new_sentences), ratio(stats.newSentences.correct, stats.newSentences.answered), it,
+                    detail = stats.newSentencesNotCounted.takeIf { n -> n > 0 }?.let { n -> stringResource(R.string.chunk_stats_not_counted, n) },
+                )
+            },
+        )
+        ListeningStatRow(
+            { ListeningStatTile(stringResource(R.string.chunk_stat_chunks), ratio(stats.chunks.correct, stats.chunks.answered), it) },
+            { ListeningStatTile(stringResource(R.string.chunk_stat_groups), ratio(stats.groups.correct, stats.groups.answered), it) },
+        )
+        N3Card {
+            stats.averageListens?.let { Text(stringResource(R.string.chunk_stats_listens, "%.1f".format(it)), style = MaterialTheme.typography.bodyMedium) }
+            Text(stringResource(R.string.chunk_stats_slowed, stats.slowedItems), style = MaterialTheme.typography.bodyMedium)
+            Caption(stringResource(R.string.chunk_stats_new_sentences_note))
+            Caption(stringResource(R.string.chunk_stats_self_rated_note))
+        }
     }
 }
 
+/** "3/5"; "—" when nothing was answered (no 0/0 shown as a result). */
+internal fun ratio(right: Int, total: Int): String = if (total == 0) "—" else "$right/$total"
+
 @Composable
 private fun DrillCard(d: ChunkDrillEntry, onClick: () -> Unit) {
-    N3Card(
-        modifier = Modifier.testTag(ListeningTags.chunkDrill(d.lessonId, d.drillId))
-            .clickable(enabled = d.usable, role = Role.Button, onClick = onClick),
-    ) {
-        Text(d.lessonTitle, style = MaterialTheme.typography.titleMedium)
-        Caption(stringResource(R.string.chunk_drill_meta, stringResource(d.questionType?.let(::listeningTypeLabel) ?: R.string.listening_practice_lesson), d.chunkCount, d.difficulty))
-        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
-            when {
-                !d.usable -> Tag(stringResource(R.string.chunk_drill_unusable))
-                d.finishedRuns > 0 -> Tag(stringResource(R.string.chunk_drill_done, d.finishedRuns), tone = TagTone.Accent)
-                else -> Tag(stringResource(R.string.chunk_drill_new), tone = TagTone.Info)
-            }
-            if (!d.hasTransfer && d.usable) Tag(stringResource(R.string.chunk_drill_no_transfer))
-            d.newSentenceResult?.let { Tag(stringResource(if (it) R.string.chunk_drill_transfer_right else R.string.chunk_drill_transfer_wrong)) }
+    val labels = buildList {
+        when {
+            !d.usable -> Unit
+            d.finishedRuns > 0 -> add(ListeningLabel(stringResource(R.string.chunk_drill_done, d.finishedRuns), TagTone.Accent))
+            else -> add(ListeningLabel(stringResource(R.string.chunk_drill_new), TagTone.Info))
         }
+        if (!d.hasTransfer && d.usable) add(ListeningLabel(stringResource(R.string.chunk_drill_no_transfer)))
+        d.newSentenceResult?.let { add(ListeningLabel(stringResource(if (it) R.string.chunk_drill_transfer_right else R.string.chunk_drill_transfer_wrong))) }
     }
+    ListeningLessonItem(
+        title = d.lessonTitle,
+        modifier = Modifier.testTag(ListeningTags.chunkDrill(d.lessonId, d.drillId)),
+        meta = stringResource(R.string.chunk_drill_meta_short, stringResource(d.questionType?.let(::listeningTypeLabel) ?: R.string.listening_practice_lesson), d.chunkCount),
+        difficulty = d.difficulty,
+        labels = labels,
+        unavailableReason = if (d.usable) null else stringResource(R.string.chunk_drill_unusable),
+        onClick = onClick,
+        actionHint = stringResource(if (d.finishedRuns > 0) R.string.listening_item_again else R.string.listening_item_start),
+    )
 }

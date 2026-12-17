@@ -27,6 +27,20 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningAction
+import com.n3sensei.app.feature.listening.ui.ListeningCoachCard
+import com.n3sensei.app.feature.listening.ui.ListeningDimens
+import com.n3sensei.app.feature.listening.ui.ListeningEmptyState
+import com.n3sensei.app.feature.listening.ui.ListeningPrimaryButton
+import com.n3sensei.app.feature.listening.ui.ListeningScreenHeader
+import com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton
+import com.n3sensei.app.feature.listening.ui.ListeningSectionHeader
+import com.n3sensei.app.feature.listening.ui.ListeningStatRow
+import com.n3sensei.app.feature.listening.ui.ListeningStatTile
+import com.n3sensei.app.feature.listening.ui.ListeningStateBadge
+import com.n3sensei.app.feature.listening.ui.ListeningVisualState
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
@@ -152,69 +166,74 @@ fun QuickResponseHomeContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().testTag(ListeningTags.QUICK_HOME)) {
-        val ready = ui as? QuickResponseHomeUi.Ready ?: return@Column com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton()
+        val ready = ui as? QuickResponseHomeUi.Ready ?: return@Column ListeningScreenSkeleton()
         val data = ready.data
         val setup = ready.setup
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
             verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
         ) {
-            Text(stringResource(R.string.quick_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            Caption(stringResource(R.string.quick_vs_exam_note))
+            ListeningScreenHeader("速", stringResource(R.string.quick_home_heading), subtitle = stringResource(R.string.quick_vs_exam_note))
 
             data.open?.let { open ->
-                N3Card(modifier = Modifier.testTag(ListeningTags.QUICK_RESUME)) {
-                    Text(stringResource(R.string.quick_resume_title), style = MaterialTheme.typography.titleSmall)
-                    Caption(stringResource(R.string.quick_resume_progress, open.answered, open.total, stringResource(modeRes(open.setup.mode))))
-                    Button(onClick = onResume) { Text(stringResource(R.string.listening_resume_action)) }
-                }
+                ListeningCoachCard(
+                    heading = stringResource(R.string.quick_resume_title),
+                    title = stringResource(R.string.quick_resume_progress, open.answered, open.total, stringResource(modeRes(open.setup.mode))),
+                    reasons = emptyList(),
+                    action = ListeningAction(stringResource(R.string.listening_resume_action), onResume),
+                    modifier = Modifier.testTag(ListeningTags.QUICK_RESUME),
+                )
             }
 
             if (data.lines.isEmpty()) {
-                InfoBanner(stringResource(R.string.quick_no_lines))
+                ListeningEmptyState(stringResource(R.string.quick_no_lines_title), stringResource(R.string.quick_no_lines), glyph = "速")
                 return@Column
             }
 
-            N3Card {
-                Text(stringResource(R.string.quick_mode), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+            ListeningSectionHeader(stringResource(R.string.quick_setup_title))
+            N3Card(verticalArrangement = Arrangement.spacedBy(N3Spacing.m)) {
+                SetupGroup(stringResource(R.string.quick_mode)) {
                     QuickResponseMode.entries.forEach { m ->
-                        FilterChip(selected = setup.mode == m, onClick = { onMode(m) }, label = { Text(stringResource(modeRes(m))) }, modifier = Modifier.testTag(ListeningTags.quickMode(m)))
+                        FilterChip(
+                            selected = setup.mode == m, onClick = { onMode(m) }, label = { Text(stringResource(modeRes(m))) },
+                            modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.quickMode(m)),
+                        )
                     }
                 }
                 Caption(modeExplanation(setup.mode), Modifier.testTag(ListeningTags.QUICK_MODE_NOTE))
-            }
-
-            N3Card {
-                Text(stringResource(R.string.quick_situations), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                SetupGroup(stringResource(R.string.quick_situations)) {
                     FilterChip(
                         selected = setup.function == null, onClick = { onFunction(null) },
                         label = { Text(stringResource(R.string.quick_function_all, data.lines.size)) },
-                        modifier = Modifier.testTag(ListeningTags.quickFunction(null)),
+                        modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.quickFunction(null)),
                     )
                     data.byFunction.forEach { (f, n) ->
                         FilterChip(
                             selected = setup.function == f, onClick = { onFunction(f) },
                             label = { Text(stringResource(R.string.quick_function_count, stringResource(functionRes(f)), n)) },
-                            modifier = Modifier.testTag(ListeningTags.quickFunction(f)),
+                            modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.quickFunction(f)),
                         )
                     }
                 }
-            }
-
-            N3Card {
-                Text(stringResource(R.string.quick_count), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                SetupGroup(stringResource(R.string.quick_count)) {
                     QuickResponseSetup.COUNTS.forEach { c ->
-                        FilterChip(selected = setup.count == c, onClick = { onCount(c) }, label = { Text(stringResource(R.string.quick_count_value, c)) }, modifier = Modifier.testTag(ListeningTags.quickCount(c)))
+                        FilterChip(
+                            selected = setup.count == c, onClick = { onCount(c) }, label = { Text(stringResource(R.string.quick_count_value, c)) },
+                            modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ListeningTags.quickCount(c)),
+                        )
                     }
                 }
                 val available = data.available(setup.function)
-                if (available < setup.count) Caption(stringResource(R.string.quick_count_short, available), Modifier.testTag(ListeningTags.QUICK_SHORT))
-                Button(onClick = { onStart(setup) }, enabled = available > 0, modifier = Modifier.testTag(ListeningTags.QUICK_START)) {
-                    Text(stringResource(R.string.quick_start, minOf(available, setup.count)))
+                if (available < setup.count) {
+                    // Fewer lines than asked: said plainly; a line is never repeated to fill the session.
+                    ListeningStateBadge(ListeningVisualState.WARNING, Modifier.testTag(ListeningTags.QUICK_SHORT), stringResource(R.string.quick_count_short, available))
                 }
+                ListeningPrimaryButton(
+                    stringResource(R.string.quick_start, minOf(available, setup.count)),
+                    onClick = { onStart(setup) },
+                    enabled = available > 0,
+                    modifier = Modifier.fillMaxWidth().testTag(ListeningTags.QUICK_START),
+                )
                 if (data.open != null) Caption(stringResource(R.string.quick_start_replaces_open))
             }
 
@@ -223,35 +242,61 @@ fun QuickResponseHomeContent(
     }
 }
 
-/** Accuracy and response time by difficulty, function and mode; the reflex verdict; fast wrong answers. */
+/** A labelled row of choice chips in a setup card. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SetupGroup(label: String, chips: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs)) { chips() }
+    }
+}
+
+/**
+ * Accuracy and response time by difficulty, function and mode; the reflex verdict; fast wrong answers.
+ * Only from stored answers: before the first answer it says so and shows no figure.
+ */
 @Composable
 fun QuickStatsCard(stats: QuickResponseStats, modifier: Modifier = Modifier, title: Int = R.string.quick_stats_title) {
-    N3Card(modifier = modifier) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+        ListeningSectionHeader(stringResource(title))
         val total = stats.total
         if (total.answered == 0) {
-            Caption(stringResource(R.string.quick_stats_none))
-            return@N3Card
+            N3Card { Caption(stringResource(R.string.quick_stats_none)) }
+            return@Column
         }
-        Text(tallyLine(total), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(verdictRes(stats.verdict)), modifier = Modifier.testTag(ListeningTags.QUICK_VERDICT))
-        if (total.fastWrong > 0) Caption(stringResource(R.string.quick_fast_wrong, total.fastWrong), Modifier.testTag(ListeningTags.QUICK_FAST_WRONG))
-        Caption(stringResource(R.string.quick_time_rule))
-        if (stats.byDifficulty.isNotEmpty()) {
-            Text(stringResource(R.string.quick_by_difficulty), style = MaterialTheme.typography.labelLarge)
-            stats.byDifficulty.forEach { (d, t) ->
-                Text(stringResource(R.string.quick_difficulty_line, d, tallyLine(t)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag(ListeningTags.quickDifficulty(d)))
+        ListeningStatRow(
+            {
+                ListeningStatTile(
+                    stringResource(R.string.quick_stat_accuracy), "${percent(total.accuracy ?: 0.0)}%", it,
+                    detail = stringResource(R.string.quick_stat_accuracy_detail, total.correct, total.answered) +
+                        if (total.timedOut > 0) " · " + stringResource(R.string.quick_tally_timeouts, total.timedOut) else "",
+                )
+            },
+            total.medianCorrectMs?.let { ms -> @Composable { m: Modifier -> ListeningStatTile(stringResource(R.string.quick_stat_median), stringResource(R.string.quick_stat_seconds, seconds(ms)), m) } },
+        )
+        ListeningStateBadge(ListeningVisualState.INFO, Modifier.testTag(ListeningTags.QUICK_VERDICT), stringResource(verdictRes(stats.verdict)))
+        if (total.fastWrong > 0) {
+            ListeningStateBadge(ListeningVisualState.WARNING, Modifier.testTag(ListeningTags.QUICK_FAST_WRONG), stringResource(R.string.quick_fast_wrong, total.fastWrong))
+        }
+        N3Card {
+            Caption(stringResource(R.string.quick_time_rule))
+            if (stats.byDifficulty.isNotEmpty()) {
+                Text(stringResource(R.string.quick_by_difficulty), style = MaterialTheme.typography.labelLarge)
+                stats.byDifficulty.forEach { (d, t) ->
+                    Text(stringResource(R.string.quick_difficulty_line, d, tallyLine(t)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag(ListeningTags.quickDifficulty(d)))
+                }
             }
-        }
-        if (stats.byFunction.isNotEmpty()) {
-            Text(stringResource(R.string.quick_by_function), style = MaterialTheme.typography.labelLarge)
-            stats.byFunction.forEach { (f, t) ->
-                Text(stringResource(R.string.quick_function_line, stringResource(functionRes(f)), t.correct, t.answered), style = MaterialTheme.typography.bodySmall)
+            if (stats.byFunction.isNotEmpty()) {
+                Text(stringResource(R.string.quick_by_function), style = MaterialTheme.typography.labelLarge)
+                stats.byFunction.forEach { (f, t) ->
+                    Text(stringResource(R.string.quick_function_line, stringResource(functionRes(f)), t.correct, t.answered), style = MaterialTheme.typography.bodySmall)
+                }
             }
-        }
-        if (stats.byMode.size > 1) {
-            Text(stringResource(R.string.quick_by_mode), style = MaterialTheme.typography.labelLarge)
-            stats.byMode.forEach { (m, t) -> Text(stringResource(R.string.quick_difficulty_mode_line, stringResource(modeRes(m)), tallyLine(t)), style = MaterialTheme.typography.bodySmall) }
+            if (stats.byMode.size > 1) {
+                Text(stringResource(R.string.quick_by_mode), style = MaterialTheme.typography.labelLarge)
+                stats.byMode.forEach { (m, t) -> Text(stringResource(R.string.quick_difficulty_mode_line, stringResource(modeRes(m)), tallyLine(t)), style = MaterialTheme.typography.bodySmall) }
+            }
         }
     }
 }

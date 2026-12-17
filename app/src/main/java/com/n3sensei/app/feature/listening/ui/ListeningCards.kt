@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -183,8 +185,12 @@ fun ListeningLessonItem(
     japaneseTitle: Boolean = false,
     /** The learner's status with the lesson (icon and text), shown next to the title. */
     status: (@Composable () -> Unit)? = null,
+    /** The whole card opens the lesson; null when it cannot be opened (then [unavailableReason] says why). */
+    onClick: (() -> Unit)? = null,
+    /** What a tap does ("Bắt đầu", "Luyện lại"), shown at the bottom of a card that has [onClick]. */
+    actionHint: String? = null,
 ) {
-    N3Card(modifier.fillMaxWidth()) {
+    N3Card(modifier.fillMaxWidth(), onClick = if (unavailableReason == null) onClick else null) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = if (japaneseTitle) MaterialTheme.typography.titleMedium.japanese() else MaterialTheme.typography.titleMedium)
@@ -201,6 +207,11 @@ fun ListeningLessonItem(
         if (meta != null) Caption(meta)
         if (unavailableReason != null) {
             ListeningStateBadge(ListeningVisualState.WARNING, label = unavailableReason)
+        } else if (onClick != null && actionHint != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                Text(actionHint, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
         } else if (actions.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
                 actions.forEach { a ->
@@ -233,5 +244,35 @@ fun ListeningDifficultyIndicator(
     ) {
         repeat(max) { i -> Box(Modifier.size(8.dp).background(if (i < value) on else off, CircleShape)) }
         Caption(text, Modifier.padding(start = N3Spacing.xs))
+    }
+}
+
+/**
+ * One figure from stored answers: value large, label under it, optional detail. Used by Progress, the
+ * session summary and the practice lists. A figure that cannot be computed is never passed in: the
+ * caller shows a sentence instead.
+ */
+@Composable
+fun ListeningStatTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium, modifier = modifier) {
+        Column(Modifier.padding(N3Spacing.s), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
+            Text(value, style = MaterialTheme.typography.headlineSmall)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}
+
+/** Two [ListeningStatTile]s side by side (the second may be absent). */
+@Composable
+fun ListeningStatRow(first: @Composable (Modifier) -> Unit, second: (@Composable (Modifier) -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+        first(Modifier.weight(1f))
+        if (second != null) second(Modifier.weight(1f)) else Box(Modifier.weight(1f))
     }
 }

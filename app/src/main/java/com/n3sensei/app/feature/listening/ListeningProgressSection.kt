@@ -145,15 +145,8 @@ private fun PeriodStats(s: ListeningProgressStats) {
 }
 
 @Composable
-private fun StatTile(label: String, value: String, detail: String?, key: String, modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium, modifier = modifier.testTag(ListeningTags.PROGRESS + "_" + key)) {
-        Column(Modifier.padding(N3Spacing.s), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-    }
-}
+private fun StatTile(label: String, value: String, detail: String?, key: String, modifier: Modifier = Modifier) =
+    com.n3sensei.app.feature.listening.ui.ListeningStatTile(label, value, modifier.testTag(ListeningTags.PROGRESS + "_" + key), detail)
 
 private val dayLabel = DateTimeFormatter.ofPattern("dd/MM")
 

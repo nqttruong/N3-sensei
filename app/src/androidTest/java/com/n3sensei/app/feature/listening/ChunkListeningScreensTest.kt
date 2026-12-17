@@ -306,7 +306,9 @@ class ChunkListeningScreensTest {
         val opened = mutableListOf<String>()
         var state by mutableStateOf<UiState<ChunkListeningListData>>(UiState.Success(ChunkListeningListData(entries, stats)))
         compose.setContent { N3SenseiTheme { ChunkListeningListContent(state, { l, d -> opened += "$l/$d" }, {}) } }
-        compose.onNodeWithText(s(R.string.chunk_stats_new_sentences, 1, 1)).assertIsDisplayed()
+        // The new-sentence figure is a tile: its label and its value, only from counted answers.
+        compose.onNodeWithText(s(R.string.chunk_stat_new_sentences)).assertIsDisplayed()
+        compose.onNode(androidx.compose.ui.test.hasText("1/1") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(ListeningTags.CHUNK_STATS)), useUnmergedTree = true).assertExists()
         compose.onNodeWithText(s(R.string.chunk_stats_not_counted, 2)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.chunk_stats_self_rated_note)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.chunk_drill_done, 1)).performScrollTo().assertIsDisplayed()

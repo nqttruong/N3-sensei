@@ -132,7 +132,8 @@ class ListeningPlanScreensTest {
         compose.setContent { N3SenseiTheme { ListeningSkillProfileContent(UiState.Success(SkillProfileUi(profile, gaps)), {}, onExport = { exported = it }) } }
         val retention = ListeningSkill.INFORMATION_RETENTION
         compose.scrolledToTag(ProfileTags.skill(retention))
-        compose.scrolledToText(s(R.string.profile_first_try, 4, 4)).assertIsDisplayed()
+        compose.onNode(hasText(s(R.string.profile_stat_first_try)) and hasAnyAncestor(hasTestTag(ProfileTags.skill(retention)))).assertExists()
+        compose.onNode(hasText("4/4") and hasAnyAncestor(hasTestTag(ProfileTags.skill(retention)))).assertExists()
         compose.scrolledToTag(ProfileTags.trend(retention)).assertIsDisplayed()
         val week = com.n3sensei.app.domain.listening.skill.SkillProgress.weeks(profile, retention).single()
         compose.scrolledToText(

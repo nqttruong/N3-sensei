@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.n3sensei.app.core.designsystem.component.Caption
+import com.n3sensei.app.core.designsystem.component.GlyphSize
+import com.n3sensei.app.core.designsystem.component.GlyphTile
 import com.n3sensei.app.core.designsystem.component.SectionHeader
 import com.n3sensei.app.core.designsystem.theme.N3Spacing
 
@@ -140,4 +142,24 @@ object ListeningUiTags {
     fun tab(index: Int) = "listening_ui_tab_$index"
     fun speed(factor: Float) = "listening_ui_speed_$factor"
     fun option(number: Int) = "listening_ui_option_$number"
+}
+
+/**
+ * The top of a Listening practice screen under the app bar: the section glyph, what the screen is
+ * for, and one line on how it works. The app bar keeps the screen name.
+ */
+@Composable
+fun ListeningScreenHeader(
+    glyph: String,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(N3Spacing.m), verticalAlignment = Alignment.Top) {
+        GlyphTile(glyph, size = GlyphSize.Small, decorative = true)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            if (subtitle != null) Caption(subtitle)
+        }
+    }
 }

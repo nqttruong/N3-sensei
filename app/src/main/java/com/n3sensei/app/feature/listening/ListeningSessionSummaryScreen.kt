@@ -323,14 +323,8 @@ private fun SummaryHero(data: SessionSummaryData) {
 }
 
 @Composable
-private fun StatTile(label: String, value: String, key: String, modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium, modifier = modifier.testTag(ListeningTags.SUMMARY + "_" + key)) {
-        Column(Modifier.padding(N3Spacing.s), verticalArrangement = Arrangement.spacedBy(N3Spacing.xxs)) {
-            Text(value, style = MaterialTheme.typography.headlineSmall)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
+private fun StatTile(label: String, value: String, key: String, modifier: Modifier = Modifier) =
+    com.n3sensei.app.feature.listening.ui.ListeningStatTile(label, value, modifier.testTag(ListeningTags.SUMMARY + "_" + key))
 
 @Composable
 private fun Stat(label: String, value: String, key: String) {

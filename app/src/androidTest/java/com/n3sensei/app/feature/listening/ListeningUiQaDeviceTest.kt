@@ -14,6 +14,8 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
@@ -243,6 +245,27 @@ class ListeningUiQaDeviceTest {
                 compose.scrolledToTag(ListeningTags.progressPeriod(ProgressPeriod.ALL)).performClick()
                 waitFor { compose.revealed(ListeningTags.PROGRESS + "_time") }
             }
+            step("13-skill-profile") {
+                compose.scrolledToTag(ListeningTags.SKILLS_OPEN).performClick()
+                waitFor { tagExists(ProfileTags.skill(com.n3sensei.app.domain.listening.ListeningSkill.entries.first())) }
+                Thread.sleep(1_000)
+                shot("13a-skill-profile")
+                compose.onNodeWithTag(ProfileTags.SCREEN).performTouchInput { swipeUp() }
+                Thread.sleep(400)
+                shot("13b-skill-profile-detail")
+                back(ListeningTags.HOME)
+            }
+            step("14-diagnosis") {
+                compose.onNodeWithTag(ListeningTags.HOME_LIST).performScrollToNode(hasTestTag(DiagnosisTags.HOME_OPEN))
+                compose.onNodeWithTag(DiagnosisTags.HOME_OPEN).performClick()
+                waitFor { com.n3sensei.app.domain.listening.diagnosis.ListeningHypothesis.entries.any { tagExists(DiagnosisTags.card(it)) } || tagExists(DiagnosisTags.NONE_ACTIVE) }
+                Thread.sleep(1_000)
+                shot("14a-diagnosis")
+                compose.onNodeWithTag(DiagnosisTags.SCREEN).performTouchInput { swipeUp() }
+                Thread.sleep(400)
+                shot("14b-diagnosis-cards")
+                back(ListeningTags.HOME)
+            }
             step("11-history") {
                 compose.scrolledToTag(ListeningTags.PROGRESS_HISTORY_OPEN).performClick()
                 waitFor { tagExists(ListeningTags.HISTORY_LIST) }
@@ -255,8 +278,11 @@ class ListeningUiQaDeviceTest {
             step("05-chunk") {
                 compose.onNodeWithTag(ListeningTags.homeTab(ListeningHomeTab.OVERVIEW)).performClick()
                 compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.CHUNK)).performClick()
-                waitFor { tagExists(ListeningTags.CHUNK_LIST) }
+                waitFor { tagExists(ListeningTags.CHUNK_STATS) }
+                Thread.sleep(1_000) // the screen transition fades in
                 shot("05a-chunk-list")
+                compose.onAllNodes(prefix("chunk_drill_"))[0].performScrollTo()
+                shot("05a2-chunk-list-items")
                 compose.onAllNodes(prefix("chunk_drill_"))[0].performScrollTo().performClick()
                 waitFor { tagExists(ListeningTags.CHUNK_DRILL) }
                 shot("05b-chunk-drill")
@@ -270,8 +296,11 @@ class ListeningUiQaDeviceTest {
             }
             step("06-dictation") {
                 compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.DICTATION)).performClick()
-                waitFor { tagExists(ListeningTags.DICTATION_LIST) }
+                waitFor { tagExists(ListeningTags.DICTATION_STATS) }
+                Thread.sleep(1_000) // the screen transition fades in
                 shot("06a-dictation-list")
+                compose.onAllNodes(prefix("dictation_item_"))[0].performScrollTo()
+                shot("06a2-dictation-list-items")
                 compose.onAllNodes(prefix("dictation_item_"))[0].performScrollTo().performClick()
                 waitFor { tagExists(ListeningTags.DICTATION) }
                 shot("06b-dictation")
@@ -301,8 +330,11 @@ class ListeningUiQaDeviceTest {
                 openListening()
                 waitFor(30_000) { compose.revealed(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE)) }
                 compose.scrolledToTag(ListeningTags.mode(ListeningPracticeMode.QUICK_RESPONSE)).performClick()
-                waitFor { tagExists(ListeningTags.QUICK_HOME) }
+                waitFor { tagExists(ListeningTags.QUICK_START) }
+                Thread.sleep(1_000) // the screen transition fades in
                 shot("07a-quick-home")
+                compose.scrolledToTag(ListeningTags.QUICK_STATS)
+                shot("07a2-quick-home-stats")
                 compose.scrolledToTag(ListeningTags.QUICK_START).performClick()
                 waitFor { tagExists(ListeningTags.QUICK_SESSION) }
                 shot("07b-quick-ready")

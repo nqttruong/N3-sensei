@@ -27,6 +27,14 @@ Trạng thái: **chưa phát hành, chưa push**. Các commit `88b5141`, `20f8a3
 - Thanh tiến trình theo vị trí phát thật, menu tốc độ, "Trả lời ngay".
 - Phương án có trạng thái bằng biểu tượng và chữ, không chỉ bằng màu.
 
+**Hoàn thiện 14/14 màn Luyện nghe (Phase 8)**
+- Danh sách Chunk và Dictation: phần đầu màn có glyph, số liệu dạng ô (chỉ từ câu đã trả lời), mỗi bài là một thẻ bấm được với độ khó, trạng thái và lý do khi bài không dùng được.
+- Trang chủ Quick Response: thẻ "Phiên đang dở", một thẻ thiết lập phiên, phân tích phản xạ bằng ô số liệu và nhãn trạng thái.
+- Hồ sơ kỹ năng chi tiết: tóm tắt, thẻ từng kỹ năng có nhãn mức (không hiện xác suất), diễn biến và tiến bộ theo tuần.
+- Phân tích nguyên nhân: tóm tắt, nhóm theo trạng thái, trạng thái bằng biểu tượng + chữ.
+- "AI đề xuất hôm nay" đổi thành "Lộ trình hôm nay".
+- Thiết lập phiên: chip số câu không nhỏ hơn số bài sẵn sàng thì bị khóa (dùng "Tất cả (n)"), kèm giải thích. Phiên không bao giờ lặp lại bài để đủ số câu.
+
 **Chunk, Dictation, Quick Response**
 - Chunk: bước 1–5 có nhãn, từng cụm phát riêng.
 - Dictation: kết quả tô theo đoạn kèm chú thích, có giải thích lỗi.
@@ -45,7 +53,7 @@ Trạng thái: **chưa phát hành, chưa push**. Các commit `88b5141`, `20f8a3
 
 | Thay đổi | Lý do | Ảnh hưởng dữ liệu/logic |
 |---|---|---|
-| Lập phiên theo dạng đề: loại bài chưa sẵn sàng **trước** khi lấy n bài (trước đây loại sau, phiên có thể ít hơn n câu) — `ListeningSessionViewModel` | để "Phiên gồm n câu" trên màn thiết lập là thật | không đổi chấm điểm, không đổi cách chọn trong các bài sẵn sàng; chỉ bỏ trường hợp phiên ngắn hơn số câu đã hứa |
+| Lập phiên theo dạng đề: loại bài chưa sẵn sàng **trước** khi lấy n bài (trước đây loại sau, phiên có thể ít hơn n câu) — `ListeningSessionViewModel` | để "Phiên gồm n câu" trên màn thiết lập là thật | không đổi chấm điểm, không đổi cách chọn trong các bài sẵn sàng; chỉ bỏ trường hợp phiên ngắn hơn số câu đã hứa. **Đã được chấp thuận 17/12/2026** |
 | Tốc độ chọn ở màn thiết lập được áp vào phiên mới bằng đúng sự kiện `SpeedChanged` mà người học bấm trong phiên (bị từ chối ở chế độ thi, được ghi cùng câu trả lời như trước) | màn thiết lập mới có chọn tốc độ | không thêm đường ghi dữ liệu mới |
 | `ListeningLessonListViewModel` lưu lựa chọn thiết lập vào `SavedStateHandle` | giữ lựa chọn khi Android tạm dừng app | chỉ trạng thái màn hình, không vào DB |
 | `QuickResponseViewModel.canPlayOptionAlone` (thuộc tính đọc) | ẩn nút nghe phương án khi engine không cho | chỉ đọc luật engine có sẵn |
@@ -64,4 +72,4 @@ Không đổi (giống byte với bản trước redesign `e56679e`): toàn bộ
 
 ## Vấn đề đã biết
 
-Xem `LISTENING_UI_QA_REPORT.md` mục 5, 6 và 9.4.
+Xem `LISTENING_UI_QA_REPORT.md` mục 5, 6, 9.5 và 10.7.

@@ -87,7 +87,8 @@ class ListeningSessionSetupScreenTest {
         return compose.onNodeWithTag(t).performScrollTo()
     }
     private fun summaryText() = tag(ListeningTags.SETUP_SUMMARY)
-    private fun countChips() = listOf(5, 10, 20).filter { compose.onAllNodesWithTag(ListeningTags.count(it)).fetchSemanticsNodes().isNotEmpty() }
+    /** The counts that can be chosen (every count is listed; one needing more ready lessons is disabled). */
+    private fun countChips() = listOf(5, 10, 20).filter { compose.onAllNodes(androidx.compose.ui.test.hasTestTag(ListeningTags.count(it)) and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun showsTheType_skill_readyLessons_andCapsTheCount() {
@@ -99,6 +100,8 @@ class ListeningSessionSetupScreenTest {
         compose.onNodeWithText(s(R.string.listening_setup_not_ready, 1)).assertExists()
         // 7 ready lessons: 5 or all 7; never 10 or 20, never the broken one.
         assertEquals(listOf(5), countChips())
+        tag(ListeningTags.count(10)).assertIsNotEnabled()
+        tag(ListeningTags.SETUP_COUNT_LIMIT).assertTextEquals(s(R.string.listening_setup_count_limit, 7))
         tag(ListeningTags.count(null)).assertTextEquals(s(R.string.listening_setup_all_count, 7)).assertIsSelected()
         summaryText().assertTextEquals(s(R.string.listening_setup_summary, 7))
         tag(ListeningTags.count(5)).performClick()
@@ -108,6 +111,10 @@ class ListeningSessionSetupScreenTest {
         tag(ListeningTags.difficulty(DifficultyBand.HARD)).performClick()
         assertEquals(emptyList<Int>(), countChips())
         tag(ListeningTags.count(null)).assertTextEquals(s(R.string.listening_setup_all_count, 3)).assertIsSelected()
+        // 5 asked, 3 ready: said plainly; no lesson is repeated to reach 5.
+        compose.onNode(androidx.compose.ui.test.hasTestTag(ListeningTags.SETUP_COUNT_SHORT)).assert(
+            androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasText(s(R.string.listening_setup_count_short, 5, 3))),
+        )
         summaryText().assertTextEquals(s(R.string.listening_setup_summary, 3))
         // No medium lesson at all: that band cannot be chosen.
         tag(ListeningTags.difficulty(DifficultyBand.MEDIUM)).assertIsNotEnabled()

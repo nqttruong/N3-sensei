@@ -23,7 +23,7 @@ Trạng thái: **kế hoạch, chưa triển khai.**
 | # | Câu hỏi | Đề xuất | Ảnh hưởng |
 |---|---|---|---|
 | D1 | Ẩn thanh tab chính trong màn luyện (`isFocusSession = true` cho 4 route luyện)? | Có, nhất quán với Practice | GĐ 2 |
-| D2 | Đổi nhãn "AI đề xuất hôm nay" thành "Gợi ý hôm nay"? | Có | GĐ 3 |
+| D2 | Đổi nhãn "AI đề xuất hôm nay" thành "Gợi ý hôm nay"? | **Đã chốt 17/12/2026: "Lộ trình hôm nay"**, đã áp dụng | GĐ 3 |
 | D3 | Lịch sử phiên: (a) thêm query đọc `listening_sessions` hay (b) nhóm `attemptsBetween` ở UI, hay chưa làm? | Chưa làm trong đợt này; nếu làm thì (a) | GĐ 8 |
 | D4 | Tìm kiếm theo tiêu đề trong Thư viện (lọc phía client)? | Tùy chọn, ưu tiên thấp | GĐ 4 |
 
@@ -56,7 +56,7 @@ Trạng thái: **kế hoạch, chưa triển khai.**
   - "Hiểu câu dài" không có ô riêng: dùng ô Luyện nghe theo cụm (mô tả "Hiểu câu dài theo từng cụm ý."). Ô thứ tư là Kế hoạch cá nhân (mở bài kế tiếp).
   - Số bài của dạng đề lấy từ `lessonsByType`, đã loại bài thiếu/lỗi audio.
   - Không có nút Lịch sử trên thanh tiêu đề: chưa có màn Lịch sử (chờ D3).
-  - D1, D2 chưa áp dụng (vẫn chữ "AI đề xuất hôm nay").
+  - D1, D2 chưa áp dụng lúc đó (D2 áp dụng ngày 17/12/2026: "Lộ trình hôm nay").
   - GĐ 2 navigation nội bộ: **xong** (2026-12-15, chưa commit).
     - Ba tab là một destination (`ListeningHomeRoute`); không thêm route, không đổi route cũ. Học vẫn là lối vào.
     - Tab và vị trí cuộn của từng tab nằm trong `ListeningHomeNavState` (rememberSaveable, đặt trên nhánh Loading): giữ khi chuyển tab, khi quay lại từ màn con (kể cả khi Home nạp lại dữ liệu), khi xoay màn và khi process bị tắt.
@@ -247,7 +247,16 @@ Trạng thái: **kế hoạch, chưa triển khai.**
   - chạy offline, không có VOICEVOX.
 
   Chi tiết: `LISTENING_UI_QA_REPORT.md` mục 9, `LISTENING_UI_RELEASE_NOTES.md`.
-- **Chưa làm:** redesign danh sách Chunk, danh sách Dictation, trang chủ Quick Response, Hồ sơ kỹ năng chi tiết, Phân tích nguyên nhân; TalkBack thủ công; đo tương phản bằng công cụ; duyệt nội dung 35 bài; cấu hình ký bản release.
+- **Phase 8, Final UI Completion (17/12/2026):** redesign 5 route còn lại, Listening đạt 14/14 route cùng giao diện:
+  - danh sách Chunk và danh sách Dictation: phần đầu màn có glyph 句/書, ô số liệu (`ListeningStatTile`) chỉ lấy từ câu trả lời đã lưu, thẻ bài `ListeningLessonItem` bấm cả thẻ, có độ khó, nhãn trạng thái và lý do khi bài không dùng được;
+  - trang chủ Quick Response: thẻ tiếp tục phiên (`ListeningCoachCard`), một thẻ thiết lập (chế độ, tình huống, số câu), nút `ListeningPrimaryButton`, phân tích bằng ô số liệu và nhãn trạng thái;
+  - Hồ sơ kỹ năng chi tiết: tóm tắt (số kỹ năng đủ dữ liệu, số câu trả lời đã dùng), mỗi kỹ năng một thẻ có nhãn mức, không hiện xác suất;
+  - Phân tích nguyên nhân: tóm tắt số giả thuyết, nhóm theo trạng thái, trạng thái bằng `ListeningStateBadge` (biểu tượng + chữ).
+  - Component dùng chung mới: `ListeningStatTile`/`ListeningStatRow` (thay hai bản `StatTile` riêng ở Tiến độ và Tổng kết), `ListeningScreenHeader`; `ListeningLessonItem` thêm `onClick`/`actionHint`.
+  - Thiết lập phiên theo hành vi đã duyệt: chip số câu lớn hơn số bài sẵn sàng bị khóa, có câu giải thích; nếu số đã chọn vượt số bài (sau khi đổi bộ lọc) thì hiện cảnh báo, phiên chỉ gồm số bài có thật, không nhân bản bài.
+  - Đổi "AI đề xuất hôm nay" thành "Lộ trình hôm nay" (D2).
+  - Không đổi domain, DB, schema, cách chấm, dữ liệu hay audio.
+- **Chưa làm:** TalkBack thủ công; đo tương phản bằng công cụ; duyệt nội dung 35 bài; cấu hình ký bản release.
 
 ## Phụ thuộc chưa sẵn sàng (không làm trong đợt này)
 

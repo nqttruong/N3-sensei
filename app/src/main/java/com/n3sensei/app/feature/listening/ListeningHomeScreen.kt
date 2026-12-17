@@ -52,6 +52,8 @@ object ListeningTags {
     fun homeTab(tab: ListeningHomeTab) = "listening_home_tab_${tab.name}"
     const val LIBRARY_SEARCH = "listening_library_search"
     const val SETUP_AVAILABLE = "listening_setup_available"
+    const val SETUP_COUNT_SHORT = "listening_setup_count_short"
+    const val SETUP_COUNT_LIMIT = "listening_setup_count_limit"
     const val SETUP_SUMMARY = "listening_setup_summary"
     const val SETUP_SPEED_EXAM = "listening_setup_speed_exam"
     fun setupSpeed(speed: com.n3sensei.app.domain.listening.player.PlaybackSpeed) = "listening_setup_speed_${speed.name}"

@@ -32,6 +32,21 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.n3sensei.app.R
+import com.n3sensei.app.feature.listening.ui.ListeningDimens
+import com.n3sensei.app.feature.listening.ui.ListeningScreenHeader
+import com.n3sensei.app.feature.listening.ui.ListeningScreenSkeleton
+import com.n3sensei.app.feature.listening.ui.ListeningSectionHeader
+import com.n3sensei.app.feature.listening.ui.ListeningStatRow
+import com.n3sensei.app.feature.listening.ui.ListeningStatTile
+import com.n3sensei.app.domain.listening.skill.MasteryBand
+import com.n3sensei.app.core.designsystem.component.Tag
+import com.n3sensei.app.core.designsystem.component.TagTone
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.heading
 import com.n3sensei.app.core.designsystem.component.Caption
 import com.n3sensei.app.core.designsystem.component.InfoBanner
 import com.n3sensei.app.core.designsystem.component.N3Card
@@ -112,13 +127,28 @@ fun ListeningSkillProfileContent(
     onExport: (ContentGapReport) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().testTag(ProfileTags.SCREEN)) {
+        if (state is UiState.Loading) {
+            ListeningScreenSkeleton(rows = 4)
+            return@Column
+        }
         UiStateContent(state, onRetry = onRetry) { ui ->
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = N3Spacing.screen, vertical = N3Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(N3Spacing.m),
             ) {
-                InfoBanner(stringResource(R.string.profile_note))
-                ListeningSkill.entries.forEach { SkillDetail(ui.profile, ui.profile.state(it)) }
+                ListeningScreenHeader("能", stringResource(R.string.profile_heading), subtitle = stringResource(R.string.profile_note))
+                val states = ListeningSkill.entries.map { ui.profile.state(it) }
+                // Counted from the profile itself: how many skills already have enough evidence, how many answers were used.
+                ListeningStatRow(
+                    {
+                        ListeningStatTile(
+                            stringResource(R.string.profile_stat_skills), "${states.count { it.band != MasteryBand.INSUFFICIENT_DATA }}/${states.size}", it.testTag(ProfileTags.SUMMARY),
+                        )
+                    },
+                    { ListeningStatTile(stringResource(R.string.profile_stat_answers), ui.profile.sourceAttempts.toString(), it) },
+                )
+                ListeningSectionHeader(stringResource(R.string.profile_skills_title))
+                states.forEach { SkillDetail(ui.profile, it) }
                 ui.gaps?.let { GapSection(it, exportedPath, onExport) }
             }
         }
@@ -128,23 +158,43 @@ fun ListeningSkillProfileContent(
 private val weekFormat = DateTimeFormatter.ofPattern("dd/MM")
 private val dayFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
+/** One skill: band and evidence first; figures only from its answers; the estimate's shape, never a number. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SkillDetail(profile: SkillProfile, s: SkillState) {
     N3Card(modifier = Modifier.fillMaxWidth().testTag(ProfileTags.skill(s.skill))) {
-        Text(stringResource(skillRes(s.skill)) + " — " + stringResource(bandRes(s.band)), style = MaterialTheme.typography.titleSmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(N3Spacing.s)) {
+            Text(stringResource(skillRes(s.skill)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+            Tag(stringResource(bandRes(s.band)), tone = if (s.band == MasteryBand.INSUFFICIENT_DATA) TagTone.Neutral else TagTone.Accent)
+        }
         if (s.observations == 0 && s.assistedObservations == 0) {
             Caption(stringResource(R.string.profile_no_answers))
             return@N3Card
         }
         Caption(stringResource(R.string.skill_evidence, stringResource(evidenceRes(s.confidence)), s.observations))
-        if (s.firstAttempts > 0) Caption(stringResource(R.string.profile_first_try, s.firstCorrect, s.firstAttempts))
-        s.difficultyCounts.withIndex().filter { it.value > 0 }.takeIf { it.isNotEmpty() }?.let { counts ->
-            Caption(stringResource(R.string.profile_difficulty, counts.joinToString(" · ") { "${it.index + 1}: ${it.value}" }))
+        val last = s.lastPracticedAt?.atZone(ZoneId.systemDefault())?.toLocalDate()?.format(dayFormat)
+        if (s.firstAttempts > 0 || last != null) {
+            ListeningStatRow(
+                if (s.firstAttempts > 0) {
+                    { m -> ListeningStatTile(stringResource(R.string.profile_stat_first_try), "${s.firstCorrect}/${s.firstAttempts}", m) }
+                } else {
+                    { m -> ListeningStatTile(stringResource(R.string.profile_stat_last), last!!, m) }
+                },
+                if (s.firstAttempts > 0 && last != null) { m -> ListeningStatTile(stringResource(R.string.profile_stat_last), last, m) } else null,
+            )
         }
-        s.lastPracticedAt?.let { Caption(stringResource(R.string.profile_last, it.atZone(ZoneId.systemDefault()).toLocalDate().format(dayFormat))) }
+        s.difficultyCounts.withIndex().filter { it.value > 0 }.takeIf { it.isNotEmpty() }?.let { counts ->
+            Text(stringResource(R.string.profile_by_difficulty), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(N3Spacing.xs), verticalArrangement = Arrangement.spacedBy(N3Spacing.xs)) {
+                counts.forEach { Tag(stringResource(R.string.profile_difficulty_count, it.index + 1, it.value)) }
+            }
+        }
         if (s.assistedObservations > 0) Caption(stringResource(R.string.skill_assisted, s.assistedObservations))
         val trend = SkillProgress.trend(profile, s.skill)
-        if (trend.size >= 2) Trend(trend, s.skill)
+        if (trend.size >= 2) {
+            Text(stringResource(R.string.profile_trend_title), style = MaterialTheme.typography.labelLarge)
+            Trend(trend, s.skill)
+        }
         val weeks = SkillProgress.weeks(profile, s.skill)
         if (weeks.isNotEmpty()) {
             Text(stringResource(R.string.profile_history), style = MaterialTheme.typography.labelLarge)
@@ -175,11 +225,11 @@ private fun Trend(values: List<Double>, skill: ListeningSkill) {
 
 @Composable
 private fun GapSection(report: ContentGapReport, exportedPath: String?, onExport: (ContentGapReport) -> Unit) {
-    SectionHeader(stringResource(R.string.profile_gaps_title))
+    ListeningSectionHeader(stringResource(R.string.profile_gaps_title))
     N3Card(modifier = Modifier.testTag(ProfileTags.GAPS)) {
         Caption(if (report.entries.isEmpty()) stringResource(R.string.profile_gaps_none) else stringResource(R.string.profile_gaps_count, report.entries.size))
         if (report.entries.isNotEmpty()) {
-            OutlinedButton(onClick = { onExport(report) }, modifier = Modifier.testTag(ProfileTags.EXPORT)) { Text(stringResource(R.string.profile_gaps_export)) }
+            OutlinedButton(onClick = { onExport(report) }, modifier = Modifier.heightIn(min = ListeningDimens.minTouchTarget).testTag(ProfileTags.EXPORT)) { Text(stringResource(R.string.profile_gaps_export)) }
         }
         exportedPath?.let { Caption(if (it.isEmpty()) stringResource(R.string.profile_gaps_export_failed) else stringResource(R.string.profile_gaps_exported, it), Modifier.testTag(ProfileTags.EXPORTED)) }
     }
@@ -190,6 +240,7 @@ object ProfileTags {
     const val GAPS = "skill_profile_gaps"
     const val EXPORT = "skill_profile_export"
     const val EXPORTED = "skill_profile_exported"
+    const val SUMMARY = "skill_profile_summary"
     fun skill(s: ListeningSkill) = "skill_profile_${s.name}"
     fun trend(s: ListeningSkill) = "skill_profile_trend_${s.name}"
     fun week(s: ListeningSkill, week: String) = "skill_profile_week_${s.name}_$week"

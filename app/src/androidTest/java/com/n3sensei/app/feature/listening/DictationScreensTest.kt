@@ -336,7 +336,8 @@ class DictationScreensTest {
         val opened = mutableListOf<String>()
         var state by mutableStateOf<UiState<DictationListData>>(UiState.Success(DictationListData(items, stats)))
         compose.setContent { N3SenseiTheme { DictationListContent(state, { l, i -> opened += "$l/$i" }, {}) } }
-        compose.onNodeWithText(s(R.string.dictation_stats_listening, 80)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.dictation_stat_listening)).assertIsDisplayed()
+        compose.onNodeWithText("80%").assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_stats_note)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_stats_errors, "${s(R.string.dictation_type_particle)} (2) · ${s(R.string.dictation_type_sound)} (1)")).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.dictation_item_first, 75)).performScrollTo().assertIsDisplayed()

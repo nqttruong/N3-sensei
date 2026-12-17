@@ -102,7 +102,7 @@ Không đổi đáp án, chấm điểm, thứ tự audio, giới hạn nghe l�
 | ID | Vấn đề | Thuộc |
 |---|---|---|
 | O1 | Thanh điều hướng dưới của app (Trang chủ / Học / Ôn tập / Thống kê / Cài đặt) bị cắt nhãn ở cỡ chữ 2.0 ("Trang …", "Thống …") | điều hướng chung, không phải Listening; theo quy tắc không đổi navigation ngoài Listening |
-| O2 | Thẻ "AI đề xuất hôm nay": tên gọi chờ quyết định D2 (spec §7 gợi ý "Gợi ý hôm nay") | quyết định sản phẩm |
+| O2 | ~~Thẻ "AI đề xuất hôm nay": tên gọi chờ quyết định D2~~ **Đã xử lý 17/12/2026:** đổi thành "Lộ trình hôm nay" (mục 10) | quyết định sản phẩm |
 | O3 | Tiêu đề Tổng kết luôn là "Hoàn thành phiên luyện nghe", kể cả khi đúng 1/7. Chữ đúng nghĩa (đã nghe xong), nhưng có thể cân nhắc lời động viên theo kết quả | nội dung/copy |
 | O4 | 2 bài trong bộ cài thử không đủ điều kiện luyện (thiếu tệp hoặc chưa đạt kiểm tra) và được báo đúng trong Thư viện. Bộ 35 bài vẫn chờ duyệt nội dung | dữ liệu bài nghe |
 | O5 | Gói `sample-listening-mock-v1` và nút "Nạp bộ bài mẫu không có audio" chỉ có trong bản debug (`src/debug/assets`). Đã xác nhận không vào bản release | không cần sửa, ghi để biết |
@@ -245,7 +245,7 @@ Các test dưới đây chạy trên đủ 35 bài thật với tệp Opus thậ
 | Không phát sinh lỗi mới | **Passed** theo kết quả trên. Lần chạy gói Listening hôm 16/12 có 1 lỗi flaky (mục 8); lần chạy toàn bộ hôm nay không gặp |
 | Publish / push | **Not Run** (theo yêu cầu, không làm) |
 
-**Số màn hình thực tế.** Listening có 14 route:
+**Số màn hình thực tế** (tại thời điểm regression; sau Phase 8 là 14/14, xem mục 10). Listening có 14 route:
 - **Redesign đầy đủ (9 route, 11 màn):**
   - trang Luyện nghe với 3 tab: Tổng quan, Thư viện, Tiến độ;
   - Thiết lập phiên;
@@ -271,7 +271,7 @@ Cả 12 nhóm của spec §4 đều đã được kiểm. Nhóm 5, 6, 7 có màn
 
 1. Nội dung 35 bài vẫn ở trạng thái `IN_REVIEW`, chỉ có trong bản debug. Bản release chưa có bài nghe đi kèm cho tới khi nội dung được duyệt.
 2. Bản release chưa cấu hình ký. Theo quy định, tôi không tự thay đổi.
-3. Danh sách Chunk, danh sách Dictation, trang chủ Quick Response, Hồ sơ kỹ năng chi tiết và Phân tích nguyên nhân chưa được redesign (9.4).
+3. ~~Danh sách Chunk, danh sách Dictation, trang chủ Quick Response, Hồ sơ kỹ năng chi tiết và Phân tích nguyên nhân chưa được redesign (9.4).~~ Đã xong ở Phase 8 (mục 10).
 4. R1–R4 ở mục 5:
    - Not found chưa có nút "Về Thư viện";
    - thẻ trống ở Home chưa có hình 聴;
@@ -279,9 +279,9 @@ Cả 12 nhóm của spec §4 đều đã được kiểm. Nhóm 5, 6, 7 có màn
    - chưa kiểm TalkBack thủ công và chưa đo tương phản bằng công cụ.
 5. O1–O3 ở mục 6:
    - thanh điều hướng chung bị cắt nhãn ở cỡ chữ 2.0;
-   - tên "AI đề xuất hôm nay" (D2);
+   - ~~tên "AI đề xuất hôm nay" (D2)~~ đã đổi thành "Lộ trình hôm nay";
    - tiêu đề Tổng kết không đổi theo kết quả.
-6. Thay đổi cách lập phiên (9.2) là thay đổi hành vi có chủ đích, cần anh/chị xác nhận.
+6. ~~Thay đổi cách lập phiên (9.2) là thay đổi hành vi có chủ đích, cần anh/chị xác nhận.~~ Đã được chấp thuận ngày 17/12/2026; màn thiết lập nay báo rõ giới hạn (mục 10).
 7. Flaky `ListeningNavigationEndToEndTest` (mục 8): xảy ra 1 lần trong 3 lần chạy, do framework test.
 
 ### 9.6 Tệp thay đổi so với `e56679e`
@@ -370,3 +370,90 @@ A docs/LISTENING_UI_QA_REPORT.md
 A docs/LISTENING_UI_RELEASE_NOTES.md
 A docs/LISTENING_UI_ROADMAP.md
 ```
+
+## 10. Phase 8: Final UI Completion (17/12/2026)
+
+**Phạm vi.** Redesign 5 route còn lại, áp dụng thay đổi hành vi đã được chấp thuận, đổi tên D2. Chưa commit, chưa push.
+
+### 10.1 Kết quả theo route
+
+Listening đạt **14/14 route** dùng chung Hybrid Design System (màu thương hiệu, token và component `feature/listening/ui/`, Light/Dark).
+
+| Route | Trước | Sau | Ảnh (light/ và dark/) |
+|---|---|---|---|
+| Danh sách Chunk | giao diện cũ, chỉ có skeleton | phần đầu màn có glyph 句; "Kết quả luyện theo cụm" gồm 4 ô số liệu và một thẻ ghi chú; thẻ bài `ListeningLessonItem` (độ khó dạng chấm, nhãn Chưa luyện/Đã luyện n lần, câu mới đúng/sai, bấm cả thẻ, "Bắt đầu"/"Luyện lại"); bài không dùng được có huy hiệu cảnh báo và không bấm được | 05a, 05a2; `qa-states/20-*` |
+| Danh sách Dictation | như trên | glyph 書; ô số liệu: câu đã luyện (kèm số lần), nghe đúng và viết đúng trung bình lần đầu (chỉ hiện khi có); lỗi hay gặp; thẻ bài như Chunk, kèm "Lần đầu: nghe đúng n%" | 06a, 06a2; `qa-states/21-*` |
+| Trang chủ Quick Response | như trên | glyph 速; thẻ "Phiên đang dở" (`ListeningCoachCard`, "Tiếp tục"); một thẻ "Thiết lập phiên" (chế độ, tình huống, số câu, nút `ListeningPrimaryButton`); thiếu câu thì có huy hiệu cảnh báo; phân tích gồm ô "Tỷ lệ đúng", ô "Thời gian đáp câu đúng (trung vị)", nhận xét và "trả lời nhanh nhưng sai" bằng `ListeningStateBadge` | 07a, 07a2; `qa-states/22-*`, `23-*` |
+| Hồ sơ kỹ năng chi tiết | giao diện cũ | glyph 能; tóm tắt: số kỹ năng đã đủ dữ liệu (n/8) và số câu trả lời đã dùng; mỗi kỹ năng một thẻ có nhãn mức, bằng chứng, ô "Lần đầu đúng" và "Luyện gần nhất", số câu theo độ khó, đường diễn biến (không số), tiến bộ theo tuần; vẫn có báo cáo bài còn thiếu và "Xuất báo cáo (JSON)" | 13a, 13b |
+| Phân tích nguyên nhân | giao diện cũ | glyph 因; tóm tắt số giả thuyết có dấu hiệu và số giả thuyết chưa đủ dữ liệu; nhóm theo trạng thái; trạng thái bằng `ListeningStateBadge` (biểu tượng + chữ, không chỉ màu); bằng chứng; bài kiểm tra giả thuyết (nút ≥ 48 dp) | 14a, 14b |
+
+**Không tạo số liệu giả.** Mỗi ô số liệu lấy từ đối tượng mà ViewModel đã tính (`ChunkListeningStats`, `DictationStats`, `QuickResponseStats`, `SkillProfile`, `DiagnosisReport`). Khi chưa có câu trả lời, màn hiện một câu ("Bạn chưa luyện bài nào.", "Chưa có câu trả lời nào.") thay vì 0 hay 0/0. Tỷ lệ không có mẫu hiện "—". Mức kỹ năng không hiện dưới dạng xác suất.
+
+**Component dùng chung mới / mở rộng.**
+- `ListeningStatTile`, `ListeningStatRow`: thay hai bản `StatTile` riêng ở Tiến độ và Tổng kết; tag cũ giữ nguyên.
+- `ListeningScreenHeader`.
+- `ListeningLessonItem`: thêm `onClick`, `actionHint`. Thẻ chỉ bấm được khi bài dùng được.
+
+**Tag test giữ nguyên:** `chunkDrill`, `dictationItem`, `CHUNK_STATS`, `DICTATION_STATS`, `QUICK_*`, `ProfileTags.*`, `DiagnosisTags.*`. Mới: `ProfileTags.SUMMARY`.
+
+### 10.2 Thay đổi hành vi được chấp thuận: số câu của phiên
+
+- Lập phiên vẫn như mục 9.2: loại bài chưa sẵn sàng trước khi lấy n bài. Không nhân bản bài để đủ số câu.
+- Màn Thiết lập phiên:
+  - chip 5/10/20 lớn hơn hoặc bằng số bài sẵn sàng phù hợp bị khóa, "Tất cả (n)" luôn chọn được;
+  - có câu giải thích: "Có n bài sẵn sàng phù hợp nên phiên tối đa n câu. Ứng dụng không lặp lại bài để đủ số câu.";
+  - nếu số đã chọn vượt số bài (sau khi đổi bộ lọc) thì hiện cảnh báo: "Bạn chọn a câu nhưng chỉ có b bài sẵn sàng phù hợp: phiên sẽ gồm b câu, không lặp lại bài." Nút bắt đầu vẫn ghi đúng số câu thật.
+- Test: `ListeningSessionSetupScreenTest` kiểm chip bị khóa, câu giải thích và cảnh báo.
+- Ảnh: 03a.
+
+### 10.3 Đổi tên
+
+"AI đề xuất hôm nay" thành "Lộ trình hôm nay" (`plan_title`). Ảnh: 01a. Không còn chỗ nào trong app dùng chữ cũ.
+
+### 10.4 Không đổi
+
+- Không thay đổi `domain/`, `data/`, `app/schemas`, ViewModel, navigation, scoring, dữ liệu hay audio. Chỉ sửa composable, chuỗi và test của Listening.
+- Không khôi phục module JLPT cũ. Không thêm nút không có hành vi thật.
+
+### 10.5 Kiểm tra
+
+| Hạng mục | Kết quả |
+|---|---|
+| `compileDebugKotlin`, `compileDebugAndroidTestKotlin`, `assembleDebug` | **Passed** |
+| Unit test (`testDebugUnitTest`) | **Passed**: 887 test, 0 lỗi |
+| Lint debug | **Passed**: 0 lỗi, 29 cảnh báo (như trước, không có cảnh báo mới ở các tệp Listening) |
+| Test thiết bị gói `feature.listening` (emulator Pixel_8) | **Passed**: 134/134 |
+| `ListeningUiQaDeviceTest` Light và Dark (thêm bước 13 Hồ sơ, 14 Phân tích) | **Passed**, không ghi nhận vấn đề |
+| `ListeningStatesQaScreenshotTest` (thêm ảnh danh sách có số liệu) | **Passed**: 2/2 |
+| Toàn bộ test thiết bị (607 test, thêm 1 test ảnh so với 606) | **Passed (có ghi chú)**: 606 đạt, 1 lỗi `KanjiN2EndToEndTest.learnKanji_n3First_…` (hết 15 giây chờ nội dung Kanji nạp xong). Lỗi nằm ngoài Listening, mã Kanji không bị sửa. Chạy riêng lại lớp này 3 lần: 2/2 đạt cả 3 lần, nên coi là flaky. 3 test tùy chọn (MlKit ×2, ContrastScreenshotTour) bị bỏ qua như trước |
+
+**Bằng chứng:** `local-content/qa/phase8-2026-12-17/`, gồm `light/` và `dark/` (41 ảnh mỗi chế độ) và `qa-states/` (ảnh Sáng/Tối của trạng thái tải/trống/lỗi và danh sách có số liệu).
+
+### 10.6 Tệp thay đổi (chưa commit)
+
+```
+M main/feature/listening/ChunkListeningListScreen.kt
+M main/feature/listening/DictationListScreen.kt
+M main/feature/listening/QuickResponseHomeScreen.kt
+M main/feature/listening/ListeningSkillProfileScreen.kt
+M main/feature/listening/ListeningDiagnosisScreen.kt
+M main/feature/listening/ListeningLessonListScreen.kt      (thông báo số câu)
+M main/feature/listening/ListeningHomeScreen.kt            (tag mới)
+M main/feature/listening/ListeningProgressSection.kt       (dùng ListeningStatTile)
+M main/feature/listening/ListeningSessionSummaryScreen.kt  (dùng ListeningStatTile)
+M main/feature/listening/ui/ListeningCards.kt
+M main/feature/listening/ui/ListeningStructure.kt
+M app/src/main/res/values/strings.xml
+M androidTest/feature/listening/ChunkListeningScreensTest.kt
+M androidTest/feature/listening/DictationScreensTest.kt
+M androidTest/feature/listening/ListeningPlanScreensTest.kt
+M androidTest/feature/listening/ListeningSessionSetupScreenTest.kt
+M androidTest/feature/listening/ListeningStatesQaScreenshotTest.kt
+M androidTest/feature/listening/ListeningUiQaDeviceTest.kt
+M docs/LISTENING_UI_ROADMAP.md, docs/LISTENING_UI_QA_REPORT.md, docs/LISTENING_UI_RELEASE_NOTES.md
+```
+
+### 10.7 Còn lại
+
+- R1–R4 (mục 5), O1, O3–O6 (mục 6): chưa đổi.
+- Nội dung 35 bài chờ duyệt; bản release chưa cấu hình ký.

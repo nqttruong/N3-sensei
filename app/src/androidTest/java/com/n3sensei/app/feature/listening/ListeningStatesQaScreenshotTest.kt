@@ -35,6 +35,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
+import com.n3sensei.app.domain.listening.chunk.ChunkListeningStats
+import com.n3sensei.app.domain.listening.dictation.DictationErrorType
+import com.n3sensei.app.domain.listening.dictation.DictationStats
+import com.n3sensei.app.domain.listening.ListeningResponseFunction
+import com.n3sensei.app.domain.listening.quick.QuickResponseMode
+import com.n3sensei.app.domain.listening.quick.QuickResponseResult
+import com.n3sensei.app.domain.listening.quick.QuickResponseSetup
+import com.n3sensei.app.domain.listening.quick.QuickResponseStats
 import java.time.ZoneOffset
 
 /**
@@ -129,5 +139,47 @@ class ListeningStatesQaScreenshotTest {
         capture("12-summary-not-found") { text(s(R.string.listening_summary_not_found)) }
         screen = { ListeningAnswerReviewContent(AnswerReviewScreenUi.NotFound, ReviewActions(), {}) }
         capture("13-review-not-found") { text(s(R.string.listening_review_not_found)) }
+    }
+
+    /**
+     * Phase 8: the three practice lists once the learner has answers, which the fresh-install walk cannot
+     * show. The figures are computed by the real domain classes (`QuickResponseStats.of`) or are the same
+     * fixtures as the screen tests; nothing here ships in the app.
+     */
+    @Test
+    fun practiceListsWithFigures_inBothThemes() {
+        compose.setContent { N3SenseiTheme(darkTheme = dark) { Surface(color = MaterialTheme.colorScheme.background) { screen() } } }
+
+        val chunkStats = ChunkListeningStats(1, ListeningTally(4, 3), ListeningTally(3, 3), ListeningTally(1, 1), 2, 1.5, 1)
+        val drills = listOf(
+            ChunkDrillEntry("chunk-a", "d1", "Bài a", ListeningQuestionType.TASK_BASED, 3, 4, true, true, 1, true),
+            ChunkDrillEntry("chunk-b", "d1", "Bài b", ListeningQuestionType.POINT_COMPREHENSION, 2, 3, false, true, 0, null),
+            ChunkDrillEntry("chunk-c", "d1", "Bài c", ListeningQuestionType.TASK_BASED, 2, 0, false, false, 0, null),
+        )
+        screen = { ChunkListeningListContent(UiState.Success(ChunkListeningListData(drills, chunkStats)), { _, _ -> }, {}) }
+        capture("20-chunk-list-figures") { exists(ListeningTags.CHUNK_STATS) }
+
+        val dictStats = DictationStats(2, 3, 2, 0.8, 0.7, mapOf(DictationErrorType.PARTICLE to 2, DictationErrorType.SOUND to 1))
+        val items = listOf(
+            DictationEntry("dict-a", "d1", "Bài a", ListeningQuestionType.TASK_BASED, 2, true, true, 2, 0.75),
+            DictationEntry("dict-a", "d3", "Bài a", ListeningQuestionType.TASK_BASED, 2, false, false, 0, null),
+        )
+        screen = { DictationListContent(UiState.Success(DictationListData(items, dictStats)), { _, _ -> }, {}) }
+        capture("21-dictation-list-figures") { exists(ListeningTags.DICTATION_STATS); text("80%") }
+
+        val qa = SessionTestLesson.lesson("qr-a", ListeningQuestionType.QUICK_RESPONSE)
+            .copy(responseFunctions = setOf(ListeningResponseFunction.REQUEST, ListeningResponseFunction.WORK))
+        val qb = SessionTestLesson.lesson("qr-b", ListeningQuestionType.QUICK_RESPONSE, sortOrder = 1)
+            .copy(responseFunctions = setOf(ListeningResponseFunction.REFUSAL, ListeningResponseFunction.DAILY_LIFE))
+        val results = listOf(
+            QuickResponseResult("qr-a", QuickResponseMode.STANDARD, 2, qa.responseFunctions, true, false, 2_000),
+            QuickResponseResult("qr-a", QuickResponseMode.STANDARD, 2, qa.responseFunctions, false, false, 700),
+            QuickResponseResult("qr-b", QuickResponseMode.CHALLENGE, 4, qb.responseFunctions, false, true, 7_000),
+        )
+        val quick = QuickResponseHomeData(listOf(qa, qb), QuickResponseStats.of(results), OpenQuickSession(2, 5, QuickResponseSetup(QuickResponseMode.CHALLENGE, 5)))
+        screen = { QuickResponseHomeContent(QuickResponseHomeUi.Ready(quick, QuickResponseSetup(count = 10)), {}, {}, {}, {}, {}) }
+        capture("22-quick-home-resume-short") { exists(ListeningTags.QUICK_RESUME); exists(ListeningTags.QUICK_SHORT) }
+        compose.onNodeWithTag(ListeningTags.QUICK_STATS).performScrollTo()
+        capture("23-quick-home-figures") { exists(ListeningTags.QUICK_STATS) }
     }
 }
